@@ -1,10 +1,12 @@
-﻿using System.Text.Json;
+﻿using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace MyDmsVn.Client.Contracts.Tests.Harness;
 
 internal static class WireCodec
 {
+    private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -18,48 +20,49 @@ internal static class WireCodec
     public static byte[] Encode<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value, Options);
     public static T DecodeData<T>(byte[] json) => Decode<Envelope<T>>(json).Data;
 
-    public static SalesDocumentWire DecodeSales(byte[] json) => ValidateSale(Decode<SalesDocumentWire>(json));
-    public static byte[] EncodeSales(SalesDocumentWire value) => Encode(ValidateSale(value));
+    public static SalesDocumentWire DecodeSales(byte[] json) => ValidateShape(Decode<SalesDocumentWire>(json));
+    public static ReceiptDocumentWire DecodeReceipt(byte[] json) => ValidateShape(Decode<ReceiptDocumentWire>(json));
 
-    public static ReceiptDocumentWire DecodeReceipt(byte[] json)
+    // Fingerprinting accepts every wire-shaped request. Submission also checks line identity.
+    public static byte[] EncodeSales(SalesDocumentWire value)
     {
-        var receipt = Decode<ReceiptDocumentWire>(json);
-        try { ValidateReceipt(receipt); }
-        catch (ArgumentException ex) { throw new JsonException(ex.Message, ex); }
-        return receipt;
+        ValidateShape(value);
+        var saved = new HashSet<long>();
+        if (value.Lines.Any(line => line.SaleLineId != 0 && !saved.Add(line.SaleLineId)))
+            throw new JsonException("Saved Sales line IDs must be distinct.");
+        return Encode(value);
     }
 
     public static byte[] EncodeReceipt(ReceiptDocumentWire value)
     {
-        ValidateReceipt(value);
+        ValidateShape(value);
+        var products = new HashSet<int>();
+        if (value.Lines.Any(line => !products.Add(line.ProductId)))
+            throw new ArgumentException("Receipt lines require distinct product IDs.");
         return Encode(value);
     }
 
-    private static SalesDocumentWire ValidateSale(SalesDocumentWire sale)
+    internal static SalesDocumentWire ValidateShape(SalesDocumentWire sale)
     {
         ValidateHeader(sale.SaleDate, sale.EmployeeId, sale.WarehouseId, sale.Note, sale.Lines.Count);
         if (sale.CustomerId <= 0)
             throw new JsonException("Expected positive customerId.");
-        var saved = new HashSet<long>();
         foreach (var line in sale.Lines)
         {
             if (line is null || line.ProductId <= 0)
                 throw new JsonException("Expected line with positive productId.");
-            if (line.SaleLineId != 0 && (sale.ExpectedVersion is null || !saved.Add(line.SaleLineId)))
-                throw new JsonException("Only updated drafts may contain distinct saved line IDs.");
+            if (line.SaleLineId != 0 && sale.ExpectedVersion is null)
+                throw new JsonException("Only updated drafts may contain saved line IDs.");
         }
         return sale;
     }
 
-    private static void ValidateReceipt(ReceiptDocumentWire receipt)
+    internal static ReceiptDocumentWire ValidateShape(ReceiptDocumentWire receipt)
     {
         ValidateHeader(receipt.ReceiptDate, receipt.EmployeeId, receipt.WarehouseId, receipt.Note, receipt.Lines.Count);
-        var products = new HashSet<int>();
-        foreach (var line in receipt.Lines)
-        {
-            if (line is null || line.ProductId <= 0 || !products.Add(line.ProductId))
-                throw new ArgumentException("Receipt lines require distinct positive product IDs.");
-        }
+        if (receipt.Lines.Any(line => line is null || line.ProductId <= 0))
+            throw new JsonException("Expected line with positive productId.");
+        return receipt;
     }
 
     private static void ValidateHeader(DateOnly date, int employeeId, int warehouseId, string? note, int lineCount)
@@ -68,5 +71,11 @@ internal static class WireCodec
             throw new JsonException("Invalid document date, reference or line count.");
         if (note?.Length > 1000 || note?.Contains('\0') == true)
             throw new JsonException("Invalid document note.");
+        if (note is not null)
+        {
+            // JsonSerializer otherwise replaces unpaired UTF-16 surrogates, changing the fingerprint.
+            try { StrictUtf8.GetByteCount(note); }
+            catch (EncoderFallbackException ex) { throw new JsonException("Invalid Unicode in note.", ex); }
+        }
     }
 }
