@@ -130,7 +130,7 @@ def verify() -> list[str]:
     try:
         lock = json_files["backend-contract.lock.json"]
         sdk = json_files["global.json"]["sdk"]
-        require(lock["schemaVersion"] == 1, "Unknown backend source-lock schema")
+        require(lock["schemaVersion"] == 2, "Unknown backend source-lock schema")
         commit = lock["source"]["commit"]
         repository = lock["source"]["repository"]
         require(bool(HEX40.fullmatch(commit)), "Backend source pin must be a full commit SHA")
@@ -153,9 +153,12 @@ def verify() -> list[str]:
                 "Route inventory source is missing from reference metadata")
         require(lock["routeInventory"]["expectedMethodPathPairs"] > 0,
                 "Expected route inventory must be nonempty")
-        if lock["corpus"]["status"] == "NOT_IMPORTED":
-            require(lock["corpus"]["receiptPath"] is None,
-                    "NOT_IMPORTED corpus cannot claim an import receipt")
+        corpus = lock["corpus"]
+        require(corpus["status"] == "IMPORTED" and corpus["fileCount"] > 0,
+                "AD-00A requires a nonempty imported corpus")
+        require(corpus["receiptPath"] == "contracts/backend/import-manifest.json"
+                and corpus["receiptPath"] in path_set and bool(HEX64.fullmatch(corpus["receiptSha256"])),
+                "Imported corpus is missing its receipt or digest")
         if lock["openApi"]["status"] == "NOT_CAPTURED":
             for key in ("capturedAt", "backendArtifact", "localPath", "sha256"):
                 require(lock["openApi"][key] is None,
@@ -210,12 +213,12 @@ def verify() -> list[str]:
                         "data/drafts.sqlite", "data/drafts.sqlite-wal", ".env", "signing/key.pfx"]
     kept_examples = ["src/Example/packages.lock.json", "src/Example/Example.cs"]
     result = subprocess.run(
-        ["git", "check-ignore", "--no-index", "--stdin"], cwd=ROOT,
-        input="\n".join(ignored_examples + kept_examples) + "\n",
-        capture_output=True, text=True, encoding="utf-8",
+        ["git", "check-ignore", "--no-index", "-z", "--stdin"], cwd=ROOT,
+        input=("\0".join(ignored_examples + kept_examples) + "\0").encode("utf-8"),
+        capture_output=True,
     )
     require(result.returncode in {0, 1}, "git check-ignore failed")
-    ignored = set(result.stdout.splitlines())
+    ignored = set(result.stdout.decode("utf-8").split("\0"))
     for relative in ignored_examples:
         require(relative in ignored, f"Expected local/build data is not ignored: {relative}")
     for relative in kept_examples:

@@ -1,0 +1,1711 @@
+{
+  "schemaVersion": 1,
+  "importerVersion": 1,
+  "repository": "chung6a8m/MyDmsVn-Vps",
+  "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "tree": "20999dcbce7cd8cc07e8044372140e2953e4ad70",
+  "bundleSha256": "2cf86b72e7be83556e821f866a00a3a46f793c0eed8aff431afd223a7161f952",
+  "licenseFilesInTree": [
+    {
+      "sourcePath": "vendor/MyDmsVn.WinFormsKit/THIRD_PARTY_NOTICES.md",
+      "gitBlobSha": "3dd08f89e772f0b4075cba9a316d2e46c51d60f2"
+    },
+    {
+      "sourcePath": "vendor/MyDmsVn.WinFormsKit/licenses/MyDmsVn.BootstrapSourceGrid.LICENSE.txt",
+      "gitBlobSha": "556e3698b7b8243db87e45724bf18de200c22831"
+    },
+    {
+      "sourcePath": "vendor/MyDmsVn.WinFormsKit/licenses/SourceGrid.LICENSE.txt",
+      "gitBlobSha": "75df24154b8aac195bb35c1ba2da644aa429f28a"
+    },
+    {
+      "sourcePath": "vendor/MyDmsVn.WinFormsKit/vendor/sourcegrid/SourceGrid/SourceGrid.License.txt",
+      "gitBlobSha": "d6d62a1430e554e43279fce20c1fee029f52bcf9"
+    }
+  ],
+  "files": [
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/README.md",
+      "gitBlobSha": "5c59c3f104fa3fe1d953cdb7e0bcef02fc631961",
+      "sha256": "2c7c95b20fe8c030586879c184c1131555d91309f0765550f369a2cbfe1b988d",
+      "byteLength": 14819,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/README.md"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/auth-capabilities-response.json",
+      "gitBlobSha": "51afce486a00369f4208e715afc00e7046393ee3",
+      "sha256": "9d1262f65771b57e60e804987aec21ca18cacb34347771177b618687179487b3",
+      "byteLength": 75,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/auth-capabilities-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/auth-login-request.json",
+      "gitBlobSha": "1cd2eda9fcb802a31ba01fe7c07244e65ae8d9ea",
+      "sha256": "0f8e6405e763e5213dd3a894d8c7666a8469dd876d47950d8696ad34bb1b376c",
+      "byteLength": 78,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/auth-login-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/auth-logout-response.json",
+      "gitBlobSha": "73cd5c32b8a7cdfc92e98172122635d10c35d797",
+      "sha256": "268b64aedf4c7d9a5e142ab630e4d2dfd57976e841be811523c0130cd79c861c",
+      "byteLength": 17,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/auth-logout-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/auth-me-response.json",
+      "gitBlobSha": "55579b40e7c2da8760374278f3bf4d1abc97acf2",
+      "sha256": "8115287740230532abea4ade26bcf48da8af74fa970faad633263bdaacd240fe",
+      "byteLength": 116,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/auth-me-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/auth-token-response.json",
+      "gitBlobSha": "ff12cdce26f50f4921288733c647ac0100ed7752",
+      "sha256": "9f842e52b843e1c73ae5a8aa89fb1db9a3d2d29a33219c67cfbc9f38b88d4f50",
+      "byteLength": 231,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/auth-token-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/catalog-customers-response.json",
+      "gitBlobSha": "1df4c1a5da71cb9075b3386665ef99dae2ee7778",
+      "sha256": "c7e5f988ee0d01ce0c052b192201170fab2edd77eb5d29fbe88ed03aea5fc94c",
+      "byteLength": 129,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/catalog-customers-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/catalog-employees-response.json",
+      "gitBlobSha": "5c27734972534dfd8e7a2af8de985bbd6e636aab",
+      "sha256": "1ebc0dc8dfd62ef87d302ebbda0dd7ee972ec5e908aeb6994fb8ca8e54f35e9e",
+      "byteLength": 128,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/catalog-employees-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/catalog-lookup-query.json",
+      "gitBlobSha": "42288a596b0b2ec4f83b57ea2e9ce0c1dc8ee3c1",
+      "sha256": "5313be174cb4d7df59c0eec7f3c55c53c4dd4c209b8dfd68f27be40cc4887fd2",
+      "byteLength": 34,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/catalog-lookup-query.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/catalog-products-response.json",
+      "gitBlobSha": "a5d9782d75e2201805335297a7d24a57a1801cbc",
+      "sha256": "13729f2c29335a2d8b02ee215ba87780043de3745ef580a5ecffac01bb672120",
+      "byteLength": 129,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/catalog-products-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/catalog-warehouses-response.json",
+      "gitBlobSha": "d73c98cc074ebec01ecdad4a408ba91add3ea582",
+      "sha256": "14f03e3b59f6529ea7647abd6369e735cb405ba922daad3d4197962f0b4dd7cd",
+      "byteLength": 119,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/catalog-warehouses-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-400.json",
+      "gitBlobSha": "7f7d85068767b9ce06907b294e5e6eb6454a1282",
+      "sha256": "a9147dc563eef75ec31e89cd8df03dcdd1dda5e2affc9a4bd4844c8ed248fa2b",
+      "byteLength": 456,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-400.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-401-invalid-credentials.json",
+      "gitBlobSha": "8bb9eb4347f311c9134571ee72172b78f29e0988",
+      "sha256": "1702e91ba6f8d6c671db85d7065f78319a06322aaab0fe8e4814659905404d7b",
+      "byteLength": 194,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-401-invalid-credentials.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-401.json",
+      "gitBlobSha": "3aba899f8d163a7846633a0a3bb01805c725eb1e",
+      "sha256": "468ab1513c4ca8f5964950b7ab21d3687d2b98d3a7d0472b68f7661b266a021b",
+      "byteLength": 159,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-401.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-403.json",
+      "gitBlobSha": "5c845fa6f136a935e98b70f4141e4e1d4a0b51c5",
+      "sha256": "58ad06505ea2bd452dc1ce4d22bf92e71e50892e941f591c2b360d601a600d1b",
+      "byteLength": 160,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-403.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-404.json",
+      "gitBlobSha": "30377250f0d854d6b414df65753dbf0148b89705",
+      "sha256": "53ef6885212996930c90cdf839cc323d12ac7e7a85067927a07158ee385bb378",
+      "byteLength": 284,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-404.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-409-already-posted.json",
+      "gitBlobSha": "229e3a5ff99dbbd4c90d61e76475372e6659839a",
+      "sha256": "dcc14b0481e223e6a873bb7a12063e85d49f56454a77b3849abf0365789464ed",
+      "byteLength": 317,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-409-already-posted.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/error-409.json",
+      "gitBlobSha": "703928750cfc9538da0a322d58869c0e00100059",
+      "sha256": "877442838eee51983c74fb257a21246fa67b03efd3e4122e682eb9b832b54627",
+      "byteLength": 344,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/error-409.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/manifest.json",
+      "gitBlobSha": "ba8b7cd7188e869e61b0f8852a8d87bd833002cb",
+      "sha256": "81eb39e033d83c01ff9c5194f5687866fd5955bc0492332514946604360ed634",
+      "byteLength": 4755,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/manifest.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/negative-cases.json",
+      "gitBlobSha": "476c86ef471265e24260efd4fd445a431115eac2",
+      "sha256": "e313721fee6b044f74499cf0e16b35ad7f8285d5340dc62473ec84c6fd40ba60",
+      "byteLength": 4495,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/negative-cases.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/numeric-vectors.json",
+      "gitBlobSha": "23a9e31d226190e6e9c4f62d39fda98a1701b91a",
+      "sha256": "034b6770fd0c9359cd082f61aae35685b554445145816cb2babe1d060c014e0c",
+      "byteLength": 1449,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/numeric-vectors.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/opaque-cursor-vectors.json",
+      "gitBlobSha": "d2463f30ed4914ecbd2bcfbfbd28205c5348c9bd",
+      "sha256": "820fe5c935dbb9fe9f53b4bce7975bac08ad2755e5a0f915a32a2430e22820f1",
+      "byteLength": 485,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/opaque-cursor-vectors.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-200-lines-expansion.json",
+      "gitBlobSha": "e2436124993139424a8a3f0c6148818508374bf1",
+      "sha256": "3e22f7f4021185c1196925408da37411a1ae4979d270f3185e4fe80e6060cfdf",
+      "byteLength": 298,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-200-lines-expansion.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-create-request.json",
+      "gitBlobSha": "f56981c5be7fb3fbaaa41ee34764ff5f4e2bb9ba",
+      "sha256": "35095f4babb487fab2f35eea7e3db1d3f0be8f5ce1008a1e2f6c442ee8486208",
+      "byteLength": 593,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-create-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-create-response.json",
+      "gitBlobSha": "426fc0b7396f2d113e1ec75b7ca7fc46908dbf3f",
+      "sha256": "d1d05e17f472c1a6c57b004a33c98986936ead88f068ee10a98335b4ff577a6a",
+      "byteLength": 1617,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-create-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-get-draft-response.json",
+      "gitBlobSha": "3c14b2fc0980db493599745ff309f830c1dd6156",
+      "sha256": "c0c67247761a21fd6a89cf5525beb70d2e0f3417dff9f4c111eb05ca46b79b69",
+      "byteLength": 1574,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-get-draft-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-get-posted-response.json",
+      "gitBlobSha": "3d6847031f697f8627af26b144811a541d4334e3",
+      "sha256": "281b12df20d95e249d5de57be44f8754e565b92e34262a6d46c78c10b3a01975",
+      "byteLength": 1897,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-get-posted-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-list-empty-response.json",
+      "gitBlobSha": "e19af255cda30a192c67ae18a722a8f0c1b1244b",
+      "sha256": "d211eceff11cd9d1cb1f8e7bb27204aafdb32aa73a4df3e6995e3a56ef12b5b7",
+      "byteLength": 36,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-list-empty-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-list-query.json",
+      "gitBlobSha": "08da8e04b561d1384c0051274066c90d309df94b",
+      "sha256": "b35178472f00887aa06941ca5683263798e9aedfa6c67b91dc1309bcacdfef8e",
+      "byteLength": 209,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-list-query.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-list-response.json",
+      "gitBlobSha": "333f4ee6a1a9c116898aa1b344858ec5819d463a",
+      "sha256": "57b5c896e43accd4a5235acee4a8b3273202dffb20b4885b7199fa19fc8306dc",
+      "byteLength": 503,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-list-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-post-request.json",
+      "gitBlobSha": "ee78d576f558ba6c9636612fa0e2c90dae31f9ac",
+      "sha256": "41da3793f95b8822d8cae9fa91296568d54ad335938576b4e7efb3b8ca2ee19e",
+      "byteLength": 40,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-post-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-post-response.json",
+      "gitBlobSha": "7bb47dc80e7f1c57d2c186c170dbf224e3f854d2",
+      "sha256": "a8875833d56c90f47195bd08eb243fd23a657a3fb9a2566d1e94dfc0bdd0b77d",
+      "byteLength": 154,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-post-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-update-request.json",
+      "gitBlobSha": "eb495b2a7cba0c3d22330b154751e13b89bf7a89",
+      "sha256": "42c6c3fd74c968a30885d5fe382538f47413d6f7345d407100c9842efc04fff9",
+      "byteLength": 635,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-update-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web2-v1/sales-update-response.json",
+      "gitBlobSha": "3c14b2fc0980db493599745ff309f830c1dd6156",
+      "sha256": "c0c67247761a21fd6a89cf5525beb70d2e0f3417dff9f4c111eb05ca46b79b69",
+      "byteLength": 1574,
+      "importedPath": "contracts/backend/docs/contracts/web2-v1/sales-update-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/.gitattributes",
+      "gitBlobSha": "ccfd4147279ae8f7f6b3ee1f0b2fa08c3c7fc8d5",
+      "sha256": "f60f28095b58149b7d2d619fcf76fd68e224693a0ec0555f86c972baac4d748b",
+      "byteLength": 92,
+      "importedPath": "contracts/backend/provenance/attributes/docs/contracts/web3-v1/.gitattributes.upstream"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/README.md",
+      "gitBlobSha": "a5534e4299f77350ed5aa23f062fa8cf023aca8b",
+      "sha256": "0b9919e9700eb01b6b6c8fa50648a707ff55b92b9318b31105e72cb926a80a2d",
+      "byteLength": 13160,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/README.md"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/balances-query.json",
+      "gitBlobSha": "86399ad1a9aad31fa6536691e7adfc53369d7c99",
+      "sha256": "6875b969817a88868e2f116ae11f6f5933436087ca7141821fa9157419ae8beb",
+      "byteLength": 97,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/balances-query.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/balances-response.json",
+      "gitBlobSha": "9fdab2809d39a45b6ca4b5ebdbae270adc2cbfc5",
+      "sha256": "c5b9588dcaae00d0993c41d755809c6d4fdcd1977664b3cfa4a9bc2fbb5de100",
+      "byteLength": 491,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/balances-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/balances-zero-response.json",
+      "gitBlobSha": "a993d152214861c282fbf6118a232926a42b0177",
+      "sha256": "811946f9e21a445e4a8ed77833798ea4672a1dbcc3d3e297c99d2822737e927b",
+      "byteLength": 479,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/balances-zero-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/capabilities-balances-response.json",
+      "gitBlobSha": "47f2f99e077501e8a0b14153355fa13e27078ffc",
+      "sha256": "ce23a5733282726d7e26db269c06da4d577d84f9fc54bce1a4df79bc7987ea72",
+      "byteLength": 37,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/capabilities-balances-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/capabilities-receipts-response.json",
+      "gitBlobSha": "51afce486a00369f4208e715afc00e7046393ee3",
+      "sha256": "9d1262f65771b57e60e804987aec21ca18cacb34347771177b618687179487b3",
+      "byteLength": 75,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/capabilities-receipts-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/capabilities-sales-response.json",
+      "gitBlobSha": "51afce486a00369f4208e715afc00e7046393ee3",
+      "sha256": "9d1262f65771b57e60e804987aec21ca18cacb34347771177b618687179487b3",
+      "byteLength": 75,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/capabilities-sales-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/capabilities-stock-card-response.json",
+      "gitBlobSha": "e53ed2e137b0c6e3842227198a5a961838f5a351",
+      "sha256": "3c4dd1f0e8bd10136c1ae848a8b525279798b10c72d790d49f5dd81d59e13b41",
+      "byteLength": 38,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/capabilities-stock-card-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/corpus-vectors.json",
+      "gitBlobSha": "9e294f48a40916413f4a1c819bf4a5b6747b4b05",
+      "sha256": "7e45d00e5b8010115f6e1e87595598b8af2b3cf5c6fe0682b1f0d71dc0642fc8",
+      "byteLength": 42551,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/corpus-vectors.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-400-duplicate-product.json",
+      "gitBlobSha": "cd430ab39b98b3cd27ba119258ce6908d18e80a2",
+      "sha256": "70b64d6deabffc91eb38bd44bb8e0b8c7bd8085e2fc92e49c7424297a5790a76",
+      "byteLength": 335,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-400-duplicate-product.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-400-fields.json",
+      "gitBlobSha": "16b203b58637092ed61e7421eddf9036369b0e7f",
+      "sha256": "37fe21b47eaea719cd0dce46801af188c09f7ea8027b0a2a829391358ed7904b",
+      "byteLength": 471,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-400-fields.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-400-format.json",
+      "gitBlobSha": "284c13a4125d867596d1d291884796d98ffbd62d",
+      "sha256": "355fedb95bfc872b8d55dbd086bcd828a4483aaa8335c622103b2489cfda75e6",
+      "byteLength": 308,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-400-format.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-400-inactive-reference.json",
+      "gitBlobSha": "7a295582ef2690f803ade6570355dcc2bb64c035",
+      "sha256": "3202a7ede4bc1c99a594362a718bf5588fc67a1e6aba75b096ecb883b9293a8e",
+      "byteLength": 485,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-400-inactive-reference.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-400-valuation-post.json",
+      "gitBlobSha": "5b91557bd56cbcd2f09cc8fdf3e43d36b9384357",
+      "sha256": "417654d3a3c323ce17cbd1dbe8f15ccb3b1926b41a7dd1e279b424dd9b6bc308",
+      "byteLength": 310,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-400-valuation-post.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-401-unauthorized.json",
+      "gitBlobSha": "1ed10be25fbb19020cccb41d580e08a34806bbf4",
+      "sha256": "6aa2217c5760e6b3da6471702ed28265040f4bb1f5df017c3fa6cf13a8357098",
+      "byteLength": 160,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-401-unauthorized.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-403-forbidden.json",
+      "gitBlobSha": "1ff83932e3272bbac21e763d701ff8a7f49c69dc",
+      "sha256": "fba4596ddf4299a7b012605a39241bd404dfe1fa08e30082118cff0e81d1ccca",
+      "byteLength": 161,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-403-forbidden.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-404-not-found.json",
+      "gitBlobSha": "e4ae0db26776185d5ec8e51fc4d8771602c0edad",
+      "sha256": "f758968d1b182fd250f9cc78f27b7a9a7eeb77f1db27bd826b3d5f82ec560da9",
+      "byteLength": 285,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-404-not-found.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-409-already-posted.json",
+      "gitBlobSha": "0f49ebc1b56356732bf3fe04160a0618cbc9a124",
+      "sha256": "251f38d8a26cb8441fe2e07a9d20b5a6d930ebf1124564c8a7ea985305b7ecf4",
+      "byteLength": 303,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-409-already-posted.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-409-stale-version.json",
+      "gitBlobSha": "bf0a6f467ffaaa2b3047160f5c002208948ad5e3",
+      "sha256": "ccb0ba883aedb19756b9068101e0ae983322bcede0c7daeefdd6222d0faf7af5",
+      "byteLength": 345,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-409-stale-version.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-429-auth-rate-limited.json",
+      "gitBlobSha": "b16c7f7b23335db153848c263d1ca27e6ae93e22",
+      "sha256": "50eeaea8c3d5846edd7422c6123b9971f6a80f522b8f03ca3c7e2db1adcbd105",
+      "byteLength": 182,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-429-auth-rate-limited.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/error-500-internal.json",
+      "gitBlobSha": "d70925631ca8a7bacb5ed682c1a74031a2c35d79",
+      "sha256": "b1bd19624bb9b5b71c6eb6f39e6651b451072065da1bba1ed24fc2b19ac3e27f",
+      "byteLength": 158,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/error-500-internal.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/manifest.json",
+      "gitBlobSha": "2ca65f98a2a504d85a992cea96882d3657ed67c5",
+      "sha256": "2e11b7299397d832ff23c5dd8071d3048962cf0991aaf7647cb9adfcdc3e5fc3",
+      "byteLength": 8671,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/manifest.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-create-request.json",
+      "gitBlobSha": "c23fd2e03ac02cb1e228e4f5ddcbc68343b4c078",
+      "sha256": "71fb1759b0e3805844b263a0e4c61811c57e574f950967712e615b611e411ccb",
+      "byteLength": 287,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-create-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-create-response.json",
+      "gitBlobSha": "b834518a1b41c6f9d23e6c842a7fac0e9045a445",
+      "sha256": "26713eb980ed70b392427c294e0ad0ad16afa9be28f2ce1948fd73793b64d476",
+      "byteLength": 894,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-create-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-get-draft-response.json",
+      "gitBlobSha": "c6782469b4f0225d1e661088c2d52b710e563e8d",
+      "sha256": "3bef697156e77c784fe1413899ef120ae11e57bcf88da4e3f7a5869d5c38bd72",
+      "byteLength": 987,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-get-draft-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-get-posted-response.json",
+      "gitBlobSha": "d47155109adb26d5b73ae19a44aebbc9ba4a0a5b",
+      "sha256": "0ac443f0aeb398731a4670e70952ce96a24e3293ee5d95e7fde23a49bdbeb707",
+      "byteLength": 1017,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-get-posted-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-list-empty-response.json",
+      "gitBlobSha": "80ae0d7adf12e121205ccaacfa6dd162f1bf7264",
+      "sha256": "599a0746585aa0999397f5529215249294e95511582224264a79ef25b964006e",
+      "byteLength": 100,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-list-empty-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-list-query.json",
+      "gitBlobSha": "7b617f5b0547a7155d51eefd23490d47d2ec0a09",
+      "sha256": "48fa17cbbdd4791a09239c0ee4c2baafe05973f1380d2c2ecc6e5bc41785dee3",
+      "byteLength": 99,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-list-query.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-list-response.json",
+      "gitBlobSha": "5b979fe6deceda5f59cf2f45585ff3f0f1a6423d",
+      "sha256": "e9944f3d737d2e749d74fdceb609509b7cff4e5182f6691283e00448c1aa1e98",
+      "byteLength": 1220,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-list-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-post-request.json",
+      "gitBlobSha": "ee78d576f558ba6c9636612fa0e2c90dae31f9ac",
+      "sha256": "41da3793f95b8822d8cae9fa91296568d54ad335938576b4e7efb3b8ca2ee19e",
+      "byteLength": 40,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-post-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-post-response.json",
+      "gitBlobSha": "dfa78e9d7cbb04b6e4fee562c4151daeb6ba9929",
+      "sha256": "5775fb066526cee44c011939a6ad0e8cc726bb71e7393a1d3984732c4dfcf5c6",
+      "byteLength": 131,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-post-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-update-request.json",
+      "gitBlobSha": "325850a5a49f311733cee2a2b1daadb74f73f111",
+      "sha256": "caf8cf95aef6d28c42a4b56ef848c32539cc192a8f5c8c81bbc44ea400fc688d",
+      "byteLength": 357,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-update-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/receipt-update-response.json",
+      "gitBlobSha": "add0344cbda494d714275244524a71f6b17bfda8",
+      "sha256": "ed13bcd29bb42548528e880ae61d4e4c6af01fd6dc84f149861fafe54ff83ad5",
+      "byteLength": 927,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/receipt-update-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/stock-card-query.json",
+      "gitBlobSha": "e15552a7d5b883c622bb405a6ee2d82dbf836be4",
+      "sha256": "348945c699d1a8ba0ee0be68c5147242201d4cee027bd9df38b4b95380cea914",
+      "byteLength": 158,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/stock-card-query.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/stock-card-response.json",
+      "gitBlobSha": "fe918b2a2c6bf71c02759866f70e7d553c477478",
+      "sha256": "d957d26f5442241a6dbb23d8c252ab25e699c6aa68e3244d792be78c1792e8ec",
+      "byteLength": 1236,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/stock-card-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/validate-corpus.mjs",
+      "gitBlobSha": "c310544154461076e8a0d02ad0f474b0d5eefb38",
+      "sha256": "a77e7d771b78be465c9408ac4294caebe0a85954ec3763421c955bc59145aece",
+      "byteLength": 23226,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/validate-corpus.mjs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web3-v1/validate-corpus.test.mjs",
+      "gitBlobSha": "9fe72d3fdf0d02a29d439249d8ee5db3029c8ef9",
+      "sha256": "b9e8b27fcd955a1d30034febe6c9abb53986b07e21badee64e5e94b032d32701",
+      "byteLength": 4520,
+      "importedPath": "contracts/backend/docs/contracts/web3-v1/validate-corpus.test.mjs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/.gitattributes",
+      "gitBlobSha": "fcadb2cf97913f58a2523f535336e725c6b59d1f",
+      "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+      "byteLength": 14,
+      "importedPath": "contracts/backend/provenance/attributes/docs/contracts/web4-v1/.gitattributes.upstream"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/README.md",
+      "gitBlobSha": "4a00710ca8ab42576990c5b3005f576a9ed3f44f",
+      "sha256": "f9115eb1cd15d45b90f99cd1d2ffdd735b308e2a442e7799d028060c2e0a74f2",
+      "byteLength": 20325,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/README.md"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/build-manifest.py",
+      "gitBlobSha": "c3e6e5ce60464c9782905b45137ef4d440dd0f77",
+      "sha256": "ab3cc6f3647564c31d7e37efc4e8d3a76c7d725d4e899e5834e54b5bc1aa5331",
+      "byteLength": 857,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/build-manifest.py"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/context-response.json",
+      "gitBlobSha": "4e38c3b8399f0d63a010ec4543ba8d9821fd2c98",
+      "sha256": "3bc94b3f1272b9856c116ccfef0473fa7a49a53bfca0f063eff612af7874a65b",
+      "byteLength": 139,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/context-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-auth-forbidden.json",
+      "gitBlobSha": "9709992ea3c06fd85c38c4140581e40213dd4022",
+      "sha256": "41292303b1e3fc2317a81a9396a5e9c2da07eb26f30b7390291831c661492e4f",
+      "byteLength": 161,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-auth-forbidden.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-auth-unauthorized.json",
+      "gitBlobSha": "86c1fd9bdc0faa9ef8cc14e7c45b2c4d120d3505",
+      "sha256": "340d303825f9251113196c78a26f32f935aa853d7187e7826c4d4f50a7344440",
+      "byteLength": 164,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-auth-unauthorized.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-deployment-epochmismatch.json",
+      "gitBlobSha": "96567036ab1b15f2c2f69822e307a54ef4f00f54",
+      "sha256": "11e12eefa42469c1a5fd81e19ddfed9b6b5f5e5b633c7eef0d19bb5613a34dfd",
+      "byteLength": 171,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-deployment-epochmismatch.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-idempotency-fingerprintmismatch.json",
+      "gitBlobSha": "f82420e58ff7b0a3aa9008276f7627b28237b5f5",
+      "sha256": "0748f0a509bd6813c6425cd0db90a1514b415569eb5e8cc22afd41165e6033c5",
+      "byteLength": 178,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-idempotency-fingerprintmismatch.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-idempotency-keyconflict.json",
+      "gitBlobSha": "3575b373e9acdd5022842d519bafc19dc8292d85",
+      "sha256": "5f3165520e1a2519f9f1940bfc20b8ec453e962e07ff983a6572d008810732d4",
+      "byteLength": 170,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-idempotency-keyconflict.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-internalerror.json",
+      "gitBlobSha": "f4411052e1c4f7b2b975d166e2e5022cf33cac2f",
+      "sha256": "e5051aecf503480e7bd58c45e91d046dfa8668decd372c8105ac0c6858fbc556",
+      "byteLength": 160,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-internalerror.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-operation-notobserved.json",
+      "gitBlobSha": "b31838f25021cf6a536aeb3e8c4da071fd486aea",
+      "sha256": "dab663569327e1657babd4d8a2e1c3f22192b2c557d78e7c139591b0fbccee91",
+      "byteLength": 168,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-operation-notobserved.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-operation-resultexpired.json",
+      "gitBlobSha": "dc4cc5195c918774e8ef62b23baf18c48082cf38",
+      "sha256": "310730069828dafeb958572f6a5eaaa61735cdec3b5313fcc4dd87f45684aa1d",
+      "byteLength": 170,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-operation-resultexpired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-operation-resultunavailable.json",
+      "gitBlobSha": "fba07da2b97f84264eaf0665fe4d28860dbdae61",
+      "sha256": "ac6803d71b952cadd2554cbda8a0d1f8408b60b36ad8c04f676fc730252ada36",
+      "byteLength": 174,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-operation-resultunavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-operation-unavailable.json",
+      "gitBlobSha": "f0a83783926b0cf8b8e5fd3299be6de57d5bb1b2",
+      "sha256": "7c4ae4ce4dce2813a85155007cd5d008a835320dff9bc19f57ca6b1638da7ed3",
+      "byteLength": 168,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-operation-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/error-validationerror.json",
+      "gitBlobSha": "ad70388dfafc167d44cf6c10a69bd6c3ac756750",
+      "sha256": "6f0c52dac2b351f5a2b0040aaaba64947c4600cfb8e08589823fa422407b8fe2",
+      "byteLength": 152,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/error-validationerror.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/fingerprint-vectors.json",
+      "gitBlobSha": "ec459546038ee3848788f1ceeb82901c4a8d9e61",
+      "sha256": "23616d7332f999ff7068c127ea9fd01b991798131dec155534641b9880a7a35c",
+      "byteLength": 135076,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/fingerprint-vectors.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/fixture-index.json",
+      "gitBlobSha": "057367559bf89bf7583d6beeb7de19ce6158aac0",
+      "sha256": "41582ae45ecb9ca69944ad72aec8552d9978663faca2505ea20770e6de82a986",
+      "byteLength": 4298,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/fixture-index.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/generate-vectors.py",
+      "gitBlobSha": "9174ef480fbadb8e0ba678dfceef313dadca7941",
+      "sha256": "8f65ebfe5fbb83506e192de5b970d26725a4e85083a1e183e4cb7d1e892deae0",
+      "byteLength": 8604,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/generate-vectors.py"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/manifest.json",
+      "gitBlobSha": "a25171af75b5d02413644caced18f904d5e8739e",
+      "sha256": "0acab190e7fe126d53c13c0510a1958365e5a6e1fda78a4321da78297e0b3f1a",
+      "byteLength": 11397,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/manifest.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/protocol-scenarios.json",
+      "gitBlobSha": "e352e5fccf8b327eeadac0d3dee8313f05a04e5a",
+      "sha256": "0700e3a9d24f40f550de3781364b1cdc0100904dbae7c79e6bc8cd5e128382c5",
+      "byteLength": 3280,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/protocol-scenarios.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-create-intent.json",
+      "gitBlobSha": "9d42bcc7e29b3967e343b4103f67b74297e7643b",
+      "sha256": "3ee22a5dfb2fe6cac8368e9df4ad6eae4b408447d47e5f0d8015880958410c8c",
+      "byteLength": 461,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-create-intent.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-create-request.json",
+      "gitBlobSha": "c23fd2e03ac02cb1e228e4f5ddcbc68343b4c078",
+      "sha256": "71fb1759b0e3805844b263a0e4c61811c57e574f950967712e615b611e411ccb",
+      "byteLength": 287,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-create-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-create-response.json",
+      "gitBlobSha": "b834518a1b41c6f9d23e6c842a7fac0e9045a445",
+      "sha256": "26713eb980ed70b392427c294e0ad0ad16afa9be28f2ce1948fd73793b64d476",
+      "byteLength": 894,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-create-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-create-status.json",
+      "gitBlobSha": "e0498db7a4ef62c429f94a541e90ef175b94a56f",
+      "sha256": "0735ba0f844db4f9c1f64c55c7de9e463faafce1acf5f5011851c646ca0e858d",
+      "byteLength": 1449,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-create-status.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-post-intent.json",
+      "gitBlobSha": "595b69822473a562f29a90ca2d0fc66fac303d83",
+      "sha256": "e8c1883cd69e7459db5d6ae57a5e8e4bb45e14816ea6d902e7effbb9e4568f02",
+      "byteLength": 213,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-post-intent.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-post-request.json",
+      "gitBlobSha": "ee78d576f558ba6c9636612fa0e2c90dae31f9ac",
+      "sha256": "41da3793f95b8822d8cae9fa91296568d54ad335938576b4e7efb3b8ca2ee19e",
+      "byteLength": 40,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-post-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-post-response.json",
+      "gitBlobSha": "dfa78e9d7cbb04b6e4fee562c4151daeb6ba9929",
+      "sha256": "5775fb066526cee44c011939a6ad0e8cc726bb71e7393a1d3984732c4dfcf5c6",
+      "byteLength": 131,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-post-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-post-status.json",
+      "gitBlobSha": "1da977dab4c1996eab9bfdbd1e9f8efccf796f76",
+      "sha256": "6be0824e7ccd4c8becf762a22d4319d63b50bcd5ffb4f74b42623e284eb40ec1",
+      "byteLength": 595,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-post-status.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-update-intent.json",
+      "gitBlobSha": "2078f893884b73bb15429451cc9dd596cf452220",
+      "sha256": "d33eb0199bdb0b0ef54b279fe67ea5a82b92b5f4282a430787e0e99adbf3ce9d",
+      "byteLength": 564,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-update-intent.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-update-request.json",
+      "gitBlobSha": "325850a5a49f311733cee2a2b1daadb74f73f111",
+      "sha256": "caf8cf95aef6d28c42a4b56ef848c32539cc192a8f5c8c81bbc44ea400fc688d",
+      "byteLength": 357,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-update-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-update-response.json",
+      "gitBlobSha": "add0344cbda494d714275244524a71f6b17bfda8",
+      "sha256": "ed13bcd29bb42548528e880ae61d4e4c6af01fd6dc84f149861fafe54ff83ad5",
+      "byteLength": 927,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-update-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/receipt-update-status.json",
+      "gitBlobSha": "955f28e479b4b281248d7210e5b5543a582749b1",
+      "sha256": "ba2071bdf6d63ba5d9828dc6d60289ea45717c71c6afc8b687dc8cdb602822b5",
+      "byteLength": 1513,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/receipt-update-status.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-create-intent.json",
+      "gitBlobSha": "368878c92b9427be4d4b8b643a36b07f6bf8d5a7",
+      "sha256": "fd99dc4dc88d74d492dd04afc20f74af86986156d15b022de00d33d66f7f6bd4",
+      "byteLength": 789,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-create-intent.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-create-request.json",
+      "gitBlobSha": "f56981c5be7fb3fbaaa41ee34764ff5f4e2bb9ba",
+      "sha256": "35095f4babb487fab2f35eea7e3db1d3f0be8f5ce1008a1e2f6c442ee8486208",
+      "byteLength": 593,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-create-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-create-response.json",
+      "gitBlobSha": "426fc0b7396f2d113e1ec75b7ca7fc46908dbf3f",
+      "sha256": "d1d05e17f472c1a6c57b004a33c98986936ead88f068ee10a98335b4ff577a6a",
+      "byteLength": 1617,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-create-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-create-status.json",
+      "gitBlobSha": "9df24264f2c68faabfe9726bfc6b3945bf3343bb",
+      "sha256": "157ed10d9a8143d6b3b9e8afbefe5312e31d397e99625d8209fb6937c19c232e",
+      "byteLength": 2254,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-create-status.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-post-intent.json",
+      "gitBlobSha": "0f9feadc828a40d5866f66591e42fac8b1da28c0",
+      "sha256": "b604b023fd9735d9268a93269612dc532d1e4ed41d3cc147f2b7941a2dfd1e0e",
+      "byteLength": 211,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-post-intent.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-post-request.json",
+      "gitBlobSha": "ee78d576f558ba6c9636612fa0e2c90dae31f9ac",
+      "sha256": "41da3793f95b8822d8cae9fa91296568d54ad335938576b4e7efb3b8ca2ee19e",
+      "byteLength": 40,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-post-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-post-response.json",
+      "gitBlobSha": "7bb47dc80e7f1c57d2c186c170dbf224e3f854d2",
+      "sha256": "a8875833d56c90f47195bd08eb243fd23a657a3fb9a2566d1e94dfc0bdd0b77d",
+      "byteLength": 154,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-post-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-post-status.json",
+      "gitBlobSha": "8fdeb4f71f7515f71e8719d37464c319c088a109",
+      "sha256": "2f155cc2731da74495fa24f6693f32afe0dea8a6ab61994dddd8922c4be4ff9a",
+      "byteLength": 620,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-post-status.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-update-intent.json",
+      "gitBlobSha": "b052613050a6ed9556977fb1178616bdce125305",
+      "sha256": "cd2c295b960fea9bb94d8d01721861ed9172d3eff75579bd73c0b21d8ec52dd2",
+      "byteLength": 864,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-update-intent.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-update-request.json",
+      "gitBlobSha": "eb495b2a7cba0c3d22330b154751e13b89bf7a89",
+      "sha256": "42c6c3fd74c968a30885d5fe382538f47413d6f7345d407100c9842efc04fff9",
+      "byteLength": 635,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-update-request.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-update-response.json",
+      "gitBlobSha": "3c14b2fc0980db493599745ff309f830c1dd6156",
+      "sha256": "c0c67247761a21fd6a89cf5525beb70d2e0f3417dff9f4c111eb05ca46b79b69",
+      "byteLength": 1574,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-update-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/sales-update-status.json",
+      "gitBlobSha": "5648100640f56519fd15b8ee47e54d0530dba54e",
+      "sha256": "bc7fcb11cbd83d2aabe846c387957e8056c49b60a74e28fe3dc96da86a5b1511",
+      "byteLength": 2242,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/sales-update-status.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/status-result-expired.json",
+      "gitBlobSha": "8e8a14ccb38b67dc7d7eef997766c8728caddfe2",
+      "sha256": "b4aa1c2c7cf493c0475cdba4d45d027b13c4e5ac4eda55f6e2b86d1d2abc2519",
+      "byteLength": 419,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/status-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/status-result-unavailable.json",
+      "gitBlobSha": "a74bfe931e1b4ac3522294dc27b50ec42daa67f6",
+      "sha256": "1d8f9ce80208b9d201a7bac5da1047352232bc12c0623700389743392a97c958",
+      "byteLength": 423,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/status-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/validate-corpus.mjs",
+      "gitBlobSha": "d9c05874516adf7c31d5497bb0e42591102250e0",
+      "sha256": "50bc96bf0d3b3c8d2aa8d151a50bc2d3957b34a4ad17a57b73988421b7fcf0d4",
+      "byteLength": 26878,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/validate-corpus.mjs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web4-v1/validate-corpus.test.mjs",
+      "gitBlobSha": "57d2b91b0d859a42c1cd55a36bf205618d7cfe30",
+      "sha256": "339dc424e0bda11a7cfc9c2b01cb1c5cb721b372ce17f5a6089a60f8ade6066f",
+      "byteLength": 12687,
+      "importedPath": "contracts/backend/docs/contracts/web4-v1/validate-corpus.test.mjs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/.gitattributes",
+      "gitBlobSha": "fcadb2cf97913f58a2523f535336e725c6b59d1f",
+      "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+      "byteLength": 14,
+      "importedPath": "contracts/backend/provenance/attributes/docs/contracts/web5-resolution-v1/.gitattributes.upstream"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/README.md",
+      "gitBlobSha": "55a43eb4887467602b94bb3527e32ce82d4aaed7",
+      "sha256": "c6643d921d821cac119fbb811e7314aa223622b60920483ed7626441e433e96d",
+      "byteLength": 5040,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/README.md"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/context-response.json",
+      "gitBlobSha": "04ca508f9f52d43c0ff441c354dc4d7a37e6044b",
+      "sha256": "7a9f081bbcca24a3f36819e40f1bd9c5859fc378a9e6f0726ce117f7f1eca937",
+      "byteLength": 185,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/context-response.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-auth-forbidden.json",
+      "gitBlobSha": "9709992ea3c06fd85c38c4140581e40213dd4022",
+      "sha256": "41292303b1e3fc2317a81a9396a5e9c2da07eb26f30b7390291831c661492e4f",
+      "byteLength": 161,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-auth-forbidden.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-auth-unauthorized.json",
+      "gitBlobSha": "86c1fd9bdc0faa9ef8cc14e7c45b2c4d120d3505",
+      "sha256": "340d303825f9251113196c78a26f32f935aa853d7187e7826c4d4f50a7344440",
+      "byteLength": 164,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-auth-unauthorized.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-deployment-epochmismatch.json",
+      "gitBlobSha": "96567036ab1b15f2c2f69822e307a54ef4f00f54",
+      "sha256": "11e12eefa42469c1a5fd81e19ddfed9b6b5f5e5b633c7eef0d19bb5613a34dfd",
+      "byteLength": 171,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-deployment-epochmismatch.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-idempotency-fingerprintmismatch.json",
+      "gitBlobSha": "f82420e58ff7b0a3aa9008276f7627b28237b5f5",
+      "sha256": "0748f0a509bd6813c6425cd0db90a1514b415569eb5e8cc22afd41165e6033c5",
+      "byteLength": 178,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-idempotency-fingerprintmismatch.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-operation-notobserved.json",
+      "gitBlobSha": "b31838f25021cf6a536aeb3e8c4da071fd486aea",
+      "sha256": "dab663569327e1657babd4d8a2e1c3f22192b2c557d78e7c139591b0fbccee91",
+      "byteLength": 168,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-operation-notobserved.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-operation-unavailable.json",
+      "gitBlobSha": "f0a83783926b0cf8b8e5fd3299be6de57d5bb1b2",
+      "sha256": "7c4ae4ce4dce2813a85155007cd5d008a835320dff9bc19f57ca6b1638da7ed3",
+      "byteLength": 168,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-operation-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/error-validationerror.json",
+      "gitBlobSha": "ad70388dfafc167d44cf6c10a69bd6c3ac756750",
+      "sha256": "6f0c52dac2b351f5a2b0040aaaba64947c4600cfb8e08589823fa422407b8fe2",
+      "byteLength": 152,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/error-validationerror.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/manifest.json",
+      "gitBlobSha": "23f6a48b84eeee6eaed2a52ca0fd918199d87de6",
+      "sha256": "fef5f1f18d3a556bf35d5c9ed6bc38af3eeb0c1a89dd5f9d125d7fb190a133b2",
+      "byteLength": 6637,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/manifest.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-create-committed.json",
+      "gitBlobSha": "92ed9c5703444e987ca49ea808e86c27101b600a",
+      "sha256": "14da4d119d3c05b936ff772d8b254bd7ac49cda0a24911f9a172a2392248aef2",
+      "byteLength": 1539,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-create-committed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-create-indeterminate.json",
+      "gitBlobSha": "52bd3e647131ac9fa18dd872f5d948d13a72fe24",
+      "sha256": "32915cb826075b5762f4bf404b1743c7269d7205658c527ce8557c81e69af088",
+      "byteLength": 510,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-create-indeterminate.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-create-not-executed.json",
+      "gitBlobSha": "e3ab2d848468ba55dc0776f1cd0bc8800d0cdeec",
+      "sha256": "2add8d477afcf3ee8d209fbe203e5fb522f23e9d2c3cd80f7ad5c67c500eccc4",
+      "byteLength": 659,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-create-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-create-result-expired.json",
+      "gitBlobSha": "aa8073241edb8ad8b3b919060ac0ee08ee68cf7c",
+      "sha256": "c3fc757a53e5dc6f83f784007b86427f5daf67f335bf946216b66f160858ec12",
+      "byteLength": 511,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-create-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-create-result-unavailable.json",
+      "gitBlobSha": "e59460a4a4983d4939ad2fc31b89d994e6e510b7",
+      "sha256": "9f17fa4338d9ce809a3f255a53674cd8c72a8864490c5f76da61cc5694df4d43",
+      "byteLength": 515,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-create-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-post-committed.json",
+      "gitBlobSha": "83c9e94f26d2d8f581fb38601a23829212817111",
+      "sha256": "659cc6a56b2b10cbf7a8292579f98a4ce262f55b0aa332656383ff3164a9ee3f",
+      "byteLength": 685,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-post-committed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-post-indeterminate.json",
+      "gitBlobSha": "551142f78649be8f3e141b0763c4b10dcf8d7910",
+      "sha256": "6dc2afb0eb403fc58354137f4714b1b34d9178ed1cf90fe1d232c798ee0f9d10",
+      "byteLength": 539,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-post-indeterminate.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-post-not-executed.json",
+      "gitBlobSha": "533d9f15ef333f19ce864fee71a3d896c39f48d7",
+      "sha256": "9d02582f5e4a85376aa2c562e8ed7e08ec8e138383e2e6664a390154461caf7d",
+      "byteLength": 688,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-post-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-post-result-expired.json",
+      "gitBlobSha": "6ac367ed732b0e5a3c452e298da282f8ab41daf9",
+      "sha256": "8c53c6ae5147e40e3ee3b27ab79540598d41f3b43590ee54254faa990cb4258f",
+      "byteLength": 540,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-post-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-post-result-unavailable.json",
+      "gitBlobSha": "ab9f1dcaaeabd66a1a5d9c6d864bc291cccee548",
+      "sha256": "2bb37adf006d40564f6264fe012a1d9d6e6e70e8101d588c093aad95b35cad8b",
+      "byteLength": 544,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-post-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-update-committed.json",
+      "gitBlobSha": "c9b84a87601a6ed9b100d4fcbfd220d5eb5ac019",
+      "sha256": "076a7acfe74da738861453b8421e53f40a0308d2510ad2a609640c8fab4b6c0d",
+      "byteLength": 1603,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-update-committed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-update-indeterminate.json",
+      "gitBlobSha": "3bfc23e549f914ced689874211919c08d48a057c",
+      "sha256": "53902dbad3f3b68cd06fa67a644a54cc9eebfa55adc3277288a67974299a9a22",
+      "byteLength": 541,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-update-indeterminate.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-update-not-executed.json",
+      "gitBlobSha": "18ab78d1fafe2f8663bf9ae15fcb5aba88d5720a",
+      "sha256": "6862dabc3a5b3bb82c56ca53025ad4b27c6016445c1df4a416ce311f429ade9a",
+      "byteLength": 690,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-update-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-update-result-expired.json",
+      "gitBlobSha": "98aa9e4929806744a27880d2f7c187d6ab23c8eb",
+      "sha256": "466aeb2b1274666ce0538ede8de86b08bd7a6ef1f08f8eadcc0f8e3b8d3815f8",
+      "byteLength": 542,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-update-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/receipt-update-result-unavailable.json",
+      "gitBlobSha": "8f2d8449ad03af7feb601f14c35d95153fa8d7ff",
+      "sha256": "8b7a81710841ca7f8f57197a6447266484b364909178509172679f7f20a63c90",
+      "byteLength": 546,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/receipt-update-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-create-committed.json",
+      "gitBlobSha": "835500d923f13086100fbf2e3dd4edef7888b304",
+      "sha256": "bffff192af9480301e5313d0eec075958f884db9c3979f62a73299f06c0758e8",
+      "byteLength": 2344,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-create-committed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-create-indeterminate.json",
+      "gitBlobSha": "613067f550e8cf8da143b0fb3ae90bd760227316",
+      "sha256": "746638ce5109bdc1cb6dcf7e8b1e1b1d50f3dc3f825a332cf87680e1cf6159bc",
+      "byteLength": 508,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-create-indeterminate.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-create-not-executed.json",
+      "gitBlobSha": "9d725c20b627d14557fe51c179f6e325b72aa84a",
+      "sha256": "8347262717364ea92fd5066702aacd56b45da6140c46ce86dd08e10a649e0c82",
+      "byteLength": 657,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-create-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-create-result-expired.json",
+      "gitBlobSha": "3589d20826adc77c4e19f5ef9fcba300474f837b",
+      "sha256": "49c2c59606d917638def4710bd90175b8c7dea14ce68fde16bdfc461e27b1e51",
+      "byteLength": 509,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-create-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-create-result-unavailable.json",
+      "gitBlobSha": "bace05e1355e09c2c22c52570bf96b188c41c5c6",
+      "sha256": "9d1e2242d74fcc7b12857319dbe05889786353af55fa40149d175fe7adbceb3e",
+      "byteLength": 513,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-create-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-post-committed.json",
+      "gitBlobSha": "317e25b061916f518959a31793b17dc37aeec9e9",
+      "sha256": "a0565b25b4079683a777b52bd7a7e6a8bc7fff2b8ea31cdab69d89d1f842b2a1",
+      "byteLength": 710,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-post-committed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-post-indeterminate.json",
+      "gitBlobSha": "a139f361eb093c225be7967fe801e210f0db52a9",
+      "sha256": "e0ccba9a5d84c396788817d8b574186c835812b30320680a83d1b06e05961377",
+      "byteLength": 537,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-post-indeterminate.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-post-not-executed.json",
+      "gitBlobSha": "d26845fd45a0a67dc99424d4f3dc49163686bb6b",
+      "sha256": "1591e4dcf880dd4ca8503be7a2a905ec00228da32b15608e7405bb42b94b8b55",
+      "byteLength": 686,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-post-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-post-result-expired.json",
+      "gitBlobSha": "a08dc2a9bcab4bcb9a18cfdb7703020465cafe4a",
+      "sha256": "ff5fccd7a11197f20d606b80deca5d9738c4e12218b57c80edf4ea8f3603c74b",
+      "byteLength": 538,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-post-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-post-result-unavailable.json",
+      "gitBlobSha": "ea3823a8324f7255ba41d952a4bb4278739ddd06",
+      "sha256": "952ab568d83b51dc298cf613609769ee2ca83cc7da04b9e4f768f22e9e8c0a8b",
+      "byteLength": 542,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-post-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-update-committed.json",
+      "gitBlobSha": "2d4b89dad7f43ff3391a71dc71f6ae9886e1d5d7",
+      "sha256": "86f382049397d86e67293033c12eec39e38c3919d9a827d11d7b0c65101fe5ad",
+      "byteLength": 2332,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-update-committed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-update-indeterminate.json",
+      "gitBlobSha": "715404781f3920c6692ff20931458d04c97b4e75",
+      "sha256": "8799e04211b964ae0582d4206b0402cf9aa0ae778914d0d13069971b6a2dd166",
+      "byteLength": 539,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-update-indeterminate.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-update-not-executed.json",
+      "gitBlobSha": "e9a4b5630cb5e32327f51b95671bce5336f4241f",
+      "sha256": "21947dcecde2371926de128e14e9155a5bcaf41172c23eb5ea9ef15587d3cf77",
+      "byteLength": 688,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-update-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-update-result-expired.json",
+      "gitBlobSha": "3e5ab48ed7fc9ed27f2f15d5288550d92049141a",
+      "sha256": "c6e62d4c947b173cde27f9e648a0d378146821a760397b2f9a6e3d8b0ade3b79",
+      "byteLength": 540,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-update-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web5-resolution-v1/sales-update-result-unavailable.json",
+      "gitBlobSha": "5a05f48cd8ded4d7c47836fb4d0c80d69b677cd1",
+      "sha256": "574cccd1d2aa03641bd12c6dd62b3bd99a7b7cd9c242f5ed080bd10f41744117",
+      "byteLength": 544,
+      "importedPath": "contracts/backend/docs/contracts/web5-resolution-v1/sales-update-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/.gitattributes",
+      "gitBlobSha": "2f3a4f6d12aa4f2b30b57db0faa979fe68b97638",
+      "sha256": "3f142fa4d164c2efd7c4a473db4bd894756df2063a4a721687383359130579de",
+      "byteLength": 36,
+      "importedPath": "contracts/backend/provenance/attributes/docs/contracts/web6-resend-eligibility-v1/.gitattributes.upstream"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/README.md",
+      "gitBlobSha": "d41f68ec4a1f5e95e64e8206497c562045733082",
+      "sha256": "02c651563aebf5ea89eb57f6ec32637fac4fa2c97d333da8290f4c78132961b8",
+      "byteLength": 706,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/README.md"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/context.json",
+      "gitBlobSha": "7b0a9d073bd6502dfaf085d890ad7fd771d38968",
+      "sha256": "d3cdd6325b0d38b586818abc2abc3d445633569f323107e7054a84e5753937fe",
+      "byteLength": 263,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/context.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-allow.json",
+      "gitBlobSha": "4a97ca9e264d49083ff4cfc57a27e01f69657faf",
+      "sha256": "bbf816922331cf80ab2e1587ce17ebcb6a0c6aee025a4d939e7f4d1e6aa003c8",
+      "byteLength": 567,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-allow.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-committed-result-available.json",
+      "gitBlobSha": "22a908fcb31979d5242648d3e84787d2686eeeb8",
+      "sha256": "d1644c06aac824ac9de946fbbedcafa478ce66f965680f4f82d87e7e5b443a22",
+      "byteLength": 557,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-committed-result-available.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-committed-result-unavailable.json",
+      "gitBlobSha": "0de2d344bc6451a858e030c10879e83580472beb",
+      "sha256": "1a56f509365389383e99150450ba8f41a30cec87bc6498dc53434e02c1c76c38",
+      "byteLength": 559,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-committed-result-unavailable.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-expired-during-read.json",
+      "gitBlobSha": "bd117db8a8a89eff3b20d882d1a1568d7050a909",
+      "sha256": "12ea56ba465bfbe6a942b42fac87843370b6ebdc50f7adea77fd84ce50c52ef2",
+      "byteLength": 546,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-expired-during-read.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-not-executed.json",
+      "gitBlobSha": "6b5d05cc0f5ac168c5158220006c0cee4f7bb143",
+      "sha256": "1f01e3851939b383307b04d7350245c9aa9af149eeddf60cdd1b3a287c139486",
+      "byteLength": 543,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-not-executed.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-receipt-expired.json",
+      "gitBlobSha": "2ed9843ee09b8387fc7195fdcf07f2d0fc7ae7a8",
+      "sha256": "fdcf6a39b9d41f340643afda1733324c920651957392cf40c47836e5128a8625",
+      "byteLength": 546,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-receipt-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-result-expired.json",
+      "gitBlobSha": "e27ce4cf7bd4ef9e01fa8c8f2ca6716e9a0a4d7a",
+      "sha256": "faa2c13b24877b23d454b1a2eebc2ec000de2517d9853faae4c52bc2fc79d1fb",
+      "byteLength": 545,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-result-expired.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/eligibility-terminal-audit-incomplete.json",
+      "gitBlobSha": "2da029b5ca4401002f09094b8732c5238527de13",
+      "sha256": "e6f4a2e3727eaec56f6026dd98c2796f23917521a9825069401ea20aa4c752e1",
+      "byteLength": 565,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/eligibility-terminal-audit-incomplete.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/receipt-create-receipt.json",
+      "gitBlobSha": "90e343dfc6bc7f5f0562ff4b989a0a3ad7fb9bdb",
+      "sha256": "47f23d5e26eb8582829ac1d421231396f76261cd9783b55ba2408c625ae2c0f4",
+      "byteLength": 527,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/receipt-create-receipt.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/receipt-post-receipt.json",
+      "gitBlobSha": "10af6a1299a723cd041feda4e24867cac1a3d56d",
+      "sha256": "28d2d0b95609f92d16cd50fc62cd3ca37f5519d846d3698b69e691c6a8aaf75d",
+      "byteLength": 556,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/receipt-post-receipt.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/receipt-update-receipt.json",
+      "gitBlobSha": "f16408baa11a755d4c138d3b05336498cb4b5731",
+      "sha256": "81bbb3e9a85bff7486a2459ae7ccc0bc0f0995242e94eca1715865ce6b5615a9",
+      "byteLength": 558,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/receipt-update-receipt.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/sales-create-receipt.json",
+      "gitBlobSha": "4b1c3fe7e6e50ef316046634111673e7d6a06e9c",
+      "sha256": "4e0c7daa53902cba6767bb5905f41712e118e65974a18b83f476e5675d9bf4af",
+      "byteLength": 525,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/sales-create-receipt.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/sales-post-receipt.json",
+      "gitBlobSha": "6b02b0c071d233fba77094d9cce86c02d6156b1c",
+      "sha256": "3a31e2707188cfc896c602065282ad1395190c402162ee3fabcf6782ca37fecf",
+      "byteLength": 551,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/sales-post-receipt.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/contracts/web6-resend-eligibility-v1/sales-update-receipt.json",
+      "gitBlobSha": "7cafd6d06d835e5247d0d66c780d23de9c1aabb6",
+      "sha256": "7a550ef9e26201eed5ebe0bdb7902099042ec60dc6edd04873e263af1bc915a3",
+      "byteLength": 553,
+      "importedPath": "contracts/backend/docs/contracts/web6-resend-eligibility-v1/sales-update-receipt.json"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "docs/runbooks/master-write-recovery.md",
+      "gitBlobSha": "1ac60ec83feeaa3abef77a77161f0bb3146fd986",
+      "sha256": "ae5862d1d80e80622392e61752b3c1af3bf4544196e45ddc647892fdfc916352",
+      "byteLength": 11993,
+      "importedPath": "contracts/backend/docs/runbooks/master-write-recovery.md"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "src/MyDmsVn.Contracts/MasterWriteProtocol.cs",
+      "gitBlobSha": "c7d3147685248e76c32ec4e313229b73c9f76eb7",
+      "sha256": "b5602e0e43400e2837238d54f2fb4d533fa7f6ddd4af6ad44504c4208bfd7c26",
+      "byteLength": 4032,
+      "importedPath": "contracts/backend/src/MyDmsVn.Contracts/MasterWriteProtocol.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "src/MyDmsVn.Contracts/SecurityWriteProtocol.cs",
+      "gitBlobSha": "b2292b324c13f186670d5830fe340ec7ec13d708",
+      "sha256": "ccdb94648155b0b48ec6afcc9403f1fe3c71803b8ad70dd0c5a5d50111b58251",
+      "byteLength": 1696,
+      "importedPath": "contracts/backend/src/MyDmsVn.Contracts/SecurityWriteProtocol.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs",
+      "gitBlobSha": "8dbfcd10a20e8c15e49ac23b737dd58e82587659",
+      "sha256": "54450abe3519fb10612e4719c6fc0d6713b73623a8f06ec7e6b3840fab6e3c32",
+      "byteLength": 18013,
+      "importedPath": "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+      "gitBlobSha": "b0a55f27f783e88fafe0e12c63ed844692b5abb4",
+      "sha256": "45ab8ed24059ccecf3338c7836847d35338570f1364892334f29c7d7e9d40004",
+      "byteLength": 10680,
+      "importedPath": "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "src/MyDmsVn.Server.AspNetCoreHost/CoreApiBoundary.cs",
+      "gitBlobSha": "930f2a59389f5fd667144a05de186861ee796a99",
+      "sha256": "473d4ad2cd6fb5384c93199f822a4ceb082853418077944088e9a2173a987591",
+      "byteLength": 9553,
+      "importedPath": "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/CoreApiBoundary.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "src/MyDmsVn.Server.AspNetCoreHost/Features/Auth/AuthController.cs",
+      "gitBlobSha": "8045bf9fdb474b6f29720cc9239af1ac4a7381ea",
+      "sha256": "6095e1028c058a362477df0ca303d94ed5f4a8ae1df9cacd4701fe3b13e06dcb",
+      "byteLength": 10415,
+      "importedPath": "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Features/Auth/AuthController.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "tests/MyDmsVn.Server.AspNetCoreHost.Tests/MasterWriteFingerprintTests.cs",
+      "gitBlobSha": "fe4f47b61b1d1c8e3fd7e310c54991db83558027",
+      "sha256": "f82e6785ac7bd57714cef754ce1be88f2a5cc980c472205c5fefd3e8e202be65",
+      "byteLength": 976,
+      "importedPath": "contracts/backend/tests/MyDmsVn.Server.AspNetCoreHost.Tests/MasterWriteFingerprintTests.cs"
+    },
+    {
+      "repository": "chung6a8m/MyDmsVn-Vps",
+      "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "sourcePath": "tests/MyDmsVn.Server.AspNetCoreHost.Tests/MasterWriteSecurityContractTests.cs",
+      "gitBlobSha": "57b2e29083875c5dfa846645dd583e7383181495",
+      "sha256": "76e9afea8e12b6d3c00c7a11d1b13189fe84bd16b858bb8b86150ea1871403ed",
+      "byteLength": 3067,
+      "importedPath": "contracts/backend/tests/MyDmsVn.Server.AspNetCoreHost.Tests/MasterWriteSecurityContractTests.cs"
+    }
+  ]
+}

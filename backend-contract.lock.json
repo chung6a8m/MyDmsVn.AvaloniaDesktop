@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "purpose": "Pinned source references for desktop contract implementation; not a live API certification or imported fixture manifest.",
+  "schemaVersion": 2,
+  "purpose": "Pinned backend source, offline import receipt and Development OpenAPI capture status.",
   "source": {
     "repository": "chung6a8m/MyDmsVn-Vps",
     "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
@@ -25,7 +25,7 @@
   "referenceVerification": {
     "method": "Retrieved UTF-8 source contents were re-encoded and verified against their Git blob SHA-1; SHA-256 and byte length were then computed from those exact matching bytes.",
     "verifiedOn": "2026-12-01",
-    "scope": "Only referenceFiles below. The full upstream corpus has not been imported or independently executed."
+    "scope": "Bootstrap verification of the referenceFiles below. The corpus receipt records the subsequent full allowlist import."
   },
   "referenceFiles": [
     {
@@ -93,7 +93,7 @@
     }
   ],
   "corpus": {
-    "status": "NOT_IMPORTED",
+    "status": "IMPORTED",
     "plannedTargetDirectory": "contracts/backend",
     "owningIncrement": "AD-00A",
     "profilesToInventory": [
@@ -104,8 +104,11 @@
       "web6-resend-eligibility-v1",
       "master-write-v1"
     ],
-    "receiptPath": null,
-    "note": "Reference manifests are provenance only. AD-00A must inventory the complete allowlist and record actual imported bytes, hashes, licenses and receipt; WEB6 README is not represented as a verified manifest."
+    "receiptPath": "contracts/backend/import-manifest.json",
+    "note": "The receipt records exact blobs from the pinned tree. WEB6 has no upstream manifest.",
+    "receiptSha256": "e789468f58a9a1a9a8fb977147cf89c46e5d6e05975bfc7b5f22d6d1917a9829",
+    "fileCount": 187,
+    "bundleSha256": "2cf86b72e7be83556e821f866a00a3a46f793c0eed8aff431afd223a7161f952"
   },
   "openApi": {
     "status": "NOT_CAPTURED",
@@ -115,6 +118,6 @@
     "backendArtifact": null,
     "localPath": null,
     "sha256": null,
-    "note": "No live endpoint was accessed or generated OpenAPI document represented as a runtime capture in this documentation baseline."
+    "note": "Awaiting a Development HTTPS instance and evidence identifying its running build."
   }
 }
