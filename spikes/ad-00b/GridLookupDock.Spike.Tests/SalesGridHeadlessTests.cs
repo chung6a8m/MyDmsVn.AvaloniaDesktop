@@ -1,4 +1,5 @@
-﻿using Avalonia.Automation;
+﻿using System.Collections.ObjectModel;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
@@ -154,6 +155,37 @@ public sealed class SalesGridHeadlessTests
             screen.First.UnitPrice.Value, screen.First.UnitPrice.CommitCount));
     }
 
+    [AvaloniaFact]
+    public void InvalidEnterOnAppendedLastRowKeepsViewportAndEditorFocus()
+    {
+        var lines = new ObservableCollection<SalesLineVm>(
+            Enumerable.Range(0, 10_000).Select(index => new SalesLineVm(index + 1, "cái")));
+        using var screen = new GridScreen(lines);
+        var last = new SalesLineVm(2, "hộp");
+        lines.Add(last);
+        var grid = screen.View.Grid;
+        grid.SelectedItem = last;
+        grid.CurrentColumn = grid.Columns[2];
+        grid.ScrollIntoView(last, grid.CurrentColumn);
+        grid.Focus();
+        screen.Press(Key.F2);
+        screen.Editor.SelectAll();
+        screen.Type("7,25");
+        screen.Press(Key.Tab);
+        screen.Press(Key.Tab, RawInputModifiers.Shift);
+        var box = screen.Editor;
+        box.SelectAll();
+        screen.Type("-");
+        var viewport = grid.Bounds;
+        screen.Press(Key.Enter);
+        Assert.Equal(viewport, grid.Bounds);
+        Assert.Same(box, screen.Editor);
+        Assert.True(box.IsFocused);
+        Assert.Equal(("-", 1, 7.25m, 1), (box.Text, box.CaretIndex, last.Qty.Value, last.Qty.CommitCount));
+        screen.Press(Key.Escape);
+        Assert.Equal("7,25", last.QtyText);
+    }
+
     private sealed class GridScreen : IDisposable
     {
         public SalesLineVm First { get; } = new(18, "hộp");
@@ -162,9 +194,9 @@ public sealed class SalesGridHeadlessTests
         private readonly Window _window;
         public TextBox Editor => View.Grid.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsVisible);
 
-        public GridScreen()
+        public GridScreen(ObservableCollection<SalesLineVm>? lines = null)
         {
-            View = new SalesGridView([First, Second]);
+            View = new SalesGridView(lines ?? [First, Second]);
             var panel = new DockPanel();
             var toolbar = new Button { Content = "Lưu bố cục" };
             DockPanel.SetDock(toolbar, Avalonia.Controls.Dock.Top);
@@ -205,6 +237,7 @@ public sealed class SalesGridHeadlessTests
             _window.KeyPress(key, mods, PhysicalKey.None, null);
             _window.KeyRelease(key, mods, PhysicalKey.None, null);
             Dispatcher.UIThread.RunJobs();
+            _window.UpdateLayout();
         }
 
         public void Dispose() => _window.Close();

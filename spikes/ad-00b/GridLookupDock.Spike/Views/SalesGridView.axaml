@@ -2,18 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="GridLookupDock.Spike.Views.SalesGridView">
   <DockPanel>
-    <TextBlock x:Name="CellError" DockPanel.Dock="Bottom" IsVisible="False" Margin="6" TextWrapping="Wrap"
-               AutomationProperties.LiveSetting="Polite" />
+    <!-- Keep error feedback outside the scrolling viewport. Resizing the last visible row
+         when validation fails would recycle the focused cell editor. -->
+    <Border DockPanel.Dock="Bottom" Height="44" Padding="6,2">
+      <TextBlock x:Name="CellError" IsVisible="False" VerticalAlignment="Center" TextWrapping="Wrap"
+                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{ReflectionBinding Text, RelativeSource={RelativeSource Self}}"
+                 AutomationProperties.LiveSetting="Polite" />
+    </Border>
     <DataGrid x:Name="SalesGrid" AutoGenerateColumns="False" IsReadOnly="False"
             AutomationProperties.AutomationId="SalesLines" AutomationProperties.Name="Dòng bán hàng"
             RowHeight="32" CanUserSortColumns="False" SelectionMode="Single">
-    <DataGrid.Columns>
-      <DataGridTextColumn Header="Sản phẩm" Binding="{ReflectionBinding ProductId, Mode=OneWay}" Width="120" IsReadOnly="True" />
-      <DataGridTextColumn Header="Đơn vị" Binding="{ReflectionBinding Unit, Mode=OneWay}" Width="100" IsReadOnly="True" />
-      <DataGridTextColumn Header="Số lượng" Binding="{ReflectionBinding QtyText, Mode=OneWay}" Width="130" IsReadOnly="False" />
-      <DataGridTextColumn Header="Đơn giá" Binding="{ReflectionBinding UnitPriceText, Mode=OneWay}" Width="150" IsReadOnly="False" />
-      <DataGridCheckBoxColumn Header="Quà tặng" Binding="{ReflectionBinding Gift, Mode=TwoWay}" Width="100" />
-    </DataGrid.Columns>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Sản phẩm" Binding="{ReflectionBinding ProductId, Mode=OneWay}" Width="120" IsReadOnly="True" />
+        <DataGridTextColumn Header="Đơn vị" Binding="{ReflectionBinding Unit, Mode=OneWay}" Width="100" IsReadOnly="True" />
+        <DataGridTextColumn Header="Số lượng" Binding="{ReflectionBinding QtyText, Mode=OneWay}" Width="130" IsReadOnly="False" />
+        <DataGridTextColumn Header="Đơn giá" Binding="{ReflectionBinding UnitPriceText, Mode=OneWay}" Width="150" IsReadOnly="False" />
+        <DataGridCheckBoxColumn Header="Quà tặng" Binding="{ReflectionBinding Gift, Mode=TwoWay}" Width="100" />
+      </DataGrid.Columns>
     </DataGrid>
   </DockPanel>
 </UserControl>
