@@ -9,7 +9,7 @@ These instructions apply only to this repository. The approved product is a new 
 3. [Architecture](docs/architecture/overview.md), [backend integration](docs/contracts/backend-integration.md) and [offline/recovery](docs/architecture/offline-and-recovery.md) define product boundaries.
 4. [Test policy](docs/testing/test-policy.md) defines evidence. [Codex workflow](docs/development/codex-workflow.md) defines the execution handoff.
 
-The repository has an offline contract corpus and a standalone test harness. See the roadmap for increment status. Owner approval settles the documented architecture. Implement only increments covered by the current or already-authorized Owner request.
+The repository has an offline contract corpus, a standalone contract harness and an isolated grid/lookup/Dock spike under `spikes/ad-00b/`. See the roadmap for increment status. Owner approval settles the documented architecture. Implement only increments covered by the current or already-authorized Owner request.
 
 ## Product boundaries
 

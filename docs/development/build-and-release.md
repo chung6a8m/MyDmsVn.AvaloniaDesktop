@@ -2,7 +2,7 @@
 
 ## Baseline hiện tại
 
-AD-00A có corpus và harness contract độc lập. Các lệnh build, publish và chạy GUI của ứng dụng thuộc các increment sau.
+AD-00A có corpus và harness contract độc lập. AD-00B có [spike và hướng dẫn chạy](../../spikes/ad-00b/README.md) cùng [workflow publish theo RID](../../.github/workflows/ad-00b-spike.yml). Các lệnh build và phát hành ứng dụng sản phẩm thuộc các increment sau.
 
 Workflow `AD-00A contracts` chạy từ repository root. Cần Python 3.11+, Git và .NET SDK 10.0.404. Tạo thư mục `artifacts/tests` trước khi chạy xUnit.
 

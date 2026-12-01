@@ -1,0 +1,80 @@
+name: AD-00B spike
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ad-00b-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualify:
+    name: Headless and native launch (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP: spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj
+      TESTS: spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: spikes/ad-00b/**/packages.lock.json
+      - name: Record source and SDK
+        run: |
+          mkdir -p artifacts/ad-00b/evidence
+          git rev-parse HEAD | tee artifacts/ad-00b/evidence/commit.txt
+          dotnet --info | tee artifacts/ad-00b/evidence/dotnet.txt
+          python -c "import json,platform; print(platform.platform(), platform.machine()); print(json.load(open('backend-contract.lock.json'))['source']['commit'])" | tee artifacts/ad-00b/evidence/platform.txt
+      - name: Run headless and edit tests
+        run: |
+          dotnet restore "$TESTS" --locked-mode --configfile NuGet.config
+          dotnet run --no-restore --project "$TESTS" -c Release -- -xml artifacts/ad-00b/evidence/spike.xml
+          python tools/verify-test-results.py artifacts/ad-00b/evidence/spike.xml --require-nonzero --allow-skipped 0
+      - name: Publish locked self-contained executable and hash archive
+        run: |
+          dotnet restore "$APP" --locked-mode -p:SelfContained=true --configfile NuGet.config
+          dotnet publish "$APP" --no-restore -c Release -r "$RID" --self-contained true -o artifacts/ad-00b/package
+          python spikes/ad-00b/package-notices.py artifacts/ad-00b/package
+          tar -czf "artifacts/ad-00b/spike-$RID.tar.gz" -C artifacts/ad-00b/package .
+          python -c "import hashlib,pathlib; files=[*pathlib.Path('spikes/ad-00b').glob('*/packages.lock.json'),pathlib.Path('global.json'),*pathlib.Path('artifacts/ad-00b').glob('*.tar.gz')]; print('\n'.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.as_posix() for p in sorted(files)))" | tee artifacts/ad-00b/evidence/sha256.txt
+      - name: Launch published package and measure realized controls
+        run: |
+          python_bin=$(command -v python)
+          if [[ "$RID" == linux-x64 ]]; then
+            xvfb-run -a "$python_bin" spikes/ad-00b/native-launch.py
+          else
+            "$python_bin" spikes/ad-00b/native-launch.py
+          fi
+      - name: Upload package and qualification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spike-${{ matrix.rid }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            artifacts/ad-00b/*.tar.gz
+            artifacts/ad-00b/evidence/
+          retention-days: 14
+          if-no-files-found: error

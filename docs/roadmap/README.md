@@ -9,7 +9,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | Increment | Kết quả cần đạt | Phụ thuộc | Trạng thái | Chứng cứ hoàn tất |
 | --- | --- | --- | --- | --- |
 | AD-00A | Contract corpus và toolchain có thể tái lập | — | DONE | [Corpus](../contracts/import-provenance.md), [capture HTTPS và đối chiếu 57 cặp](../contracts/openapi-capture.md), [review và CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/1/checks). |
-| AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | NOT_STARTED | — |
+| AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | IN_PROGRESS | [Spike, số đo và các giới hạn](../evidence/ad-00b/README.md). |
 | AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | NOT_STARTED | — |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | NOT_STARTED | — |
 | AD-02A | Session, capability và API đọc | AD-01A | NOT_STARTED | — |
@@ -51,4 +51,4 @@ Mô hình vận hành: A thực hiện thường xuyên; B hiện **NOT REQUESTE
 
 ## Bước tiếp theo
 
-AD-00B là increment tiếp theo. AD-01A cần kết quả của AD-00A và AD-00B.
+AD-00B đang đánh giá control trên dữ liệu tổng hợp. AD-01A cần quyết định editor theo [hồ sơ AD-00B](../decisions/ad-00b-grid-lookup-dock.md).

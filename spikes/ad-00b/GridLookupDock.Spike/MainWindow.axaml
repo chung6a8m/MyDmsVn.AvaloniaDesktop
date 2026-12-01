@@ -1,6 +1,13 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="using:GridLookupDock.Spike.Views"
-        x:Class="GridLookupDock.Spike.MainWindow" Title="AD-00B · Tra sản phẩm" Width="640" Height="480">
-  <views:ProductLookupView Margin="12" />
+        x:Class="GridLookupDock.Spike.MainWindow" Title="AD-00B · Nhập thử chứng từ bán hàng"
+        Width="1280" Height="800" MinWidth="560" MinHeight="360">
+  <Grid RowDefinitions="Auto,*">
+    <WrapPanel Margin="8" ItemSpacing="8">
+      <Button x:Name="SaveLayout" Content="Ghi nhớ bố cục" />
+      <Button x:Name="RestoreLayout" Content="Khôi phục bố cục" IsEnabled="False" />
+      <TextBlock x:Name="LayoutStatus" VerticalAlignment="Center" />
+    </WrapPanel>
+    <ContentControl Grid.Row="1" x:Name="WorkspaceHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+  </Grid>
 </Window>
