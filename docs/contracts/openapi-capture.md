@@ -4,7 +4,11 @@ Capture AD-00A được lấy trực tiếp qua Kestrel loopback HTTPS từ back
 
 - [Raw OpenAPI](../../contracts/captures/openapi/v1-native.json) và [capture manifest](../../contracts/captures/openapi/capture-manifest.json) ghi URL, thời điểm UTC và SHA-256 của bytes nhận được.
 - [Build provenance](../../contracts/captures/openapi/build-provenance.json) ghi commit và tree của nguồn, SHA-256 của Git archive và lockfiles, SDK, runtime, hệ điều hành, SHA-256 DLL Host và harness đã chạy, cùng hai HTTP status.
-- [Contract lock](../../backend-contract.lock.json) khóa digest response và build provenance. Contract CI đối chiếu lại evidence đã commit và chạy lại live capture trên Ubuntu.
+- [Contract lock](../../backend-contract.lock.json) khóa digest response, capture manifest và build provenance. Contract CI đối chiếu lại evidence đã commit và chạy lại live capture trên Ubuntu để so nguyên bytes.
+
+## Kiểm chứng
+
+Lần capture được ghi nhận trên Windows 11 build 26300 x64, .NET SDK 10.0.404 và runtime 10.0.15. Raw response có SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192`. Ubuntu CI tái lập cùng digest, với Development 200 và Production 404. [Lượt CI của capture](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46633947637)
 
 ## Tái lập
 
@@ -16,7 +20,7 @@ python tools/verify-route-inventory.py --source contracts/backend/src/MyDmsVn.Se
 python tools/verify-route-inventory.py --source contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs --expected-count 57 --inventory contracts/captures/routes/native-route-inventory.json --lock backend-contract.lock.json
 ```
 
-Dùng thư mục output mới cho mỗi lần chạy. Khi cập nhật baseline capture, review mọi chênh lệch schema rồi commit nguyên bytes cùng hai manifest. Cập nhật `openApi.capturedAt`, `backendArtifact`, `sha256` và `buildProvenanceSha256` theo artifact mới.
+Dùng thư mục output mới cho mỗi lần chạy. Khi cập nhật baseline capture, review mọi chênh lệch schema rồi commit nguyên bytes cùng hai manifest. Cập nhật `openApi.capturedAt`, `backendArtifact`, `sha256`, `captureManifestSha256` và `buildProvenanceSha256` theo artifact mới.
 
 ## Phạm vi
 

@@ -119,6 +119,7 @@
     "localPath": "contracts/captures/openapi/v1-native.json",
     "sha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192",
     "note": "Raw Development HTTPS response from pinned SQL-free Kestrel composition. Production returned HTTP 404.",
-    "buildProvenanceSha256": "e361833f10a035fa1d44282cec5bf007b4ba9b300d418aa9ec0b80eb5ff666b9"
+    "buildProvenanceSha256": "e361833f10a035fa1d44282cec5bf007b4ba9b300d418aa9ec0b80eb5ff666b9",
+    "captureManifestSha256": "1f81feb720085a1a78cc3c383286e707804ac6dedc4642997f732f87ace0df4e"
   }
 }

@@ -71,7 +71,16 @@ class CaptureTests(unittest.TestCase):
         build_opener.return_value.open.return_value = response
         good = self.capture()
         lock = json.loads((ROOT / "backend-contract.lock.json").read_bytes())
-        lock["openApi"].pop("buildProvenanceSha256", None)
+        corpus = root / lock["corpus"]["receiptPath"]
+        corpus.parent.mkdir(parents=True)
+        corpus.write_bytes((ROOT / lock["corpus"]["receiptPath"]).read_bytes())
+        copytree(ROOT / "tools/live-openapi", root / "tools/live-openapi")
+        probe = json.loads((ROOT / "contracts/captures/openapi/build-provenance.json").read_bytes())
+        probe.update(developmentUrl=good["url"], capturedAt=good["capturedAt"],
+                     backendAssemblySha256=good["artifactSha256"], responseSha256=good["sha256"])
+        provenance = json.dumps(probe).encode("utf-8")
+        (self.output / "build-provenance.json").write_bytes(provenance)
+        lock["openApi"]["buildProvenanceSha256"] = hashlib.sha256(provenance).hexdigest()
         source = root / "Native.cs"
         source.write_text('new("GET", "/a", "C", "A", 0, "N", "A", false),', encoding="utf-8")
         for field, value in [(None, None), ("artifactSha256", None), ("capturedAt", None),
@@ -86,8 +95,10 @@ class CaptureTests(unittest.TestCase):
                 lock["openApi"].update(status="CAPTURED", capturedAt=manifest["capturedAt"],
                                        backendArtifact=manifest["artifactSha256"], sha256=manifest["sha256"],
                                        localPath="contracts/captures/openapi/v1-native.json")
+                manifest_bytes = json.dumps(manifest).encode("utf-8")
+                lock["openApi"]["captureManifestSha256"] = hashlib.sha256(manifest_bytes).hexdigest()
                 self.evidence.write_text(json.dumps(lock), encoding="utf-8")
-                (self.output / "capture-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                (self.output / "capture-manifest.json").write_bytes(manifest_bytes)
                 status = subprocess.run([sys.executable, ROOT / "tools/verify-route-inventory.py", "--source",
                                          source, "--expected-count", "1", "--lock", self.evidence],
                                         capture_output=True, text=True)
@@ -122,6 +133,14 @@ class CaptureTests(unittest.TestCase):
             self.assertIn(diagnostic, result.stderr)
 
         check(0)
+        manifest = capture_dir / "capture-manifest.json"
+        manifest_bytes = manifest.read_bytes()
+        changed = json.loads(manifest_bytes)
+        changed["flags"]["desktopApiEnabled"] = not changed["flags"]["desktopApiEnabled"]
+        manifest.write_text(json.dumps(changed), encoding="utf-8")
+        check(2, "manifest digest differs")
+        manifest.write_bytes(manifest_bytes)
+
         response = capture_dir / "v1-native.json"
         raw = response.read_bytes()
         response.write_bytes(raw + b" ")
@@ -129,7 +148,12 @@ class CaptureTests(unittest.TestCase):
         response.write_bytes(raw)
 
         provenance = capture_dir / "build-provenance.json"
-        probe = json.loads(provenance.read_bytes())
+        probe_bytes = provenance.read_bytes()
+        provenance.unlink()
+        digest = lock["openApi"].pop("buildProvenanceSha256")
+        check(2, "build-provenance.json")
+        lock["openApi"]["buildProvenanceSha256"] = digest
+        probe = json.loads(probe_bytes)
         probe["productionStatus"] = 200
         provenance.write_text(json.dumps(probe), encoding="utf-8")
         check(2, "provenance digest differs")

@@ -38,15 +38,17 @@ def verify():
                 raise ValueError("capture files conflict with NOT_CAPTURED")
             print("Live OpenAPI NOT_CAPTURED; checking source inventory only.")
         elif state["status"] == "CAPTURED":
-            manifest = json.loads(receipt.read_bytes())
+            manifest_bytes = receipt.read_bytes()
             digest = hashlib.sha256(document.read_bytes()).hexdigest()
+            manifest = json.loads(manifest_bytes)
             check_receipt(manifest, lock, digest)
-            if "buildProvenanceSha256" in state or provenance.exists():
-                raw = provenance.read_bytes()
-                if hashlib.sha256(raw).hexdigest() != state.get("buildProvenanceSha256"):
-                    raise ValueError("build provenance digest differs from lock")
-                corpus = json.loads((root / lock["corpus"]["receiptPath"]).read_bytes())
-                check_probe(json.loads(raw), manifest, lock, corpus, root)
+            if hashlib.sha256(manifest_bytes).hexdigest() != state.get("captureManifestSha256"):
+                raise ValueError("capture manifest digest differs from lock")
+            raw = provenance.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != state.get("buildProvenanceSha256"):
+                raise ValueError("build provenance digest differs from lock")
+            corpus = json.loads((root / lock["corpus"]["receiptPath"]).read_bytes())
+            check_probe(json.loads(raw), manifest, lock, corpus, root)
             if state["localPath"] != document.relative_to(root).as_posix():
                 raise ValueError("incorrect locked capture path")
             openapi = document

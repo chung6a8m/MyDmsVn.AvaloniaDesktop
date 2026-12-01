@@ -69,7 +69,7 @@ jobs:
         if: matrix.os == 'ubuntu-24.04'
         run: |
           python tools/capture-pinned-openapi.py --output artifacts/tests/openapi-replay
-          python -c "import json; from pathlib import Path; assert json.loads(Path('contracts/captures/openapi/v1-native.json').read_bytes()) == json.loads(Path('artifacts/tests/openapi-replay/v1-native.json').read_bytes()), 'OpenAPI schema differs from the committed capture'"
+          python -c "from pathlib import Path; assert Path('contracts/captures/openapi/v1-native.json').read_bytes() == Path('artifacts/tests/openapi-replay/v1-native.json').read_bytes(), 'OpenAPI response bytes differ from the committed capture'"
       - name: Upload contract evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
