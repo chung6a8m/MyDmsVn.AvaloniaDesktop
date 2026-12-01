@@ -1,0 +1,242 @@
+﻿using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using GridLookupDock.Spike.Editing;
+
+namespace GridLookupDock.Spike.Views;
+
+public partial class SalesGridView : UserControl
+{
+    private TextBox? _editor;
+    private TextPresenter? _presenter;
+    private EditCellController? _cell;
+    private SalesLineVm? _row;
+    private EditCellController? _endingCell;
+    public DataGrid Grid => SalesGrid;
+
+    public SalesGridView() : this([]) { }
+
+    public SalesGridView(ObservableCollection<SalesLineVm> lines)
+    {
+        InitializeComponent();
+        for (var column = SalesGrid.Columns.Count + 1; column <= 40; column++)
+        {
+            SalesGrid.Columns.Add(new DataGridTextColumn
+            {
+                Header = $"Cột thử {column}",
+                Binding = new ReflectionBinding(nameof(SalesLineVm.ProductId)) { Mode = BindingMode.OneWay },
+                Width = new DataGridLength(120),
+                IsReadOnly = true
+            });
+        }
+        SalesGrid.ItemsSource = lines;
+        SalesGrid.PreparingCellForEdit += Prepare;
+        SalesGrid.CellEditEnding += ValidateEdit;
+        SalesGrid.CellEditEnded += EndEdit;
+        // Dock can detach this view before a recycled TextBox resets to its old display binding.
+        DetachedFromVisualTree += (_, _) => DisconnectEditor();
+        AddHandler(KeyDownEvent, OnEditorKey, RoutingStrategies.Tunnel);
+    }
+
+    private void Prepare(object? sender, DataGridPreparingCellForEditEventArgs e)
+    {
+        DisconnectEditor();
+        _endingCell = null;
+        if (e.Row.DataContext is not SalesLineVm row) return;
+        AutomationProperties.SetName(e.EditingElement, $"{e.Column.Header} · {row.ProductId}");
+        AutomationProperties.SetAutomationId(e.EditingElement, $"Sales-{row.LineId:N}-{e.Column.DisplayIndex}");
+
+        if (e.EditingElement is not TextBox editor) return;
+        _row = row;
+        _cell = ReferenceEquals(e.Column, SalesGrid.Columns[2]) ? row.Qty : row.UnitPrice;
+        _editor = editor;
+        if (_cell.IsEditing)
+        {
+            editor.Text = _cell.RawText;
+            editor.SelectionStart = editor.SelectionEnd = editor.CaretIndex = _cell.Caret;
+            _cell.UpdateRaw(_cell.RawText, _cell.Caret, false);
+        }
+        else
+        {
+            _cell.Begin(_cell.RawText, editor.CaretIndex);
+        }
+
+        editor.Loaded += OnEditorLoaded;
+        ObservePresenter(editor);
+        editor.PropertyChanged += EditorChanged;
+        ShowValidation();
+    }
+
+    private void OnEditorLoaded(object? sender, RoutedEventArgs e) => ObservePresenter((TextBox)sender!);
+
+    private void ObservePresenter(TextBox editor)
+    {
+        if (_presenter is not null) _presenter.PropertyChanged -= EditorChanged;
+        _presenter = editor.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+        if (_presenter is not null) _presenter.PropertyChanged += EditorChanged;
+    }
+
+    private void EditorChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TextBox.TextProperty || e.Property == TextBox.CaretIndexProperty ||
+            e.Property == TextPresenter.PreeditTextProperty || e.Property == TextPresenter.PreeditTextCursorPositionProperty)
+        {
+            ReadEditor();
+            if (_cell is { HasValidationError: true } && _row is not null)
+            {
+                _cell.CheckCommit(_row.Culture);
+                ShowValidation();
+            }
+        }
+    }
+
+    private void ReadEditor()
+    {
+        if (_editor is null || _cell is not { IsEditing: true } || !ReferenceEquals(_editor.DataContext, _row))
+            return;
+        var text = _editor.Text ?? "";
+        if (_presenter?.PreeditText is { Length: > 0 } preedit)
+        {
+            // TextBox.Text excludes the IME candidate. Preserve its pending replacement and caret
+            // so a new native window can reopen it as an uncommitted local edit.
+            var start = Math.Clamp(Math.Min(_editor.SelectionStart, _editor.SelectionEnd), 0, text.Length);
+            var end = Math.Clamp(Math.Max(_editor.SelectionStart, _editor.SelectionEnd), start, text.Length);
+            var cursor = Math.Clamp(_presenter.PreeditTextCursorPosition ?? preedit.Length, 0, preedit.Length);
+            _cell.UpdateRaw(string.Concat(text.AsSpan(0, start), preedit, text.AsSpan(end)), start + cursor, true);
+        }
+        else
+        {
+            _cell.UpdateRaw(text, _editor.CaretIndex, false);
+        }
+    }
+
+    private void OnEditorKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Tab or Key.Escape)) return;
+        SalesLineVm row;
+        if (_editor is { IsKeyboardFocusWithin: true } && _row is not null && _cell is not null)
+        {
+            row = _row;
+            ReadEditor();
+            // Keep invalid navigation inside the editor before the grid's deferred lost-focus handler.
+            if (_cell.IsComposing || (e.Key != Key.Escape && _cell.CheckCommit(row.Culture) == EditResult.Invalid))
+            {
+                ShowValidation();
+                e.Handled = true;
+                return;
+            }
+        }
+        else if (e.Source is CheckBox { DataContext: SalesLineVm giftRow })
+        {
+            row = giftRow;
+        }
+        else return;
+
+        if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+            e.Handled = MoveToAdjacentCell(row, e.KeyModifiers == KeyModifiers.Shift ? -1 : 1);
+    }
+
+    private bool MoveToAdjacentCell(SalesLineVm currentRow, int step)
+    {
+        // Top-level Tab traversal can otherwise leave this editor for the window toolbar.
+        var lines = (ObservableCollection<SalesLineVm>)SalesGrid.ItemsSource!;
+        var row = lines.IndexOf(currentRow);
+        var columns = SalesGrid.Columns.Where(column => column.IsVisible && !column.IsReadOnly)
+            .OrderBy(column => column.DisplayIndex).ToArray();
+        var next = Array.IndexOf(columns, SalesGrid.CurrentColumn) + step;
+        if (next < 0 || next >= columns.Length)
+        {
+            row += step;
+            if (row < 0 || row >= lines.Count) return false;
+            next = step > 0 ? 0 : columns.Length - 1;
+        }
+        if (SalesGrid.CommitEdit(DataGridEditingUnit.Cell, true))
+        {
+            SalesGrid.SelectedItem = lines[row];
+            SalesGrid.CurrentColumn = columns[next];
+            SalesGrid.ScrollIntoView(lines[row], columns[next]);
+            SalesGrid.Focus();
+            SalesGrid.BeginEdit();
+        }
+        return true;
+    }
+
+    private void ValidateEdit(object? sender, DataGridCellEditEndingEventArgs e)
+    {
+        if (_cell is null || _row is null || !ReferenceEquals(e.EditingElement, _editor)) return;
+        ReadEditor();
+        // Dock host activation fires the grid's LostFocus -> CommitEdit even for an incomplete
+        // session. Let it release the visual editor while the line keeps its uncommitted draft.
+        if (!SalesGrid.IsKeyboardFocusWithin)
+        {
+            DisconnectEditor();
+            return;
+        }
+        if (e.EditAction == DataGridEditAction.Commit && _cell.CheckCommit(_row.Culture) != EditResult.Committed)
+        {
+            ShowValidation();
+            e.Cancel = true;
+            _editor?.Focus();
+            return;
+        }
+        _endingCell = _cell;
+        // The grid may recycle/reset the TextBox before CellEditEnded. Keep that reset out of the draft.
+        DisconnectEditor();
+    }
+
+    private void EndEdit(object? sender, DataGridCellEditEndedEventArgs e)
+    {
+        if (e.Row.DataContext is not SalesLineVm row) return;
+        var cell = ReferenceEquals(e.Column, SalesGrid.Columns[2]) ? row.Qty :
+            ReferenceEquals(e.Column, SalesGrid.Columns[3]) ? row.UnitPrice : null;
+        if (cell is null || !ReferenceEquals(cell, _endingCell)) return;
+        _endingCell = null;
+        if (e.EditAction == DataGridEditAction.Cancel) cell.Cancel();
+        else cell.Commit(row.Culture);
+        row.RefreshDisplay(cell);
+    }
+
+    private void ShowValidation()
+    {
+        if (_editor is null || _row is null || _cell is null) return;
+        if (_cell.HasValidationError)
+        {
+            var quantity = ReferenceEquals(_cell, _row.Qty);
+            var field = quantity ? "Số lượng" : "Đơn giá";
+            var rule = quantity ? "lớn hơn 0 và tối đa 99999999999999" : "từ 0 đến 999999999999999";
+            var separator = _row.Culture.NumberFormat.NumberDecimalSeparator;
+            var index = ((ObservableCollection<SalesLineVm>)SalesGrid.ItemsSource!).IndexOf(_row) + 1;
+            CellError.Text = $"Dòng {index} · {field}: nhập số {rule}{separator}9999, tối đa 4 chữ số thập phân.";
+            AutomationProperties.SetAutomationId(CellError, $"Error-{_row.LineId:N}-{(quantity ? "Qty" : "UnitPrice")}");
+            AutomationProperties.SetHelpText(_editor, CellError.Text);
+            CellError.IsVisible = true;
+        }
+        else
+        {
+            AutomationProperties.SetHelpText(_editor, "");
+            CellError.IsVisible = false;
+        }
+    }
+
+    private void DisconnectEditor()
+    {
+        if (_editor is not null)
+        {
+            AutomationProperties.SetHelpText(_editor, "");
+            _editor.Loaded -= OnEditorLoaded;
+            _editor.PropertyChanged -= EditorChanged;
+        }
+        if (_presenter is not null) _presenter.PropertyChanged -= EditorChanged;
+        CellError.IsVisible = false;
+        _editor = null;
+        _presenter = null;
+        _cell = null;
+        _row = null;
+    }
+}

@@ -1,0 +1,67 @@
+"""Collect licenses for the published RID from the restore used by the spike."""
+
+import argparse
+import json
+import shutil
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SPIKE = Path(__file__).resolve().parent
+# Repository commits declared in the restored NuGet packages' nuspecs.
+SOURCE_NOTICES = {
+    "5d9e6d1b0e87337f74f233bead580db186412357": ["Avalonia-licence.txt", "Avalonia-NOTICE.txt"],
+    "903b4b2d37a249f90846c694d72303c1217f130d": ["Dock-LICENSE.txt"],
+    "8ea600f0659664a1ec572716a261f6c349a02de4": ["ProDataGrid-licence.txt", "ProDataGrid-licence-avalonia.txt"],
+    "cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815": ["MicroCom-LICENSE.txt"],
+    "b4a7fed0b878f74cb54f7cca84d2889af4e596ba": ["Tmds.DBus-COPYING.txt"],
+}
+
+
+def collect(publish: Path) -> None:
+    deps = json.loads((publish / "GridLookupDock.Spike.deps.json").read_bytes())
+    assets = json.loads((SPIKE / "GridLookupDock.Spike/obj/project.assets.json").read_bytes())
+    target = deps["runtimeTarget"]["name"]
+    notices = publish / "third-party-notices"
+    notices.mkdir(exist_ok=True)
+    index = []
+    runtime_packs = []
+    for key, files in sorted(deps["targets"][target].items()):
+        kind = deps["libraries"][key]["type"]
+        if kind == "project" or not any(files.get(section) for section in ("native", "runtime", "resources")):
+            continue
+        name, version = key.split("/")
+        if kind == "runtimepack":
+            name = name.removeprefix("runtimepack.")
+            runtime_packs.append(name)
+        package_dir = Path(name.lower()) / version.lower()
+        folder = next((p for root in assets["packageFolders"] if (p := Path(root) / package_dir).is_dir()), None)
+        if folder is None:
+            raise ValueError(f"Missing restored package for {key}")
+
+        metadata = ET.parse(folder / f"{name.lower()}.nuspec").getroot().find("{*}metadata")
+        repository = metadata.find("{*}repository")
+        source_files = SOURCE_NOTICES.get(repository.get("commit") if repository is not None else None, [])
+        bundled = sorted(path for path in folder.iterdir()
+                         if path.is_file() and any(word in path.name.lower() for word in ("notice", "license", "copying")))
+        if not bundled and not source_files:
+            raise ValueError(f"Missing license for {key}")
+        copied = []
+        for path in bundled:
+            destination = notices / f"{name}-{version}" / path.name
+            destination.parent.mkdir(exist_ok=True)
+            shutil.copyfile(path, destination)
+            copied.append(destination.relative_to(notices).as_posix())
+        for filename in source_files:
+            shutil.copyfile(SPIKE / "notices" / filename, notices / filename)
+            copied.append(filename)
+        index.append(f"{name} {version}\n  " + "\n  ".join(copied))
+    if not runtime_packs:
+        raise ValueError("The publish folder must contain a self-contained runtime")
+    (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + "\n", encoding="utf-8", newline="\n")
+    print(f"Collected notices for {len(index)} published packages including {', '.join(runtime_packs)}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("publish", type=Path)
+    collect(parser.parse_args().publish)

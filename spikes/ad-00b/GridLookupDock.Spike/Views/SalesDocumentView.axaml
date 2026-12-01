@@ -1,0 +1,19 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:GridLookupDock.Spike.Views"
+             x:Class="GridLookupDock.Spike.Views.SalesDocumentView">
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="8">
+      <Button x:Name="FindProduct" Content="Tra sản phẩm" AutomationProperties.AutomationId="FindProduct">
+        <Button.Flyout>
+          <Flyout>
+            <views:ProductLookupView x:Name="LookupView" Width="360" />
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <Button x:Name="FloatDocument" Content="Tách cửa sổ" AutomationProperties.AutomationId="FloatDocument" />
+      <TextBlock x:Name="LineCount" VerticalAlignment="Center" />
+    </StackPanel>
+    <ContentControl Grid.Row="1" x:Name="GridHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+  </Grid>
+</UserControl>
