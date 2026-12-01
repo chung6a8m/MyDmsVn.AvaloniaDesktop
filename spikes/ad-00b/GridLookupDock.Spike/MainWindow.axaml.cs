@@ -1,6 +1,5 @@
 ﻿using Avalonia.Controls;
 using Dock.Avalonia.Controls;
-using GridLookupDock.Spike.Editing;
 using GridLookupDock.Spike.Views;
 using GridLookupDock.Spike.Workspace;
 
@@ -10,8 +9,13 @@ public partial class MainWindow : Window
 {
     private readonly DockFactory _factory;
 
-    public MainWindow()
+    private readonly LaunchOptions _options;
+
+    public MainWindow() : this(LaunchOptions.Default) { }
+
+    public MainWindow(LaunchOptions options)
     {
+        _options = options;
         InitializeComponent();
         var first = Seed(10_000);
         var second = Seed(2);
@@ -63,13 +67,13 @@ public partial class MainWindow : Window
     }
 
     private Control BuildDocument(DocumentSession session) =>
-        new SalesDocumentView(session, () => _factory.FloatDockable(_factory.Documents[session.DocumentId]));
+        new SalesDocumentView(session, () => _factory.FloatDockable(_factory.Documents[session.DocumentId]), _options.Renderer);
 
-    private static DocumentSession Seed(int count)
+    private DocumentSession Seed(int count)
     {
-        var session = new DocumentSession(Guid.NewGuid());
+        var session = new DocumentSession(Guid.NewGuid(), editorCulture: _options.EditorCulture);
         for (var i = 0; i < count; i++)
-            session.Lines.Add(new SalesLineVm(101, "Gói", qty: i % 5 + 1, unitPrice: 12500m, gift: i % 2 == 1));
+            session.AddLine(101, "Gói", qty: i % 5 + 1, unitPrice: 12500m, gift: i % 2 == 1);
         return session;
     }
 }

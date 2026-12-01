@@ -1,11 +1,13 @@
 ﻿# Dependency và giấy phép của spike AD-00B
 
+Inventory lịch sử tại merge PR #2 (`67a1fd6f07914829e5640ad792877e090ed402f9`), trước khi spike chuyển sang project-backed grid. [Inventory hiện hành AD-00C](../ad-00c/README.md).
+
 Đã đối chiếu 58 cặp package/version của hai lockfile với `contentHash` trong `.nupkg.metadata` sau restore. Bảng dùng `<license>` trong nuspec đọc trực tiếp từ nupkg và liệt kê các file license/notice ở thư mục gốc của từng archive. Có 48 khai báo MIT, 9 Apache-2.0 và 1 gói dùng license file. Hai lockfile lưu content hash đầy đủ cho từng package và các nhóm RID.
 
 | Lockfile | SHA-256 của file |
 | --- | --- |
-| [App](../../../spikes/ad-00b/GridLookupDock.Spike/packages.lock.json) | `89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa` |
-| [Tests](../../../spikes/ad-00b/GridLookupDock.Spike.Tests/packages.lock.json) | `1c7415e736ba8ddb298fbb13abe7c46379485700d683aa06860b06ce962bb683` |
+| [App](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/blob/67a1fd6f07914829e5640ad792877e090ed402f9/spikes/ad-00b/GridLookupDock.Spike/packages.lock.json) | `89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa` |
+| [Tests](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/blob/67a1fd6f07914829e5640ad792877e090ed402f9/spikes/ad-00b/GridLookupDock.Spike.Tests/packages.lock.json) | `1c7415e736ba8ddb298fbb13abe7c46379485700d683aa06860b06ce962bb683` |
 
 ## Phạm vi sử dụng
 

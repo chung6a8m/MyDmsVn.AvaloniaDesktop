@@ -1,0 +1,41 @@
+﻿using System.Globalization;
+using Avalonia.Controls;
+
+namespace GridLookupDock.Spike;
+
+public sealed record LaunchOptions(DataGridVisualLayoutMode Renderer, CultureInfo EditorCulture, string? Report)
+{
+    public static LaunchOptions Default { get; } =
+        new(DataGridVisualLayoutMode.Virtualized, CultureInfo.GetCultureInfo("vi-VN"), null);
+
+    public static LaunchOptions Parse(string[] args)
+    {
+        var options = Default;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < args.Length; i++)
+        {
+            var key = args[i];
+            if (key is not ("--renderer" or "--editor-culture" or "--native-probe"))
+                throw new ArgumentException($"Unknown option: {key}");
+            if (!seen.Add(key))
+                throw new ArgumentException($"Duplicate option: {key}");
+            if (++i == args.Length || string.IsNullOrWhiteSpace(args[i]) || args[i].StartsWith("--", StringComparison.Ordinal))
+                throw new ArgumentException($"Missing value for {key}");
+            var value = args[i];
+            options = key switch
+            {
+                "--renderer" => options with { Renderer = value switch
+                {
+                    "nested" => DataGridVisualLayoutMode.Nested,
+                    "virtualized" => DataGridVisualLayoutMode.Virtualized,
+                    _ => throw new ArgumentException("--renderer requires virtualized or nested")
+                } },
+                "--editor-culture" when value is "vi-VN" or "en-US" =>
+                    options with { EditorCulture = CultureInfo.GetCultureInfo(value) },
+                "--editor-culture" => throw new ArgumentException("--editor-culture requires vi-VN or en-US"),
+                _ => options with { Report = Path.GetFullPath(value) }
+            };
+        }
+        return options;
+    }
+}

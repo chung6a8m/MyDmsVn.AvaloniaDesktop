@@ -24,3 +24,31 @@ python tools/verify-test-results.py artifacts/tests/ad-00b.xml --require-nonzero
 ```
 
 Workflow [AD-00B spike](../../.github/workflows/ad-00b-spike.yml) ghi HEAD, môi trường, xUnit XML và hash archive self-contained của từng RID. `native-launch.py` mở executable đã publish trong thư mục làm việc tạm, chờ cửa sổ thực có dòng và cột hiển thị rồi ghi số đo. Các thao tác IME và bàn phím native có kết quả riêng trong hồ sơ đánh giá.
+
+## Candidate AD-00C
+
+Từ repository root, bật telemetry opt-outs cho dotnet và dùng SDK 10.0.404. Chạy interactive mặc định dùng Virtualized và vi-VN. Chọn baseline hoặc culture khác, áp dụng cả hai document và dòng thêm qua lookup:
+
+```sh
+export AVALONIA_TELEMETRY_OPTOUT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+dotnet run --project spikes/ad-00b/GridLookupDock.Spike -c Release -- --renderer nested --editor-culture en-US
+```
+
+`--native-probe <report.json>` mở cửa sổ, ghi snapshot startup rồi thoát. Snapshot ghi actual backend, row backend, cells viewport, logical rows, visible columns, counts và identity assembly. Dưới đây là ví dụ Linux trên máy có X11. Tạo thư mục output mới cho mỗi lần publish.
+
+```sh
+export AVALONIA_TELEMETRY_OPTOUT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+rid=linux-x64
+dest=artifacts/ad-00c/qualification
+python tools/verify-prodatagrid-source.py
+dotnet restore spikes/ad-00b/GridLookupDock.Spike --locked-mode -p:SelfContained=true --configfile NuGet.config
+dotnet publish spikes/ad-00b/GridLookupDock.Spike --no-restore -c Release -r "$rid" --self-contained true -o "$dest/package"
+python spikes/ad-00b/package-notices.py "$dest/package"
+tar -czf "$dest/spike-$rid.tar.gz" -C "$dest/package" .
+for renderer in virtualized nested; do
+  python spikes/ad-00b/native-launch.py --package "$dest/package" --archive "$dest/spike-$rid.tar.gz" \
+    --rid "$rid" --renderer "$renderer" --editor-culture vi-VN --report "$dest/evidence/launch-$renderer.json"
+done
+```
+
+File `.result.json` ghi hash receipt, package/archive, source manifest, SDK, commit và lockfiles. Chỉ công nhận startup trên OS/RID đã chạy. Native follow-on typing, focus qua Dock, active IME và mixed-DPI cần phiên interactive riêng. [Kết quả và giới hạn](../../docs/evidence/ad-00c/README.md) · [Prompt Windows đầy đủ](../../docs/development/prompts/ad-00c-laptop-verification.vi.md).
