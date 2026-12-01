@@ -1,0 +1,28 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lookup="using:GridLookupDock.Spike.Lookup"
+             x:DataType="lookup:LookupController"
+             x:Class="GridLookupDock.Spike.Views.ProductLookupView">
+  <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+      <TextBox x:Name="ProductFilter" AutomationProperties.AutomationId="ProductFilter"
+               AutomationProperties.Name="Tìm sản phẩm" PlaceholderText="Tìm theo mã, tên hoặc đơn vị"/>
+      <Button x:Name="AddProduct" Grid.Column="1" AutomationProperties.AutomationId="AddProduct"
+              Content="Thêm dòng" IsEnabled="{Binding #ProductResults.SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+    </Grid>
+    <ListBox x:Name="ProductResults" Grid.Row="1" MaxHeight="94" ItemsSource="{Binding Items}"
+             AutomationProperties.AutomationId="ProductResults" AutomationProperties.Name="Kết quả tìm sản phẩm">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="lookup:ProductOption">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{Binding Code}"/>
+            <TextBlock Text="{Binding Name}"/>
+            <TextBlock Text="{Binding Unit}"/>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="LookupStatus" Grid.Row="2" Text="{Binding Status}" IsVisible="{Binding !!Status}"
+               AutomationProperties.AutomationId="LookupStatus" AutomationProperties.LiveSetting="Polite"/>
+  </Grid>
+</UserControl>
