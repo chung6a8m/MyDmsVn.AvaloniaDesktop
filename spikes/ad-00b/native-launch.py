@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import stat
 import subprocess
 import tarfile
 import tempfile
@@ -40,9 +41,16 @@ def validate(data, rid, renderer, culture, commit, patch_version, dll_hash):
     for key in ("os", "runtime"):
         require(isinstance(data.get(key), str) and data[key].strip(), f"Missing {key}")
     require(data.get("fallback") is False and type(data.get("rowless")) is bool, "Fallback or invalid row backend")
-    for key, fields in (("viewport", ("width", "height")), ("window", ("width", "height", "renderScaling"))):
+    for key, fields in (("viewport", ("width", "height")), ("extent", ("width", "height")),
+                        ("window", ("width", "height", "renderScaling"))):
         require(isinstance(data.get(key), dict) and all(positive(data[key].get(f)) for f in fields), f"Invalid {key}")
     require(positive(data.get("cellsWidth")), "Invalid cells viewport width")
+    require(all(data["extent"][axis] > data["viewport"][axis] for axis in ("width", "height")),
+            "The fixture must scroll in both dimensions")
+    # This is an idle startup receipt. Neither axis has been scrolled yet.
+    offset = data.get("offset")
+    require(isinstance(offset, dict) and all(type(offset.get(axis)) in (int, float) and offset[axis] == 0
+                                             for axis in ("x", "y")), "Invalid initial scroll offset")
     rows = data["logicalRows"]
     # Fixed 32-DIP rows; allow partially visible rows at both edges.
     require(0 < rows <= math.ceil(data["viewport"]["height"] / 32) + 2 and rows < 10000
@@ -96,6 +104,45 @@ def require_clean_source(root):
     require(not changed.strip(), "Use a clean verification worktree or commit and rebuild the reviewed changes")
 
 
+def archive_hashes(package, archive, required_files):
+    # Compare without extracting. Links and special filesystem objects are outside this publish format.
+    entries = {}
+    for path in (package, *package.rglob("*")):
+        name = path.relative_to(package).as_posix()
+        attributes = path.lstat()
+        require(stat.S_ISREG(attributes.st_mode) or stat.S_ISDIR(attributes.st_mode), f"Unsupported publish entry: {name}")
+        require(not getattr(attributes, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+                f"Reparse point in published package: {name}")
+        entries[name] = attributes
+    seen = set()
+    hashes = {}
+    with tarfile.open(archive, "r|gz") as tar:
+        for member in tar:
+            name = member.name.removeprefix("./")
+            if name == "" and member.name == "./":
+                name = "."
+            require(name == "." or (":" not in name and "\\" not in name and
+                    all(part not in ("", ".", "..") for part in name.split("/"))), f"Unsafe archive path: {member.name}")
+            require(name in entries and name not in seen, f"Unexpected or duplicate archive entry: {name}")
+            seen.add(name)
+            mode = entries[name].st_mode
+            if os.name != "nt":
+                require(member.mode & 0o7111 == mode & 0o7111, f"Archive executable or special mode differs: {name}")
+            if stat.S_ISDIR(mode):
+                require(member.isdir(), f"Expected archive directory: {name}")
+                continue
+            require(member.type in (tarfile.REGTYPE, tarfile.AREGTYPE), f"Expected regular archive file: {name}")
+            digest = file_hash(package / name)
+            with tar.extractfile(member) as stream:
+                require(sha256(stream) == digest, f"Package/archive content differs: {name}")
+            hashes[name] = digest
+    # tar -C package . includes the entire published directory tree, including empty subdirectories.
+    missing = entries.keys() - seen - {"."}
+    require(not missing, f"Archive entries missing from publish tree: {sorted(missing)}")
+    require(set(required_files) <= hashes.keys(), "Published package is missing its launcher, DLLs or notices")
+    return hashes
+
+
 def provenance(package, archive):
     require_clean_source(ROOT)
     grid_manifest = SPIKE / "ProDataGrid.Patched/upstream.json"
@@ -106,18 +153,7 @@ def provenance(package, archive):
     binaries = [executable_name(), "GridLookupDock.Spike.dll", "Avalonia.Controls.DataGrid.dll",
                 "third-party-notices/INDEX.txt"]
     binaries.extend("third-party-notices/" + name for name in grid["notices"])
-    package_hashes = {name: file_hash(package / name) for name in binaries}
-    # The loaded DLL and launcher must also be the ones distributed in the archived package.
-    with tarfile.open(archive, "r:gz") as tar:
-        found = set()
-        for member in tar:
-            name = member.name.removeprefix("./")
-            if name in package_hashes:
-                require(name not in found and member.isfile(), f"Invalid archive entry: {name}")
-                with tar.extractfile(member) as stream:
-                    require(sha256(stream) == package_hashes[name], f"Package/archive mismatch: {name}")
-                found.add(name)
-        require(found == set(binaries), "Archive is missing qualification binaries/notices")
+    package_hashes = archive_hashes(package, archive, binaries)
     for name, digest in grid["notices"].items():
         require(package_hashes["third-party-notices/" + name] == digest, f"Wrong grid notice: {name}")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()

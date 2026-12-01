@@ -85,6 +85,9 @@ public static class NativeLaunch
                             && last.FirstLineId == lines[0].LineId && last.LastLineId == lines[last.LastSlot].LineId
                             && last.VisibleColumns.Count is > 0 and < 40 && last.VisibleColumns[0] == 0
                             && last.CellsWidth > 0 && last.Viewport.Height > 0 && last.Viewport.Width > 0
+                            && double.IsFinite(last.Extent.Width) && last.Extent.Width > last.Viewport.Width
+                            && double.IsFinite(last.Extent.Height) && last.Extent.Height > last.Viewport.Height
+                            && last.Offset.X == 0 && last.Offset.Y == 0
                             && last.OwnedRows <= Math.Ceiling(window.ClientSize.Height / 32) + 2;
                         bool rendererReady = options.Renderer == DataGridVisualLayoutMode.Virtualized
                             ? last.EffectiveBackend == GridBackend.VirtualSurface && last.SurfaceCount == 1

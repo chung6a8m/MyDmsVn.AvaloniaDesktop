@@ -104,7 +104,15 @@ public sealed class LaunchOptionsTests(ITestOutputHelper output)
             Assert.Equal("PASS", data.GetProperty("outcome").GetString());
             Assert.Equal("en-US", data.GetProperty("editorCulture").GetString());
             Assert.Equal(backend, data.GetProperty("effectiveBackend").GetString());
-            Assert.True(data.GetProperty("viewport").GetProperty("height").GetDouble() > 0);
+            var viewport = data.GetProperty("viewport");
+            var extent = data.GetProperty("extent");
+            foreach (var axis in new[] { "width", "height" })
+            {
+                Assert.True(viewport.GetProperty(axis).GetDouble() > 0);
+                Assert.True(extent.GetProperty(axis).GetDouble() > viewport.GetProperty(axis).GetDouble());
+            }
+            Assert.Equal(0, data.GetProperty("offset").GetProperty("x").GetDouble());
+            Assert.Equal(0, data.GetProperty("offset").GetProperty("y").GetDouble());
             Assert.True(data.GetProperty("logicalRows").GetInt32() > 0);
             Assert.Equal(64, data.GetProperty("assembly").GetProperty("sha256").GetString()!.Length);
         }

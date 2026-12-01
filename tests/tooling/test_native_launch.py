@@ -1,4 +1,7 @@
 import importlib.util
+import io
+import os
+import tarfile
 import subprocess
 import tempfile
 import unittest
@@ -25,6 +28,7 @@ def sample():
         "logicalRows": 23, "firstSlot": 0, "lastSlot": 22, "visibleColumns": list(range(11)),
         "firstLineId": "614093eb-75ba-4b08-9daf-f67f8e41da12", "lastLineId": "eef70bee-7ab2-4a70-a675-5904deb552ad",
         "viewport": {"width": 1260, "height": 703}, "cellsWidth": 1260,
+        "extent": {"width": 4800, "height": 320000}, "offset": {"x": 0, "y": 0},
         "surfaceCount": 1, "renderPlanCount": 11, "visualRows": 0, "displayedRowControls": 0,
         "recycledRows": 0, "ownedRows": 0, "ownedCells": 0, "populatedCells": 0,
         "compatibilityCells": 0, "visualCells": 0, "editor": None,
@@ -60,6 +64,22 @@ class NativeReceiptTests(unittest.TestCase):
                              ("displayedRowControls", 10000), ("ownedRows", 9999), ("firstLineId", None)):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.check(sample() | {field: value})
+
+    def test_initial_scroll_extent_and_offsets_are_required(self):
+        for field in ("extent", "offset"):
+            data = sample()
+            del data[field]
+            with self.subTest(missing=field), self.assertRaises(ValueError):
+                self.check(data)
+        for field, key, value in (("extent", "width", 0), ("extent", "width", 1260),
+                                  ("extent", "height", 702), ("extent", "height", "Infinity"),
+                                  ("extent", "width", float("nan")), ("offset", "x", "NaN"),
+                                  ("offset", "x", True), ("offset", "x", float("inf")),
+                                  ("offset", "y", -1), ("offset", "x", 2), ("offset", "y", 999999)):
+            data = sample()
+            data[field][key] = value
+            with self.subTest(field=field, key=key, value=value), self.assertRaises(ValueError):
+                self.check(data)
 
     def test_recycled_pool_is_part_of_the_idle_window_budget(self):
         receipt = sample()
@@ -134,3 +154,79 @@ class NativeReceiptTests(unittest.TestCase):
                         native.launch(package, report, "virtualized", "vi-VN")
                     if failure == "nonzero":
                         self.assertIn("missing pinned diagnostic", report.read_text())
+
+class PackageArchiveTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.package = root / "package"
+        self.archive = root / "package.tar.gz"
+        self.notices = "third-party-notices/runtime/LICENSE"
+        self.runtime = "libcoreclr.so"
+        self.required = ["GridLookupDock.Spike", "Avalonia.Controls.DataGrid.dll", "third-party-notices/INDEX.txt"]
+        for name in [*self.required, self.notices, self.runtime]:
+            path = self.package / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode("utf-8"))
+        (self.package / self.required[0]).chmod(0o755)
+
+    def make_archive(self, *, omit=None, corrupted=None, extra=None, kind=tarfile.REGTYPE, stripped=None):
+        with tarfile.open(self.archive, "w:gz") as tar:
+            for path in sorted(self.package.rglob("*")):
+                name = path.relative_to(self.package).as_posix()
+                if name == omit:
+                    continue
+                entry = tar.gettarinfo(str(path), "./" + name)
+                if name == stripped:
+                    entry.mode &= ~0o111
+                data = path.read_bytes() if path.is_file() else b""
+                if name == corrupted:
+                    data = b"changed"
+                    entry.size = len(data)
+                tar.addfile(entry, io.BytesIO(data))
+            if extra is not None:
+                entry = tarfile.TarInfo(extra)
+                entry.type = kind
+                if kind in (tarfile.SYMTYPE, tarfile.LNKTYPE):
+                    entry.linkname = self.runtime
+                tar.addfile(entry)
+
+    def verify(self):
+        return native.archive_hashes(self.package, self.archive, self.required)
+
+    def test_every_published_file_has_a_matching_archived_digest(self):
+        self.make_archive()
+        hashes = self.verify()
+        self.assertEqual({p.relative_to(self.package).as_posix(): native.file_hash(p)
+                          for p in self.package.rglob("*") if p.is_file()}, hashes)
+
+    def test_missing_runtime_or_notice_and_changed_dependency_fail(self):
+        for kwargs in ({"omit": self.runtime}, {"omit": self.notices}, {"corrupted": self.runtime}):
+            self.make_archive(**kwargs)
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_extra_duplicate_alias_traversal_or_special_entries_fail(self):
+        for name, kind in (("extra", tarfile.REGTYPE), (self.runtime, tarfile.REGTYPE),
+                           ("./../escape", tarfile.REGTYPE), ("/absolute", tarfile.REGTYPE),
+                           ("C:/outside", tarfile.REGTYPE), ("bad\\path", tarfile.REGTYPE),
+                           ("link", tarfile.SYMTYPE), ("hardlink", tarfile.LNKTYPE),
+                           ("pipe", tarfile.FIFOTYPE), ("wrong-dir", tarfile.DIRTYPE)):
+            self.make_archive(extra=name, kind=kind)
+            with self.subTest(name=name, kind=kind), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_link_or_fifo_cannot_replace_a_required_regular_dependency(self):
+        for kind in (tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.FIFOTYPE):
+            self.make_archive(omit=self.runtime, extra=self.runtime, kind=kind)
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_platform_executable_bits_are_preserved(self):
+        self.make_archive(stripped=self.required[0])
+        if os.name == "nt":
+            self.verify()  # Windows executability is independent of POSIX mode bits.
+        else:
+            with self.assertRaisesRegex(ValueError, "executable"):
+                self.verify()
