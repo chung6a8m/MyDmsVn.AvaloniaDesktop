@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và mức độ hoàn thành
 
-Tài liệu này mô tả kiến trúc đích của **MyDmsVn.AvaloniaDesktop**, đã được Owner chấp thuận trong [OWN-AD-01](../decisions/OWN-AD-01.md). Đợt bootstrap hiện tại chỉ tạo tài liệu và cấu hình Git/toolchain; chưa có ứng dụng, solution, project hay chứng cứ chạy native. Mọi increment bắt đầu ở `NOT_STARTED`; [roadmap](../roadmap/README.md) là nơi duy nhất quản lý trạng thái.
+Tài liệu này mô tả kiến trúc đích đã được Owner chấp thuận trong [OWN-AD-01](../decisions/OWN-AD-01.md). Phạm vi đã triển khai và bằng chứng hiện hành được ghi tại [roadmap](../roadmap/README.md).
 
 Ứng dụng là desktop client Windows/Linux/macOS cho backend MyDmsVn-Vps. Backend được khóa tại commit `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`, quan sát ngày 2026-12-01. Nguồn backend và corpus là bằng chứng về hợp đồng nguồn, chưa chứng minh một deployment thực tế đang bật cùng capability hoặc chạy đúng cấu hình. Xem [hợp đồng tích hợp](../contracts/backend-integration.md) và [backend-contract.lock.json](../../backend-contract.lock.json).
 

@@ -2,7 +2,7 @@
 
 ## Phạm vi và trạng thái hiện tại
 
-Baseline ngày 2026-12-01 chỉ có tài liệu và tooling của repository; chưa có ứng dụng, test project hoặc kết quả runtime. Toàn bộ increment AD đang `NOT_STARTED`. Workflow tài liệu không chứng nhận .NET build, nghiệp vụ, khả năng khôi phục hay hỗ trợ hệ điều hành.
+AD-00A dùng tooling và project contract test độc lập. [Roadmap](../roadmap/README.md) ghi trạng thái hiện tại. Workflow tài liệu, contract tests và kiểm chứng runtime có phạm vi riêng.
 
 Áp dụng chính sách này khi Codex triển khai từng increment. Chọn kiểm thử theo rủi ro và hành vi thay đổi; không tạo test chỉ để đạt một số lượng, không dùng tổng test của backend làm chỉ tiêu cho desktop. Sửa tài liệu thuần túy dùng kiểm tra tài liệu phù hợp.
 

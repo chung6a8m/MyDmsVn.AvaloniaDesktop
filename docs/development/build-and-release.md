@@ -2,9 +2,22 @@
 
 ## Baseline hiện tại
 
-Đây là hướng dẫn triển khai tương lai. Repository bootstrap chứa tài liệu, Git/tooling configuration, `global.json`, `NuGet.config` và pin contract; chưa có solution, runtime project, test project, installer hoặc release ứng dụng. Các increment AD đều `NOT_STARTED`.
+AD-00A có corpus và harness contract độc lập. Các lệnh build, publish và chạy GUI của ứng dụng thuộc các increment sau.
 
-Workflow hiện tại chỉ kiểm tra tài liệu/cấu hình theo validator của repository. Không mô tả kết quả đó thành `dotnet build`/test PASS. Bổ sung .NET gates có discovery thật ở AD-00A/01A khi project tương ứng tồn tại; không thêm placeholder job xanh hoặc `continue-on-error` để thay bằng chứng.
+Workflow `AD-00A contracts` chạy từ repository root. Cần Python 3.11+, Git và .NET SDK 10.0.404. Tạo thư mục `artifacts/tests` trước khi chạy xUnit.
+
+```sh
+python tools/verify_repository.py
+python -m unittest discover -s tests/tooling -v
+python tools/import-backend-contract.py --verify --lock backend-contract.lock.json --output contracts/backend
+python tools/verify-route-inventory.py --source contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs --expected-count 57 --inventory contracts/captures/routes/native-route-inventory.json --lock backend-contract.lock.json
+dotnet restore tests/MyDmsVn.Client.Contracts.Tests --locked-mode --configfile NuGet.config
+dotnet run --no-restore --project tests/MyDmsVn.Client.Contracts.Tests -c Release -- -xml artifacts/tests/contracts.xml
+python tools/verify-test-results.py artifacts/tests/contracts.xml --require-nonzero --allow-skipped 0
+git diff --check
+```
+
+Lockfile của harness ghi version và content hash cho 16 package. Theo license expression của các gói đã restore, chín gói xUnit dùng Apache-2.0, bảy gói Microsoft dùng MIT. Các gói này phục vụ project test.
 
 Xem [chính sách kiểm thử](../testing/test-policy.md) và [ma trận nghiệm thu](../testing/acceptance-matrix.md). A bao gồm binary artifacts khi scope triển khai đã có runtime; B chạy thử theo yêu cầu. Không có gate laptop định kỳ, người thứ hai bắt buộc hoặc yêu cầu triển khai khách hàng tự động.
 
@@ -39,7 +52,7 @@ Pin package version; commit `packages.lock.json` được sinh từ restore th�
 
 Metadata backend gồm commit và hash file trong `backend-contract.lock.json`. Frozen `contracts/backend/**` giữ nguyên bytes; không BOM/CRLF-reformat corpus. Client đọc từ fixture được duyệt, không tải latest contract khi khởi động hoặc build.
 
-Mọi đường dẫn `src/...`, `tests/...` và file solution trong tài liệu này là đề xuất tương lai, không phải artifact hiện có. Khi tạo thật, cập nhật lệnh để khớp tên/runner đã lựa chọn.
+Các đường dẫn ứng dụng và solution dưới đây là đề xuất cho runtime.
 
 ## Lệnh tương lai: chỉ chạy sau khi có project
 

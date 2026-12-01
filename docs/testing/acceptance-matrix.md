@@ -2,7 +2,7 @@
 
 ## Cách sử dụng
 
-Mọi increment và scenario dưới đây bắt đầu ở `NOT_STARTED`. Tài liệu xác định việc cần chứng minh, chưa ghi nhận test hoặc hỗ trợ OS đã đạt. Nguồn trạng thái increment là roadmap; bảng này xác định scenario và increment sở hữu.
+Bảng ánh xạ scenario với increment sở hữu. [Roadmap](../roadmap/README.md) ghi trạng thái increment. Kết quả chạy từng commit nằm trong PR và artifact CI.
 
 Các mã lớp: D = tài liệu/tooling; U = unit; C = contract; H = Avalonia headless; S = storage integration; I = HTTPS thật + kiểm chứng SQL qua harness backend; N = native UI; P = package/upgrade. Đọc giới hạn từng lớp tại [chính sách kiểm thử](test-policy.md).
 
@@ -14,9 +14,9 @@ Không dùng bảng này để yêu cầu tất cả scenario chạy lại trong
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-00A-01 | D/C | Corpus đúng source/hash; Development OpenAPI capture thật có backend build identity và đối chiếu đủ 57 method/path pairs; thiếu capture giữ NOT_CAPTURED và AD-00A chưa DONE; không tải `main` làm oracle | NOT_STARTED |
-| G-AD-00A-02 | D/U | SDK 10.0.404 được chọn từ root; xUnit v3/runner có discovery thật, không zero-test; dependency graph dự kiến giữ Core tách Avalonia/HTTP/SQLite | NOT_STARTED |
-| G-AD-00A-03 | C | Vector decimal/ID/date/UTC/rowversion, headers, cookie và recovery phân biệt field/protocol; record nguồn của mỗi fixture | NOT_STARTED |
+| G-AD-00A-01 | D/C | Corpus đúng source/hash; Development OpenAPI capture thật có backend build identity và đối chiếu đủ 57 method/path pairs; thiếu capture giữ NOT_CAPTURED và AD-00A chưa DONE; không tải `main` làm oracle | BLOCKED — corpus đã kiểm tra, thiếu Development capture |
+| G-AD-00A-02 | D/U | SDK 10.0.404 được chọn từ root; xUnit v3/runner có discovery thật, không zero-test; dependency graph dự kiến giữ Core tách Avalonia/HTTP/SQLite | PASS — SDK và discovery của standalone harness |
+| G-AD-00A-03 | C | Vector decimal/ID/date/UTC/rowversion, headers, cookie và recovery phân biệt field/protocol; record nguồn của mỗi fixture | PASS — offline contract harness |
 
 ## AD-00B — Grid, lookup và dock spike
 

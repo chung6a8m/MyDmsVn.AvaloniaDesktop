@@ -9,7 +9,7 @@ These instructions apply only to this repository. The approved product is a new 
 3. [Architecture](docs/architecture/overview.md), [backend integration](docs/contracts/backend-integration.md) and [offline/recovery](docs/architecture/offline-and-recovery.md) define product boundaries.
 4. [Test policy](docs/testing/test-policy.md) defines evidence. [Codex workflow](docs/development/codex-workflow.md) defines the execution handoff.
 
-Current repository stage is documentation/tooling foundation. No app project or AD increment has been implemented. Owner approval settles the documented architecture; do not ask the same design questions again. The current request authorizes committing these documents and Git files. Implement only the increment(s) covered by the current or already-authorized Owner request; do not execute the entire future roadmap automatically.
+The repository has an offline contract corpus and a standalone test harness. See the roadmap for increment status. Owner approval settles the documented architecture. Implement only increments covered by the current or already-authorized Owner request.
 
 ## Product boundaries
 
@@ -48,4 +48,4 @@ Current repository stage is documentation/tooling foundation. No app project or 
 - Runtime builds/restores must use declared package feeds and repository contents. No private mapped drive, hidden local NuGet feed, submodule or mutable upstream checkout requirement.
 - Source repository public visibility is not a license grant. Track exact dependency licenses before redistribution. Do not classify current TreeDataGrid, QuestPDF or new PDFsharp versions as unconditionally MIT/free.
 
-Current validation: `python tools/verify_repository.py` and `git diff --check`. The existing workflow verifies only repository foundation; add real runtime gates with their owning increments.
+Run the repository validator, whitespace checks and the [AD-00A contract gates](docs/development/build-and-release.md). Add runtime gates with their owning increments.
