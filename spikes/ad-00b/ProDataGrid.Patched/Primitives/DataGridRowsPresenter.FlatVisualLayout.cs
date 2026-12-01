@@ -53,7 +53,6 @@ sealed partial class DataGridRowsPresenter
     {
         if (OwningGrid?.UsesVirtualCellSurface == true)
         {
-            ResetFlatVisualLayout();
             SyncVirtualCellSurface();
             _desiredFlatCells.Clear();
             foreach (DataGridRow row in OwningGrid.DisplayData.GetScrollingRows())
@@ -68,6 +67,8 @@ sealed partial class DataGridRowsPresenter
                 row.DetachCellsFromNestedPresenter();
                 AddDesiredFlatCell(row.Cells[OwningGrid.CurrentColumnIndex], row);
             }
+            // Preserve the active cell's attachment while its editor owns keyboard focus.
+            RemoveUndesiredFlatCells(detach: true);
             return;
         }
 
@@ -93,6 +94,11 @@ sealed partial class DataGridRowsPresenter
             }
         }
 
+        RemoveUndesiredFlatCells(detach: false);
+    }
+
+    private void RemoveUndesiredFlatCells(bool detach)
+    {
         _flatCellsToRemove.Clear();
         foreach (DataGridCell cell in _flatCells)
         {
@@ -104,7 +110,14 @@ sealed partial class DataGridRowsPresenter
 
         for (int index = 0; index < _flatCellsToRemove.Count; index++)
         {
-            RetainRecycledFlatCell(_flatCellsToRemove[index]);
+            if (detach)
+            {
+                DetachFlatCell(_flatCellsToRemove[index]);
+            }
+            else
+            {
+                RetainRecycledFlatCell(_flatCellsToRemove[index]);
+            }
         }
 
         _flatCellsToRemove.Clear();

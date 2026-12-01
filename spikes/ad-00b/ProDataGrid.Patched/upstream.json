@@ -9,13 +9,18 @@
     "Themes/**/*.xaml"
   ],
   "patchVersion": "12.2.0-mydmsvn.1",
-  "patches": [],
+  "patches": [
+    {
+      "path": "Primitives/DataGridRowsPresenter.FlatVisualLayout.cs",
+      "purpose": "Keep the active virtualized editor attached through layout. Detach obsolete compatibility cells on edit transition or teardown."
+    }
+  ],
   "notices": {
     "ProDataGrid-licence.txt": "0de3a448efbcf87a007485a777b6d70922e785bf2726138e5675a0180a7aca47",
     "ProDataGrid-licence-avalonia.txt": "213814d306090074d234d760239ff0f67eb9b8d20eefb4d5631bb39dbe0b769b"
   },
   "upstreamSha256": "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe",
-  "effectiveSha256": "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe",
+  "effectiveSha256": "2ed64c6f19b0350b8cab95263b074d026f46964d454acdfa7639c6e583f9dcf1",
   "files": {
     "Automation/Peers/DataGridAutomationPeer.cs": {
       "upstreamSha256": "524b055582e91e7bb7a84c2f6a99972bf3ac7b48d3e12b6db1013425d6f7ffed",
@@ -1243,7 +1248,7 @@
     },
     "Primitives/DataGridRowsPresenter.FlatVisualLayout.cs": {
       "upstreamSha256": "afc3551ec5ae107e5aece4bb194d74d5f18be918f4a6430908ba6b949fca1250",
-      "effectiveSha256": "afc3551ec5ae107e5aece4bb194d74d5f18be918f4a6430908ba6b949fca1250"
+      "effectiveSha256": "5c096b699889ebb5d2cdb63b49024e618a801b69049e989a3a1460fc42f9770d"
     },
     "Primitives/DataGridRowsPresenter.ScrollAnchor.cs": {
       "upstreamSha256": "6de404e2c622c680ec077c06db5f7b29fb5dfd3e8d6aa9086cd8177fce9b656d",

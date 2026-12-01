@@ -1,3 +1,5 @@
+import hashlib
+import json
 import runpy
 import shutil
 import tempfile
@@ -25,6 +27,19 @@ class SourceIntegrityTests(unittest.TestCase):
         path = self.project / "DataGrid.cs"
         path.write_bytes(path.read_bytes() + b"\n")
         with self.assertRaisesRegex(ValueError, r"DataGrid\.cs"):
+            VERIFY(self.project)
+
+    def test_replacing_source_and_recomputing_its_manifest_fails(self):
+        path = self.project / "Primitives/DataGridRowsPresenter.FlatVisualLayout.cs"
+        path.write_bytes(path.read_bytes() + b"\n")
+        receipt = self.project / "upstream.json"
+        manifest = json.loads(receipt.read_bytes())
+        files = manifest["files"]
+        files[path.relative_to(self.project).as_posix()]["effectiveSha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines = (f"{entry['effectiveSha256']}  {name}\n" for name, entry in sorted(files.items()))
+        manifest["effectiveSha256"] = hashlib.sha256("".join(lines).encode()).hexdigest()
+        receipt.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "effective aggregate"):
             VERIFY(self.project)
 
     def test_missing_theme(self):

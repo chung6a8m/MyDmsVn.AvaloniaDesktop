@@ -9,6 +9,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1] / "spikes/ad-00b/ProDataGrid.Patched"
 UPSTREAM_DIGEST = "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe"
+PATCHED_DIGEST = "2ed64c6f19b0350b8cab95263b074d026f46964d454acdfa7639c6e583f9dcf1"
 COMMIT = "8ea600f0659664a1ec572716a261f6c349a02de4"
 
 
@@ -46,7 +47,7 @@ def verify(project):
     changed = {name for name, entry in files.items() if entry["effectiveSha256"] != entry["upstreamSha256"]}
     if changed != {patch["path"] for patch in manifest["patches"]}:
         raise ValueError("Patched source paths disagree with declared patches")
-    if aggregate(files, "effectiveSha256") != manifest["effectiveSha256"]:
+    if aggregate(files, "effectiveSha256") != PATCHED_DIGEST or manifest["effectiveSha256"] != PATCHED_DIGEST:
         raise ValueError("Incorrect effective aggregate")
     if manifest["notices"].keys() != {"ProDataGrid-licence.txt", "ProDataGrid-licence-avalonia.txt"}:
         raise ValueError("Incorrect upstream license inventory")
