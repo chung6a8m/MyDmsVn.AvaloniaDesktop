@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from capture_evidence import check_receipt
 from route_inventory import compare_routes, read_source, snapshot
 
 
@@ -36,12 +37,9 @@ def verify():
         elif state["status"] == "CAPTURED":
             manifest = json.loads(receipt.read_bytes())
             digest = hashlib.sha256(document.read_bytes()).hexdigest()
-            expected = {"sha256": digest, "backendCommit": lock["source"]["commit"],
-                        "environment": "Development", "artifactSha256": state["backendArtifact"],
-                        "capturedAt": state["capturedAt"]}
-            if (any(manifest[k] != v for k, v in expected.items()) or state["sha256"] != digest
-                    or state["localPath"] != document.relative_to(root).as_posix()):
-                raise ValueError("capture receipt differs from locked identity/digest")
+            check_receipt(manifest, lock, digest)
+            if state["localPath"] != document.relative_to(root).as_posix():
+                raise ValueError("incorrect locked capture path")
             args.openapi = document
         else:
             raise ValueError("unknown OpenAPI status")

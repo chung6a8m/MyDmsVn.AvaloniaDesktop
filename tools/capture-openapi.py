@@ -10,30 +10,16 @@ import tempfile
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
 
+from capture_evidence import check_flags, origin
 from route_inventory import openapi_pairs
 
 LOCK = Path(__file__).resolve().parents[1] / "backend-contract.lock.json"
-FLAGS = {"desktopApiEnabled", "web4Enabled", "web5Enabled", "web6Enabled",
-         "masterWriteRequired", "catalogRowversion"}
 
 
 class RejectRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError("capture endpoint redirected")
-
-
-def origin(url):
-    parts = urlsplit(url)
-    if (parts.scheme != "https" or not parts.hostname or parts.username is not None
-            or parts.path not in ("", "/") or parts.query or parts.fragment
-            or re.search(r"[\s\\?#@]", url)):
-        raise ValueError("expected a credential-free HTTPS origin")
-    host = parts.hostname
-    authority = f"[{host}]" if ":" in host else host
-    port = parts.port
-    return "https://" + authority + (f":{port}" if port not in (None, 443) else "")
 
 
 def capture_openapi(base_url: str, output: Path, evidence: Path) -> dict:
@@ -45,9 +31,7 @@ def capture_openapi(base_url: str, output: Path, evidence: Path) -> dict:
             or not re.fullmatch("[a-f0-9]{64}", build.get("artifactSha256") or "")):
         raise ValueError("build evidence must identify the running synthetic Development origin, pin and artifact")
     flags = build["flags"]
-    if (not isinstance(flags, dict) or not flags or set(flags) - FLAGS
-            or not all(type(value) is bool for value in flags.values())):
-        raise ValueError("expected nonsecret boolean capability flags")
+    check_flags(flags)
     if output.exists():
         raise ValueError("capture destination exists; use a fresh directory")
     url = base + lock["openApi"]["documentPath"]

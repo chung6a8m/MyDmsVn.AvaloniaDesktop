@@ -68,8 +68,8 @@ def verify() -> list[str]:
         if not path.is_file():
             errors.append(f"Indexed file is missing from working tree: {relative}")
             continue
-        if relative.startswith("contracts/backend/"):
-            # Frozen upstream bytes have a separate importer/manifest policy.
+        if relative.startswith("contracts/backend/") or relative == "contracts/captures/openapi/v1-native.json":
+            # The contract gate verifies frozen blobs and the unmodified HTTP response.
             continue
         portable = (relative.startswith(".github/") or path.suffix in PORTABLE_TEXT
                     or path.name in DOTFILES)

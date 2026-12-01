@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 import runpy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -30,7 +31,7 @@ class CaptureTests(unittest.TestCase):
 
     @patch("urllib.request.build_opener")
     def test_only_publishes_valid_document_and_allowlisted_evidence(self, build_opener):
-        raw = b'{"openapi":"3.1.0","paths":{"/a":{"get":{}}}}\r\n'
+        raw = b'{\r\n"openapi":"3.1.0","paths":{"/a":{"get":{}}}}'
         response = io.BytesIO(raw)
         response.status = 200
         build_opener.return_value.open.return_value = response
@@ -43,6 +44,52 @@ class CaptureTests(unittest.TestCase):
         self.assertNotIn(b"omit-this-value", receipt)
         self.assertEqual(json.loads(receipt)["sha256"], hashlib.sha256(raw).hexdigest())
         self.assertEqual((self.output / "v1-native.json").read_bytes(), raw)
+
+    def test_git_checkout_preserves_raw_capture(self):
+        path = Path("contracts/captures/openapi/v1-native.json")
+        repo = self.evidence.parent
+        (repo / ".gitattributes").write_bytes((ROOT / ".gitattributes").read_bytes())
+        (repo / path).parent.mkdir(parents=True)
+        raw = b'{\r\n"openapi":"3.1.0","paths":{"/test":{"get":{}}}}'
+        (repo / path).write_bytes(raw)
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args])
+        git("init", "--quiet")
+        git("add", "--", path.as_posix())
+        self.assertEqual(git("cat-file", "blob", ":" + path.as_posix()), raw)
+        (repo / path).unlink()
+        git("checkout-index", "--", path.as_posix())
+        self.assertEqual((repo / path).read_bytes(), raw)
+
+    @patch("urllib.request.build_opener")
+    def test_captured_gate_requires_complete_valid_receipt(self, build_opener):
+        root = self.evidence.parent
+        self.output = root / "contracts/captures/openapi"
+        response = io.BytesIO(b'{"openapi":"3.1.0","paths":{"/a":{"get":{}}}}')
+        response.status = 200
+        build_opener.return_value.open.return_value = response
+        good = self.capture()
+        lock = json.loads((ROOT / "backend-contract.lock.json").read_bytes())
+        source = root / "Native.cs"
+        source.write_text('new("GET", "/a", "C", "A", 0, "N", "A", false),', encoding="utf-8")
+        for field, value in [(None, None), ("artifactSha256", None), ("capturedAt", None),
+                             ("capturedAt", "2026-12-01T00:00:00"), ("flags", {}),
+                             ("url", "http://example.test/openapi/v1-native.json"), ("url", None)]:
+            with self.subTest(field=field, value=value):
+                manifest = good.copy()
+                if field is not None:
+                    manifest[field] = value
+                if field == "url" and value is None:
+                    del manifest[field]
+                lock["openApi"].update(status="CAPTURED", capturedAt=manifest["capturedAt"],
+                                       backendArtifact=manifest["artifactSha256"], sha256=manifest["sha256"],
+                                       localPath="contracts/captures/openapi/v1-native.json")
+                self.evidence.write_text(json.dumps(lock), encoding="utf-8")
+                (self.output / "capture-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                status = subprocess.run([sys.executable, ROOT / "tools/verify-route-inventory.py", "--source",
+                                         source, "--expected-count", "1", "--lock", self.evidence],
+                                        capture_output=True, text=True)
+                self.assertEqual(status.returncode, 0 if field is None else 2, status.stderr)
 
     @patch("urllib.request.build_opener")
     def test_rejects_unsafe_origin_or_unattributed_build_before_network(self, build_opener):
