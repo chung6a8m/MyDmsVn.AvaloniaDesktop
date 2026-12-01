@@ -1,7 +1,6 @@
 ﻿using System.Collections.Specialized;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using GridLookupDock.Spike.Editing;
 using GridLookupDock.Spike.Lookup;
 using GridLookupDock.Spike.Workspace;
 
@@ -11,10 +10,11 @@ public partial class SalesDocumentView : UserControl
 {
     public SalesDocumentView() => InitializeComponent();
 
-    public SalesDocumentView(DocumentSession session, Action floatDocument) : this()
+    public SalesDocumentView(DocumentSession session, Action floatDocument,
+        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized) : this()
     {
         FloatDocument.Click += (_, _) => floatDocument();
-        var view = new SalesGridView(session.Lines);
+        var view = new SalesGridView(session.Lines, renderer);
         GridHost.Content = view;
         var flyout = (Flyout)FindProduct.Flyout!;
         var lookup = (ProductLookupView)flyout.Content!;
@@ -30,8 +30,7 @@ public partial class SalesDocumentView : UserControl
 
         void ChooseProduct(ProductOption product)
         {
-            var line = new SalesLineVm(product.ProductId, product.Unit);
-            session.Lines.Add(line);
+            var line = session.AddLine(product.ProductId, product.Unit);
             flyout.Hide();
             var grid = view.Grid;
             grid.SelectedItem = line;

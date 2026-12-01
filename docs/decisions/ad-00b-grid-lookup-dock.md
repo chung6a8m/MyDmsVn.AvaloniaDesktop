@@ -10,3 +10,5 @@
 [Hồ sơ kiểm chứng](../evidence/ad-00b/README.md) ghi kết quả UI và các scenario native còn mở. [Inventory](../evidence/ad-00b/dependencies.md) ghi license theo bản package đã restore. Spike dùng official Fluent Compact và chạy độc lập với ứng dụng sản phẩm.
 
 Trước khi AD-01A chọn ProDataGrid, thử chiến lược dựng cell khác trên cùng fixture, đo lại cả hai chiều và chạy lại các tình huống mất raw text, caret và double commit. Nếu chấp nhận chi phí giữ cell ở baseline này, ghi quyết định kiến trúc cùng giới hạn kích thước chứng từ và hoàn tất các scenario IME cần cho nền tảng dự định hỗ trợ.
+
+Cập nhật sau AD-00B: [AD-00C](ad-00c-grid-qualification.md) giữ kết luận thử nghiệm trên và tách dependency của shell trung tính ở AD-01A khỏi quyết định editor.

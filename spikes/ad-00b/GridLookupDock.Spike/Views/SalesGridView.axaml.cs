@@ -3,9 +3,11 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.Data;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using GridLookupDock.Spike.Editing;
 
@@ -22,19 +24,11 @@ public partial class SalesGridView : UserControl
 
     public SalesGridView() : this([]) { }
 
-    public SalesGridView(ObservableCollection<SalesLineVm> lines)
+    public SalesGridView(ObservableCollection<SalesLineVm> lines,
+        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized)
     {
         InitializeComponent();
-        for (var column = SalesGrid.Columns.Count + 1; column <= 40; column++)
-        {
-            SalesGrid.Columns.Add(new DataGridTextColumn
-            {
-                Header = $"Cột thử {column}",
-                Binding = new ReflectionBinding(nameof(SalesLineVm.ProductId)) { Mode = BindingMode.OneWay },
-                Width = new DataGridLength(120),
-                IsReadOnly = true
-            });
-        }
+        SalesGridRendering.Configure(SalesGrid, renderer);
         SalesGrid.ItemsSource = lines;
         SalesGrid.PreparingCellForEdit += Prepare;
         SalesGrid.CellEditEnding += ValidateEdit;
@@ -67,6 +61,7 @@ public partial class SalesGridView : UserControl
             _cell.Begin(_cell.RawText, editor.CaretIndex);
         }
 
+        editor.LosingFocus += OnEditorLosingFocus;
         editor.Loaded += OnEditorLoaded;
         ObservePresenter(editor);
         editor.PropertyChanged += EditorChanged;
@@ -74,6 +69,17 @@ public partial class SalesGridView : UserControl
     }
 
     private void OnEditorLoaded(object? sender, RoutedEventArgs e) => ObservePresenter((TextBox)sender!);
+
+    private void OnEditorLosingFocus(object? sender, FocusChangingEventArgs e)
+    {
+        // A scrollbar press requests pointer focus for its nearest focusable ancestor, the grid.
+        // Horizontal scrolling keeps the active editor attached, so keep its keyboard input there.
+        if (e.NavigationMethod == NavigationMethod.Pointer && e.NewFocusedElement == SalesGrid
+            && _editor?.FindAncestorOfType<ScrollViewer>() is { } scroll && scroll.TemplatedParent == SalesGrid
+            && scroll.GetTemplateChildren().OfType<ScrollBar>().Any(bar =>
+                bar.Orientation == Orientation.Horizontal && bar.IsPointerOver))
+            e.TryCancel();
+    }
 
     private void ObservePresenter(TextBox editor)
     {
@@ -162,6 +168,9 @@ public partial class SalesGridView : UserControl
             SalesGrid.CurrentColumn = columns[next];
             SalesGrid.ScrollIntoView(lines[row], columns[next]);
             SalesGrid.Focus();
+            // A cached editor is prepared synchronously. Let the surface attach the target
+            // column of the editing row before BeginEdit asks that editor to take focus.
+            if (SalesGrid.VisualLayoutMode == DataGridVisualLayoutMode.Virtualized) SalesGrid.UpdateLayout();
             SalesGrid.BeginEdit();
         }
         return true;
@@ -229,6 +238,7 @@ public partial class SalesGridView : UserControl
         if (_editor is not null)
         {
             AutomationProperties.SetHelpText(_editor, "");
+            _editor.LosingFocus -= OnEditorLosingFocus;
             _editor.Loaded -= OnEditorLoaded;
             _editor.PropertyChanged -= EditorChanged;
         }

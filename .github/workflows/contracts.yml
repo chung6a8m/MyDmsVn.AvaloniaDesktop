@@ -26,6 +26,8 @@ jobs:
       run:
         shell: bash
     env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      AVALONIA_TELEMETRY_OPTOUT: "1"
       PROJECT: tests/MyDmsVn.Client.Contracts.Tests/MyDmsVn.Client.Contracts.Tests.csproj
       ROUTES: contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs
     steps:

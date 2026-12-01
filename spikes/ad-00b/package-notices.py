@@ -20,6 +20,10 @@ SOURCE_NOTICES = {
 def collect(publish: Path) -> None:
     deps = json.loads((publish / "GridLookupDock.Spike.deps.json").read_bytes())
     assets = json.loads((SPIKE / "GridLookupDock.Spike/obj/project.assets.json").read_bytes())
+    grid = json.loads((SPIKE / "ProDataGrid.Patched/upstream.json").read_bytes())
+    grid_key = f"Avalonia.Controls.DataGrid/{grid['patchVersion']}"
+    if deps["libraries"].get(grid_key, {}).get("type") != "project":
+        raise ValueError(f"Missing project-backed {grid_key}")
     target = deps["runtimeTarget"]["name"]
     notices = publish / "third-party-notices"
     notices.mkdir(exist_ok=True)
@@ -27,6 +31,14 @@ def collect(publish: Path) -> None:
     runtime_packs = []
     for key, files in sorted(deps["targets"][target].items()):
         kind = deps["libraries"][key]["type"]
+        if key == grid_key:
+            if "Avalonia.Controls.DataGrid.dll" not in files.get("runtime", {}):
+                raise ValueError(f"Missing runtime assembly for {grid_key}")
+            names = sorted(grid["notices"])
+            for filename in names:
+                shutil.copyfile(SPIKE / "notices" / filename, notices / filename)
+            index.append(f"{grid_key} (project, upstream {grid['commit']})\n  " + "\n  ".join(names))
+            continue
         if kind == "project" or not any(files.get(section) for section in ("native", "runtime", "resources")):
             continue
         name, version = key.split("/")

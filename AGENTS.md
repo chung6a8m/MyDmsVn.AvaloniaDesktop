@@ -14,7 +14,7 @@ The repository has an offline contract corpus, a standalone contract harness and
 ## Product boundaries
 
 - Keep the client target `net10.0`; SDK and dependencies are versioned. All Windows, Linux and macOS support claims must name the versions/architectures and scenarios actually run.
-- Use feature-oriented Avalonia MVVM, CommunityToolkit.Mvvm, official Fluent Compact and Dock. ProDataGrid remains subject to AD-00B qualification; adopting a paid component needs an applicable license, not an assumption that roadmap approval purchased it.
+- Use feature-oriented Avalonia MVVM, CommunityToolkit.Mvvm, official Fluent Compact and Dock. Editor adoption remains subject to [AD-00C qualification](docs/decisions/ad-00c-grid-qualification.md); adopting a paid component needs an applicable license, not an assumption that roadmap approval purchased it.
 - Future Core owns use cases/edit state/ports. API, local storage and platform code implement those ports. No Avalonia, HTTP, SQL or OS APIs in Core.
 - Client communicates through HTTPS only. Do not reference Server assemblies, SQL Server providers, migration executables, WinForms controls or a sibling checkout. Reuse exact upstream contract vectors and selectively port client logic with parity tests.
 - Server remains authoritative for permissions, inventory, costing and business commits. Local calculations are previews. Offline scope is entering and saving drafts; no offline posting, stock/cost calculation authority or automatic business synchronization.

@@ -323,16 +323,6 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
-      "ProDataGrid": {
-        "type": "Transitive",
-        "resolved": "12.2.0",
-        "contentHash": "TEusWDbpUXGR/enbooC43Ut5kta21emGRlnm9SC+DYPR6Gj2SoogFvRc0SgCwaND7U/8yPKgoCeCpP1uGoZoug==",
-        "dependencies": {
-          "Avalonia": "12.2.0",
-          "ProDataGrid.FormulaEngine": "12.2.0",
-          "ProDataGrid.FormulaEngine.Excel": "12.2.0"
-        }
-      },
       "ProDataGrid.FormulaEngine": {
         "type": "Transitive",
         "resolved": "12.2.0",
@@ -447,17 +437,25 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
+      "avalonia.controls.datagrid": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.0, 12.2.0]",
+          "ProDataGrid.FormulaEngine": "[12.2.0, 12.2.0]",
+          "ProDataGrid.FormulaEngine.Excel": "[12.2.0, 12.2.0]"
+        }
+      },
       "gridlookupdock.spike": {
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.0, 12.2.0]",
+          "Avalonia.Controls.DataGrid": "[12.2.0-mydmsvn.3, )",
           "Avalonia.Desktop": "[12.2.0, 12.2.0]",
           "Avalonia.Themes.Fluent": "[12.2.0, 12.2.0]",
           "CommunityToolkit.Mvvm": "[8.4.2, 8.4.2]",
           "Dock.Avalonia": "[12.2.0, 12.2.0]",
           "Dock.Avalonia.Themes.Fluent": "[12.2.0, 12.2.0]",
-          "Dock.Model.Mvvm": "[12.2.0, 12.2.0]",
-          "ProDataGrid": "[12.2.0, 12.2.0]"
+          "Dock.Model.Mvvm": "[12.2.0, 12.2.0]"
         }
       }
     }

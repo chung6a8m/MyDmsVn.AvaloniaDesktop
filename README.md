@@ -16,7 +16,7 @@ Hướng dẫn thao tác: [Codex workflow](docs/development/codex-workflow.md). 
 ## Kiến trúc đã chọn
 
 - C#/.NET 10, Avalonia 12.2, CommunityToolkit.Mvvm; giao diện Fluent Compact và workspace Dock.
-- ProDataGrid là ứng viên ưu tiên, cần qua bài thử Sales/lookup/bàn phím/IME tại AD-00B; commercial TreeDataGrid là phương án thay thế có điều kiện license.
+- ProDataGrid là ứng viên ưu tiên, đang được [kiểm chứng tại AD-00C](docs/evidence/ad-00c/README.md) sau thử nghiệm AD-00B; commercial TreeDataGrid là phương án thay thế có điều kiện license.
 - Server quyết định phân quyền, dữ liệu nghiệp vụ, tồn kho, giá vốn và posting. Client chỉ kết nối HTTPS; SQLite dùng cho bản nháp và metadata phục hồi cục bộ.
 - Mất mạng vẫn tiếp tục nhập và lưu nháp. Gửi/ghi nhận khi online, có quyền hiện tại và xử lý đúng concurrency/recovery.
 - Unit/contract và Headless từ đầu; chứng cứ chạy gói trên từng hệ điều hành được ghi riêng.

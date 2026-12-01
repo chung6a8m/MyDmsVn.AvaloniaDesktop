@@ -32,3 +32,15 @@ insert_final_newline = unset
 trim_trailing_whitespace = unset
 indent_style = unset
 indent_size = unset
+
+[spikes/ad-00b/ProDataGrid.Patched/**/*.cs]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[spikes/ad-00b/ProDataGrid.Patched/Themes/**/*.xaml]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

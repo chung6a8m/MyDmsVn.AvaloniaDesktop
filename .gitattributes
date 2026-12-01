@@ -47,6 +47,12 @@
 # Preserve the exact bytes received from the Development HTTPS endpoint.
 contracts/captures/openapi/v1-native.json -text -whitespace
 
+# Pinned ProDataGrid blob bytes and upstream whitespace are verified independently.
+spikes/ad-00b/ProDataGrid.Patched/**/*.cs -text -whitespace
+spikes/ad-00b/ProDataGrid.Patched/Themes/**/*.xaml -text -whitespace
+spikes/ad-00b/notices/ProDataGrid-licence.txt -text
+spikes/ad-00b/notices/ProDataGrid-licence-avalonia.txt -text
+
 # Frozen upstream fixtures must retain exact bytes and hashes on every OS.
 # Keep this rule last; imported nested attributes must be audited at AD-00A.
 contracts/backend/** -text

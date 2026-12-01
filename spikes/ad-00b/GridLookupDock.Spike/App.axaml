@@ -5,6 +5,7 @@
   <Application.Styles>
     <FluentTheme DensityStyle="Compact" />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Flat.xaml" />
     <dock:DockFluentTheme />
   </Application.Styles>
 </Application>

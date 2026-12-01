@@ -29,6 +29,8 @@ jobs:
       run:
         shell: bash
     env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      AVALONIA_TELEMETRY_OPTOUT: "1"
       APP: spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj
       TESTS: spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj
       RID: ${{ matrix.rid }}
@@ -45,6 +47,7 @@ jobs:
       - name: Record source and SDK
         run: |
           mkdir -p artifacts/ad-00b/evidence
+          python tools/verify-prodatagrid-source.py | tee artifacts/ad-00b/evidence/grid-source.txt
           git rev-parse HEAD | tee artifacts/ad-00b/evidence/commit.txt
           dotnet --info | tee artifacts/ad-00b/evidence/dotnet.txt
           python -c "import json,platform; print(platform.platform(), platform.machine()); print(json.load(open('backend-contract.lock.json'))['source']['commit'])" | tee artifacts/ad-00b/evidence/platform.txt
@@ -60,14 +63,18 @@ jobs:
           python spikes/ad-00b/package-notices.py artifacts/ad-00b/package
           tar -czf "artifacts/ad-00b/spike-$RID.tar.gz" -C artifacts/ad-00b/package .
           python -c "import hashlib,pathlib; files=[*pathlib.Path('spikes/ad-00b').glob('*/packages.lock.json'),pathlib.Path('global.json'),*pathlib.Path('artifacts/ad-00b').glob('*.tar.gz')]; print('\n'.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.as_posix() for p in sorted(files)))" | tee artifacts/ad-00b/evidence/sha256.txt
-      - name: Launch published package and measure realized controls
+      - name: Qualify the published native window in both rendering modes
         run: |
-          python_bin=$(command -v python)
+          launcher=("$(command -v python)")
           if [[ "$RID" == linux-x64 ]]; then
-            xvfb-run -a "$python_bin" spikes/ad-00b/native-launch.py
-          else
-            "$python_bin" spikes/ad-00b/native-launch.py
+            launcher=(xvfb-run -a -s '-screen 0 1440x900x24' "${launcher[@]}")
           fi
+          for renderer in virtualized nested; do
+            "${launcher[@]}" spikes/ad-00b/native-launch.py \
+              --rid "$RID" --renderer "$renderer" --editor-culture vi-VN \
+              --package artifacts/ad-00b/package --archive "artifacts/ad-00b/spike-$RID.tar.gz" \
+              --report "artifacts/ad-00b/evidence/launch-$renderer-vi-VN.json"
+          done
       - name: Exercise clipboard, undo and lookup on X11
         if: matrix.rid == 'linux-x64'
         run: |

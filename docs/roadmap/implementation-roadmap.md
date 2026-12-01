@@ -36,9 +36,15 @@
 
 **Không gồm:** generalized grid framework, code sản phẩm chứa nghiệp vụ giả từ spike, đổi theme stack để chữa một lỗi editor.
 
+## AD-00C — Qualification của grid và editor
+
+**Phụ thuộc:** AD-00B. Dùng lại spike 10.000 × 40, project ProDataGrid có patch nhỏ và Nested đối chứng. Đo riêng backend thực, viewport/cell, focus và follow-on typing trước/sau scroll, vòng đời edit/Dock và native composition. Kiểm chứng source, lock, package, notices và assembly load theo SHA/RID. [Kế hoạch](../superpowers/plans/2026-12-01-ad-00c-grid-qualification.md).
+
+**Ra khỏi increment:** có bằng chứng từng lớp và quyết định editor với giới hạn rõ. Nếu candidate thiếu hành vi bắt buộc, Owner cần quyết định ngoại lệ workload cho Nested hoặc thử TreeDataGrid có license trên cùng fixture. [Hồ sơ](../evidence/ad-00c/README.md).
+
 ## AD-01A — Runtime foundations
 
-**Phụ thuộc:** AD-00A, AD-00B. **Mục tiêu:** shell chạy được với dependency boundaries rõ và công cụ chẩn đoán an toàn.
+**Phụ thuộc:** AD-00A, AD-00B. **Mục tiêu:** shell chạy được với nội dung document trung tính, dependency boundaries rõ và công cụ chẩn đoán an toàn. Phần chọn editor phụ thuộc AD-00C theo [amendment](../decisions/ad-00c-grid-qualification.md).
 
 **Phạm vi/đường dẫn dự kiến:** `MyDmsVn.AvaloniaDesktop.slnx`; năm project trong `src/`: `MyDmsVn.AvaloniaDesktop`, `MyDmsVn.Client.Core`, `MyDmsVn.Client.Api`, `MyDmsVn.Client.LocalStorage`, `MyDmsVn.Client.Platform`.
 
@@ -127,12 +133,12 @@
 
 ## AD-04A — Sales draft
 
-**Phụ thuộc:** AD-03A, AD-03B. **Mục tiêu:** luồng lập/sửa phiếu bán và bảo toàn nháp nhập liệu.
+**Phụ thuộc:** AD-03A, AD-03B và quyết định editor của AD-00C. **Mục tiêu:** luồng lập/sửa phiếu bán và bảo toàn nháp nhập liệu.
 
 **Phạm vi/đường dẫn dự kiến:** UI `Features/Sales/`, Core `Sales/`, API `Sales/`, draft schema và tests tương ứng.
 
 1. List keyset theo API; editor header/lines dùng line identity, cho phép sản phẩm trùng, giữ Gift, `qty`/`unitPrice` và scalar wire chính xác.
-2. Keyboard/IME/lookup reuse kết quả AD-00B; phân biệt raw edit state, local draft và server draft. Local totals là preview.
+2. Keyboard/IME/lookup dùng kết quả AD-00B và quyết định editor tại AD-00C; phân biệt raw edit state, local draft và server draft. Local totals là preview.
 3. Create/update server draft qua write coordinator với original rowversion, operation identity, submitted snapshot và server validation theo dòng.
 4. Test dòng trùng/đổi thứ tự/xóa dòng, caret/raw decimal, null/missing field, stale rowversion, tab close/reopen/offline restore và save mất ACK.
 
