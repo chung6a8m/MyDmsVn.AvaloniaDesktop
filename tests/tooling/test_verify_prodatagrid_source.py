@@ -2,6 +2,7 @@ import hashlib
 import json
 import runpy
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,6 +41,27 @@ class SourceIntegrityTests(unittest.TestCase):
         manifest["effectiveSha256"] = hashlib.sha256("".join(lines).encode()).hexdigest()
         receipt.write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, "effective aggregate"):
+            VERIFY(self.project)
+
+    def test_automatic_crlf_checkout_preserves_pinned_notices(self):
+        notices = json.loads((self.project / "upstream.json").read_bytes())["notices"]
+        for name, expected in notices.items():
+            with self.subTest(notice=name):
+                relative = (SPIKE / "notices" / name).relative_to(ROOT).as_posix()
+                filtered = subprocess.check_output(
+                    ["git", "-c", "core.autocrlf=true", "cat-file", "--filters", f"HEAD:{relative}"],
+                    cwd=ROOT,
+                )
+                self.assertEqual(expected, hashlib.sha256(filtered).hexdigest())
+
+    def test_empty_license_with_recomputed_manifest_fails(self):
+        path = self.project.parent / "notices/ProDataGrid-licence.txt"
+        path.write_bytes(b"")
+        receipt = self.project / "upstream.json"
+        manifest = json.loads(receipt.read_bytes())
+        manifest["notices"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        receipt.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "upstream license"):
             VERIFY(self.project)
 
     def test_missing_theme(self):
