@@ -18,7 +18,8 @@ internal static class WireCodec
     public static T Decode<T>(byte[] json) =>
         JsonSerializer.Deserialize<T>(json, Options) ?? throw new JsonException("Missing JSON value.");
     public static byte[] Encode<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value, Options);
-    public static T DecodeData<T>(byte[] json) => Decode<Envelope<T>>(json).Data;
+    public static T DecodeData<T>(byte[] json) =>
+        Decode<Envelope<T>>(json).Data ?? throw new JsonException("Missing success payload.");
 
     public static SalesDocumentWire DecodeSales(byte[] json) => ValidateShape(Decode<SalesDocumentWire>(json));
     public static ReceiptDocumentWire DecodeReceipt(byte[] json) => ValidateShape(Decode<ReceiptDocumentWire>(json));

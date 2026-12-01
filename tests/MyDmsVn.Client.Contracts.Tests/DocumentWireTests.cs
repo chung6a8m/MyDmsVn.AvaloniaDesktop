@@ -6,6 +6,15 @@ namespace MyDmsVn.Client.Contracts.Tests;
 
 public class DocumentWireTests
 {
+    [Fact]
+    public void SuccessEnvelope_RejectsNullData()
+    {
+        var envelope = """{"data":null}"""u8.ToArray();
+        Assert.Throws<JsonException>(() => WireCodec.DecodeData<ReceiptPostedWire>(envelope));
+        Assert.Throws<JsonException>(() => WireCodec.DecodeData<SalesPage>(envelope));
+        Assert.Throws<JsonException>(() => WireCodec.DecodeData<OffsetPage>(envelope));
+    }
+
     internal static readonly SalesDocumentWire Sale = new(new(2024, 2, 29), 11, 12, 13, null,
         [new(0, 41, 1.2500m, 19.9000m, false), new(0, 41, 2.0000m, 0.0000m, true)]);
     internal static readonly ReceiptDocumentWire Receipt = new(new(2024, 2, 29), 12, 13, null,

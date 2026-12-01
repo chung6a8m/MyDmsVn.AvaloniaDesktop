@@ -90,6 +90,15 @@ class CaptureTests(unittest.TestCase):
                                          source, "--expected-count", "1", "--lock", self.evidence],
                                         capture_output=True, text=True)
                 self.assertEqual(status.returncode, 0 if field is None else 2, status.stderr)
+                if field is None:
+                    candidate = root / "candidate.json"
+                    candidate.write_text('{"openapi":"3.1.0","paths":{"/wrong":{"get":{}}}}', encoding="utf-8")
+                    conflict = subprocess.run([sys.executable, ROOT / "tools/verify-route-inventory.py",
+                                               "--source", source, "--expected-count", "1",
+                                               "--openapi", candidate, "--lock", self.evidence],
+                                              capture_output=True, text=True)
+                    self.assertEqual(conflict.returncode, 2, conflict.stdout)
+                    self.assertIn("not allowed with argument", conflict.stderr)
 
     @patch("urllib.request.build_opener")
     def test_rejects_unsafe_origin_or_unattributed_build_before_network(self, build_opener):

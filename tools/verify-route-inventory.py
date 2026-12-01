@@ -16,13 +16,15 @@ def verify():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--write-inventory", type=Path)
     group.add_argument("--inventory", type=Path)
-    parser.add_argument("--openapi", type=Path)
-    parser.add_argument("--lock", type=Path, help="Check capture status, receipt and digest in the source lock.")
+    capture = parser.add_mutually_exclusive_group()
+    capture.add_argument("--openapi", type=Path, help="Compare a candidate OpenAPI document.")
+    capture.add_argument("--lock", type=Path, help="Check capture status, receipt and digest in the source lock.")
     args = parser.parse_args()
     routes = read_source(args.source)
     data = snapshot(routes)
     if args.inventory and data != json.loads(args.inventory.read_bytes()):
         raise ValueError("source inventory differs from committed snapshot")
+    openapi = args.openapi
     if args.lock:
         lock = json.loads(args.lock.read_bytes())
         root = args.lock.resolve().parent
@@ -40,11 +42,11 @@ def verify():
             check_receipt(manifest, lock, digest)
             if state["localPath"] != document.relative_to(root).as_posix():
                 raise ValueError("incorrect locked capture path")
-            args.openapi = document
+            openapi = document
         else:
             raise ValueError("unknown OpenAPI status")
-    if args.openapi:
-        diff = compare_routes(args.source, args.openapi)
+    if openapi:
+        diff = compare_routes(args.source, openapi)
         print(f"{len(routes)} method/path pairs; missing={len(diff.missing)}; extra={len(diff.extra)}; "
               f"duplicates={len(diff.duplicates)}")
         if diff.missing or diff.extra or diff.duplicates:
