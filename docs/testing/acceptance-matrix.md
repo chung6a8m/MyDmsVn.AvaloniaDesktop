@@ -14,7 +14,7 @@ Không dùng bảng này để yêu cầu tất cả scenario chạy lại trong
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-00A-01 | D/C | Corpus đúng source/hash; Development OpenAPI capture thật có backend build identity và đối chiếu đủ 57 method/path pairs; thiếu capture giữ NOT_CAPTURED và AD-00A chưa DONE; không tải `main` làm oracle | BLOCKED — corpus đã kiểm tra, thiếu Development capture |
+| G-AD-00A-01 | D/C | Corpus đúng source/hash; Development OpenAPI capture thật có backend build identity và đối chiếu đủ 57 method/path pairs; thiếu capture giữ NOT_CAPTURED và AD-00A chưa DONE; không tải `main` làm oracle | PASS — Development HTTPS 200, Production HTTPS 404, 57/57 cặp và [provenance](../contracts/openapi-capture.md) |
 | G-AD-00A-02 | D/U | SDK 10.0.404 được chọn từ root; xUnit v3/runner có discovery thật, không zero-test; dependency graph dự kiến giữ Core tách Avalonia/HTTP/SQLite | PASS — SDK và discovery của standalone harness |
 | G-AD-00A-03 | C | Vector decimal/ID/date/UTC/rowversion, headers, cookie và recovery phân biệt field/protocol; record nguồn của mỗi fixture | PASS — offline contract harness |
 

@@ -2,13 +2,13 @@
 
 Đây là **nguồn duy nhất của trạng thái thực thi hiện hành**. [OWN-AD-01](../decisions/OWN-AD-01.md) đã phê duyệt thiết kế và thứ tự triển khai; phê duyệt không chứng nhận code, tests hoặc native GUI đã chạy. Các blueprint và checklist là yêu cầu tương lai.
 
-AD-00A đã có corpus và harness offline. Việc đóng increment còn phụ thuộc capture từ backend Development có build identity.
+AD-00A đã có corpus, harness offline và capture HTTPS từ build pin. Việc đóng increment còn phụ thuộc review và CI của commit cuối.
 
 ## Danh mục increment
 
 | Increment | Kết quả cần đạt | Phụ thuộc | Trạng thái | Chứng cứ hoàn tất |
 | --- | --- | --- | --- | --- |
-| AD-00A | Contract corpus và toolchain có thể tái lập | — | BLOCKED | [Corpus](../contracts/import-provenance.md), [contract gate](../../.github/workflows/contracts.yml), [nhánh review](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/tree/codex/ad-00a-contract-foundation). Còn thiếu live OpenAPI và đối chiếu 57 cặp trên instance Development. |
+| AD-00A | Contract corpus và toolchain có thể tái lập | — | IN_PROGRESS | [Corpus](../contracts/import-provenance.md), [capture HTTPS và đối chiếu 57 cặp](../contracts/openapi-capture.md), [PR #1](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/1). Chờ review và CI. |
 | AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | NOT_STARTED | — |
 | AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | NOT_STARTED | — |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | NOT_STARTED | — |
@@ -51,4 +51,4 @@ Mô hình vận hành: A thực hiện thường xuyên; B hiện **NOT REQUESTE
 
 ## Bước tiếp theo
 
-Để đóng AD-00A, thu capture từ đúng build Development theo [hướng dẫn](../contracts/openapi-capture.md), đối chiếu route và xác minh CI ở commit cuối. AD-00B phụ thuộc AD-00A. AD-01A cần cả hai increment.
+Để đóng AD-00A, xác minh review và CI ở commit cuối. AD-00B phụ thuộc AD-00A. AD-01A cần cả hai increment.

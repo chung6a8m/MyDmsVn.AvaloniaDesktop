@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from capture_evidence import check_receipt
+from capture_evidence import check_probe, check_receipt
 from route_inventory import compare_routes, read_source, snapshot
 
 
@@ -31,15 +31,22 @@ def verify():
         evidence_dir = root / "contracts/captures/openapi"
         document = evidence_dir / "v1-native.json"
         receipt = evidence_dir / "capture-manifest.json"
+        provenance = evidence_dir / "build-provenance.json"
         state = lock["openApi"]
         if state["status"] == "NOT_CAPTURED":
-            if document.exists() or receipt.exists():
+            if document.exists() or receipt.exists() or provenance.exists():
                 raise ValueError("capture files conflict with NOT_CAPTURED")
             print("Live OpenAPI NOT_CAPTURED; checking source inventory only.")
         elif state["status"] == "CAPTURED":
             manifest = json.loads(receipt.read_bytes())
             digest = hashlib.sha256(document.read_bytes()).hexdigest()
             check_receipt(manifest, lock, digest)
+            if "buildProvenanceSha256" in state or provenance.exists():
+                raw = provenance.read_bytes()
+                if hashlib.sha256(raw).hexdigest() != state.get("buildProvenanceSha256"):
+                    raise ValueError("build provenance digest differs from lock")
+                corpus = json.loads((root / lock["corpus"]["receiptPath"]).read_bytes())
+                check_probe(json.loads(raw), manifest, lock, corpus, root)
             if state["localPath"] != document.relative_to(root).as_posix():
                 raise ValueError("incorrect locked capture path")
             openapi = document

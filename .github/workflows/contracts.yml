@@ -65,6 +65,11 @@ jobs:
           dotnet run --project "$PROJECT" -c Release --no-restore -- -xml artifacts/tests/contracts.xml
           python tools/verify-test-results.py artifacts/tests/contracts.xml --require-nonzero --allow-skipped 0
           python -c "from pathlib import Path; import hashlib; files=['artifacts/tests/contracts.xml','tests/MyDmsVn.Client.Contracts.Tests/packages.lock.json','contracts/backend/import-manifest.json']; print('\n'.join(hashlib.sha256(Path(f).read_bytes()).hexdigest()+'  '+f for f in files))" | tee artifacts/tests/sha256.txt
+      - name: Reproduce pinned Kestrel HTTPS capture
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          python tools/capture-pinned-openapi.py --output artifacts/tests/openapi-replay
+          python -c "import json; from pathlib import Path; assert json.loads(Path('contracts/captures/openapi/v1-native.json').read_bytes()) == json.loads(Path('artifacts/tests/openapi-replay/v1-native.json').read_bytes()), 'OpenAPI schema differs from the committed capture'"
       - name: Upload contract evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

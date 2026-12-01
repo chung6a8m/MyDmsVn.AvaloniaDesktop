@@ -1,0 +1,23 @@
+{
+  "backendRepository": "chung6a8m/MyDmsVn-Vps",
+  "backendCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendTree": "20999dcbce7cd8cc07e8044372140e2953e4ad70",
+  "sourceArchiveSha256": "ea51559167bd4dd64a539747c1b37230e8ee2f1559df464d7e5a8d2313e3de25",
+  "sdk": "10.0.404",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "harnessLockSha256": "bc6388eee1fde8a94b02e4b503f267fee14e9632ad398c97fe2e78a4601509bd",
+  "backendHostLockSha256": "859339e929d0c0e0124a469497c26896e74e357e942dda1678aa87e421b11917",
+  "responseSha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192",
+  "transport": "Kestrel loopback HTTPS",
+  "sql": false,
+  "developmentUrl": "https://localhost:64317/openapi/v1-native.json",
+  "developmentStatus": 200,
+  "productionUrl": "https://localhost:64320/openapi/v1-native.json",
+  "productionStatus": 404,
+  "capturedAt": "2026-12-01T11:09:10.2133494+00:00",
+  "runtime": "10.0.15",
+  "backendAssembly": "MyDmsVn.Server.AspNetCoreHost.dll",
+  "backendAssemblySha256": "1d0f4252ae7cf06409c5d32fe5cc769ec62cb78eb361bb570112e123c6068305",
+  "harnessAssemblySha256": "6992a57564ce363fbcc25c6908bf9b947f49c370aca4397d75a974d0a91cdf5a"
+}

@@ -111,13 +111,14 @@
     "bundleSha256": "2cf86b72e7be83556e821f866a00a3a46f793c0eed8aff431afd223a7161f952"
   },
   "openApi": {
-    "status": "NOT_CAPTURED",
+    "status": "CAPTURED",
     "documentPath": "/openapi/v1-native.json",
     "backendEnvironmentRequired": "Development",
-    "capturedAt": null,
-    "backendArtifact": null,
-    "localPath": null,
-    "sha256": null,
-    "note": "Awaiting a Development HTTPS instance and evidence identifying its running build."
+    "capturedAt": "2026-12-01T11:09:10.2133494+00:00",
+    "backendArtifact": "1d0f4252ae7cf06409c5d32fe5cc769ec62cb78eb361bb570112e123c6068305",
+    "localPath": "contracts/captures/openapi/v1-native.json",
+    "sha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192",
+    "note": "Raw Development HTTPS response from pinned SQL-free Kestrel composition. Production returned HTTP 404.",
+    "buildProvenanceSha256": "e361833f10a035fa1d44282cec5bf007b4ba9b300d418aa9ec0b80eb5ff666b9"
   }
 }

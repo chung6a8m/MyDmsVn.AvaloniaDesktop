@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from shutil import copytree
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,6 +71,7 @@ class CaptureTests(unittest.TestCase):
         build_opener.return_value.open.return_value = response
         good = self.capture()
         lock = json.loads((ROOT / "backend-contract.lock.json").read_bytes())
+        lock["openApi"].pop("buildProvenanceSha256", None)
         source = root / "Native.cs"
         source.write_text('new("GET", "/a", "C", "A", 0, "N", "A", false),', encoding="utf-8")
         for field, value in [(None, None), ("artifactSha256", None), ("capturedAt", None),
@@ -99,6 +101,40 @@ class CaptureTests(unittest.TestCase):
                                               capture_output=True, text=True)
                     self.assertEqual(conflict.returncode, 2, conflict.stdout)
                     self.assertIn("not allowed with argument", conflict.stderr)
+
+    def test_locked_probe_requires_matching_raw_bytes_and_production_denial(self):
+        root = self.evidence.parent
+        lock = json.loads((ROOT / "backend-contract.lock.json").read_bytes())
+        capture_dir = root / "contracts/captures/openapi"
+        copytree(ROOT / "contracts/captures/openapi", capture_dir)
+        corpus = root / lock["corpus"]["receiptPath"]
+        corpus.parent.mkdir(parents=True)
+        corpus.write_bytes((ROOT / lock["corpus"]["receiptPath"]).read_bytes())
+        copytree(ROOT / "tools/live-openapi", root / "tools/live-openapi")
+        source = ROOT / "contracts/backend" / lock["routeInventory"]["sourcePath"]
+        command = [sys.executable, ROOT / "tools/verify-route-inventory.py", "--source", source,
+                   "--expected-count", "57", "--lock", self.evidence]
+
+        def check(code, diagnostic=""):
+            self.evidence.write_text(json.dumps(lock), encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, code, result.stderr)
+            self.assertIn(diagnostic, result.stderr)
+
+        check(0)
+        response = capture_dir / "v1-native.json"
+        raw = response.read_bytes()
+        response.write_bytes(raw + b" ")
+        check(2, "locked build identity/digest")
+        response.write_bytes(raw)
+
+        provenance = capture_dir / "build-provenance.json"
+        probe = json.loads(provenance.read_bytes())
+        probe["productionStatus"] = 200
+        provenance.write_text(json.dumps(probe), encoding="utf-8")
+        check(2, "provenance digest differs")
+        lock["openApi"]["buildProvenanceSha256"] = hashlib.sha256(provenance.read_bytes()).hexdigest()
+        check(2, "provenance differs from the captured response")
 
     @patch("urllib.request.build_opener")
     def test_rejects_unsafe_origin_or_unattributed_build_before_network(self, build_opener):

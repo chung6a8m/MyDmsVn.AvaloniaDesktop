@@ -1,26 +1,25 @@
 ﻿# Capture OpenAPI từ backend Development
 
-Trạng thái hiện tại là `NOT_CAPTURED`. Checkout có inventory từ [source đã pin](../../contracts/captures/routes/native-route-inventory.json). Để xác nhận live, cần một origin HTTPS Development dùng dữ liệu synthetic, certificate được máy capture tin cậy và evidence xác định build đang phục vụ chính origin đó.
+Capture AD-00A được lấy trực tiếp qua Kestrel loopback HTTPS từ backend tại commit `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Development trả HTTP 200 và Production trả HTTP 404 cho cùng đường dẫn. Đối chiếu inventory nguồn cho kết quả 57 cặp method/path, 0 thiếu, 0 thừa, 0 trùng.
 
-## Chuẩn bị evidence
+- [Raw OpenAPI](../../contracts/captures/openapi/v1-native.json) và [capture manifest](../../contracts/captures/openapi/capture-manifest.json) ghi URL, thời điểm UTC và SHA-256 của bytes nhận được.
+- [Build provenance](../../contracts/captures/openapi/build-provenance.json) ghi commit và tree của nguồn, SHA-256 của Git archive và lockfiles, SDK, runtime, hệ điều hành, SHA-256 DLL Host và harness đã chạy, cùng hai HTTP status.
+- [Contract lock](../../backend-contract.lock.json) khóa digest response và build provenance. Contract CI đối chiếu lại evidence đã commit và chạy lại live capture trên Ubuntu.
 
-Lấy `artifacts/source/backend-build.json` từ quy trình build/khởi động của instance. Người chuẩn bị instance đối chiếu digest của artifact đang chạy và commit nguồn với lock. Script chỉ kiểm tính nhất quán của evidence được cung cấp. Không suy ra build identity từ việc endpoint trả 200.
+## Tái lập
 
-| Field | Giá trị cần có |
-| --- | --- |
-| `origin` | HTTPS origin của instance, kể cả port riêng |
-| `environment`, `syntheticData` | `Development` và boolean `true` |
-| `backendCommit` | Full SHA của build, khớp source lock |
-| `artifactSha256` | 64 chữ số hex thường của artifact thực tế |
-| `flags` | Object chứa các boolean đã quan sát từ cấu hình build đang chạy. Tên được phép là `desktopApiEnabled`, `web4Enabled`, `web5Enabled`, `web6Enabled`, `masterWriteRequired`, `catalogRowversion`. |
-
-## Capture và review
-
-Chạy ở root. Thay origin ví dụ bằng origin ghi trong evidence. Tool dùng GET với TLS verification, từ chối redirect và chỉ ghi vào thư mục capture mới.
+Chạy từ repository root với .NET SDK 10.0.404, Git và Python 3.13. Script lấy đúng commit từ source lock, kiểm tree theo import receipt, trích Git archive vào thư mục tạm trong `artifacts/` và restore với lockfiles cùng NuGet feed khai báo. Có thể thêm `--backend-git artifacts/source/backend-objects.git` để dùng Git objects đã tải.
 
 ```sh
-python tools/capture-openapi.py --base-url https://localhost:7243 --backend-evidence artifacts/source/backend-build.json --output contracts/captures/openapi
-python tools/verify-route-inventory.py --source contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs --openapi contracts/captures/openapi/v1-native.json --expected-count 57
+python tools/capture-pinned-openapi.py --output artifacts/openapi-replay
+python tools/verify-route-inventory.py --source contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs --expected-count 57 --openapi artifacts/openapi-replay/v1-native.json
+python tools/verify-route-inventory.py --source contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs --expected-count 57 --inventory contracts/captures/routes/native-route-inventory.json --lock backend-contract.lock.json
 ```
 
-Đối chiếu 57 cặp trên v1/v2/v3 cùng thứ tự route khai báo trong inventory nguồn. Khi có chênh lệch, kiểm tra profile và build. Review nội dung schema trước khi commit. Sau khi đối chiếu đạt, commit document nguyên bytes cùng `capture-manifest.json` và cập nhật `openApi` trong source lock. Đặt `status=CAPTURED`, lấy `capturedAt` và `sha256` từ manifest, dùng `artifactSha256` cho `backendArtifact` và đặt `localPath=contracts/captures/openapi/v1-native.json`. CI xác minh lại hash và tập method/path từ checkout.
+Dùng thư mục output mới cho mỗi lần chạy. Khi cập nhật baseline capture, review mọi chênh lệch schema rồi commit nguyên bytes cùng hai manifest. Cập nhật `openApi.capturedAt`, `backendArtifact`, `sha256` và `buildProvenanceSha256` theo artifact mới.
+
+## Phạm vi
+
+Harness theo phương pháp composition từ RD-00B. Nó gọi trực tiếp `AddVps10NativeApi`, `NativeEndpointRoutes.Map`, `MapNativeOpenApi` và `MapFallback` đã build từ đúng pin AvaloniaDesktop. Kestrel chỉ lắng nghe loopback với cổng động. HTTPS client kiểm tra hostname và chuỗi certificate bằng CA cấp riêng trong bộ nhớ, tắt proxy, cookie và redirect. Header `Host: localhost` giữ địa chỉ OpenAPI server ổn định khi cổng thay đổi. [Phương pháp RustDesktop RD-00B](https://github.com/chung6a8m/MyDmsVn.RustDesktop/blob/main/docs/roadmap/rd-00b.md)
+
+SQL, auth thật và middleware nghiệp vụ không chạy trong probe. HTTP 404 được đo trên instance loopback cấu hình Production. Kiểm chứng HTTPS/SQL với dữ liệu synthetic, durable recovery và native GUI thuộc các increment sở hữu chúng.

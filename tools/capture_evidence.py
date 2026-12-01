@@ -1,5 +1,6 @@
 """Validate the public identity and capability metadata for a Development capture."""
 
+import hashlib
 import re
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
@@ -48,3 +49,36 @@ def check_receipt(manifest, lock, digest):
     if (not isinstance(timestamp, str) or timestamp != state["capturedAt"] or "T" not in timestamp
             or datetime.fromisoformat(timestamp).utcoffset() != timedelta(0)):
         raise ValueError("expected a locked UTC capture timestamp")
+
+
+def check_probe(probe, manifest, lock, corpus, root):
+    """Bind the SQL-free probe to the archived tree, loaded artifact and HTTP receipt."""
+    fields = {
+        "backendRepository": lock["source"]["repository"],
+        "backendCommit": lock["source"]["commit"],
+        "backendTree": corpus["tree"],
+        "sdk": lock["toolchain"]["dotnetSdk"],
+        "backendAssembly": "MyDmsVn.Server.AspNetCoreHost.dll",
+        "backendAssemblySha256": manifest["artifactSha256"],
+        "responseSha256": manifest["sha256"],
+        "developmentUrl": manifest["url"],
+        "developmentStatus": 200,
+        "productionStatus": 404,
+        "capturedAt": manifest["capturedAt"],
+        "transport": "Kestrel loopback HTTPS",
+        "sql": False,
+    }
+    if any(type(probe[key]) is not type(value) or probe[key] != value for key, value in fields.items()):
+        raise ValueError("build provenance differs from the captured response or pinned source")
+    for key in ("developmentUrl", "productionUrl"):
+        url = probe[key]
+        parts = urlsplit(url)
+        if (parts.hostname != "localhost" or parts.port in (None, 443)
+                or parts.path != "/openapi/v1-native.json" or origin(url[:-len(parts.path)]) + parts.path != url):
+            raise ValueError("expected a loopback HTTPS probe URL")
+    for key in ("sourceArchiveSha256", "harnessAssemblySha256", "backendHostLockSha256"):
+        if not re.fullmatch("[a-f0-9]{64}", probe[key]):
+            raise ValueError(f"invalid provenance digest: {key}")
+    lock_bytes = (root / "tools/live-openapi/packages.lock.json").read_bytes()
+    if hashlib.sha256(lock_bytes).hexdigest() != probe["harnessLockSha256"]:
+        raise ValueError("harness package lock differs from capture provenance")
