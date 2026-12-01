@@ -41,6 +41,49 @@ public sealed class SalesGridHeadlessTests
     }
 
     [AvaloniaFact]
+    public void TabTraversesGiftAndContinuesToNextRow()
+    {
+        using var screen = new GridScreen();
+        var grid = screen.View.Grid;
+        screen.EditQuantity().Text = "2";
+        screen.Press(Key.Tab);
+        screen.Editor.Text = "250";
+        screen.Press(Key.Tab);
+        Assert.Same(grid.Columns[4], grid.CurrentColumn);
+        screen.Press(Key.Space);
+        screen.Press(Key.Tab);
+
+        Assert.Same(screen.Second, grid.SelectedItem);
+        Assert.Same(grid.Columns[2], grid.CurrentColumn);
+        Assert.True(screen.Editor.IsFocused);
+        Assert.True(screen.First.Gift);
+        Assert.True(screen.Second.Gift);
+        Assert.Equal((2m, 1, 250m, 1), (screen.First.Qty.Value, screen.First.Qty.CommitCount,
+            screen.First.UnitPrice.Value, screen.First.UnitPrice.CommitCount));
+    }
+
+    [AvaloniaFact]
+    public void ShiftTabTraversesGiftAndContinuesToPrice()
+    {
+        using var screen = new GridScreen();
+        var grid = screen.View.Grid;
+        grid.SelectedItem = screen.Second;
+        grid.CurrentColumn = grid.Columns[2];
+        grid.Focus();
+        screen.Press(Key.F2);
+        screen.Press(Key.Tab, RawInputModifiers.Shift);
+        Assert.Same(screen.First, grid.SelectedItem);
+        Assert.Same(grid.Columns[4], grid.CurrentColumn);
+        screen.Press(Key.Tab, RawInputModifiers.Shift);
+
+        Assert.Same(screen.First, grid.SelectedItem);
+        Assert.Same(grid.Columns[3], grid.CurrentColumn);
+        Assert.True(screen.Editor.IsFocused);
+        Assert.False(screen.First.Gift);
+        Assert.True(screen.Second.Gift);
+    }
+
+    [AvaloniaFact]
     public void InvalidEnterAndTabKeepFocusThenEscapeRestoresOriginalCaret()
     {
         using var screen = new GridScreen();

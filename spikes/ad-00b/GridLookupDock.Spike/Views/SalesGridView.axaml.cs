@@ -118,25 +118,35 @@ public partial class SalesGridView : UserControl
 
     private void OnEditorKey(object? sender, KeyEventArgs e)
     {
-        if (_editor is null || !_editor.IsKeyboardFocusWithin || _row is null || _cell is null) return;
         if (e.Key is not (Key.Enter or Key.Tab or Key.Escape)) return;
-        ReadEditor();
-        // Keep invalid navigation inside the editor before the grid's deferred lost-focus handler.
-        if (_cell.IsComposing || (e.Key != Key.Escape && _cell.CheckCommit(_row.Culture) == EditResult.Invalid))
+        SalesLineVm row;
+        if (_editor is { IsKeyboardFocusWithin: true } && _row is not null && _cell is not null)
         {
-            ShowValidation();
-            e.Handled = true;
-            return;
+            row = _row;
+            ReadEditor();
+            // Keep invalid navigation inside the editor before the grid's deferred lost-focus handler.
+            if (_cell.IsComposing || (e.Key != Key.Escape && _cell.CheckCommit(row.Culture) == EditResult.Invalid))
+            {
+                ShowValidation();
+                e.Handled = true;
+                return;
+            }
         }
+        else if (e.Source is CheckBox { DataContext: SalesLineVm giftRow })
+        {
+            row = giftRow;
+        }
+        else return;
+
         if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
-            e.Handled = MoveToAdjacentCell(e.KeyModifiers == KeyModifiers.Shift ? -1 : 1);
+            e.Handled = MoveToAdjacentCell(row, e.KeyModifiers == KeyModifiers.Shift ? -1 : 1);
     }
 
-    private bool MoveToAdjacentCell(int step)
+    private bool MoveToAdjacentCell(SalesLineVm currentRow, int step)
     {
         // Top-level Tab traversal can otherwise leave this editor for the window toolbar.
         var lines = (ObservableCollection<SalesLineVm>)SalesGrid.ItemsSource!;
-        var row = lines.IndexOf(_row!);
+        var row = lines.IndexOf(currentRow);
         var columns = SalesGrid.Columns.Where(column => column.IsVisible && !column.IsReadOnly)
             .OrderBy(column => column.DisplayIndex).ToArray();
         var next = Array.IndexOf(columns, SalesGrid.CurrentColumn) + step;
