@@ -127,7 +127,7 @@ def archive_hashes(package, archive, required_files):
             seen.add(name)
             mode = entries[name].st_mode
             if os.name != "nt":
-                require(member.mode & 0o7111 == mode & 0o7111, f"Archive executable or special mode differs: {name}")
+                require(stat.S_IMODE(member.mode) == stat.S_IMODE(mode), f"Archive permissions differ: {name}")
             if stat.S_ISDIR(mode):
                 require(member.isdir(), f"Expected archive directory: {name}")
                 continue

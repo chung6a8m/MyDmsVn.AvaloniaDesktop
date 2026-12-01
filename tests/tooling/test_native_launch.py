@@ -171,15 +171,15 @@ class PackageArchiveTests(unittest.TestCase):
             path.write_bytes(name.encode("utf-8"))
         (self.package / self.required[0]).chmod(0o755)
 
-    def make_archive(self, *, omit=None, corrupted=None, extra=None, kind=tarfile.REGTYPE, stripped=None):
+    def make_archive(self, *, omit=None, corrupted=None, extra=None, kind=tarfile.REGTYPE, mode_override=None):
         with tarfile.open(self.archive, "w:gz") as tar:
             for path in sorted(self.package.rglob("*")):
                 name = path.relative_to(self.package).as_posix()
                 if name == omit:
                     continue
                 entry = tar.gettarinfo(str(path), "./" + name)
-                if name == stripped:
-                    entry.mode &= ~0o111
+                if mode_override is not None and name == mode_override[0]:
+                    entry.mode = mode_override[1]
                 data = path.read_bytes() if path.is_file() else b""
                 if name == corrupted:
                     data = b"changed"
@@ -224,9 +224,19 @@ class PackageArchiveTests(unittest.TestCase):
                 self.verify()
 
     def test_platform_executable_bits_are_preserved(self):
-        self.make_archive(stripped=self.required[0])
+        self.make_archive(mode_override=(self.required[0], 0o644))
         if os.name == "nt":
             self.verify()  # Windows executability is independent of POSIX mode bits.
         else:
-            with self.assertRaisesRegex(ValueError, "executable"):
+            with self.assertRaisesRegex(ValueError, "Archive permissions differ"):
+                self.verify()
+
+    def test_archive_cannot_make_a_readable_dependency_unreadable_on_posix(self):
+        dll = "Avalonia.Controls.DataGrid.dll"
+        (self.package / dll).chmod(0o644)
+        self.make_archive(mode_override=(dll, 0))
+        if os.name == "nt":
+            self.verify()
+        else:
+            with self.assertRaisesRegex(ValueError, "Archive permissions differ"):
                 self.verify()
