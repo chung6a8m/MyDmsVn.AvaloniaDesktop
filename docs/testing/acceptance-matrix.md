@@ -1,0 +1,176 @@
+﻿# Ma trận nghiệm thu
+
+## Cách sử dụng
+
+Mọi increment và scenario dưới đây bắt đầu ở `NOT_STARTED`. Tài liệu xác định việc cần chứng minh, chưa ghi nhận test hoặc hỗ trợ OS đã đạt. Nguồn trạng thái increment là roadmap; bảng này xác định scenario và increment sở hữu.
+
+Các mã lớp: D = tài liệu/tooling; U = unit; C = contract; H = Avalonia headless; S = storage integration; I = HTTPS thật + kiểm chứng SQL qua harness backend; N = native UI; P = package/upgrade. Đọc giới hạn từng lớp tại [chính sách kiểm thử](test-policy.md).
+
+Khi triển khai, thêm record evidence theo scenario ID vào PR/artifact và cập nhật trạng thái thực. Dùng `PASS`, `FAIL`, `NOT_RUN`, `BLOCKED`, `SKIPPED` đúng nghĩa trong policy. Một scenario có nhiều lớp chỉ hoàn tất khi phần required của scenario đã được chứng minh; có thể ghi rõ kết quả từng lớp để tránh che mất thiếu hụt.
+
+Không dùng bảng này để yêu cầu tất cả scenario chạy lại trong mọi PR. Chọn theo increment, dependency và phạm vi ảnh hưởng. Scenario phát hiện regression trở thành focused check cho thay đổi đó.
+
+## AD-00A — Contract & Toolchain
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-00A-01 | D/C | Corpus đúng source/hash; Development OpenAPI capture thật có backend build identity và đối chiếu đủ 57 method/path pairs; thiếu capture giữ NOT_CAPTURED và AD-00A chưa DONE; không tải `main` làm oracle | NOT_STARTED |
+| G-AD-00A-02 | D/U | SDK 10.0.404 được chọn từ root; xUnit v3/runner có discovery thật, không zero-test; dependency graph dự kiến giữ Core tách Avalonia/HTTP/SQLite | NOT_STARTED |
+| G-AD-00A-03 | C | Vector decimal/ID/date/UTC/rowversion, headers, cookie và recovery phân biệt field/protocol; record nguồn của mỗi fixture | NOT_STARTED |
+
+## AD-00B — Grid, lookup và dock spike
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-00B-01 | H/N | ProDataGrid candidate xử lý Enter/Tab/Shift+Tab/Escape, commit/cancel và chuyển cell; ghi rõ hạn chế thực tế của component | NOT_STARTED |
+| G-AD-00B-02 | H/N | Text/caret và giá trị trung gian không mất khi validate/format; native IME tiếng Việt giữ composition khi edit cell và lookup | NOT_STARTED |
+| G-AD-00B-03 | U/H | Query A trả sau B, hủy lookup, đổi dòng hoặc đóng tab không áp response cũ; có assertion identity và generation | NOT_STARTED |
+| G-AD-00B-04 | H/N | Dock 12.2.0 và Fluent Compact phối hợp với grid; đổi tab/popup không mất focus ngoài thiết kế; restore không nhân subscription | NOT_STARTED |
+| G-AD-00B-05 | D/N | Record version, license, native hạn chế và phép đo spike nếu có; quyết định candidate dựa evidence, không tuyên bố performance PASS khi chưa đo | NOT_STARTED |
+
+## AD-01A — Runtime Foundations
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-01A-01 | U/H | Composition của 5 project đúng ranh giới; command async/disposal/cancellation không cập nhật ViewModel đã đóng | NOT_STARTED |
+| G-AD-01A-02 | P/N | Có packaging smoke sớm cho win-x64, linux-x64, osx-arm64; ghi riêng publish, launch và môi trường thực sự chạy | NOT_STARTED |
+| G-AD-01A-03 | U/N | Path settings/draft/log tách install; platform adapters không rò secrets; lỗi keyring/đĩa được biểu diễn rõ và không cho write vượt persistence | NOT_STARTED |
+
+## AD-01B — Document Workspace
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-01B-01 | U/H | Mỗi document có edit state và lifetime riêng; mở/đóng tab, cancel close và dispose không trộn dữ liệu hay command | NOT_STARTED |
+| G-AD-01B-02 | H/N | Dock/undock, keyboard navigation, focus dialog/lookup và restore layout hoạt động theo thiết kế; restore không gửi nghiệp vụ | NOT_STARTED |
+| G-AD-01B-03 | H/N | Scale/DPI, đổi màn hình và cửa sổ nằm ngoài vùng hiển thị được xử lý; layout lỗi trở về cấu hình an toàn mà draft còn nguyên | NOT_STARTED |
+
+## AD-02A — Session và API reads
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-02A-01 | U/C/I | Một HttpClient/handler/CookieContainer cô lập theo session + canonical HTTPS origin; cookie và bearer không trộn giữa actor/origin | NOT_STARTED |
+| G-AD-02A-02 | C/I | Login, refresh/logout empty body, cookie `__Host-mydmsvn-rt`, Origin và X-Requested-With theo endpoint; bearer chỉ ở RAM | NOT_STARTED |
+| G-AD-02A-03 | U/I | Concurrent 401 chỉ có single-flight refresh; logout/relogin tăng generation; response cũ không phục hồi session cũ | NOT_STARTED |
+| G-AD-02A-04 | U/C/I | Capability/protocol thiếu hoặc thay đổi làm disable write liên quan; MasterWriteV1 kiểm supportedKinds/catalogConcurrency, DocumentWeb5 giữ fixed kinds; không guessed downgrade | NOT_STARTED |
+| G-AD-02A-05 | C/H/I | Pagination/search/cancellation đúng feature; lỗi read và auth hiển thị rõ, draft đang nhập được giữ | NOT_STARTED |
+
+## AD-02B — Durable draft và recovery
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-02B-01 | U/H | Offline cho nhập và lưu LocalDraft; không post tồn kho/kế toán; LocalDraft, ServerDraft và PendingUnknown phân biệt rõ | NOT_STARTED |
+| G-AD-02B-02 | S/I | Commit bounded identity metadata atomically trước dispatch; disk full/corruption/persist failure chứng minh HTTP write không được gửi | NOT_STARTED |
+| G-AD-02B-03 | S/I/P | Kill ở ranh giới persist/dispatch/response/settle rồi mở lại: unresolved identity còn, không tự resend, không suy ra rollback | NOT_STARTED |
+| G-AD-02B-04 | S/N | Hai process, hai actor cùng OS owner + canonical HTTPS origin dùng chung one-slot fence; đổi profile không vượt fence | NOT_STARTED |
+| G-AD-02B-05 | C/I | Timeout/cancel/401/5xx sau dispatch không retry ở bất kỳ layer nào; đếm request và tác động SQL qua harness | NOT_STARTED |
+| G-AD-02B-06 | C/I | COMMITTED chỉ settle exact identity; NOT_EXECUTED chỉ chấp nhận chứng nhận đúng identity, rồi refresh baseline/quyền và chờ explicit new intent | NOT_STARTED |
+| G-AD-02B-07 | C/I/H | 404/missing/409/5xx/expired/unavailable giữ chưa rõ; WEB6 default-off read-only eligibility không bật nút tự gửi lại | NOT_STARTED |
+| G-AD-02B-08 | U/H/I | Reconnect chạy auth/capability/recovery/concurrency trước manual send; rowversion stale không bị thay âm thầm để overwrite | NOT_STARTED |
+| G-AD-02B-09 | S/N | Draft theo actor/profile tách pending metadata; journal không có secrets/body; OS scope và SQLite chưa mã hóa được mô tả đúng | NOT_STARTED |
+| G-AD-02B-10 | S/C | Fixture pending có version/protocol cũ và master-write-v1; reader không bỏ identity chưa hiểu, không xóa pending để mở khóa | NOT_STARTED |
+
+## AD-03A — Product Catalog
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-03A-01 | C/H/I | Read/search/edit Product đúng DTO, validation và capability; response cũ không thay editor mới | NOT_STARTED |
+| G-AD-03A-02 | C/I/H | Hai editor dùng rowversion khác nhau tạo conflict rõ; giữ local edits để người dùng xử lý, không refresh token rồi ghi đè | NOT_STARTED |
+| G-AD-03A-03 | U/C/I | Master-write kind/supportedKinds/catalogConcurrency và exact recovery áp dụng cho intent catalog; lỗi map về submitted snapshot | NOT_STARTED |
+
+## AD-03B — Customer, Warehouse, Employee
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-03B-01 | C/H/I | Từng feature có DTO, quyền, validation và concurrency riêng; PR có evidence của feature thực sự triển khai | NOT_STARTED |
+| G-AD-03B-02 | U/H/I | Lookup giữa các feature giữ identity; đổi catalog/quyền khi editor mở không tạo reference hoặc intent trái capability | NOT_STARTED |
+
+## AD-04A — Sales Draft
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-04A-01 | U/C/H | Duplicate product được giữ bằng lineID độc lập, Gift đúng contract; reorder/delete không trộn số liệu hay lỗi dòng | NOT_STARTED |
+| G-AD-04A-02 | U/C/H/N | qty/unitPrice giữ precision; edit số theo culture và IME/caret không làm sai wire; preview được phân biệt với giá trị server | NOT_STARTED |
+| G-AD-04A-03 | U/H/I | Local save, ServerDraft và PendingUnknown có command đúng; lỗi validation về submitted snapshot, draft được khôi phục sau restart | NOT_STARTED |
+
+## AD-04B — Sales Post và recovery
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-04B-01 | U/H/I | Double click, command binding và dock restore chỉ tạo một intent được fence; post đúng capability/rowversion | NOT_STARTED |
+| G-AD-04B-02 | C/I | Post commit rồi mất response được settle qua exact recovery; không có write thứ hai, kể cả qua refresh hoặc reopen | NOT_STARTED |
+| G-AD-04B-03 | C/H/I | Quyền hết hạn/conflict/stock rule từ server được trình bày chính xác; tồn kho/moving-average/cost không lấy preview làm authoritative | NOT_STARTED |
+
+## AD-05A — Goods Receipt
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-05A-01 | U/C/H | quantity/unitCost dùng đúng field và validation; duplicate product bị chặn đúng hành vi GoodsReceipt | NOT_STARTED |
+| G-AD-05A-02 | C/H/I | List dùng offset, edit giữ rowversion; quyền/concurrency/error snapshot không kế thừa nhầm Sales DTO | NOT_STARTED |
+| G-AD-05A-03 | C/I | Post/recovery giữ bất biến persist-before-dispatch, exact identity và không auto resend; tác động stock/cost kiểm chứng ở server | NOT_STARTED |
+
+## AD-05B — Inventory
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-05B-01 | C/H/I | Filter/offset pagination và response generation đúng; số tồn/giá vốn hiển thị từ server và đúng phạm vi quyền | NOT_STARTED |
+| G-AD-05B-02 | U/H/I | Offline hoặc read lỗi không tạo số liệu authoritative giả; refresh sau post không áp response từ query/actor cũ | NOT_STARTED |
+
+## AD-06 — Printing và export
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-06-01 | D/U | Pin engine/version/font/license trước phân phối; xác định rõ PDF local preview hay canonical PDF cần backend mới; historical snapshot có quyết định dữ liệu | NOT_STARTED |
+| G-AD-06-02 | U/N | PDF tiếng Việt, A4/A5, portrait/landscape, margin và page break được xem thật; mở viewer OS trên từng OS được claim | NOT_STARTED |
+| G-AD-06-03 | N | Print dialog/driver và bản giấy đúng ở printer/OS đã chạy; lưu evidence, không dùng PDF render làm PASS in vật lý | NOT_STARTED |
+
+## AD-07A — Packaging và upgrade
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-07A-01 | P/N | Artifact có version/RID/SHA256, cài và launch ngoài checkout; paths, native dependencies, signature/notarization đúng phạm vi phân phối | NOT_STARTED |
+| G-AD-07A-02 | S/P | Snapshot phiên bản cũ có draft/raw text/layout/pending đọc được sau upgrade; migration fail/rollback giữ dữ liệu gốc và fence | NOT_STARTED |
+| G-AD-07A-03 | C/I/P | Pending readback protocol cũ còn được resolve sau upgrade; master-write kind mới không làm mất parser/identity cũ | NOT_STARTED |
+| G-AD-07A-04 | U/P | Nếu chọn updater: unresolved write chặn activation/restart tới khi tương thích được chứng minh; không auto update/resend để thoát pending | NOT_STARTED |
+
+## AD-07B — Cross-platform qualification
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-07B-01 | N/P | Tổng hợp exact artifact trên Windows x64, Linux x64 và macOS arm64; mỗi OS/session có claim khớp kết quả thực | NOT_STARTED |
+| G-AD-07B-02 | N | IME tiếng Việt, caret, lookup focus, dock, DPI/multi-monitor và platform dialogs chạy trên môi trường claim; Linux tách X11/XWayland/native Wayland | NOT_STARTED |
+| G-AD-07B-03 | I/N/P | Offline nhập/lưu, reconnect, manual send và recovery sau restart/upgrade chạy xuyên suốt; không dùng một binary khác để bù evidence thiếu | NOT_STARTED |
+
+## AD-08 — Security Admin
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-08-01 | C/H/I | Từng typed Security kind được triển khai trong 12 kind của master-write-v1 có supportedKinds/quyền/concurrency đúng; không ép generic DTO | NOT_STARTED |
+| G-AD-08-02 | U/C/I | Security revision numeric và capability generation giữ đúng; thu hồi quyền khi editor mở chặn ý định mới, dispatched write vẫn theo recovery | NOT_STARTED |
+| G-AD-08-03 | C/I | Exact identity, origin/process fence và recovery giữ nguyên cho admin; không coi thay quyền là quyền tự resend | NOT_STARTED |
+
+## AD-09 — Measured Improvements
+
+| ID | Lớp | Điều kiện đạt | Trạng thái |
+| --- | --- | --- | --- |
+| G-AD-09-01 | U/H/N | Đo baseline và sau thay đổi với workload/máy/cấu hình ghi rõ; kết luận latency/memory/virtualization có số liệu thật và không mất correctness | NOT_STARTED |
+| G-AD-09-02 | C/N/P | Nếu đề xuất AOT/trimming/cache: đo lợi ích, kiểm tra reflection/serialization/native dependencies và package; không bật mặc định trước quyết định có evidence | NOT_STARTED |
+
+## Điều kiện môi trường tối thiểu
+
+| Candidate | RID | Evidence native cần ghi | Claim hiện tại |
+| --- | --- | --- | --- |
+| Windows x64 | `win-x64` | OS build, architecture, IME, scale, physical/VM, keyring, printer nếu có | Chưa kiểm chứng |
+| Linux x64 dùng glibc | `linux-x64` | Distro/version, X11 hoặc XWayland hoặc native Wayland, compositor, IME, keyring, fonts và native dependencies | Chưa kiểm chứng |
+| macOS Apple Silicon | `osx-arm64` | OS version/build, arm64 thực hay emulation, IME, scaling, keychain, bundle/signing | Chưa kiểm chứng |
+
+AD-00A ghi môi trường dự kiến; AD-01A bắt đầu package smoke; AD-00B/01B bắt đầu native input/workspace; AD-07B gom evidence đã tích lũy. Chọn version OS cụ thể theo .NET/Avalonia support khi thực hiện và ghi trong record, không biến tên RID thành lời hứa hỗ trợ mọi version.
+
+Linux có một RID nhưng nhiều desktop path. X11 là baseline candidate; nếu thử trên Wayland session phải nêu ứng dụng chạy XWayland hay native Wayland. Chỉ claim native Wayland sau khi lựa chọn package/config, license/dependencies và scenario native tương ứng đã được kiểm chứng.
+
+Máy vật lý chỉ được claim khi đã chạy trên máy vật lý. Không có máy/running environment thì ghi ô chưa chạy và giới hạn release; không tạo chứng nhận từ CI compile. B vẫn chỉ được kích hoạt theo yêu cầu; bảng này không tự yêu cầu dùng laptop của Owner.
+
+## Evidence và dependencies
+
+Record phải có source SHA, artifact hash, test discovery, actual skips và các thông tin tại [policy](test-policy.md#evidence-đủ-để-review). Backend integration còn cần backend SHA/artifact, SQL fixture và capability. Dữ liệu thử là synthetic, không dùng acceptance hoặc test counts của repository backend làm kết quả cho ứng dụng này.
+
+Các ID scenario giữ ổn định khi tách PR. Thêm case khi phát hiện rủi ro thật, không đổi số ID để giấu FAIL. Việc đóng increment tuân theo dependency của roadmap; scenario đạt riêng không tự bỏ qua prerequisite hoặc quyết định license còn thiếu.

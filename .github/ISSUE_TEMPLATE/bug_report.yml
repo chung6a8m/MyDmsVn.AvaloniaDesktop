@@ -1,0 +1,41 @@
+name: Báo lỗi
+description: Báo hành vi sai và cung cấp cách tái hiện đã loại bỏ dữ liệu nhạy cảm.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Không đăng token, cookie, password, connection string hoặc dữ liệu khách hàng thật.
+        Nếu có write chưa rõ kết quả, giữ nguyên dữ liệu pending; không xóa database để thử gửi lại.
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản / commit / artifact
+      description: Ghi đúng binary hoặc HEAD gặp lỗi, không chỉ tên branch.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Môi trường
+      description: OS, CPU/RID; trên Linux ghi X11, XWayland hoặc native Wayland nếu biết.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Các bước tái hiện
+      description: Dùng dữ liệu tổng hợp và nêu trạng thái online/offline, tab và thao tác liên quan.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Kết quả mong đợi và thực tế
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence đã che dữ liệu nhạy cảm
+      description: Log an toàn, ảnh, CI link, lỗi hoặc trạng thái recovery; không kèm database thật.

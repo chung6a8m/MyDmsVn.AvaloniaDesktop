@@ -1,0 +1,28 @@
+name: Đề xuất chức năng
+description: Mô tả nhu cầu và liên hệ với roadmap đã duyệt.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Nhu cầu người dùng
+      description: Ai cần thực hiện việc gì, và hiện bị hạn chế ở đâu?
+    validations:
+      required: true
+  - type: input
+    id: increment
+    attributes:
+      label: Increment liên quan
+      description: Ví dụ AD-04A; ghi đề xuất mới nếu chưa nằm trong roadmap.
+  - type: textarea
+    id: result
+    attributes:
+      label: Kết quả có thể kiểm chứng
+      description: Nêu luồng sử dụng và tiêu chí chấp nhận cụ thể.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Phụ thuộc hoặc tác động đã biết
+      description: Backend contract, offline/recovery, OS, license hoặc vận hành nếu có.

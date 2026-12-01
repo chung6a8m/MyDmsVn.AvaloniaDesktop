@@ -1,0 +1,65 @@
+# .NET build outputs and local NuGet cache
+**/[Bb]in/
+**/[Oo]bj/
+/artifacts/
+/publish/
+/packages/
+/.nuget/packages/
+**/TestResults/
+**/coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# IDE and machine state; intentional team VS Code files may be tracked
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Isolated workspaces and temporary data
+.worktrees/
+worktrees/
+.runtime/
+.local/
+tmp/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+
+# Draft databases and pending-operation files are never repository data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Local configuration, credentials and private signing material
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+NuGet.Local.config
+*.pfx
+*.p12
+*.key
+*.pem
+*.snk
+
+# Do NOT ignore packages.lock.json, contract fixtures, source fonts or snapshots.

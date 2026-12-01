@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Pinned source references for desktop contract implementation; not a live API certification or imported fixture manifest.",
+  "source": {
+    "repository": "chung6a8m/MyDmsVn-Vps",
+    "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+    "observedOn": "2026-12-01",
+    "planningBaselineCommit": "dbe4762452a906b999e0510a1ab32632e1a7b2ed",
+    "comparisonNote": "The comparison to the planning baseline contains permission-cache implementation, composition, tests and documentation changes; the route contract and wire corpora used here are unchanged."
+  },
+  "toolchain": {
+    "dotnetSdk": "10.0.404",
+    "clientTargetFramework": "net10.0"
+  },
+  "routeInventory": {
+    "sourcePath": "src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+    "expectedMethodPathPairs": 57,
+    "apiVersions": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "verification": "Counted unique method/path entries in the pinned source; not runtime route discovery."
+  },
+  "referenceVerification": {
+    "method": "Retrieved UTF-8 source contents were re-encoded and verified against their Git blob SHA-1; SHA-256 and byte length were then computed from those exact matching bytes.",
+    "verifiedOn": "2026-12-01",
+    "scope": "Only referenceFiles below. The full upstream corpus has not been imported or independently executed."
+  },
+  "referenceFiles": [
+    {
+      "path": "src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+      "gitBlobSha": "b0a55f27f783e88fafe0e12c63ed844692b5abb4",
+      "sha256": "45ab8ed24059ccecf3338c7836847d35338570f1364892334f29c7d7e9d40004",
+      "byteLength": 10680,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs"
+    },
+    {
+      "path": "src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs",
+      "gitBlobSha": "8dbfcd10a20e8c15e49ac23b737dd58e82587659",
+      "sha256": "54450abe3519fb10612e4719c6fc0d6713b73623a8f06ec7e6b3840fab6e3c32",
+      "byteLength": 18013,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs"
+    },
+    {
+      "path": "docs/contracts/web2-v1/manifest.json",
+      "gitBlobSha": "ba8b7cd7188e869e61b0f8852a8d87bd833002cb",
+      "sha256": "81eb39e033d83c01ff9c5194f5687866fd5955bc0492332514946604360ed634",
+      "byteLength": 4755,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web2-v1/manifest.json"
+    },
+    {
+      "path": "docs/contracts/web3-v1/manifest.json",
+      "gitBlobSha": "2ca65f98a2a504d85a992cea96882d3657ed67c5",
+      "sha256": "2e11b7299397d832ff23c5dd8071d3048962cf0991aaf7647cb9adfcdc3e5fc3",
+      "byteLength": 8671,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web3-v1/manifest.json"
+    },
+    {
+      "path": "docs/contracts/web4-v1/manifest.json",
+      "gitBlobSha": "a25171af75b5d02413644caced18f904d5e8739e",
+      "sha256": "0acab190e7fe126d53c13c0510a1958365e5a6e1fda78a4321da78297e0b3f1a",
+      "byteLength": 11397,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web4-v1/manifest.json"
+    },
+    {
+      "path": "docs/contracts/web5-resolution-v1/manifest.json",
+      "gitBlobSha": "23f6a48b84eeee6eaed2a52ca0fd918199d87de6",
+      "sha256": "fef5f1f18d3a556bf35d5c9ed6bc38af3eeb0c1a89dd5f9d125d7fb190a133b2",
+      "byteLength": 6637,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web5-resolution-v1/manifest.json"
+    },
+    {
+      "path": "docs/contracts/web6-resend-eligibility-v1/README.md",
+      "gitBlobSha": "d41f68ec4a1f5e95e64e8206497c562045733082",
+      "sha256": "02c651563aebf5ea89eb57f6ec32637fac4fa2c97d333da8290f4c78132961b8",
+      "byteLength": 706,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web6-resend-eligibility-v1/README.md"
+    },
+    {
+      "path": "docs/runbooks/master-write-recovery.md",
+      "gitBlobSha": "1ac60ec83feeaa3abef77a77161f0bb3146fd986",
+      "sha256": "ae5862d1d80e80622392e61752b3c1af3bf4544196e45ddc647892fdfc916352",
+      "byteLength": 11993,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/runbooks/master-write-recovery.md"
+    },
+    {
+      "path": "src/MyDmsVn.Server.AspNetCoreHost/global.json",
+      "gitBlobSha": "1f4a1376689ff600b99a16acaeba110dcd8daf0b",
+      "sha256": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380",
+      "byteLength": 105,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/global.json"
+    }
+  ],
+  "corpus": {
+    "status": "NOT_IMPORTED",
+    "plannedTargetDirectory": "contracts/backend",
+    "owningIncrement": "AD-00A",
+    "profilesToInventory": [
+      "web2-v1",
+      "web3-v1",
+      "web4-v1",
+      "web5-resolution-v1",
+      "web6-resend-eligibility-v1",
+      "master-write-v1"
+    ],
+    "receiptPath": null,
+    "note": "Reference manifests are provenance only. AD-00A must inventory the complete allowlist and record actual imported bytes, hashes, licenses and receipt; WEB6 README is not represented as a verified manifest."
+  },
+  "openApi": {
+    "status": "NOT_CAPTURED",
+    "documentPath": "/openapi/v1-native.json",
+    "backendEnvironmentRequired": "Development",
+    "capturedAt": null,
+    "backendArtifact": null,
+    "localPath": null,
+    "sha256": null,
+    "note": "No live endpoint was accessed or generated OpenAPI document represented as a runtime capture in this documentation baseline."
+  }
+}

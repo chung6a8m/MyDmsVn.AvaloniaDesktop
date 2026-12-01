@@ -1,0 +1,32 @@
+name: Repository foundation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify documentation and Git foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        # actions/checkout v4, resolved 2026-12-01.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify repository foundation
+        run: python3 tools/verify_repository.py
+      - name: Check commit and working-tree whitespace
+        run: |
+          git show --format= --check HEAD
+          git diff --check
