@@ -16,7 +16,7 @@ namespace GridLookupDock.Spike.Diagnostics;
 
 public static class NativeLaunch
 {
-    private static readonly JsonSerializerOptions Json = new()
+    internal static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true,

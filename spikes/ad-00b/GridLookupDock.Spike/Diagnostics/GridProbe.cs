@@ -29,8 +29,11 @@ public sealed record GridMetrics(int TotalRows, DataGridVisualLayoutMode Request
 
 public sealed class GridProbe(DataGrid grid, IReadOnlyCollection<SalesLineVm> lines)
 {
-    public GridMetrics Snapshot()
+    public GridMetrics Snapshot() => Snapshot(out _);
+
+    internal GridMetrics Snapshot(out Control? editingControl)
     {
+        editingControl = null;
         var visuals = grid.GetVisualDescendants().ToArray();
         var presenter = visuals.OfType<DataGridRowsPresenter>().SingleOrDefault(p => ReferenceEquals(p.OwningGrid, grid))
             ?? throw new InvalidOperationException("The DataGridRowsPresenter must be realized before taking a grid snapshot.");
@@ -58,6 +61,7 @@ public sealed class GridProbe(DataGrid grid, IReadOnlyCollection<SalesLineVm> li
                 if (row == editing && editingIndex >= 0 && Pinned.CellColumnIndex(cell) == editingIndex
                     && cell.Content is Control control && row.DataContext is SalesLineVm line)
                 {
+                    editingControl = control;
                     editor = new(line.LineId, cell.OwningColumn.DisplayIndex, control.GetType().Name,
                         AutomationProperties.GetAutomationId(control), TopLevel.GetTopLevel(control) is not null,
                         control.IsKeyboardFocusWithin);

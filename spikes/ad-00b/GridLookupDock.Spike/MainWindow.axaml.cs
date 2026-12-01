@@ -1,5 +1,6 @@
 ﻿using Avalonia.Controls;
 using Dock.Avalonia.Controls;
+using GridLookupDock.Spike.Diagnostics;
 using GridLookupDock.Spike.Views;
 using GridLookupDock.Spike.Workspace;
 
@@ -28,6 +29,8 @@ public partial class MainWindow : Window
             InitializeFactory = false,
             InitializeLayout = false
         };
+        if (options.Report is null && Environment.GetEnvironmentVariable("AD00C_SNAPSHOT_DIR") is { Length: > 0 } directory)
+            new InteractiveSnapshots(this, [first, second], () => _factory.CaptureLayout(root)).Observe(directory);
         WorkspaceLayout? saved = null;
         SaveLayout.Click += (_, _) =>
         {

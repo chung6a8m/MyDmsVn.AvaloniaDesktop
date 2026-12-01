@@ -52,3 +52,9 @@ done
 ```
 
 File `.result.json` ghi hash receipt, package/archive, source manifest, SDK, commit và lockfiles. Chỉ công nhận startup trên OS/RID đã chạy. Native follow-on typing, focus qua Dock, active IME và mixed-DPI cần phiên interactive riêng. [Kết quả và giới hạn](../../docs/evidence/ad-00c/README.md) · [Prompt Windows đầy đủ](../../docs/development/prompts/ad-00c-laptop-verification.vi.md).
+
+### Chụp trạng thái trong phiên interactive
+
+Để đo trên fixture synthetic, tạo một thư mục bằng chứng mới cho mỗi process và đặt biến môi trường `AD00C_SNAPSHOT_DIR` của riêng process đó thành đường dẫn tuyệt đối. Mở spike với renderer và culture cần kiểm. Sau mỗi thao tác, tạo một file rỗng, ví dụ `ngang-luot-1.request`, rồi chờ file `ngang-luot-1.json` xuất hiện trước khi thực hiện thao tác kế tiếp. Dùng một tên mới cho mỗi lần chụp.
+
+Snapshot ghi HWND và scale, bố cục, document, LineId, trạng thái editor, selection, focus, số commit và các số đếm của GridProbe trên UI thread. `objectId` chỉ có nghĩa trong cùng process. Khoảng đo giữa hai snapshot bao gồm thời gian chờ người dùng, xử lý input, dispatcher và render tự nhiên. Allocation chỉ gồm managed bytes trên UI thread. Thời gian và allocation để chụp và ghi JSON nằm ngoài khoảng đo. Giữ snapshot trước và sau khi gắn UI Automation ở một process riêng để đối chiếu row controls.

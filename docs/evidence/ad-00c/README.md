@@ -22,11 +22,11 @@ Patch giữ quan hệ cha/con của editor khi layout ngang vẫn dùng đúng c
 
 **Cuộn ngang và dọc có kết quả khác nhau.** Editor giữ focus khi cuộn ngang và nhận phím tiếp theo. Khi cuộn dọc hoặc kết hợp đưa dòng đang sửa ra khỏi vùng hiển thị rồi quay lại, editor gắn trở lại, đúng LineId/raw/caret nhưng focus=false. Kiểm tra laptop phải gõ tiếp trước mọi thao tác lấy lại focus.
 
-## Dependency hiện hành
+## Nguồn và lockfile theo revision
 
-Grid là project reference `Avalonia.Controls.DataGrid/12.2.0-mydmsvn.1`, upstream `8ea600f0659664a1ec572716a261f6c349a02de4`, public key token `c8d484a7012f9a8b`. Aggregate SHA-256 của 387 file source/theme sau patch là `2ed64c6f19b0350b8cab95263b074d026f46964d454acdfa7639c6e583f9dcf1`. Hai bản MIT notices đi trong package; FormulaEngine và FormulaEngine.Excel vẫn dùng package 12.2.0. [Manifest](../../../spikes/ad-00b/ProDataGrid.Patched/upstream.json) · [Giấy phép và public signing](../../../spikes/ad-00b/ProDataGrid.Patched/README.md) · [Inventory NuGet lịch sử AD-00B](../ad-00b/dependencies.md).
+Ở candidate `c70c12d40738c7ee687372efb082cef94b579554`, grid là project reference `Avalonia.Controls.DataGrid/12.2.0-mydmsvn.1`, upstream `8ea600f0659664a1ec572716a261f6c349a02de4`, public key token `c8d484a7012f9a8b`. Aggregate SHA-256 của 387 file source/theme sau patch là `2ed64c6f19b0350b8cab95263b074d026f46964d454acdfa7639c6e583f9dcf1`. Hai bản MIT notices đi trong package; FormulaEngine và FormulaEngine.Excel vẫn dùng package 12.2.0. [Manifest](../../../spikes/ad-00b/ProDataGrid.Patched/upstream.json) · [Giấy phép và public signing](../../../spikes/ad-00b/ProDataGrid.Patched/README.md) · [Inventory NuGet lịch sử AD-00B](../ad-00b/dependencies.md).
 
-| Lock được dùng bởi spike | SHA-256 |
+| Lock của candidate `12.2.0-mydmsvn.1` | SHA-256 |
 | --- | --- |
 | [App](../../../spikes/ad-00b/GridLookupDock.Spike/packages.lock.json) | `2fab67131f6eb814ea1ddb01d6cd0662e4f8dfb6c977a8e89ad7d7b6bda9214f` |
 | [Tests](../../../spikes/ad-00b/GridLookupDock.Spike.Tests/packages.lock.json) | `e1ceeb0baffb06a1903075c7591b00c978ea0df86b18a29fa00ed9399f157fe0` |
@@ -43,3 +43,16 @@ Bộ kiểm sau review chạy 80/80 spike, 75/75 contracts và 45/45 tooling, g�
 Mỗi `launch-<renderer>-<culture>.json` là snapshot UI gốc. File `.result.json` kiểm hash DLL thực sự load với output publish và archive, so sánh FullName, InformationalVersion gồm patch + full client SHA, ghi hash nguồn/locks/SDK pin/package và SHA-256 của receipt. Cửa sổ phải có vùng cells thực, slot/LineId/cột hiển thị; requested Virtualized chạy retained fallback, surface chưa có render plans, hoặc zero cells do display trống đều không đạt. OS accessibility có thể tạo row controls trong khi surface vẫn vẽ. Receipt startup giới hạn cả union owned rows (gồm recycle pools) theo chiều cao client / 32 DIP làm tròn lên + 2 dòng biên; dùng toàn bộ client để chừa layout ban đầu của Dock. Ghi row backend riêng và chỉ xác nhận rowless khi có số đo thực. Receipt `PENDING` hoặc `ERROR` cùng stderr thể hiện quan sát cuối/điểm lỗi.
 
 Windows laptop native interaction, active IME, mixed-DPI và UIA của candidate đang chờ: **NOT_RUN trong môi trường triển khai Linux không có display server**. Headless preedit, startup receipt và gõ Telex đã sinh ký tự là ba bằng chứng khác với native composition đang hoạt động. CI không đóng thay các ca laptop. Ghi khả năng nhập tiếp, Dock, IME, DPI và những counter thật sự quan sát được theo [prompt](../../development/prompts/ad-00c-laptop-verification.vi.md).
+
+## Lần kiểm laptop Windows ở PR #3 trước khi sửa
+
+Tại `c70c12d40738c7ee687372efb082cef94b579554`, Windows 11 x64 build 26300.9974, một màn hình 1920 × 1080 ở 100%, SDK 10.0.404, tooling đạt 45/45, contracts 75/75, spike 80/80, không skip. Bốn process startup (hai renderer × hai culture) đều đạt. Tại client 1280 × 800 DIP, Virtualized có 19 logical rows, 1 surface, 11 render plans và 0 owned/attached cells. Nested có 19 row controls và 760 populated cells. Archive win-x64 có SHA-256 `1a2bc2b64197f61308f61dc2d8db5cda33875d4237002b57c4a13c342205b1c9`, DLL grid đã load có SHA-256 `74364152a6cc11475dc4b1e3405ee452103ca4f7dd88aa718ea0a0ca98f2ed85`.
+
+Thử bằng chuột và bàn phím Windows sau khi mở process interactive mới ghi nhận hai lỗi mà startup receipt không phát hiện.
+
+- Trong giao diện tối, Virtualized có tiêu đề nhưng phần thân nhìn trống. Chọn một hàng làm chữ đen hiện trên nền xanh của hàng được chọn. Nested hiển thị được nội dung và Gift cả trên các hàng chưa chọn.
+- Với cả hai renderer, mở Số lượng, chọn hết rồi gõ `-`. Kéo thumb ngang tới “Cột thử 40” rồi trở về. Gõ ngay `7` vẫn chỉ thấy `-`. Trong process Virtualized độc lập, cùng phép thử bằng bánh xe ngang cho kết quả `-7`. Không click lại editor giữa lúc trở về và gõ phím.
+
+Lần chạy dùng một màn hình. Mixed-DPI chưa được kiểm. Các kết quả trên gắn với package và SHA trước khi sửa.
+
+Bản `12.2.0-mydmsvn.2` dùng foreground của grid khi vẽ và vẽ lại surface khi foreground đổi. Ở phía spike, TextBox đang sửa giữ focus khi chuột kéo thanh cuộn ngang của chính grid đó. Bộ test có phép kéo thumb bằng chuột ở cả hai renderer và kiểm tra pixel cho giao diện sáng/tối trước và sau khi đổi theme. [Manifest của revision đang build](../../../spikes/ad-00b/ProDataGrid.Patched/upstream.json) · [Test hiển thị](../../../spikes/ad-00b/GridLookupDock.Spike.Tests/GridThemeContrastTests.cs).
