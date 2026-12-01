@@ -56,6 +56,7 @@ internal sealed class InteractiveSnapshots(Window main, DocumentSession[] docume
             try
             {
                 var windows = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows ?? [main];
+                var (capturedLayout, layoutError) = CaptureLayout();
                 data = new
                 {
                     schemaVersion = 1, request = label, Environment.ProcessId, observedUtc = DateTimeOffset.UtcNow,
@@ -66,7 +67,8 @@ internal sealed class InteractiveSnapshots(Window main, DocumentSession[] docume
                         previousRequest = _previousRequest, elapsedMs = Stopwatch.GetElapsedTime(_previousEnd, end).TotalMilliseconds,
                         uiAllocatedBytes = allocated - _previousAllocated
                     },
-                    layout = layout(),
+                    layout = capturedLayout,
+                    layoutError,
                     documents = documents.Select(doc => new
                     {
                         doc.DocumentId, doc.IsDisposed, count = doc.Lines.Count,
@@ -98,6 +100,18 @@ internal sealed class InteractiveSnapshots(Window main, DocumentSession[] docume
         {
             _previousAllocated = GC.GetAllocatedBytesForCurrentThread();
             _previousEnd = Stopwatch.GetTimestamp();
+        }
+    }
+
+    private (WorkspaceLayout? Layout, string? Error) CaptureLayout()
+    {
+        try
+        {
+            return (layout(), null);
+        }
+        catch (InvalidOperationException error)
+        {
+            return (null, error.Message);
         }
     }
 
