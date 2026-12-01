@@ -8,7 +8,7 @@
     "**/*.cs",
     "Themes/**/*.xaml"
   ],
-  "patchVersion": "12.2.0-mydmsvn.2",
+  "patchVersion": "12.2.0-mydmsvn.3",
   "patches": [
     {
       "path": "Primitives/DataGridRowsPresenter.FlatVisualLayout.cs",
@@ -21,6 +21,14 @@
     {
       "path": "DataGrid.cs",
       "purpose": "Invalidate the drawing surface when the owning grid's foreground changes, including a theme change on an open window."
+    },
+    {
+      "path": "DataGrid.Layout.cs",
+      "purpose": "Clear the hovered column before releasing a virtual compatibility row's cells."
+    },
+    {
+      "path": "DataGridRow.cs",
+      "purpose": "Update hover pseudo-classes only for existing cells on an attached grid."
     }
   ],
   "notices": {
@@ -28,7 +36,7 @@
     "ProDataGrid-licence-avalonia.txt": "213814d306090074d234d760239ff0f67eb9b8d20eefb4d5631bb39dbe0b769b"
   },
   "upstreamSha256": "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe",
-  "effectiveSha256": "5be9b4d6c8dd8a2376fba842a2b2db74bd5fc54d63210ae142aedecdff860ffc",
+  "effectiveSha256": "6329d61472f70699b3466df5152c96dbc82fb049d0a1b866f1f6e6da1ac03726",
   "files": {
     "Automation/Peers/DataGridAutomationPeer.cs": {
       "upstreamSha256": "524b055582e91e7bb7a84c2f6a99972bf3ac7b48d3e12b6db1013425d6f7ffed",
@@ -516,7 +524,7 @@
     },
     "DataGrid.Layout.cs": {
       "upstreamSha256": "f39685fdf9cc9a760cb769f08a1cfaba469ae00c7fa76b24f84cbeefe6024388",
-      "effectiveSha256": "f39685fdf9cc9a760cb769f08a1cfaba469ae00c7fa76b24f84cbeefe6024388"
+      "effectiveSha256": "235bfdcc1cfa225b00ccc253693d5ce5f7b43f067dd327cd30877efeb66fb3f2"
     },
     "DataGrid.LegacyScrolling.cs": {
       "upstreamSha256": "8d7324ec46d7169a29a06f9c03a5325935ab1859b656b7392902fe304b40a425",
@@ -844,7 +852,7 @@
     },
     "DataGridRow.cs": {
       "upstreamSha256": "513a8c1b3e86bc5697381ed850d45afe5ce25033e56b169208e21d44dce2bb3f",
-      "effectiveSha256": "513a8c1b3e86bc5697381ed850d45afe5ce25033e56b169208e21d44dce2bb3f"
+      "effectiveSha256": "68ec836ffb421acfc3866d57620e0d7cf4beb48ca39e1646774ce9d9bcfb8a44"
     },
     "DataGridRowGroupFooter.cs": {
       "upstreamSha256": "1692a3e86b35952417b49a47a8e9dfa5e654f89846415dcaee670b266ec62561",

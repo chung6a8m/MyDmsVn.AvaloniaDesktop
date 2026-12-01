@@ -325,6 +325,7 @@ internal
 
             if (UsesVirtualCellSurface && !IsVirtualCompatibilityRow(dataGridRow))
             {
+                dataGridRow.MouseOverColumnIndex = null;
                 for (var cellIndex = dataGridRow.Cells.Count - 1; cellIndex >= 0; cellIndex--)
                 {
                     dataGridRow.Cells.RemoveAt(cellIndex);

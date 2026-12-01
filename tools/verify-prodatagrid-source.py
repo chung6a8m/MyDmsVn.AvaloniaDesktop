@@ -9,7 +9,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1] / "spikes/ad-00b/ProDataGrid.Patched"
 UPSTREAM_DIGEST = "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe"
-PATCHED_DIGEST = "5be9b4d6c8dd8a2376fba842a2b2db74bd5fc54d63210ae142aedecdff860ffc"
+PATCHED_DIGEST = "6329d61472f70699b3466df5152c96dbc82fb049d0a1b866f1f6e6da1ac03726"
 COMMIT = "8ea600f0659664a1ec572716a261f6c349a02de4"
 UPSTREAM_NOTICES = {
     "ProDataGrid-licence.txt": "0de3a448efbcf87a007485a777b6d70922e785bf2726138e5675a0180a7aca47",

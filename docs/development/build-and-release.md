@@ -30,7 +30,7 @@ Xem [chính sách kiểm thử](../testing/test-policy.md) và [ma trận nghi�
 | IDE | VS 2026 >= 18.0 hoặc VS Code + SDK | VS 2022 dùng cho project cũ, không là baseline IDE của .NET 10 |
 | UI | Avalonia `12.2.0`, Fluent Compact chính thức | Fluent 2 chưa là theme baseline; không thêm UI framework khác |
 | MVVM / docking | CommunityToolkit.Mvvm `8.4.2`, Dock `12.2.0` | Lifecycle/document state phải được kiểm thử |
-| Grid | ProDataGrid `12.2.0-mydmsvn.2` candidate, project trong spike | [Qualification AD-00C](../evidence/ad-00c/README.md); vendor TreeDataGrid chỉ sau quyết định license |
+| Grid | ProDataGrid `12.2.0-mydmsvn.3` candidate, project trong spike | [Qualification AD-00C](../evidence/ad-00c/README.md); vendor TreeDataGrid chỉ sau quyết định license |
 | Tests | xUnit v3, Avalonia.Headless.XUnit `12.2.0` | Pin runner và xUnit v3 tương thích, tối thiểu dependency core `3.2.2` |
 | Local draft | Microsoft.Data.Sqlite, version pin khi triển khai | Không mặc định encrypted; pending identity riêng với draft body |
 

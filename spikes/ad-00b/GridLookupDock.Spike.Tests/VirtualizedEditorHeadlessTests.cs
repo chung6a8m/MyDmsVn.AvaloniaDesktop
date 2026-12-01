@@ -26,7 +26,7 @@ public sealed class VirtualizedEditorHeadlessTests
         Assert.Equal(new Version(12, 2, 0, 0), name.Version);
         Assert.Equal("c8d484a7012f9a8b", Convert.ToHexStringLower(name.GetPublicKeyToken()!));
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
-        Assert.Equal("12.2.0-mydmsvn.2", version.Split('+')[0]);
+        Assert.Equal("12.2.0-mydmsvn.3", version.Split('+')[0]);
     }
 
     [AvaloniaFact]

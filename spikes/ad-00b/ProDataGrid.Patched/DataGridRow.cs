@@ -510,24 +510,20 @@ internal
                 if (_mouseOverColumnIndex != value)
                 {
                     DataGridCell oldMouseOverCell = null;
-                    if (_mouseOverColumnIndex != null && OwningGrid.IsSlotVisible(Slot))
+                    if (_mouseOverColumnIndex is int oldIndex && oldIndex >= 0 && oldIndex < Cells.Count &&
+                        OwningGrid?.IsSlotVisible(Slot) == true)
                     {
-                        if (_mouseOverColumnIndex > -1)
-                        {
-                            oldMouseOverCell = Cells[_mouseOverColumnIndex.Value];
-                        }
+                        oldMouseOverCell = Cells[oldIndex];
                     }
                     _mouseOverColumnIndex = value;
                     if (oldMouseOverCell != null && IsVisible)
                     {
                         oldMouseOverCell.UpdatePseudoClasses();
                     }
-                    if (_mouseOverColumnIndex != null && OwningGrid != null && OwningGrid.IsSlotVisible(Slot))
+                    if (_mouseOverColumnIndex is int newIndex && newIndex >= 0 && newIndex < Cells.Count &&
+                        OwningGrid?.IsSlotVisible(Slot) == true)
                     {
-                        if (_mouseOverColumnIndex > -1)
-                        {
-                            Cells[_mouseOverColumnIndex.Value].UpdatePseudoClasses();
-                        }
+                        Cells[newIndex].UpdatePseudoClasses();
                     }
                 }
             }
