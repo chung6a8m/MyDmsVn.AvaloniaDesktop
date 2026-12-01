@@ -17,6 +17,7 @@ public partial class SalesGridView : UserControl
     private TextPresenter? _presenter;
     private EditCellController? _cell;
     private SalesLineVm? _row;
+    private EditCellController? _endingCell;
     public DataGrid Grid => SalesGrid;
 
     public SalesGridView() : this([]) { }
@@ -46,6 +47,7 @@ public partial class SalesGridView : UserControl
     private void Prepare(object? sender, DataGridPreparingCellForEditEventArgs e)
     {
         DisconnectEditor();
+        _endingCell = null;
         if (e.Row.DataContext is not SalesLineVm row) return;
         AutomationProperties.SetName(e.EditingElement, $"{e.Column.Header} · {row.ProductId}");
         AutomationProperties.SetAutomationId(e.EditingElement, $"Sales-{row.LineId:N}-{e.Column.DisplayIndex}");
@@ -54,7 +56,6 @@ public partial class SalesGridView : UserControl
         _row = row;
         _cell = ReferenceEquals(e.Column, SalesGrid.Columns[2]) ? row.Qty : row.UnitPrice;
         _editor = editor;
-        KeyboardNavigation.SetTabNavigation(editor, KeyboardNavigationMode.None);
         if (_cell.IsEditing)
         {
             editor.Text = _cell.RawText;
@@ -69,6 +70,7 @@ public partial class SalesGridView : UserControl
         editor.Loaded += OnEditorLoaded;
         ObservePresenter(editor);
         editor.PropertyChanged += EditorChanged;
+        ShowValidation();
     }
 
     private void OnEditorLoaded(object? sender, RoutedEventArgs e) => ObservePresenter((TextBox)sender!);
@@ -84,7 +86,14 @@ public partial class SalesGridView : UserControl
     {
         if (e.Property == TextBox.TextProperty || e.Property == TextBox.CaretIndexProperty ||
             e.Property == TextPresenter.PreeditTextProperty || e.Property == TextPresenter.PreeditTextCursorPositionProperty)
+        {
             ReadEditor();
+            if (_cell is { HasValidationError: true } && _row is not null)
+            {
+                _cell.CheckCommit(_row.Culture);
+                ShowValidation();
+            }
+        }
     }
 
     private void ReadEditor()
@@ -113,20 +122,60 @@ public partial class SalesGridView : UserControl
         if (e.Key is not (Key.Enter or Key.Tab or Key.Escape)) return;
         ReadEditor();
         // Keep invalid navigation inside the editor before the grid's deferred lost-focus handler.
-        if (_cell.IsComposing || (e.Key != Key.Escape && _cell.Validate(_row.Culture, out _) == EditResult.Invalid))
+        if (_cell.IsComposing || (e.Key != Key.Escape && _cell.CheckCommit(_row.Culture) == EditResult.Invalid))
+        {
+            ShowValidation();
             e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+            e.Handled = MoveToAdjacentCell(e.KeyModifiers == KeyModifiers.Shift ? -1 : 1);
+    }
+
+    private bool MoveToAdjacentCell(int step)
+    {
+        // Top-level Tab traversal can otherwise leave this editor for the window toolbar.
+        var lines = (ObservableCollection<SalesLineVm>)SalesGrid.ItemsSource!;
+        var row = lines.IndexOf(_row!);
+        var columns = SalesGrid.Columns.Where(column => column.IsVisible && !column.IsReadOnly)
+            .OrderBy(column => column.DisplayIndex).ToArray();
+        var next = Array.IndexOf(columns, SalesGrid.CurrentColumn) + step;
+        if (next < 0 || next >= columns.Length)
+        {
+            row += step;
+            if (row < 0 || row >= lines.Count) return false;
+            next = step > 0 ? 0 : columns.Length - 1;
+        }
+        if (SalesGrid.CommitEdit(DataGridEditingUnit.Cell, true))
+        {
+            SalesGrid.SelectedItem = lines[row];
+            SalesGrid.CurrentColumn = columns[next];
+            SalesGrid.ScrollIntoView(lines[row], columns[next]);
+            SalesGrid.Focus();
+            SalesGrid.BeginEdit();
+        }
+        return true;
     }
 
     private void ValidateEdit(object? sender, DataGridCellEditEndingEventArgs e)
     {
         if (_cell is null || _row is null || !ReferenceEquals(e.EditingElement, _editor)) return;
         ReadEditor();
-        if (e.EditAction == DataGridEditAction.Commit && _cell.Validate(_row.Culture, out _) != EditResult.Committed)
+        // Dock host activation fires the grid's LostFocus -> CommitEdit even for an incomplete
+        // session. Let it release the visual editor while the line keeps its uncommitted draft.
+        if (!SalesGrid.IsKeyboardFocusWithin)
         {
+            DisconnectEditor();
+            return;
+        }
+        if (e.EditAction == DataGridEditAction.Commit && _cell.CheckCommit(_row.Culture) != EditResult.Committed)
+        {
+            ShowValidation();
             e.Cancel = true;
             _editor?.Focus();
             return;
         }
+        _endingCell = _cell;
         // The grid may recycle/reset the TextBox before CellEditEnded. Keep that reset out of the draft.
         DisconnectEditor();
     }
@@ -136,20 +185,45 @@ public partial class SalesGridView : UserControl
         if (e.Row.DataContext is not SalesLineVm row) return;
         var cell = ReferenceEquals(e.Column, SalesGrid.Columns[2]) ? row.Qty :
             ReferenceEquals(e.Column, SalesGrid.Columns[3]) ? row.UnitPrice : null;
-        if (cell is null) return;
+        if (cell is null || !ReferenceEquals(cell, _endingCell)) return;
+        _endingCell = null;
         if (e.EditAction == DataGridEditAction.Cancel) cell.Cancel();
         else cell.Commit(row.Culture);
         row.RefreshDisplay(cell);
+    }
+
+    private void ShowValidation()
+    {
+        if (_editor is null || _row is null || _cell is null) return;
+        if (_cell.HasValidationError)
+        {
+            var quantity = ReferenceEquals(_cell, _row.Qty);
+            var field = quantity ? "Số lượng" : "Đơn giá";
+            var rule = quantity ? "lớn hơn 0 và tối đa 99999999999999" : "từ 0 đến 999999999999999";
+            var separator = _row.Culture.NumberFormat.NumberDecimalSeparator;
+            var index = ((ObservableCollection<SalesLineVm>)SalesGrid.ItemsSource!).IndexOf(_row) + 1;
+            CellError.Text = $"Dòng {index} · {field}: nhập số {rule}{separator}9999, tối đa 4 chữ số thập phân.";
+            AutomationProperties.SetAutomationId(CellError, $"Error-{_row.LineId:N}-{(quantity ? "Qty" : "UnitPrice")}");
+            AutomationProperties.SetHelpText(_editor, CellError.Text);
+            CellError.IsVisible = true;
+        }
+        else
+        {
+            AutomationProperties.SetHelpText(_editor, "");
+            CellError.IsVisible = false;
+        }
     }
 
     private void DisconnectEditor()
     {
         if (_editor is not null)
         {
+            AutomationProperties.SetHelpText(_editor, "");
             _editor.Loaded -= OnEditorLoaded;
             _editor.PropertyChanged -= EditorChanged;
         }
         if (_presenter is not null) _presenter.PropertyChanged -= EditorChanged;
+        CellError.IsVisible = false;
         _editor = null;
         _presenter = null;
         _cell = null;

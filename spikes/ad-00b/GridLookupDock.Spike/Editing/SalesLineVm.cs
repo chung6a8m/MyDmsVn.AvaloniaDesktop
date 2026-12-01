@@ -15,7 +15,7 @@ public sealed class SalesLineVm : ObservableObject
         _gift = gift;
         Culture = culture ?? CultureInfo.GetCultureInfo("vi-VN");
         Qty = new EditCellController(qty, Culture);
-        UnitPrice = new EditCellController(unitPrice, Culture);
+        UnitPrice = new EditCellController(unitPrice, Culture, SalesNumber.UnitPrice);
     }
 
     public Guid LineId { get; } = Guid.NewGuid();

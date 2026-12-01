@@ -3,17 +3,28 @@
 namespace GridLookupDock.Spike.Editing;
 
 public enum EditResult { Committed, Invalid, PendingComposition }
+public enum SalesNumber { Quantity, UnitPrice }
 
-public sealed class EditCellController(decimal initialValue, CultureInfo culture)
+public sealed class EditCellController
 {
-    private string _originalText = initialValue.ToString(culture);
+    private readonly SalesNumber _field;
+    private string _originalText;
     private int _originalCaret;
-    public decimal Value { get; private set; } = initialValue;
-    public string RawText { get; private set; } = initialValue.ToString(culture);
+    public decimal Value { get; private set; }
+    public string RawText { get; private set; }
     public int Caret { get; private set; }
     public bool IsEditing { get; private set; }
     public bool IsComposing { get; private set; }
+    public bool HasValidationError { get; private set; }
     public int CommitCount { get; private set; }
+
+    public EditCellController(decimal initialValue, CultureInfo culture, SalesNumber field = SalesNumber.Quantity)
+    {
+        _field = field;
+        Value = decimal.Round(initialValue, 4);
+        if (Value != initialValue || !InRange(Value)) throw new ArgumentOutOfRangeException(nameof(initialValue));
+        RawText = _originalText = Value.ToString(culture);
+    }
 
     public void Begin(string originalText, int originalCaret)
     {
@@ -31,27 +42,47 @@ public sealed class EditCellController(decimal initialValue, CultureInfo culture
         IsComposing = composing;
     }
 
-    public EditResult Validate(CultureInfo culture, out decimal value)
+    // The significant fraction and magnitude bounds together fit in a decimal without rounding.
+    private bool TryValue(CultureInfo culture, out decimal value)
     {
         value = default;
-        if (IsComposing) return EditResult.PendingComposition;
-        if (RawText.EndsWith(culture.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal))
-            return EditResult.Invalid;
+        var raw = RawText.AsSpan();
+        var separator = culture.NumberFormat.NumberDecimalSeparator.AsSpan();
+        var index = raw.IndexOf(separator, StringComparison.Ordinal);
+        if (index >= 0)
+        {
+            var fraction = raw[(index + separator.Length)..];
+            if (fraction.IsEmpty || fraction.ContainsAnyExceptInRange('0', '9')) return false;
+            var significant = fraction.TrimEnd('0').Length;
+            if (significant > 4) return false;
+            // Keep a zero for e.g. ",0000" while removing redundant scale from the stored value.
+            raw = raw[..(index + separator.Length + Math.Max(1, significant))];
+        }
         const NumberStyles styles = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
-        return decimal.TryParse(RawText, styles, culture, out value) ? EditResult.Committed : EditResult.Invalid;
+        return !raw.Contains('\0') && decimal.TryParse(raw, styles, culture, out value) && InRange(value);
+    }
+
+    private bool InRange(decimal value) => _field == SalesNumber.Quantity
+        ? value is > 0m and <= 99999999999999.9999m
+        : value is >= 0m and <= 999999999999999.9999m;
+
+    public EditResult CheckCommit(CultureInfo culture)
+    {
+        if (IsComposing) return EditResult.PendingComposition;
+        HasValidationError = !TryValue(culture, out _);
+        return HasValidationError ? EditResult.Invalid : EditResult.Committed;
     }
 
     public EditResult Commit(CultureInfo culture)
     {
         if (!IsEditing) return EditResult.Committed;
-        var result = Validate(culture, out var value);
-        if (result == EditResult.Committed)
-        {
-            Value = value;
-            IsEditing = false;
-            CommitCount++;
-        }
-        return result;
+        if (IsComposing) return EditResult.PendingComposition;
+        HasValidationError = !TryValue(culture, out var value);
+        if (HasValidationError) return EditResult.Invalid;
+        Value = value;
+        IsEditing = false;
+        CommitCount++;
+        return EditResult.Committed;
     }
 
     public void Cancel()
@@ -60,6 +91,7 @@ public sealed class EditCellController(decimal initialValue, CultureInfo culture
         RawText = _originalText;
         Caret = _originalCaret;
         IsComposing = false;
+        HasValidationError = false;
         IsEditing = false;
     }
 }

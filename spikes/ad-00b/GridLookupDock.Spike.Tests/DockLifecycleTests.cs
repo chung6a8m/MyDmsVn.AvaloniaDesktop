@@ -17,13 +17,15 @@ namespace GridLookupDock.Spike.Tests;
 
 public sealed class DockLifecycleTests
 {
-    [AvaloniaFact]
-    public void FloatAndRedock_PreservesSessionRawTextAndLineIdentity()
+    [AvaloniaTheory]
+    [InlineData("-")]
+    [InlineData("7")]
+    public void FloatAndRedock_PreservesSessionRawTextAndLineIdentity(string raw)
     {
         using var screen = new DockScreen();
         var line = screen.First.Lines[0];
         var editor = screen.BeginQuantity();
-        editor.Text = "-";
+        editor.Text = raw;
         editor.CaretIndex = 1;
         Dispatcher.UIThread.RunJobs();
         var layout = screen.Factory.CaptureLayout(screen.Root);
@@ -39,9 +41,10 @@ public sealed class DockLifecycleTests
         screen.Pump();
         Assert.Same(home, document.Owner);
         Assert.Same(line, screen.First.Lines[0]);
-        Assert.Equal(("-", 1, true, 0), (line.Qty.RawText, line.Qty.Caret, line.Gift, line.Qty.CommitCount));
+        Assert.Equal((raw, 1, true, 0), (line.Qty.RawText, line.Qty.Caret, line.Gift, line.Qty.CommitCount));
         Assert.Equal("1", screen.Second.Lines[0].QtyText);
-        Assert.Equal("-", screen.BeginQuantity().Text);
+        Assert.Equal(1m, line.Qty.Value);
+        Assert.Equal(raw, screen.BeginQuantity().Text);
     }
 
     [AvaloniaFact]

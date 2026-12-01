@@ -39,6 +39,41 @@ public sealed class EditCellTests
         Assert.Equal("1.25", Assert.Single(SubmittedLines.Capture([line]).Lines).Qty.ToString(CultureInfo.InvariantCulture));
     }
 
+    [Theory]
+    [InlineData("vi-VN", "0,00000000000000000000000000001", true, false)]
+    [InlineData("en-US", "1.000000000000000000000000000001", false, false)]
+    [InlineData("vi-VN", "99999999999999,9999", false, true)]
+    [InlineData("en-US", "100000000000000", false, false)]
+    [InlineData("en-US", "100000000000000", true, true)]
+    [InlineData("vi-VN", "999999999999999,9999", true, true)]
+    [InlineData("vi-VN", "1000000000000000", true, false)]
+    [InlineData("en-US", "-0.01", true, false)]
+    [InlineData("en-US", "0", true, true)]
+    [InlineData("en-US", "0", false, false)]
+    [InlineData("vi-VN", "1,25000000000000000000000000000000000", false, true)]
+    public void QuantityAndPriceRequireAnExactlyRepresentableSalesValue(string name, string raw, bool price, bool accepted)
+    {
+        var culture = CultureInfo.GetCultureInfo(name);
+        var row = new SalesLineVm(7, "cái", culture: culture);
+        var cell = price ? row.UnitPrice : row.Qty;
+        var before = cell.Value;
+        cell.Begin(cell.RawText, 0);
+        cell.UpdateRaw(raw, raw.Length, false);
+        Assert.Equal(accepted ? EditResult.Committed : EditResult.Invalid, cell.Commit(culture));
+        Assert.Equal(raw, cell.RawText);
+        Assert.Equal(accepted ? 1 : 0, cell.CommitCount);
+        if (accepted)
+        {
+            Assert.Equal(decimal.Parse(raw, culture), cell.Value);
+            Assert.InRange((decimal.GetBits(cell.Value)[3] >> 16) & 0xff, 0, 4);
+        }
+        else
+        {
+            Assert.Equal(before, cell.Value);
+            Assert.Throws<InvalidOperationException>(() => SubmittedLines.Capture([row]));
+        }
+    }
+
     [Fact]
     public void EnterDuringComposition_LeavesFinalTextForExplicitCommit()
     {

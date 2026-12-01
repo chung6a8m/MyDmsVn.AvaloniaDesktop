@@ -1,7 +1,10 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="GridLookupDock.Spike.Views.SalesGridView">
-  <DataGrid x:Name="SalesGrid" AutoGenerateColumns="False" IsReadOnly="False"
+  <DockPanel>
+    <TextBlock x:Name="CellError" DockPanel.Dock="Bottom" IsVisible="False" Margin="6" TextWrapping="Wrap"
+               AutomationProperties.LiveSetting="Polite" />
+    <DataGrid x:Name="SalesGrid" AutoGenerateColumns="False" IsReadOnly="False"
             AutomationProperties.AutomationId="SalesLines" AutomationProperties.Name="Dòng bán hàng"
             RowHeight="32" CanUserSortColumns="False" SelectionMode="Single">
     <DataGrid.Columns>
@@ -11,5 +14,6 @@
       <DataGridTextColumn Header="Đơn giá" Binding="{ReflectionBinding UnitPriceText, Mode=OneWay}" Width="150" IsReadOnly="False" />
       <DataGridCheckBoxColumn Header="Quà tặng" Binding="{ReflectionBinding Gift, Mode=TwoWay}" Width="100" />
     </DataGrid.Columns>
-  </DataGrid>
+    </DataGrid>
+  </DockPanel>
 </UserControl>

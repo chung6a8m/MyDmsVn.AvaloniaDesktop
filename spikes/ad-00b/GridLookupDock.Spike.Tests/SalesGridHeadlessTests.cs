@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia.Automation;
+using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -100,6 +101,59 @@ public sealed class SalesGridHeadlessTests
         Assert.Equal("1", screen.First.QtyText);
     }
 
+    [AvaloniaFact]
+    public void RejectedInputShowsAccessibleErrorOnlyForItsLineAndClearsOnCorrectionOrEscape()
+    {
+        using var screen = new GridScreen();
+        var editor = screen.EditQuantity();
+        editor.Text = "-";
+        screen.Press(Key.Tab);
+        var error = screen.View.FindControl<TextBlock>("CellError");
+        Assert.NotNull(error);
+        Assert.True(error.IsEffectivelyVisible);
+        Assert.Contains("Số lượng", error.Text);
+        Assert.Contains(screen.First.LineId.ToString("N"), AutomationProperties.GetAutomationId(error));
+        Assert.Equal(error.Text, AutomationProperties.GetHelpText(editor));
+        Assert.Equal("1", screen.Second.QtyText);
+        editor.Text = "2";
+        Assert.False(error.IsVisible);
+        Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(editor)));
+        editor.Text = "-";
+        screen.Press(Key.Enter);
+        Assert.True(error.IsVisible);
+        screen.Press(Key.Escape);
+        Assert.False(error.IsVisible);
+        Assert.False(screen.Second.Qty.IsEditing);
+    }
+
+    [AvaloniaFact]
+    public void F2EditorKeepsTabInsideGridWithFocusableToolbar()
+    {
+        using var screen = new GridScreen();
+        var grid = screen.View.Grid;
+        grid.SelectedItem = screen.First;
+        grid.CurrentColumn = grid.Columns[2];
+        Assert.True(grid.Focus());
+        screen.Press(Key.F2);
+        screen.Editor.SelectAll();
+        screen.Type("7,25");
+        screen.Press(Key.Tab);
+        Assert.Same(grid.Columns[3], grid.CurrentColumn);
+        Assert.True(screen.Editor.IsFocused);
+        Assert.Equal((7.25m, 1), (screen.First.Qty.Value, screen.First.Qty.CommitCount));
+        screen.Editor.SelectAll();
+        screen.Type("3");
+        screen.Press(Key.Tab, RawInputModifiers.Shift);
+        Assert.Same(grid.Columns[2], grid.CurrentColumn);
+        Assert.True(screen.Editor.IsFocused);
+        screen.Editor.SelectAll();
+        screen.Type("8");
+        screen.Press(Key.Enter);
+        Assert.Same(screen.Second, grid.SelectedItem);
+        Assert.Equal((8m, 2, 3m, 1), (screen.First.Qty.Value, screen.First.Qty.CommitCount,
+            screen.First.UnitPrice.Value, screen.First.UnitPrice.CommitCount));
+    }
+
     private sealed class GridScreen : IDisposable
     {
         public SalesLineVm First { get; } = new(18, "hộp");
@@ -111,7 +165,12 @@ public sealed class SalesGridHeadlessTests
         public GridScreen()
         {
             View = new SalesGridView([First, Second]);
-            _window = new Window { Width = 850, Height = 400, Content = View };
+            var panel = new DockPanel();
+            var toolbar = new Button { Content = "Lưu bố cục" };
+            DockPanel.SetDock(toolbar, Avalonia.Controls.Dock.Top);
+            panel.Children.Add(toolbar);
+            panel.Children.Add(View);
+            _window = new Window { Width = 850, Height = 400, Content = panel };
             _window.Show();
             _window.UpdateLayout();
         }
@@ -133,6 +192,12 @@ public sealed class SalesGridHeadlessTests
             Dispatcher.UIThread.RunJobs();
             Assert.True(Editor.Focus());
             return Editor;
+        }
+
+        public void Type(string text)
+        {
+            _window.KeyTextInput(text);
+            Dispatcher.UIThread.RunJobs();
         }
 
         public void Press(Key key, RawInputModifiers mods = RawInputModifiers.None)
