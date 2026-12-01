@@ -44,6 +44,9 @@
 *.dll binary
 *.exe binary
 
+# Preserve the exact bytes received from the Development HTTPS endpoint.
+contracts/captures/openapi/v1-native.json -text -whitespace
+
 # Frozen upstream fixtures must retain exact bytes and hashes on every OS.
 # Keep this rule last; imported nested attributes must be audited at AD-00A.
 contracts/backend/** -text

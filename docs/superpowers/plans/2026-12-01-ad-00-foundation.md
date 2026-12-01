@@ -10,7 +10,7 @@
 
 **Spec:** [Architecture](../../architecture/overview.md), [roadmap](../../roadmap/README.md), [source lock](../../../backend-contract.lock.json). Đây là kế hoạch triển khai tiếp theo, không phải bằng chứng rằng các increment đã chạy.
 
-**Status:** AD-00A `NOT_STARTED`; AD-00B `NOT_STARTED`. Bootstrap chỉ cung cấp tài liệu, Git/tooling và source pin; fixtures `NOT_IMPORTED`, OpenAPI `NOT_CAPTURED`.
+**Trạng thái tại thời điểm lập kế hoạch:** AD-00A và AD-00B bắt đầu ở `NOT_STARTED`. Xem [roadmap](../../roadmap/README.md) để biết kết quả thực thi và phụ thuộc hiện hành.
 
 ## Global Constraints
 

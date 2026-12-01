@@ -2,13 +2,13 @@
 
 Đây là **nguồn duy nhất của trạng thái thực thi hiện hành**. [OWN-AD-01](../decisions/OWN-AD-01.md) đã phê duyệt thiết kế và thứ tự triển khai; phê duyệt không chứng nhận code, tests hoặc native GUI đã chạy. Các blueprint và checklist là yêu cầu tương lai.
 
-Baseline ngày 01/12/2026: repository chứa tài liệu, source lock và Git/tooling foundation. **Toàn bộ increment dưới đây chưa bắt đầu.** Lượt commit tài liệu không hoàn tất AD-00A.
+AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết quả kiểm tra cuối của increment được ghi trong PR.
 
 ## Danh mục increment
 
 | Increment | Kết quả cần đạt | Phụ thuộc | Trạng thái | Chứng cứ hoàn tất |
 | --- | --- | --- | --- | --- |
-| AD-00A | Contract corpus và toolchain có thể tái lập | — | NOT_STARTED | — |
+| AD-00A | Contract corpus và toolchain có thể tái lập | — | DONE | [Corpus](../contracts/import-provenance.md), [capture HTTPS và đối chiếu 57 cặp](../contracts/openapi-capture.md), [review và CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/1/checks). |
 | AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | NOT_STARTED | — |
 | AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | NOT_STARTED | — |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | NOT_STARTED | — |
@@ -51,4 +51,4 @@ Mô hình vận hành: A thực hiện thường xuyên; B hiện **NOT REQUESTE
 
 ## Bước tiếp theo
 
-Khi Owner giao triển khai, bắt đầu **AD-00A** theo [Codex workflow](../development/codex-workflow.md). Không bắt đầu toàn bộ roadmap chỉ vì file này đã được commit.
+AD-00B là increment tiếp theo. AD-01A cần kết quả của AD-00A và AD-00B.

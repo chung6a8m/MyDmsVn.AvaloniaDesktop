@@ -4,7 +4,7 @@
 
 Đọc theo thứ tự: [AGENTS.md](../../AGENTS.md) → [OWN-AD-01](../decisions/OWN-AD-01.md) → [roadmap](../roadmap/README.md) → [architecture](../architecture/overview.md) → [backend contract](../contracts/backend-integration.md) → [test policy](../testing/test-policy.md) → kế hoạch increment.
 
-Kiến trúc và roadmap đã được Owner duyệt. Không hỏi lại các quyết định đã ghi. Lượt việc tạo baseline hiện tại chỉ commit tài liệu/Git foundation. Khi được giao một increment, thực hiện hết code, docs, tests, review và branch/PR thuộc scope đó; không tự triển khai mọi increment, mua license, merge/publish/deploy hoặc sửa backend ngoài yêu cầu. Một yêu cầu commit trực tiếp vào main vẫn là authorization cho chính thao tác đó.
+Kiến trúc và roadmap đã được Owner duyệt. Khi được giao một increment, thực hiện code, docs, tests, review và branch/PR thuộc scope đó. Việc mua license, merge, publish, deploy hay sửa backend cần quyền tương ứng.
 
 Các skill như `writing-plans`, `executing-plans`, `test-driven-development` hoặc `requesting-code-review` là hỗ trợ tùy môi trường. Nếu không có chúng, đọc kế hoạch và thực hiện bằng Git/.NET/Python cùng review phù hợp. Không dừng chỉ vì thiếu plugin hoặc bắt Owner cài công cụ không cần thiết.
 
@@ -38,7 +38,7 @@ git diff --cached --check
 
 Validator kiểm tra cấu trúc/link tài liệu, source-lock metadata, roadmap dependencies và Git/encoding policy. Không fetch mạng, không chứng minh SHA-256 upstream còn đúng nếu chưa có bytes nguồn cục bộ, không thay thế security scan hoặc build/test .NET. Source reference hashes ban đầu được tính từ blobs đã đọc và đối chiếu Git blob SHA.
 
-Workflow `Repository foundation` chỉ chạy các kiểm tra này. Baseline chưa có app `.csproj`/`.slnx`; **không chạy rồi coi lỗi “không có project” là runtime test đã thực hiện**. AD-00A thêm contract build/test gates; AD-01A thêm runtime build/headless/artifact gates. Chỉ dùng lệnh trong execution plan sau khi các file tương ứng tồn tại.
+Workflow `Repository foundation` kiểm tra tài liệu và Git policy. Xem [lệnh chạy contract gate AD-00A](build-and-release.md). AD-01A bổ sung runtime build, headless và artifact gates.
 
 ## 5. Pin toolchain và package
 
@@ -67,7 +67,7 @@ PR/commit description nêu vấn đề, phạm vi thay đổi, behavior mới, e
 
 Phân biệt **A** (phát triển, review, CI và artifacts thuộc scope), **B** (Owner yêu cầu thử sản phẩm), **C/D** (dùng binary/tài liệu). B mặc định NOT REQUESTED. Không đưa trial laptop hoặc người xác nhận thứ hai vào required gate mặc định. Không bỏ qua CI fail bằng cách gọi đó là hoạt động B.
 
-Sau push/merge đã được phép, kiểm tra remote HEAD và CI thật; báo đúng commit/checks. Các hướng dẫn dùng sản phẩm phải nằm trong repo để lần làm việc sau không cần đọc lại chat. Hành động kế tiếp mặc định của baseline này là chờ yêu cầu thực thi AD-00A, không tự chạy roadmap trong lượt commit tài liệu.
+Sau push hoặc merge đã được phép, kiểm tra remote HEAD và CI thật. PR ghi commit, checks, bằng chứng và các phụ thuộc còn mở.
 
 ## 9. Mẫu giao việc tiếp theo
 

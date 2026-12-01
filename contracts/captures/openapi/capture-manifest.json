@@ -1,0 +1,11 @@
+{
+  "url": "https://localhost:64317/openapi/v1-native.json",
+  "environment": "Development",
+  "backendCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "artifactSha256": "1d0f4252ae7cf06409c5d32fe5cc769ec62cb78eb361bb570112e123c6068305",
+  "flags": {
+    "desktopApiEnabled": false
+  },
+  "capturedAt": "2026-12-01T11:09:10.2133494+00:00",
+  "sha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192"
+}
