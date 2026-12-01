@@ -1,0 +1,49 @@
+# Git stores normalized text; working-tree conventions are explicit.
+* text=auto
+
+# Windows-oriented .NET source and project documentation.
+*.cs text eol=crlf
+*.axaml text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.props text eol=crlf
+*.targets text eol=crlf
+*.sln text eol=crlf
+*.slnx text eol=crlf
+*.resx text eol=crlf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.md text eol=crlf
+
+# Portable tooling and machine-readable metadata.
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.config text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+.github/** text eol=lf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.dll binary
+*.exe binary
+
+# Frozen upstream fixtures must retain exact bytes and hashes on every OS.
+# Keep this rule last; imported nested attributes must be audited at AD-00A.
+contracts/backend/** -text
