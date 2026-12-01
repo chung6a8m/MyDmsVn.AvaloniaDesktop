@@ -10,6 +10,7 @@ from __future__ import annotations
 import codecs
 import json
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -60,6 +61,15 @@ def verify() -> list[str]:
         require(relative in path_set and (ROOT / relative).is_file(),
                 f"Required repository file is missing: {relative}")
 
+    grid_project = ROOT / "spikes/ad-00b/ProDataGrid.Patched"
+    verified_grid_files = set()
+    try:
+        verify_grid = runpy.run_path(str(ROOT / "tools/verify-prodatagrid-source.py"))["verify"]
+        verified_grid_files = {(grid_project / name).relative_to(ROOT).as_posix()
+                               for name in verify_grid(grid_project)}
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        errors.append(f"ProDataGrid source verification failed: {error}")
+
     markdown: dict[str, str] = {}
     json_files: dict[str, object] = {}
     text_count = 0
@@ -70,6 +80,8 @@ def verify() -> list[str]:
             continue
         if relative.startswith("contracts/backend/") or relative == "contracts/captures/openapi/v1-native.json":
             # The contract gate verifies frozen blobs and the unmodified HTTP response.
+            continue
+        if relative in verified_grid_files:
             continue
         portable = (relative.startswith(".github/") or path.suffix in PORTABLE_TEXT
                     or path.name in DOTFILES)

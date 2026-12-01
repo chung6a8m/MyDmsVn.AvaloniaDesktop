@@ -1,0 +1,1569 @@
+{
+  "repository": "https://github.com/wieslawsoltes/ProDataGrid",
+  "commit": "8ea600f0659664a1ec572716a261f6c349a02de4",
+  "tag": "v12.2.0",
+  "directory": "src/Avalonia.Controls.DataGrid",
+  "tree": "0e22e13f9545089a9caaa8264ad00e21f320409e",
+  "selection": [
+    "**/*.cs",
+    "Themes/**/*.xaml"
+  ],
+  "patchVersion": "12.2.0-mydmsvn.1",
+  "patches": [],
+  "notices": {
+    "ProDataGrid-licence.txt": "0de3a448efbcf87a007485a777b6d70922e785bf2726138e5675a0180a7aca47",
+    "ProDataGrid-licence-avalonia.txt": "213814d306090074d234d760239ff0f67eb9b8d20eefb4d5631bb39dbe0b769b"
+  },
+  "upstreamSha256": "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe",
+  "effectiveSha256": "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe",
+  "files": {
+    "Automation/Peers/DataGridAutomationPeer.cs": {
+      "upstreamSha256": "524b055582e91e7bb7a84c2f6a99972bf3ac7b48d3e12b6db1013425d6f7ffed",
+      "effectiveSha256": "524b055582e91e7bb7a84c2f6a99972bf3ac7b48d3e12b6db1013425d6f7ffed"
+    },
+    "Automation/Peers/DataGridCellAutomationPeer.cs": {
+      "upstreamSha256": "3f8b91b2570ccf0bf87f7a9c039caf0f5489b90f689a99d97f74df231516f33c",
+      "effectiveSha256": "3f8b91b2570ccf0bf87f7a9c039caf0f5489b90f689a99d97f74df231516f33c"
+    },
+    "Automation/Peers/DataGridColumnHeaderAutomationPeer.cs": {
+      "upstreamSha256": "f4689b8db98f6cd0c488bde9cc6e94c06568bb5277d810d761a4d63c8d20fbba",
+      "effectiveSha256": "f4689b8db98f6cd0c488bde9cc6e94c06568bb5277d810d761a4d63c8d20fbba"
+    },
+    "Automation/Peers/DataGridColumnHeadersPresenterAutomationPeer.cs": {
+      "upstreamSha256": "5cc4639b6593be86811795ae1db89f62abc875056f36bd78cca62b1fd237e738",
+      "effectiveSha256": "5cc4639b6593be86811795ae1db89f62abc875056f36bd78cca62b1fd237e738"
+    },
+    "Automation/Peers/DataGridDetailsPresenterAutomationPeer.cs": {
+      "upstreamSha256": "a195fa02c2bedfb2346d03d947cadcc1ab6f891cd5a7a5870c04d06ff0752237",
+      "effectiveSha256": "a195fa02c2bedfb2346d03d947cadcc1ab6f891cd5a7a5870c04d06ff0752237"
+    },
+    "Automation/Peers/DataGridRowAutomationPeer.cs": {
+      "upstreamSha256": "b7c1bc7dba48dea48dd0a24e47f64e38f7a1c3c09ae6e0503e6ede6922d67470",
+      "effectiveSha256": "b7c1bc7dba48dea48dd0a24e47f64e38f7a1c3c09ae6e0503e6ede6922d67470"
+    },
+    "Automation/Peers/DataGridUnrealizedRowAutomationPeer.cs": {
+      "upstreamSha256": "5f42f3a24734bd7317b9c282f75af9a099a44d6f378bc747f856891b4308ca86",
+      "effectiveSha256": "5f42f3a24734bd7317b9c282f75af9a099a44d6f378bc747f856891b4308ca86"
+    },
+    "Banding/ColumnBandModels.cs": {
+      "upstreamSha256": "ccc19f4eff2301ab1aeae09c56f6a905b0299a7a693f8b3969d9c50c4fb674f3",
+      "effectiveSha256": "ccc19f4eff2301ab1aeae09c56f6a905b0299a7a693f8b3969d9c50c4fb674f3"
+    },
+    "Banding/DataGridColumnBandHeaderCell.cs": {
+      "upstreamSha256": "ac27ceff3779da429c315a14107660e9d409a2ccd517e6bb40ff790fce22c41a",
+      "effectiveSha256": "ac27ceff3779da429c315a14107660e9d409a2ccd517e6bb40ff790fce22c41a"
+    },
+    "Clipboard/DataGridClipboardImportModel.cs": {
+      "upstreamSha256": "919ab20a05d35ab425cc94b52c2bef82c6be880bc39f7d20927f7f9c677f292c",
+      "effectiveSha256": "919ab20a05d35ab425cc94b52c2bef82c6be880bc39f7d20927f7f9c677f292c"
+    },
+    "Collections/CollectionViewGroupRoot.cs": {
+      "upstreamSha256": "6c9b855abc040a0c46cf0d9febe0e9a7bcd3643889afc6c869e1447bb9b2dcbd",
+      "effectiveSha256": "6c9b855abc040a0c46cf0d9febe0e9a7bcd3643889afc6c869e1447bb9b2dcbd"
+    },
+    "Collections/DataGridCollectionView.CollectionOps.cs": {
+      "upstreamSha256": "404750466b04b9becce04d0ae3cec3dda9fef60055fada9733c602a366eef6e6",
+      "effectiveSha256": "404750466b04b9becce04d0ae3cec3dda9fef60055fada9733c602a366eef6e6"
+    },
+    "Collections/DataGridCollectionView.Currency.cs": {
+      "upstreamSha256": "cdbb68ced96762d32598507b3ed9705cd085fb7dae98fdd0c011f198a834485e",
+      "effectiveSha256": "cdbb68ced96762d32598507b3ed9705cd085fb7dae98fdd0c011f198a834485e"
+    },
+    "Collections/DataGridCollectionView.Editing.cs": {
+      "upstreamSha256": "6790cc10c190bf62282ff3835fcf5261f369219c76f3afb4ecdd15bfb7185cb2",
+      "effectiveSha256": "6790cc10c190bf62282ff3835fcf5261f369219c76f3afb4ecdd15bfb7185cb2"
+    },
+    "Collections/DataGridCollectionView.Grouping.cs": {
+      "upstreamSha256": "b44f8baf67c32a6884510400ed617d58b5c9744461131b492b7bda17f93a66b5",
+      "effectiveSha256": "b44f8baf67c32a6884510400ed617d58b5c9744461131b492b7bda17f93a66b5"
+    },
+    "Collections/DataGridCollectionView.Internal.cs": {
+      "upstreamSha256": "9caacfa7348e421bb1c4285dcfb77b57153e58e1e14b4e1d2ecae63d5b677078",
+      "effectiveSha256": "9caacfa7348e421bb1c4285dcfb77b57153e58e1e14b4e1d2ecae63d5b677078"
+    },
+    "Collections/DataGridCollectionView.Paging.cs": {
+      "upstreamSha256": "942763173cab5d39d64f82c2582240b29aa4707c3c241d484a9747da06cb1c64",
+      "effectiveSha256": "942763173cab5d39d64f82c2582240b29aa4707c3c241d484a9747da06cb1c64"
+    },
+    "Collections/DataGridCollectionView.TypedList.cs": {
+      "upstreamSha256": "be0163d22d8bf39ecca6f6fa7a63b9320969b67ad60999d9157b1f4009af35be",
+      "effectiveSha256": "be0163d22d8bf39ecca6f6fa7a63b9320969b67ad60999d9157b1f4009af35be"
+    },
+    "Collections/DataGridCollectionView.cs": {
+      "upstreamSha256": "46af517ff8097a3b1362ca37cd6d8b3fd64cd6541f21dab7b8bb5de0edfbe993",
+      "effectiveSha256": "46af517ff8097a3b1362ca37cd6d8b3fd64cd6541f21dab7b8bb5de0edfbe993"
+    },
+    "Collections/DataGridCollectionViewGroupInternal.cs": {
+      "upstreamSha256": "d0a68c763476c027c7d51613ce556dee54994c3d116d1bc13ebcdb8678d445d3",
+      "effectiveSha256": "d0a68c763476c027c7d51613ce556dee54994c3d116d1bc13ebcdb8678d445d3"
+    },
+    "Collections/DataGridGroupDescription.cs": {
+      "upstreamSha256": "5ce25f2478c120fb5a61faf8709e263fe58df0a7a8a57811428cc554e8e15cbe",
+      "effectiveSha256": "5ce25f2478c120fb5a61faf8709e263fe58df0a7a8a57811428cc554e8e15cbe"
+    },
+    "Collections/DataGridSortDescription.cs": {
+      "upstreamSha256": "93cad2b03171419e2f98b7a4e0113b73269ffa19afd0b887e34331199cd66204",
+      "effectiveSha256": "93cad2b03171419e2f98b7a4e0113b73269ffa19afd0b887e34331199cd66204"
+    },
+    "Collections/IDataGridCollectionView.cs": {
+      "upstreamSha256": "608c9828938546f57dc83050cee54bc0795ac0dc43b9fc1211952958c2f832f1",
+      "effectiveSha256": "608c9828938546f57dc83050cee54bc0795ac0dc43b9fc1211952958c2f832f1"
+    },
+    "ColumnChooser/DataGridColumnChooser.cs": {
+      "upstreamSha256": "d9dcdcb645777d49be38b55245212b3585b8e6d37f325361737b73358b53b7bc",
+      "effectiveSha256": "d9dcdcb645777d49be38b55245212b3585b8e6d37f325361737b73358b53b7bc"
+    },
+    "ColumnChooser/DataGridColumnChooserItem.cs": {
+      "upstreamSha256": "d1ed8fc134dae2d3f80af9ff7bc9c753abdf5bc2afb1bc958549504710f6bdeb",
+      "effectiveSha256": "d1ed8fc134dae2d3f80af9ff7bc9c753abdf5bc2afb1bc958549504710f6bdeb"
+    },
+    "ColumnDefinitions/DataGridAutoCompleteColumnDefinition.cs": {
+      "upstreamSha256": "aaa600501ff5ca5ce5539984a681862633ae6e1988275efa1411773e797decfc",
+      "effectiveSha256": "aaa600501ff5ca5ce5539984a681862633ae6e1988275efa1411773e797decfc"
+    },
+    "ColumnDefinitions/DataGridBindingDefinition.cs": {
+      "upstreamSha256": "24dea4b4fa0a7d7d7ce2d68df59090e9372f08f8bc8b9d264416aad55af65e86",
+      "effectiveSha256": "24dea4b4fa0a7d7d7ce2d68df59090e9372f08f8bc8b9d264416aad55af65e86"
+    },
+    "ColumnDefinitions/DataGridBoundColumnDefinition.cs": {
+      "upstreamSha256": "aeb28a201b0b7d7545416eeb4b52b5350cd718c8268445e127f5e82acbbb1973",
+      "effectiveSha256": "aeb28a201b0b7d7545416eeb4b52b5350cd718c8268445e127f5e82acbbb1973"
+    },
+    "ColumnDefinitions/DataGridButtonColumnDefinition.cs": {
+      "upstreamSha256": "b1dedb979b3fcd1d6e47d9972cf0436bdda5073d2021850c08d4206981fb74b8",
+      "effectiveSha256": "b1dedb979b3fcd1d6e47d9972cf0436bdda5073d2021850c08d4206981fb74b8"
+    },
+    "ColumnDefinitions/DataGridCheckBoxColumnDefinition.cs": {
+      "upstreamSha256": "6c33529b8d3873f9141cfc653b7c8f0097fcf2d25da5c99bba91c53034a1129d",
+      "effectiveSha256": "6c33529b8d3873f9141cfc653b7c8f0097fcf2d25da5c99bba91c53034a1129d"
+    },
+    "ColumnDefinitions/DataGridColumnDefinition.cs": {
+      "upstreamSha256": "bcee3bc4e7091084a71ff24470ec9b5e7294e0a14a04724b99fb01f9319968be",
+      "effectiveSha256": "bcee3bc4e7091084a71ff24470ec9b5e7294e0a14a04724b99fb01f9319968be"
+    },
+    "ColumnDefinitions/DataGridColumnDefinitionBuilder.cs": {
+      "upstreamSha256": "72270e3e6ad8728f2eb2ff9c3440d997b418e30a0120e7745089ccb5ff08150e",
+      "effectiveSha256": "72270e3e6ad8728f2eb2ff9c3440d997b418e30a0120e7745089ccb5ff08150e"
+    },
+    "ColumnDefinitions/DataGridColumnDefinitionList.cs": {
+      "upstreamSha256": "495be570e2c92d4f57137558df6a028a88a3101307f2f9f0464df85d6f12794b",
+      "effectiveSha256": "495be570e2c92d4f57137558df6a028a88a3101307f2f9f0464df85d6f12794b"
+    },
+    "ColumnDefinitions/DataGridColumnDefinitionOptions.TItem.cs": {
+      "upstreamSha256": "a5a2c6ca2a6b20cf343c93d9ee066d4b5cfd7c4314ff3293242a85719d97e4e3",
+      "effectiveSha256": "a5a2c6ca2a6b20cf343c93d9ee066d4b5cfd7c4314ff3293242a85719d97e4e3"
+    },
+    "ColumnDefinitions/DataGridColumnDefinitionOptions.cs": {
+      "upstreamSha256": "38dc2b3cbc7da3925cc0623bfd758e47b48ea4cb5b277904425a0da70c76d34c",
+      "effectiveSha256": "38dc2b3cbc7da3925cc0623bfd758e47b48ea4cb5b277904425a0da70c76d34c"
+    },
+    "ColumnDefinitions/DataGridColumnMetadata.cs": {
+      "upstreamSha256": "88cde2014743c3481bee1113a5bfcf08abd6fec90ead1732af4a028e2fb85915",
+      "effectiveSha256": "88cde2014743c3481bee1113a5bfcf08abd6fec90ead1732af4a028e2fb85915"
+    },
+    "ColumnDefinitions/DataGridColumnValueAccessor.cs": {
+      "upstreamSha256": "d415dddc7237b1f48ce04838f2bc8e19a762e95b691652ccab1f88545ff39032",
+      "effectiveSha256": "d415dddc7237b1f48ce04838f2bc8e19a762e95b691652ccab1f88545ff39032"
+    },
+    "ColumnDefinitions/DataGridComboBoxColumnDefinition.cs": {
+      "upstreamSha256": "c869a0ab41335f2f2dd73d91d7537aaba96cf7f3209ca1156c1c63306c20c8f8",
+      "effectiveSha256": "c869a0ab41335f2f2dd73d91d7537aaba96cf7f3209ca1156c1c63306c20c8f8"
+    },
+    "ColumnDefinitions/DataGridCompiledBindingPathBuilder.cs": {
+      "upstreamSha256": "b2f32d7825a1eebb8a15bfea763f6c44dd666bb197c92f5a69bb5624eac92ceb",
+      "effectiveSha256": "b2f32d7825a1eebb8a15bfea763f6c44dd666bb197c92f5a69bb5624eac92ceb"
+    },
+    "ColumnDefinitions/DataGridCompiledBindingPathCache.cs": {
+      "upstreamSha256": "4e21882454f30a88ce21cf697256641d3a7dfc3248d46994eda188abee6775df",
+      "effectiveSha256": "4e21882454f30a88ce21cf697256641d3a7dfc3248d46994eda188abee6775df"
+    },
+    "ColumnDefinitions/DataGridCustomDrawingColumnDefinition.cs": {
+      "upstreamSha256": "6bc40ddcda396c88c50559ba03c3499869b1302665a0fe8e2302f484a5187c40",
+      "effectiveSha256": "6bc40ddcda396c88c50559ba03c3499869b1302665a0fe8e2302f484a5187c40"
+    },
+    "ColumnDefinitions/DataGridDatePickerColumnDefinition.cs": {
+      "upstreamSha256": "9744901f40bc10580ed1dde5cca2376e8fc119a5f72176719c05a823ecf0047b",
+      "effectiveSha256": "9744901f40bc10580ed1dde5cca2376e8fc119a5f72176719c05a823ecf0047b"
+    },
+    "ColumnDefinitions/DataGridFormulaColumnDefinition.cs": {
+      "upstreamSha256": "8ce23be9e00f4cfe4e5e4d307b2eefbbfec70a47ff85b2d1f2f337020c2ec7f9",
+      "effectiveSha256": "8ce23be9e00f4cfe4e5e4d307b2eefbbfec70a47ff85b2d1f2f337020c2ec7f9"
+    },
+    "ColumnDefinitions/DataGridGeneratedAnalytics.cs": {
+      "upstreamSha256": "487ee2e96e4f4c4a2e6d45b8416ec6cf5b3aa567a6c9b3f3e49d4427a7901dcf",
+      "effectiveSha256": "487ee2e96e4f4c4a2e6d45b8416ec6cf5b3aa567a6c9b3f3e49d4427a7901dcf"
+    },
+    "ColumnDefinitions/DataGridGeneratedCapabilityMetadata.cs": {
+      "upstreamSha256": "12ce427c10875baef58852cd4e02d2915aa4992fee32c61cc0308e2d9d1c761a",
+      "effectiveSha256": "12ce427c10875baef58852cd4e02d2915aa4992fee32c61cc0308e2d9d1c761a"
+    },
+    "ColumnDefinitions/DataGridGeneratedCollectionMutations.cs": {
+      "upstreamSha256": "8195ce218064a43854f2c6aad53e4383cd1ad63b191b08aff08dedbc8b70f606",
+      "effectiveSha256": "8195ce218064a43854f2c6aad53e4383cd1ad63b191b08aff08dedbc8b70f606"
+    },
+    "ColumnDefinitions/DataGridGeneratedCollectionViewController.cs": {
+      "upstreamSha256": "571e9e2d7c973b3252ea70ab88b31e5bad1401f678b92e0104e787e8c2893b81",
+      "effectiveSha256": "571e9e2d7c973b3252ea70ab88b31e5bad1401f678b92e0104e787e8c2893b81"
+    },
+    "ColumnDefinitions/DataGridGeneratedCollectionViewOperations.cs": {
+      "upstreamSha256": "f517b8ec1e0ceab6a4651eccb4ddff333ecdcd32e7ce8a293444e2a2b61a0d2d",
+      "effectiveSha256": "f517b8ec1e0ceab6a4651eccb4ddff333ecdcd32e7ce8a293444e2a2b61a0d2d"
+    },
+    "ColumnDefinitions/DataGridGeneratedColumnLayout.cs": {
+      "upstreamSha256": "e0e271ddc02e8b67c822a05c66c6396905ef59d8ee6eb09fc16e2e6595d58a41",
+      "effectiveSha256": "e0e271ddc02e8b67c822a05c66c6396905ef59d8ee6eb09fc16e2e6595d58a41"
+    },
+    "ColumnDefinitions/DataGridGeneratedDataOperations.cs": {
+      "upstreamSha256": "1efa387abc52d1bdf0efe07e1d6e8c4938e7210ee04b6730d191bbb2c624283a",
+      "effectiveSha256": "1efa387abc52d1bdf0efe07e1d6e8c4938e7210ee04b6730d191bbb2c624283a"
+    },
+    "ColumnDefinitions/DataGridGeneratedDiagnostics.cs": {
+      "upstreamSha256": "d5df42542af82599205d28b879b90c9faff0cd4a51409352e3bf7cd52633027a",
+      "effectiveSha256": "d5df42542af82599205d28b879b90c9faff0cd4a51409352e3bf7cd52633027a"
+    },
+    "ColumnDefinitions/DataGridGeneratedDistinctValues.cs": {
+      "upstreamSha256": "110d2d9258669ec86198975ed20168b6eb7a24d2b120a47f934445f25d5f6665",
+      "effectiveSha256": "110d2d9258669ec86198975ed20168b6eb7a24d2b120a47f934445f25d5f6665"
+    },
+    "ColumnDefinitions/DataGridGeneratedDragDrop.cs": {
+      "upstreamSha256": "b53ac50c507c9a7410aae2c4f5ec079066aeccea1eb78774c29a271688f38814",
+      "effectiveSha256": "b53ac50c507c9a7410aae2c4f5ec079066aeccea1eb78774c29a271688f38814"
+    },
+    "ColumnDefinitions/DataGridGeneratedEditing.cs": {
+      "upstreamSha256": "a5f3b14325d3137cb8b88c10e8056f0aebbbcf4805f9ea01eef9cd0ca788490d",
+      "effectiveSha256": "a5f3b14325d3137cb8b88c10e8056f0aebbbcf4805f9ea01eef9cd0ca788490d"
+    },
+    "ColumnDefinitions/DataGridGeneratedHeaderCommands.cs": {
+      "upstreamSha256": "7c439695a01aa72041c8adc6681f7ac112cfaa1bfb9cd6b5a39bef5b897ee3ce",
+      "effectiveSha256": "7c439695a01aa72041c8adc6681f7ac112cfaa1bfb9cd6b5a39bef5b897ee3ce"
+    },
+    "ColumnDefinitions/DataGridGeneratedHierarchyController.cs": {
+      "upstreamSha256": "c775012b6cbd31fe77ba1a5819968d7fec5623b3c2aa647c60c5b78dfc21d4d0",
+      "effectiveSha256": "c775012b6cbd31fe77ba1a5819968d7fec5623b3c2aa647c60c5b78dfc21d4d0"
+    },
+    "ColumnDefinitions/DataGridGeneratedIndexedColumns.cs": {
+      "upstreamSha256": "8398feafc067f9d6b9354e240d4b606c1f76bcc934f2207a48d5d2cffabbb439",
+      "effectiveSha256": "8398feafc067f9d6b9354e240d4b606c1f76bcc934f2207a48d5d2cffabbb439"
+    },
+    "ColumnDefinitions/DataGridGeneratedInputMap.cs": {
+      "upstreamSha256": "4ac2ef10439de32771e2ee10169673c0063345ad9d22e2b70c15bfef8ad31572",
+      "effectiveSha256": "4ac2ef10439de32771e2ee10169673c0063345ad9d22e2b70c15bfef8ad31572"
+    },
+    "ColumnDefinitions/DataGridGeneratedItemIndex.cs": {
+      "upstreamSha256": "ed2e4110330b5e9d7831b9f16dcfe4da50de8bd2e39ee86bdb51607e364314ab",
+      "effectiveSha256": "ed2e4110330b5e9d7831b9f16dcfe4da50de8bd2e39ee86bdb51607e364314ab"
+    },
+    "ColumnDefinitions/DataGridGeneratedMetricsBridge.cs": {
+      "upstreamSha256": "3bab8693f4ab3ede14a08225d497c78e5a954435aac26ea8b8739a4655e606fc",
+      "effectiveSha256": "3bab8693f4ab3ede14a08225d497c78e5a954435aac26ea8b8739a4655e606fc"
+    },
+    "ColumnDefinitions/DataGridGeneratedNavigation.cs": {
+      "upstreamSha256": "594cdd3ea7bf81a5a91902602ac8818c5f7187f62d97273279b52291b76ebc6b",
+      "effectiveSha256": "594cdd3ea7bf81a5a91902602ac8818c5f7187f62d97273279b52291b76ebc6b"
+    },
+    "ColumnDefinitions/DataGridGeneratedOperationCommands.cs": {
+      "upstreamSha256": "3c18edc649b6069cdc3ec1e617a5b1919eccf88833ff2cacdd4393957487055c",
+      "effectiveSha256": "3c18edc649b6069cdc3ec1e617a5b1919eccf88833ff2cacdd4393957487055c"
+    },
+    "ColumnDefinitions/DataGridGeneratedOperationController.cs": {
+      "upstreamSha256": "cf8bf186c7cee9fa93fdaabf8489fc2e0f2dd403909e7fb972a589e7bb30e216",
+      "effectiveSha256": "cf8bf186c7cee9fa93fdaabf8489fc2e0f2dd403909e7fb972a589e7bb30e216"
+    },
+    "ColumnDefinitions/DataGridGeneratedOutlineAdapter.cs": {
+      "upstreamSha256": "2a44b02b7b8d030f54a3548848b0628abf0f2b95c2cfe5e6e273681ba650e4b5",
+      "effectiveSha256": "2a44b02b7b8d030f54a3548848b0628abf0f2b95c2cfe5e6e273681ba650e4b5"
+    },
+    "ColumnDefinitions/DataGridGeneratedPerformanceProfile.cs": {
+      "upstreamSha256": "048761d84e3806d28d380937353cba10e5cae262a55e14f2f9bfd20218b22faa",
+      "effectiveSha256": "048761d84e3806d28d380937353cba10e5cae262a55e14f2f9bfd20218b22faa"
+    },
+    "ColumnDefinitions/DataGridGeneratedRemoteQuery.cs": {
+      "upstreamSha256": "3ae37d36ca19b1ee14f0d846d7d758997ac2fc0bbf2c26b3a93c6aa0f2f357f1",
+      "effectiveSha256": "3ae37d36ca19b1ee14f0d846d7d758997ac2fc0bbf2c26b3a93c6aa0f2f357f1"
+    },
+    "ColumnDefinitions/DataGridGeneratedSchemaManifest.cs": {
+      "upstreamSha256": "6ae74c4847a29dd423ea8c45eb3f48366a6ece99f5c4e47c204f8a6ef268aeff",
+      "effectiveSha256": "6ae74c4847a29dd423ea8c45eb3f48366a6ece99f5c4e47c204f8a6ef268aeff"
+    },
+    "ColumnDefinitions/DataGridGeneratedSelectionController.cs": {
+      "upstreamSha256": "df88692183575999f468790d5070c3365a7bcd61f1292ded3d17c76505dcfcdd",
+      "effectiveSha256": "df88692183575999f468790d5070c3365a7bcd61f1292ded3d17c76505dcfcdd"
+    },
+    "ColumnDefinitions/DataGridGeneratedSnapshotReconciler.cs": {
+      "upstreamSha256": "cf70afcb80de0c353549eafaa6764bce5c69efded92bcc51181c33aa27903042",
+      "effectiveSha256": "cf70afcb80de0c353549eafaa6764bce5c69efded92bcc51181c33aa27903042"
+    },
+    "ColumnDefinitions/DataGridGeneratedStateController.cs": {
+      "upstreamSha256": "94f2670dcc0a0bb943fa70c7f7ee1c70661a24ddb1d2f13ff2575f407eefc533",
+      "effectiveSha256": "94f2670dcc0a0bb943fa70c7f7ee1c70661a24ddb1d2f13ff2575f407eefc533"
+    },
+    "ColumnDefinitions/DataGridGeneratedStreamBuffer.cs": {
+      "upstreamSha256": "1da4855ff94a69196603506d9427a4e2464d8f22519d4f1edc7d856ff48ed96d",
+      "effectiveSha256": "1da4855ff94a69196603506d9427a4e2464d8f22519d4f1edc7d856ff48ed96d"
+    },
+    "ColumnDefinitions/DataGridGeneratedTemplates.cs": {
+      "upstreamSha256": "95afb3c6d754fd797e48bff77f3ed572fcc855a568dca13464560ddd0efc886d",
+      "effectiveSha256": "95afb3c6d754fd797e48bff77f3ed572fcc855a568dca13464560ddd0efc886d"
+    },
+    "ColumnDefinitions/DataGridGeneratedTransfer.cs": {
+      "upstreamSha256": "c533486be83445bc226fe016510156a8e6ca82c0dac3431512a1155ac57e6f0f",
+      "effectiveSha256": "c533486be83445bc226fe016510156a8e6ca82c0dac3431512a1155ac57e6f0f"
+    },
+    "ColumnDefinitions/DataGridGeneratedTransferAdapters.cs": {
+      "upstreamSha256": "0d59c97c108794500558406c3773776f02227054b782b061d135204f2548d2e8",
+      "effectiveSha256": "0d59c97c108794500558406c3773776f02227054b782b061d135204f2548d2e8"
+    },
+    "ColumnDefinitions/DataGridGeneratedValidationProjection.cs": {
+      "upstreamSha256": "ced2332e613989c466885e67fd44413c85d7dd8461290090a2634bbc12f3a5c9",
+      "effectiveSha256": "ced2332e613989c466885e67fd44413c85d7dd8461290090a2634bbc12f3a5c9"
+    },
+    "ColumnDefinitions/DataGridGeneratedViewEvents.cs": {
+      "upstreamSha256": "96dd478a2756f6b59e8f52e1c651568ec64ff2b0cfda8785b8328d39f96cbf3d",
+      "effectiveSha256": "96dd478a2756f6b59e8f52e1c651568ec64ff2b0cfda8785b8328d39f96cbf3d"
+    },
+    "ColumnDefinitions/DataGridGeneratedViewInteractions.cs": {
+      "upstreamSha256": "a0fcb728cf43d88145e1a1595e51aae0dc70f464b4e0b1e4ba86bd5436ddb2eb",
+      "effectiveSha256": "a0fcb728cf43d88145e1a1595e51aae0dc70f464b4e0b1e4ba86bd5436ddb2eb"
+    },
+    "ColumnDefinitions/DataGridGeneratedViewState.cs": {
+      "upstreamSha256": "f0d7eb5f2d8708bc843e22cf675a6e40854274c992569be6af9b62e7a44164bf",
+      "effectiveSha256": "f0d7eb5f2d8708bc843e22cf675a6e40854274c992569be6af9b62e7a44164bf"
+    },
+    "ColumnDefinitions/DataGridHierarchicalColumnDefinition.cs": {
+      "upstreamSha256": "34b1b463fbca50f285a25e669ddd6a39396e6ca63308989127bfa358120b4b0a",
+      "effectiveSha256": "34b1b463fbca50f285a25e669ddd6a39396e6ca63308989127bfa358120b4b0a"
+    },
+    "ColumnDefinitions/DataGridHyperlinkColumnDefinition.cs": {
+      "upstreamSha256": "9dbc495eb60b7816ca47e6ee6405317d1400e56d21e3e7af31885708aa3f9738",
+      "effectiveSha256": "9dbc495eb60b7816ca47e6ee6405317d1400e56d21e3e7af31885708aa3f9738"
+    },
+    "ColumnDefinitions/DataGridImageColumnDefinition.cs": {
+      "upstreamSha256": "e00c73392858212e047b8966dede205a6a50f8c9fc2b35d214612aa543ab19ba",
+      "effectiveSha256": "e00c73392858212e047b8966dede205a6a50f8c9fc2b35d214612aa543ab19ba"
+    },
+    "ColumnDefinitions/DataGridMaskedTextColumnDefinition.cs": {
+      "upstreamSha256": "e304fc1995b453c24c6577e999e5878bbdf3ce47b0117f35475e343d78ccdb10",
+      "effectiveSha256": "e304fc1995b453c24c6577e999e5878bbdf3ce47b0117f35475e343d78ccdb10"
+    },
+    "ColumnDefinitions/DataGridNumericColumnDefinition.cs": {
+      "upstreamSha256": "3304c4b123d56e2dbcbc4fea22daaae66c097d58740a6d3718b45a69bfa03c27",
+      "effectiveSha256": "3304c4b123d56e2dbcbc4fea22daaae66c097d58740a6d3718b45a69bfa03c27"
+    },
+    "ColumnDefinitions/DataGridProgressBarColumnDefinition.cs": {
+      "upstreamSha256": "a9da45104304199892a0f1268e882d0d86b28e5226a584ea863f140737fab791",
+      "effectiveSha256": "a9da45104304199892a0f1268e882d0d86b28e5226a584ea863f140737fab791"
+    },
+    "ColumnDefinitions/DataGridRuntimeSchemaAdapter.cs": {
+      "upstreamSha256": "bd6e2657cbff6383245d6c5c96e05d4278946e41277a51149a832f10e687883a",
+      "effectiveSha256": "bd6e2657cbff6383245d6c5c96e05d4278946e41277a51149a832f10e687883a"
+    },
+    "ColumnDefinitions/DataGridSliderColumnDefinition.cs": {
+      "upstreamSha256": "59a10de32ac2e2343f32d718a70390045106312d2d352de0a71d634e593feb9c",
+      "effectiveSha256": "59a10de32ac2e2343f32d718a70390045106312d2d352de0a71d634e593feb9c"
+    },
+    "ColumnDefinitions/DataGridSummaryDefinition.cs": {
+      "upstreamSha256": "639f2009467664b1694116af6a452826ff7e05f546c7fcf74342331972fa54f5",
+      "effectiveSha256": "639f2009467664b1694116af6a452826ff7e05f546c7fcf74342331972fa54f5"
+    },
+    "ColumnDefinitions/DataGridTemplateColumnDefinition.cs": {
+      "upstreamSha256": "dba14ead06995ddc03bf769f568006ad5728e0f00bfd424cda95f114db588990",
+      "effectiveSha256": "dba14ead06995ddc03bf769f568006ad5728e0f00bfd424cda95f114db588990"
+    },
+    "ColumnDefinitions/DataGridTextColumnDefinition.cs": {
+      "upstreamSha256": "9c5af476876ce2eff3c5ac5c9cdfee0981bf3cd83b44dc088fed5f01f1e73508",
+      "effectiveSha256": "9c5af476876ce2eff3c5ac5c9cdfee0981bf3cd83b44dc088fed5f01f1e73508"
+    },
+    "ColumnDefinitions/DataGridTimePickerColumnDefinition.cs": {
+      "upstreamSha256": "fe89c44f65ed009925508bc2580558c59f9fe456f36b193bdda6139fb6a60793",
+      "effectiveSha256": "fe89c44f65ed009925508bc2580558c59f9fe456f36b193bdda6139fb6a60793"
+    },
+    "ColumnDefinitions/DataGridToggleButtonColumnDefinition.cs": {
+      "upstreamSha256": "7bfc103382166ab8d98f9e1262d75b83890bb5b91700a6670d504c39c7568eff",
+      "effectiveSha256": "7bfc103382166ab8d98f9e1262d75b83890bb5b91700a6670d504c39c7568eff"
+    },
+    "ColumnDefinitions/DataGridToggleSwitchColumnDefinition.cs": {
+      "upstreamSha256": "1417ed1e835bda5f3cf813e7cd906fd4fe8217203d237c0e8384939e5c278c87",
+      "effectiveSha256": "1417ed1e835bda5f3cf813e7cd906fd4fe8217203d237c0e8384939e5c278c87"
+    },
+    "ConditionalFormatting/ConditionalFormattingModel.cs": {
+      "upstreamSha256": "0a60d51799fd305c61e694375dffd438d3c7ea84802962c6249d512c74eb283e",
+      "effectiveSha256": "0a60d51799fd305c61e694375dffd438d3c7ea84802962c6249d512c74eb283e"
+    },
+    "ConditionalFormatting/DataGridConditionalFormattingAdapter.cs": {
+      "upstreamSha256": "9af4384dafadd4be832b8c7d949918fbf4be9ac0b34d4b36b05c76804a4c6a93",
+      "effectiveSha256": "9af4384dafadd4be832b8c7d949918fbf4be9ac0b34d4b36b05c76804a4c6a93"
+    },
+    "DataGrid.CellLifecycle.cs": {
+      "upstreamSha256": "d232a7fa4456a9cb0e787d67262fc67641be328e07d5174de825f90dc7199aaa",
+      "effectiveSha256": "d232a7fa4456a9cb0e787d67262fc67641be328e07d5174de825f90dc7199aaa"
+    },
+    "DataGrid.Clipboard.cs": {
+      "upstreamSha256": "b6952a9332f8be952cb726050765eb095e2021632a034e984944514851ba8975",
+      "effectiveSha256": "b6952a9332f8be952cb726050765eb095e2021632a034e984944514851ba8975"
+    },
+    "DataGrid.ColumnDragHandle.cs": {
+      "upstreamSha256": "87293198c00f47460b468952f8e6a335ba6087eb65d869a232c39b9d67875f7c",
+      "effectiveSha256": "87293198c00f47460b468952f8e6a335ba6087eb65d869a232c39b9d67875f7c"
+    },
+    "DataGrid.ColumnWidthSharing.cs": {
+      "upstreamSha256": "981164223e1da63f6f9598f0c1f9c88d00bfc38eb0837d7cc887304e8929d85d",
+      "effectiveSha256": "981164223e1da63f6f9598f0c1f9c88d00bfc38eb0837d7cc887304e8929d85d"
+    },
+    "DataGrid.Columns.AutoGen.cs": {
+      "upstreamSha256": "bb33dcdd63a3164c948581f778b6258ce71e8ad4076d2513b128f1a29cc936ae",
+      "effectiveSha256": "bb33dcdd63a3164c948581f778b6258ce71e8ad4076d2513b128f1a29cc936ae"
+    },
+    "DataGrid.Columns.Binding.cs": {
+      "upstreamSha256": "908a516e6f3d9e0210f83e1c8eb97279538133bdfd7353c7c12a57e8018d4e72",
+      "effectiveSha256": "908a516e6f3d9e0210f83e1c8eb97279538133bdfd7353c7c12a57e8018d4e72"
+    },
+    "DataGrid.Columns.Definitions.cs": {
+      "upstreamSha256": "2c670d597837581a8aa28f9af8f4e8e532d179d95d391a561aa16e0b919859b0",
+      "effectiveSha256": "2c670d597837581a8aa28f9af8f4e8e532d179d95d391a561aa16e0b919859b0"
+    },
+    "DataGrid.Columns.DisplayIndex.cs": {
+      "upstreamSha256": "b0a40827751d707146e890bf9812b5b34d7a866000a09de7aeb1be9bc50460a6",
+      "effectiveSha256": "b0a40827751d707146e890bf9812b5b34d7a866000a09de7aeb1be9bc50460a6"
+    },
+    "DataGrid.Columns.Scroll.cs": {
+      "upstreamSha256": "2ba859b8fbfb18a313fc895281f9d9144793f823fe9fc8fec02246829996e3cb",
+      "effectiveSha256": "2ba859b8fbfb18a313fc895281f9d9144793f823fe9fc8fec02246829996e3cb"
+    },
+    "DataGrid.Columns.Width.cs": {
+      "upstreamSha256": "0d924e03ab2a0f7fc64e499685b92a74a30235d4907ee1f3b14492fd911a4692",
+      "effectiveSha256": "0d924e03ab2a0f7fc64e499685b92a74a30235d4907ee1f3b14492fd911a4692"
+    },
+    "DataGrid.Columns.cs": {
+      "upstreamSha256": "278933a116cfe06c08e09444be9125b7207f9773e4a8d0d266f25a5be5b59df1",
+      "effectiveSha256": "278933a116cfe06c08e09444be9125b7207f9773e4a8d0d266f25a5be5b59df1"
+    },
+    "DataGrid.ConditionalFormatting.cs": {
+      "upstreamSha256": "1e89dab701d7ca7c7b89ab9a28243c34ddbee0f1f831db61cc6e8fa58884640a",
+      "effectiveSha256": "1e89dab701d7ca7c7b89ab9a28243c34ddbee0f1f831db61cc6e8fa58884640a"
+    },
+    "DataGrid.CurrentCell.cs": {
+      "upstreamSha256": "741cf5ae37b4c0db43a00edd8b45fa75609f8fe271bf7a5a65576689250dadbd",
+      "effectiveSha256": "741cf5ae37b4c0db43a00edd8b45fa75609f8fe271bf7a5a65576689250dadbd"
+    },
+    "DataGrid.DataSource.cs": {
+      "upstreamSha256": "33ba5da4540f7ac3da6e2b0151dd7436923e734d5bd2108e64010df43e449b25",
+      "effectiveSha256": "33ba5da4540f7ac3da6e2b0151dd7436923e734d5bd2108e64010df43e449b25"
+    },
+    "DataGrid.Editing.cs": {
+      "upstreamSha256": "17907aeda5c7f41e383af003c22c0dd15411bb3e368f72c132902be28551744b",
+      "effectiveSha256": "17907aeda5c7f41e383af003c22c0dd15411bb3e368f72c132902be28551744b"
+    },
+    "DataGrid.Events.cs": {
+      "upstreamSha256": "4f895666bd4c688aac0844bfe9dbc2ee3811c6261e010c1063d22ac881ce85f2",
+      "effectiveSha256": "4f895666bd4c688aac0844bfe9dbc2ee3811c6261e010c1063d22ac881ce85f2"
+    },
+    "DataGrid.FastPathOptions.cs": {
+      "upstreamSha256": "ca71006327391428d160fe3f2b36c6718306d5e0750117920eed7dccf6e4aa6d",
+      "effectiveSha256": "ca71006327391428d160fe3f2b36c6718306d5e0750117920eed7dccf6e4aa6d"
+    },
+    "DataGrid.Fill.cs": {
+      "upstreamSha256": "7531f7cae720b63417a815a5fdda001e26f68a2b9ee979a5b65a0bc73cd00f91",
+      "effectiveSha256": "7531f7cae720b63417a815a5fdda001e26f68a2b9ee979a5b65a0bc73cd00f91"
+    },
+    "DataGrid.FlatVisualLayout.cs": {
+      "upstreamSha256": "7f1ea99c18af287e2c2417c4b2d9f07e66f0e0d93ca1723ff720a626b896946f",
+      "effectiveSha256": "7f1ea99c18af287e2c2417c4b2d9f07e66f0e0d93ca1723ff720a626b896946f"
+    },
+    "DataGrid.Focus.cs": {
+      "upstreamSha256": "3b77e7eac2477dad8cc28fcb1f05c12e4f968c5e6e45b3d000d1fadb82667e72",
+      "effectiveSha256": "3b77e7eac2477dad8cc28fcb1f05c12e4f968c5e6e45b3d000d1fadb82667e72"
+    },
+    "DataGrid.Hierarchical.cs": {
+      "upstreamSha256": "93f0f1983cc04f46aea28ae92aae0a1dc61d9ae691ec28cbe0a808ed32a57c76",
+      "effectiveSha256": "93f0f1983cc04f46aea28ae92aae0a1dc61d9ae691ec28cbe0a808ed32a57c76"
+    },
+    "DataGrid.Input.DragSelection.cs": {
+      "upstreamSha256": "4f9310bea7d0d2c7487ac60007b7dbe7791ba9acb8118646831d263f8ce7406d",
+      "effectiveSha256": "4f9310bea7d0d2c7487ac60007b7dbe7791ba9acb8118646831d263f8ce7406d"
+    },
+    "DataGrid.Input.FillHandle.cs": {
+      "upstreamSha256": "ec2d20061d1ff02ca61348fca1ef2b4cac18938a73f3254fc520eb475bfd36ab",
+      "effectiveSha256": "ec2d20061d1ff02ca61348fca1ef2b4cac18938a73f3254fc520eb475bfd36ab"
+    },
+    "DataGrid.Input.Headers.cs": {
+      "upstreamSha256": "02b4c625e340686acfdb07b3828e360ad6d9adf3afec430aed9096a55ec10700",
+      "effectiveSha256": "02b4c625e340686acfdb07b3828e360ad6d9adf3afec430aed9096a55ec10700"
+    },
+    "DataGrid.Input.Keyboard.cs": {
+      "upstreamSha256": "5b1a5b6eda58ebb2833d6c36aa7a1f0e6b3fee12e051ca1f1dda79314a3cf99f",
+      "effectiveSha256": "5b1a5b6eda58ebb2833d6c36aa7a1f0e6b3fee12e051ca1f1dda79314a3cf99f"
+    },
+    "DataGrid.Input.Mouse.cs": {
+      "upstreamSha256": "6a17fd9d6a9517eb89ef8c27501182face15f945f23aa66e10707700e4640335",
+      "effectiveSha256": "6a17fd9d6a9517eb89ef8c27501182face15f945f23aa66e10707700e4640335"
+    },
+    "DataGrid.Input.cs": {
+      "upstreamSha256": "52ebb878986cdd25ccd93ce22fb39bb9a6a96464bac00318d276a72b0f699618",
+      "effectiveSha256": "52ebb878986cdd25ccd93ce22fb39bb9a6a96464bac00318d276a72b0f699618"
+    },
+    "DataGrid.Layout.cs": {
+      "upstreamSha256": "f39685fdf9cc9a760cb769f08a1cfaba469ae00c7fa76b24f84cbeefe6024388",
+      "effectiveSha256": "f39685fdf9cc9a760cb769f08a1cfaba469ae00c7fa76b24f84cbeefe6024388"
+    },
+    "DataGrid.LegacyScrolling.cs": {
+      "upstreamSha256": "8d7324ec46d7169a29a06f9c03a5325935ab1859b656b7392902fe304b40a425",
+      "effectiveSha256": "8d7324ec46d7169a29a06f9c03a5325935ab1859b656b7392902fe304b40a425"
+    },
+    "DataGrid.Navigation.cs": {
+      "upstreamSha256": "02caf66a75410ff5a592eae5c997d816b98f4fed35a875f823053905d83a6186",
+      "effectiveSha256": "02caf66a75410ff5a592eae5c997d816b98f4fed35a875f823053905d83a6186"
+    },
+    "DataGrid.Properties.cs": {
+      "upstreamSha256": "d3ade19220583cf077c0f8e3e8c1c82ac329acd0c7891614957d78962c068a68",
+      "effectiveSha256": "d3ade19220583cf077c0f8e3e8c1c82ac329acd0c7891614957d78962c068a68"
+    },
+    "DataGrid.Realization.cs": {
+      "upstreamSha256": "ada9353bece9c2ac572436afeceefac023b75fa1bbf8cb30ece39eb85a9b7075",
+      "effectiveSha256": "ada9353bece9c2ac572436afeceefac023b75fa1bbf8cb30ece39eb85a9b7075"
+    },
+    "DataGrid.RowDetails.cs": {
+      "upstreamSha256": "abb4242d03020c6417c2e784174b41fa4e749f14b84e145c9c306226ac39e026",
+      "effectiveSha256": "abb4242d03020c6417c2e784174b41fa4e749f14b84e145c9c306226ac39e026"
+    },
+    "DataGrid.RowDragDrop.cs": {
+      "upstreamSha256": "027a443df6c721218267d7fb84c1a5080d508fa9ddfe9178322360d0dd7fa5cd",
+      "effectiveSha256": "027a443df6c721218267d7fb84c1a5080d508fa9ddfe9178322360d0dd7fa5cd"
+    },
+    "DataGrid.RowDragEventArgs.cs": {
+      "upstreamSha256": "61ddc1f2037e33a4c7204a80efea5b8d130cd1ef38dd58cdba799afb50007e3c",
+      "effectiveSha256": "61ddc1f2037e33a4c7204a80efea5b8d130cd1ef38dd58cdba799afb50007e3c"
+    },
+    "DataGrid.RowGroups.cs": {
+      "upstreamSha256": "5ae096a60e524448be10d8c095e6a51580de7a1cafe54d89728aa21117588d0f",
+      "effectiveSha256": "5ae096a60e524448be10d8c095e6a51580de7a1cafe54d89728aa21117588d0f"
+    },
+    "DataGrid.Rows.Details.cs": {
+      "upstreamSha256": "3a552e9d57206d33821fb973d6db10e352c4351d5516f8e21470b76243f58cad",
+      "effectiveSha256": "3a552e9d57206d33821fb973d6db10e352c4351d5516f8e21470b76243f58cad"
+    },
+    "DataGrid.Rows.Display.cs": {
+      "upstreamSha256": "d1ab5e808d7d8fc5f18de8cca3ea585cab64f9a9c8187e62ddaddda8ac6b8112",
+      "effectiveSha256": "d1ab5e808d7d8fc5f18de8cca3ea585cab64f9a9c8187e62ddaddda8ac6b8112"
+    },
+    "DataGrid.Rows.Generation.cs": {
+      "upstreamSha256": "33b471b90d9031b92d65504c7a91abc516088ba2c4fbe0bf62401ac1748fcb28",
+      "effectiveSha256": "33b471b90d9031b92d65504c7a91abc516088ba2c4fbe0bf62401ac1748fcb28"
+    },
+    "DataGrid.Rows.Groups.cs": {
+      "upstreamSha256": "043cd5141d2ebc7d7dafa796df915a9943d5963cde821fc0cf967f8248c62e45",
+      "effectiveSha256": "043cd5141d2ebc7d7dafa796df915a9943d5963cde821fc0cf967f8248c62e45"
+    },
+    "DataGrid.Rows.Lifecycle.cs": {
+      "upstreamSha256": "aa47643ccc77a978f8aa6f8929c4f847cf12a060908963880cd19425e0e23b21",
+      "effectiveSha256": "aa47643ccc77a978f8aa6f8929c4f847cf12a060908963880cd19425e0e23b21"
+    },
+    "DataGrid.Rows.Scroll.cs": {
+      "upstreamSha256": "aa6ebc4fabb3cfa1de0151fac48fd3523cf841787d3173d90fbff40f46a8fde0",
+      "effectiveSha256": "aa6ebc4fabb3cfa1de0151fac48fd3523cf841787d3173d90fbff40f46a8fde0"
+    },
+    "DataGrid.Rows.Selection.cs": {
+      "upstreamSha256": "4b2c6df3dc655d15ef4a447f220b68df79a986e4f0f0cae8aa5c2cb9e23bd205",
+      "effectiveSha256": "4b2c6df3dc655d15ef4a447f220b68df79a986e4f0f0cae8aa5c2cb9e23bd205"
+    },
+    "DataGrid.Rows.Slots.cs": {
+      "upstreamSha256": "00c48971a8279d9b1ddd2b6302cac0959b986d432a8b20f29901f4012cfcad49",
+      "effectiveSha256": "00c48971a8279d9b1ddd2b6302cac0959b986d432a8b20f29901f4012cfcad49"
+    },
+    "DataGrid.Rows.cs": {
+      "upstreamSha256": "a0c29ee3051ae528671b7bd109032b00375a4a317a70d3d8239b5227ef1c9325",
+      "effectiveSha256": "a0c29ee3051ae528671b7bd109032b00375a4a317a70d3d8239b5227ef1c9325"
+    },
+    "DataGrid.ScrollState.cs": {
+      "upstreamSha256": "ba0509685e9c483cb79fe12db5a7c13b4109ff4575a3d397345ef570bcd6a606",
+      "effectiveSha256": "ba0509685e9c483cb79fe12db5a7c13b4109ff4575a3d397345ef570bcd6a606"
+    },
+    "DataGrid.Selection.cs": {
+      "upstreamSha256": "d561fd21264312c638292b4bc6e015b3384fd50e191bd4354dca371b6ac210ca",
+      "effectiveSha256": "d561fd21264312c638292b4bc6e015b3384fd50e191bd4354dca371b6ac210ca"
+    },
+    "DataGrid.SelectionChanging.cs": {
+      "upstreamSha256": "1820d8f0d5f983d565506f54dcd5fcf5fc605c02c7cd0e510e51a6ec6fd20de2",
+      "effectiveSha256": "1820d8f0d5f983d565506f54dcd5fcf5fc605c02c7cd0e510e51a6ec6fd20de2"
+    },
+    "DataGrid.SelectionOverlay.cs": {
+      "upstreamSha256": "66332a09c7ccbbd715a08af06047b9d9cbb50e71185a17bafa5a39778c51956a",
+      "effectiveSha256": "66332a09c7ccbbd715a08af06047b9d9cbb50e71185a17bafa5a39778c51956a"
+    },
+    "DataGrid.SelectionRange.cs": {
+      "upstreamSha256": "510af133f057b2f100054e948dc0240f2d57cbe7189153d1bb3e54ad97f76a88",
+      "effectiveSha256": "510af133f057b2f100054e948dc0240f2d57cbe7189153d1bb3e54ad97f76a88"
+    },
+    "DataGrid.SelectionScope.cs": {
+      "upstreamSha256": "5561efe05a82dae13e20715030d11cbf6b224cec1253305ead7edba6c473eb74",
+      "effectiveSha256": "5561efe05a82dae13e20715030d11cbf6b224cec1253305ead7edba6c473eb74"
+    },
+    "DataGrid.State.cs": {
+      "upstreamSha256": "8cd581639625e8da59bea79989f957e0df10bd65bab039fcf3a26f3b0490d0fc",
+      "effectiveSha256": "8cd581639625e8da59bea79989f957e0df10bd65bab039fcf3a26f3b0490d0fc"
+    },
+    "DataGrid.StateModels.cs": {
+      "upstreamSha256": "8335d77492327ebc22eae462ec624efb68c3b4cb690fca38fe2bf761e3493f11",
+      "effectiveSha256": "8335d77492327ebc22eae462ec624efb68c3b4cb690fca38fe2bf761e3493f11"
+    },
+    "DataGrid.Summaries.cs": {
+      "upstreamSha256": "a253605cbdebeb7a07980e7bd625204b0ad84caea1bdfd2aee0f7c338aa957a8",
+      "effectiveSha256": "a253605cbdebeb7a07980e7bd625204b0ad84caea1bdfd2aee0f7c338aa957a8"
+    },
+    "DataGrid.Template.cs": {
+      "upstreamSha256": "8232c8ff127597a2e5cb13def8684f8ce57ce3fca0c8f02b2c9a89f8b7e7f88f",
+      "effectiveSha256": "8232c8ff127597a2e5cb13def8684f8ce57ce3fca0c8f02b2c9a89f8b7e7f88f"
+    },
+    "DataGrid.TypeDescriptorPlugin.cs": {
+      "upstreamSha256": "1deae1d91f109f53ef0fcbe924d81b5da43863116170e7ee8963734e77e8bd38",
+      "effectiveSha256": "1deae1d91f109f53ef0fcbe924d81b5da43863116170e7ee8963734e77e8bd38"
+    },
+    "DataGrid.Validation.cs": {
+      "upstreamSha256": "209bd6548c534e3d489b38039c8a31617735b66919549bc4132428ab87a90f97",
+      "effectiveSha256": "209bd6548c534e3d489b38039c8a31617735b66919549bc4132428ab87a90f97"
+    },
+    "DataGrid.cs": {
+      "upstreamSha256": "e7cf773f0a6e56dd682445ab68c10128f7bf1baad9d0eb46cdc18cefa801bf92",
+      "effectiveSha256": "e7cf773f0a6e56dd682445ab68c10128f7bf1baad9d0eb46cdc18cefa801bf92"
+    },
+    "DataGridAutoCompleteColumn.cs": {
+      "upstreamSha256": "57c094c75da1a6beaef6fa9bc8eeb83a1922a27b23c2e0ad61bcc4411c1659c3",
+      "effectiveSha256": "57c094c75da1a6beaef6fa9bc8eeb83a1922a27b23c2e0ad61bcc4411c1659c3"
+    },
+    "DataGridBoundColumn.cs": {
+      "upstreamSha256": "a7284adb945d88e1abb76ccb0eea0902d3b8cc282ea51b2709b5cc6577974f51",
+      "effectiveSha256": "a7284adb945d88e1abb76ccb0eea0902d3b8cc282ea51b2709b5cc6577974f51"
+    },
+    "DataGridBuiltInCellRenderers.cs": {
+      "upstreamSha256": "9f2a02464d4c1491369c4ec493208aec32e031d4ef638560d795649724beb2ba",
+      "effectiveSha256": "9f2a02464d4c1491369c4ec493208aec32e031d4ef638560d795649724beb2ba"
+    },
+    "DataGridButtonColumn.cs": {
+      "upstreamSha256": "5ba0efbe1ab58d931c807fc7f2749586d533b7ea2dbb9854cf0d2d4358bf3658",
+      "effectiveSha256": "5ba0efbe1ab58d931c807fc7f2749586d533b7ea2dbb9854cf0d2d4358bf3658"
+    },
+    "DataGridCell.FlatVisualLayout.cs": {
+      "upstreamSha256": "c4e40635bda7803a1c8888695eeb21f8beac4c0aa4cadb9932178071f2756790",
+      "effectiveSha256": "c4e40635bda7803a1c8888695eeb21f8beac4c0aa4cadb9932178071f2756790"
+    },
+    "DataGridCell.cs": {
+      "upstreamSha256": "e134318abcbb153696f8810bc32f38abd14df9238681412e559694453f6751a7",
+      "effectiveSha256": "e134318abcbb153696f8810bc32f38abd14df9238681412e559694453f6751a7"
+    },
+    "DataGridCellChromeRenderer.cs": {
+      "upstreamSha256": "f7e290bfd7ba62565d0d84d05cfbbf3aa2e6dde6ee3b9f7b9d7e2f2635cfb29c",
+      "effectiveSha256": "f7e290bfd7ba62565d0d84d05cfbbf3aa2e6dde6ee3b9f7b9d7e2f2635cfb29c"
+    },
+    "DataGridCellCollection.cs": {
+      "upstreamSha256": "e6431e5618143e20675512d1734e6cea80694e10aef7b0d22c4546a0c146ceeb",
+      "effectiveSha256": "e6431e5618143e20675512d1734e6cea80694e10aef7b0d22c4546a0c146ceeb"
+    },
+    "DataGridCellCoordinates.cs": {
+      "upstreamSha256": "f767b433fbcd5c99241eae547d8f4f62f8a71ebc96e5a9e45a4c0ade66188231",
+      "effectiveSha256": "f767b433fbcd5c99241eae547d8f4f62f8a71ebc96e5a9e45a4c0ade66188231"
+    },
+    "DataGridCellInfo.cs": {
+      "upstreamSha256": "1c7d0daf1baf818d4c0b890013020cc79a14b353132015490b8576276c75d4c1",
+      "effectiveSha256": "1c7d0daf1baf818d4c0b890013020cc79a14b353132015490b8576276c75d4c1"
+    },
+    "DataGridCellRange.cs": {
+      "upstreamSha256": "f71804418cfa760ab78bedb9b7694f165fbb2cc2aa565f639303838dd7b6242a",
+      "effectiveSha256": "f71804418cfa760ab78bedb9b7694f165fbb2cc2aa565f639303838dd7b6242a"
+    },
+    "DataGridCheckBoxColumn.cs": {
+      "upstreamSha256": "b0ecd639c2aecf992e23e16c02e382d092732851908541690c73472d7797a69e",
+      "effectiveSha256": "b0ecd639c2aecf992e23e16c02e382d092732851908541690c73472d7797a69e"
+    },
+    "DataGridClipboard.cs": {
+      "upstreamSha256": "bb839d710c0abf2dabe373a909062149f46d75298c7acea2c26b6e3f6aef47ee",
+      "effectiveSha256": "bb839d710c0abf2dabe373a909062149f46d75298c7acea2c26b6e3f6aef47ee"
+    },
+    "DataGridColumn.Cells.cs": {
+      "upstreamSha256": "9cd852b3446adf1680e44bd3282ce41951a4f3998f0a3497edee49a3b7e6cb69",
+      "effectiveSha256": "9cd852b3446adf1680e44bd3282ce41951a4f3998f0a3497edee49a3b7e6cb69"
+    },
+    "DataGridColumn.Summaries.cs": {
+      "upstreamSha256": "94dbc83c210300ca4d19a3c4c1d5acc8ed22e00130d1c80bf631322ba18bf90e",
+      "effectiveSha256": "94dbc83c210300ca4d19a3c4c1d5acc8ed22e00130d1c80bf631322ba18bf90e"
+    },
+    "DataGridColumn.Width.cs": {
+      "upstreamSha256": "18bb2964ffe2e1b0884f3b9c7ecbd7b813c5874446bbcb685e735cdbdce5870e",
+      "effectiveSha256": "18bb2964ffe2e1b0884f3b9c7ecbd7b813c5874446bbcb685e735cdbdce5870e"
+    },
+    "DataGridColumn.cs": {
+      "upstreamSha256": "40015d813a6f7dc1a55cb2bc08b4c1a9c1d0049b86c6ff97eef32f8028b0b70c",
+      "effectiveSha256": "40015d813a6f7dc1a55cb2bc08b4c1a9c1d0049b86c6ff97eef32f8028b0b70c"
+    },
+    "DataGridColumnCollection.cs": {
+      "upstreamSha256": "7d4d67f6c47a675f76a81ff0751def13fc3e666027ac3adc23a119ce66d226b0",
+      "effectiveSha256": "7d4d67f6c47a675f76a81ff0751def13fc3e666027ac3adc23a119ce66d226b0"
+    },
+    "DataGridColumnDisplayMode.cs": {
+      "upstreamSha256": "99e6178e2c6a4908f764b824f06083227d22bd7206b9a955c1dec657e7c1bfa6",
+      "effectiveSha256": "99e6178e2c6a4908f764b824f06083227d22bd7206b9a955c1dec657e7c1bfa6"
+    },
+    "DataGridColumnDragHandle.cs": {
+      "upstreamSha256": "03857e5a90d6f49bcc6cb3ac9c57e8f02bf674c97de75c55fc16220a2b4231ca",
+      "effectiveSha256": "03857e5a90d6f49bcc6cb3ac9c57e8f02bf674c97de75c55fc16220a2b4231ca"
+    },
+    "DataGridColumnHeader.cs": {
+      "upstreamSha256": "ff66f3040801a48bc48931f34b70c5b403e460f71847edd09081b5fd73050625",
+      "effectiveSha256": "ff66f3040801a48bc48931f34b70c5b403e460f71847edd09081b5fd73050625"
+    },
+    "DataGridComboBoxColumn.cs": {
+      "upstreamSha256": "d7ed99d1c28b9e88f9f68c69159a553345bc9b33ecd6f9e00e6372b94b358911",
+      "effectiveSha256": "d7ed99d1c28b9e88f9f68c69159a553345bc9b33ecd6f9e00e6372b94b358911"
+    },
+    "DataGridCustomDrawingCell.cs": {
+      "upstreamSha256": "2904e1b63f8acf880238604cd66d126e032abdd9c117e1c0380bbf44aeb93e46",
+      "effectiveSha256": "2904e1b63f8acf880238604cd66d126e032abdd9c117e1c0380bbf44aeb93e46"
+    },
+    "DataGridCustomDrawingColumn.cs": {
+      "upstreamSha256": "077e6bfb8071b12e2ad13b1c70dcb9fd6a4b92a84446cbb63b24617bcc5d6eff",
+      "effectiveSha256": "077e6bfb8071b12e2ad13b1c70dcb9fd6a4b92a84446cbb63b24617bcc5d6eff"
+    },
+    "DataGridCustomDrawingCompositionVisualHandler.cs": {
+      "upstreamSha256": "1009be5a6b9c43ea100b4be9dc0ba82dbb87980334ebd7d578faf8c175084436",
+      "effectiveSha256": "1009be5a6b9c43ea100b4be9dc0ba82dbb87980334ebd7d578faf8c175084436"
+    },
+    "DataGridCustomDrawingMode.cs": {
+      "upstreamSha256": "a35a012cf71808ab8977156eca047d7b52e629a2e5ae91c04117c62497e31e8e",
+      "effectiveSha256": "a35a012cf71808ab8977156eca047d7b52e629a2e5ae91c04117c62497e31e8e"
+    },
+    "DataGridCustomDrawingRenderBackend.cs": {
+      "upstreamSha256": "811f992ba3223a46d1789c9d3645c8acc3d2d4a24f0dc73fc2c42a9695c4fa19",
+      "effectiveSha256": "811f992ba3223a46d1789c9d3645c8acc3d2d4a24f0dc73fc2c42a9695c4fa19"
+    },
+    "DataGridCustomDrawingTextLayoutCache.cs": {
+      "upstreamSha256": "6a7f2c73d8c95f6bb4bd4bd5a7a7410d0956c75ea44056d1f718182ca815c43a",
+      "effectiveSha256": "6a7f2c73d8c95f6bb4bd4bd5a7a7410d0956c75ea44056d1f718182ca815c43a"
+    },
+    "DataGridCustomDrawingTextLayoutCacheMode.cs": {
+      "upstreamSha256": "cf6f286b7a4fc398eca4ce8ebc834b2cfe29721ec6211e9d019c001f87b3a5cf",
+      "effectiveSha256": "cf6f286b7a4fc398eca4ce8ebc834b2cfe29721ec6211e9d019c001f87b3a5cf"
+    },
+    "DataGridDataConnection.cs": {
+      "upstreamSha256": "d5d29e6cf9d589bb906769dca45cdb40b3f4bf2c468c7bea36decbfe908802d0",
+      "effectiveSha256": "d5d29e6cf9d589bb906769dca45cdb40b3f4bf2c468c7bea36decbfe908802d0"
+    },
+    "DataGridDatePickerColumn.cs": {
+      "upstreamSha256": "3d770ae98ee2f378f3de684024b018f5975c4d47c560be8ffb622fbe955627bc",
+      "effectiveSha256": "3d770ae98ee2f378f3de684024b018f5975c4d47c560be8ffb622fbe955627bc"
+    },
+    "DataGridDirectTextCell.cs": {
+      "upstreamSha256": "7ebc6ec071be0f19e20a811ac03b33860f7c7a8d3f8a24177866e0fe646918b9",
+      "effectiveSha256": "7ebc6ec071be0f19e20a811ac03b33860f7c7a8d3f8a24177866e0fe646918b9"
+    },
+    "DataGridDisplayData.cs": {
+      "upstreamSha256": "ca432413d8d9599410e60058948f25023ece6875d34c59b3504a17067746b8c8",
+      "effectiveSha256": "ca432413d8d9599410e60058948f25023ece6875d34c59b3504a17067746b8c8"
+    },
+    "DataGridEnumerations.cs": {
+      "upstreamSha256": "eb688794ecf272a14d98ad21d5907a70146d57b271368a2b57ab59db8ab066ef",
+      "effectiveSha256": "eb688794ecf272a14d98ad21d5907a70146d57b271368a2b57ab59db8ab066ef"
+    },
+    "DataGridError.cs": {
+      "upstreamSha256": "b3599921516bf03bb9583edece1f5869c88b53d01f4fba72d8bb28143ca37bb0",
+      "effectiveSha256": "b3599921516bf03bb9583edece1f5869c88b53d01f4fba72d8bb28143ca37bb0"
+    },
+    "DataGridFillerColumn.cs": {
+      "upstreamSha256": "2c572c6da6db51336ed316d684152f748fc98ddcccf04c6861f936c8208b626e",
+      "effectiveSha256": "2c572c6da6db51336ed316d684152f748fc98ddcccf04c6861f936c8208b626e"
+    },
+    "DataGridFormulaTextColumn.cs": {
+      "upstreamSha256": "9d2a8902302631e1c2604cbe24b7dfcd13a3c39d96e7ddb7e506e781e7e5e0f9",
+      "effectiveSha256": "9d2a8902302631e1c2604cbe24b7dfcd13a3c39d96e7ddb7e506e781e7e5e0f9"
+    },
+    "DataGridFrozenColumnPosition.cs": {
+      "upstreamSha256": "0991e8b6a5bb6d6750021a8b0f0b346e97ecf5399ce433ddd10efc76b83cd8e8",
+      "effectiveSha256": "0991e8b6a5bb6d6750021a8b0f0b346e97ecf5399ce433ddd10efc76b83cd8e8"
+    },
+    "DataGridHyperlinkColumn.cs": {
+      "upstreamSha256": "b7f1cc8e1f6ce34b9ea1059bd001bfb87e38809ef4b1e5180c592a97f2ba908c",
+      "effectiveSha256": "b7f1cc8e1f6ce34b9ea1059bd001bfb87e38809ef4b1e5180c592a97f2ba908c"
+    },
+    "DataGridImageColumn.cs": {
+      "upstreamSha256": "dbca81ad48f3602d71c138f7ba392a5c57d3f067b86c093a41367acebd0d7ae6",
+      "effectiveSha256": "dbca81ad48f3602d71c138f7ba392a5c57d3f067b86c093a41367acebd0d7ae6"
+    },
+    "DataGridItemPropertyDescriptor.cs": {
+      "upstreamSha256": "9e34bdce7c27e8f4ad6a522c40bc86bd4a02cf38851abaa6aa3b27656e2ab741",
+      "effectiveSha256": "9e34bdce7c27e8f4ad6a522c40bc86bd4a02cf38851abaa6aa3b27656e2ab741"
+    },
+    "DataGridKeyboardGestures.cs": {
+      "upstreamSha256": "b8e6daae6458ce4b9f176f2af44be533ec1b070fae01919c146d67832cdd3736",
+      "effectiveSha256": "b8e6daae6458ce4b9f176f2af44be533ec1b070fae01919c146d67832cdd3736"
+    },
+    "DataGridLength.cs": {
+      "upstreamSha256": "988143847f348cb0000a2d464c0c4fcd6b1e0e109b3b987a76679aaf3cbf081c",
+      "effectiveSha256": "988143847f348cb0000a2d464c0c4fcd6b1e0e109b3b987a76679aaf3cbf081c"
+    },
+    "DataGridMaskedTextColumn.cs": {
+      "upstreamSha256": "6556c1d888bb636fe8797e0fa988977364a961639df5352b47351723cd01f9dd",
+      "effectiveSha256": "6556c1d888bb636fe8797e0fa988977364a961639df5352b47351723cd01f9dd"
+    },
+    "DataGridNumericColumn.cs": {
+      "upstreamSha256": "25e1512ba52ca14e5983caa1f93b323939f0db83188fb6bb66217c88c5444e02",
+      "effectiveSha256": "25e1512ba52ca14e5983caa1f93b323939f0db83188fb6bb66217c88c5444e02"
+    },
+    "DataGridProgressBarColumn.cs": {
+      "upstreamSha256": "efde3a74a930c547cea7267442edb01c96715dc3f5d14e47d7b3a5d9f4621ac3",
+      "effectiveSha256": "efde3a74a930c547cea7267442edb01c96715dc3f5d14e47d7b3a5d9f4621ac3"
+    },
+    "DataGridRealizationFactory.cs": {
+      "upstreamSha256": "2df0b07005db8a523b4f0d7d7fde1b63fbcdcf600f29f233b6134e205221db4b",
+      "effectiveSha256": "2df0b07005db8a523b4f0d7d7fde1b63fbcdcf600f29f233b6134e205221db4b"
+    },
+    "DataGridRecycleHidingMode.cs": {
+      "upstreamSha256": "220e445833df3102a8dbe644da089059e746892e397836847a0471466ce629af",
+      "effectiveSha256": "220e445833df3102a8dbe644da089059e746892e397836847a0471466ce629af"
+    },
+    "DataGridRow.Details.cs": {
+      "upstreamSha256": "5a45ac02c26757a82f52231664794dc547bd0db47f411b51d19b04fe5fca8ff6",
+      "effectiveSha256": "5a45ac02c26757a82f52231664794dc547bd0db47f411b51d19b04fe5fca8ff6"
+    },
+    "DataGridRow.FlatVisualLayout.cs": {
+      "upstreamSha256": "b5f4f196bd9c2ac8224d1ba064cb6f208bcfed3877b63c489d35c44d64b36b07",
+      "effectiveSha256": "b5f4f196bd9c2ac8224d1ba064cb6f208bcfed3877b63c489d35c44d64b36b07"
+    },
+    "DataGridRow.Layout.cs": {
+      "upstreamSha256": "d224d115f9f2b6d9b2dd2e42cdc0a70f2a554f7892b07b85372f6dea29fdd986",
+      "effectiveSha256": "d224d115f9f2b6d9b2dd2e42cdc0a70f2a554f7892b07b85372f6dea29fdd986"
+    },
+    "DataGridRow.cs": {
+      "upstreamSha256": "513a8c1b3e86bc5697381ed850d45afe5ce25033e56b169208e21d44dce2bb3f",
+      "effectiveSha256": "513a8c1b3e86bc5697381ed850d45afe5ce25033e56b169208e21d44dce2bb3f"
+    },
+    "DataGridRowGroupFooter.cs": {
+      "upstreamSha256": "1692a3e86b35952417b49a47a8e9dfa5e654f89846415dcaee670b266ec62561",
+      "effectiveSha256": "1692a3e86b35952417b49a47a8e9dfa5e654f89846415dcaee670b266ec62561"
+    },
+    "DataGridRowGroupHeader.cs": {
+      "upstreamSha256": "3564991ebd67dd509660db94a08d1e5dd4a8d59d6d2f643e6367accda184fba1",
+      "effectiveSha256": "3564991ebd67dd509660db94a08d1e5dd4a8d59d6d2f643e6367accda184fba1"
+    },
+    "DataGridRowGroupInfo.cs": {
+      "upstreamSha256": "d3fe767d207f4c27c41634ee38f1d1ecdc03f267337067aa2bc03eea1eddc5fd",
+      "effectiveSha256": "d3fe767d207f4c27c41634ee38f1d1ecdc03f267337067aa2bc03eea1eddc5fd"
+    },
+    "DataGridRowHeader.cs": {
+      "upstreamSha256": "d49eb3a3fc99a050479704ac590a24d409f8c46185179ef6ddd05d21328fbba4",
+      "effectiveSha256": "d49eb3a3fc99a050479704ac590a24d409f8c46185179ef6ddd05d21328fbba4"
+    },
+    "DataGridScrollHeightIndex.cs": {
+      "upstreamSha256": "bc0dd5319a6b0f942c68cb29d35925efb7f0f453bc9349da301c5c9f707a4979",
+      "effectiveSha256": "bc0dd5319a6b0f942c68cb29d35925efb7f0f453bc9349da301c5c9f707a4979"
+    },
+    "DataGridSelectedItemsCollection.cs": {
+      "upstreamSha256": "98b5997971cbe1b4c8899abddc3e223436c296c6dea751a74771943d245e71a0",
+      "effectiveSha256": "98b5997971cbe1b4c8899abddc3e223436c296c6dea751a74771943d245e71a0"
+    },
+    "DataGridSelectionChangedEventArgs.cs": {
+      "upstreamSha256": "e89ecd104ccbb55984798f3f6e31f023316ca92710bfe443f795af5d8d4a4feb",
+      "effectiveSha256": "e89ecd104ccbb55984798f3f6e31f023316ca92710bfe443f795af5d8d4a4feb"
+    },
+    "DataGridSelectionChangingEventArgs.cs": {
+      "upstreamSha256": "2f768b35abf05023e2c32eff0487d8c1fafbedcefc49d6101e1440acd71013df",
+      "effectiveSha256": "2f768b35abf05023e2c32eff0487d8c1fafbedcefc49d6101e1440acd71013df"
+    },
+    "DataGridSelectionOverlay.cs": {
+      "upstreamSha256": "3984163f72a6355f4d3cd3a4838093edfb38c46498ef5705b2bc07c195ff4f50",
+      "effectiveSha256": "3984163f72a6355f4d3cd3a4838093edfb38c46498ef5705b2bc07c195ff4f50"
+    },
+    "DataGridSliderColumn.cs": {
+      "upstreamSha256": "369c7ae8d369db749d1f2879cf6e7b24c556cb217487f6d8e18968dc63f64dfe",
+      "effectiveSha256": "369c7ae8d369db749d1f2879cf6e7b24c556cb217487f6d8e18968dc63f64dfe"
+    },
+    "DataGridSummaryCell.cs": {
+      "upstreamSha256": "5e20ac82d97bb63eeb2e01ed860c0c6d54bdd257e4a238addad595628cd829fc",
+      "effectiveSha256": "5e20ac82d97bb63eeb2e01ed860c0c6d54bdd257e4a238addad595628cd829fc"
+    },
+    "DataGridSummaryRow.cs": {
+      "upstreamSha256": "ee8bc82331ce74eec30a9803d3f86a1f3e0e3bac44e92c43eab35dd5f9bd395a",
+      "effectiveSha256": "ee8bc82331ce74eec30a9803d3f86a1f3e0e3bac44e92c43eab35dd5f9bd395a"
+    },
+    "DataGridTemplateColumn.cs": {
+      "upstreamSha256": "2b14bf7ccb7c7ebebe31bbe59f11fd5af4a0d8d589ad7c2295fdfb3907a0e34d",
+      "effectiveSha256": "2b14bf7ccb7c7ebebe31bbe59f11fd5af4a0d8d589ad7c2295fdfb3907a0e34d"
+    },
+    "DataGridTextColumn.cs": {
+      "upstreamSha256": "9095cefb66b9a162ab6a9323cb39c428743e8573918f94f89ffebe6d96a9ccb2",
+      "effectiveSha256": "9095cefb66b9a162ab6a9323cb39c428743e8573918f94f89ffebe6d96a9ccb2"
+    },
+    "DataGridTimePickerColumn.cs": {
+      "upstreamSha256": "a77a635c908c1db6afa1e4b17a1157d57d8883e3873b2b53152a102efcb75173",
+      "effectiveSha256": "a77a635c908c1db6afa1e4b17a1157d57d8883e3873b2b53152a102efcb75173"
+    },
+    "DataGridToggleButtonColumn.cs": {
+      "upstreamSha256": "8e37e66b99bcd5dc8dde61cbd962ce985287df75ee04b5b5cb671493301ddede",
+      "effectiveSha256": "8e37e66b99bcd5dc8dde61cbd962ce985287df75ee04b5b5cb671493301ddede"
+    },
+    "DataGridToggleSwitchColumn.cs": {
+      "upstreamSha256": "d62482031b2eaedeb043cf2818ee74741992faa2fe5f9911cd3178a9c8134165",
+      "effectiveSha256": "d62482031b2eaedeb043cf2818ee74741992faa2fe5f9911cd3178a9c8134165"
+    },
+    "DataGridValidationResult.cs": {
+      "upstreamSha256": "e6ac4a4cb8d5a57d0af7d86b40874f3cad0e9a3e0d8da353dc25d4df1e6f0cf3",
+      "effectiveSha256": "e6ac4a4cb8d5a57d0af7d86b40874f3cad0e9a3e0d8da353dc25d4df1e6f0cf3"
+    },
+    "DataGridValueConverter.cs": {
+      "upstreamSha256": "536c9ff44104023b904a5dc6bc7ae4d01b6616d27bb293c00b24b13e512f82db",
+      "effectiveSha256": "536c9ff44104023b904a5dc6bc7ae4d01b6616d27bb293c00b24b13e512f82db"
+    },
+    "DataGridVirtualTextLayoutCache.cs": {
+      "upstreamSha256": "0bf17ff9cf46483aa6ff305f8232205e4a743d7814edc3b4400c697a53ef0b10",
+      "effectiveSha256": "0bf17ff9cf46483aa6ff305f8232205e4a743d7814edc3b4400c697a53ef0b10"
+    },
+    "DataGridVirtualTextRenderData.cs": {
+      "upstreamSha256": "cddd82edce0b975e5c7120b6ba0c9ac09246b7a160c4204cc521da21b417d719",
+      "effectiveSha256": "cddd82edce0b975e5c7120b6ba0c9ac09246b7a160c4204cc521da21b417d719"
+    },
+    "DataGridVisualLayoutMode.cs": {
+      "upstreamSha256": "de7ad03b34bf642ce2d0d72955e3179c6e62422aa1b61214153af2e1c44c0096",
+      "effectiveSha256": "de7ad03b34bf642ce2d0d72955e3179c6e62422aa1b61214153af2e1c44c0096"
+    },
+    "Diagnostics/DataGridDiagnostics.Activities.cs": {
+      "upstreamSha256": "1e5b6a7add866b6fc9511ab4380b9c4f009215573ee8264aeb3db5b8752efd73",
+      "effectiveSha256": "1e5b6a7add866b6fc9511ab4380b9c4f009215573ee8264aeb3db5b8752efd73"
+    },
+    "Diagnostics/DataGridDiagnostics.Consts.cs": {
+      "upstreamSha256": "84c9ee9fcc774f303b2278d76be4b8f056bdda3d007e545746da62612f3d259f",
+      "effectiveSha256": "84c9ee9fcc774f303b2278d76be4b8f056bdda3d007e545746da62612f3d259f"
+    },
+    "Diagnostics/DataGridDiagnostics.Metrics.cs": {
+      "upstreamSha256": "bbf7e2716c85cd9bdac4bc0616a89719cc912c77d5aeb357cf22c54ec35381cb",
+      "effectiveSha256": "bbf7e2716c85cd9bdac4bc0616a89719cc912c77d5aeb357cf22c54ec35381cb"
+    },
+    "Diagnostics/DataGridDiagnostics.cs": {
+      "upstreamSha256": "e722ae5004bffe23d738b70e067dab794b781555eb2a1efff3db41c859b9404a",
+      "effectiveSha256": "e722ae5004bffe23d738b70e067dab794b781555eb2a1efff3db41c859b9404a"
+    },
+    "DragDrop/DataGridHierarchicalRowReorderHandler.cs": {
+      "upstreamSha256": "34a4282f6716a0bd1ac6c5c41621bd650e069aa4ec85f44df0007d54d4954907",
+      "effectiveSha256": "34a4282f6716a0bd1ac6c5c41621bd650e069aa4ec85f44df0007d54d4954907"
+    },
+    "DragDrop/DataGridRowDragDropController.cs": {
+      "upstreamSha256": "f3ce286677890d8e6a176e5f0f1c9e84ec35ebcf2f43a371308f61b735cd31d4",
+      "effectiveSha256": "f3ce286677890d8e6a176e5f0f1c9e84ec35ebcf2f43a371308f61b735cd31d4"
+    },
+    "DragDrop/DataGridRowDragDropOptions.cs": {
+      "upstreamSha256": "c1b6032f6f4329e682d8a9e4bce03a6c1d8900f976cbd38ac9c4106390c258df",
+      "effectiveSha256": "c1b6032f6f4329e682d8a9e4bce03a6c1d8900f976cbd38ac9c4106390c258df"
+    },
+    "DragDrop/DataGridRowDragInfo.cs": {
+      "upstreamSha256": "4adc6b885293e69a8ef1b51921f3460f96b0fcf389bbd429f7a06e70fcac2313",
+      "effectiveSha256": "4adc6b885293e69a8ef1b51921f3460f96b0fcf389bbd429f7a06e70fcac2313"
+    },
+    "DragDrop/DataGridRowDragSession.cs": {
+      "upstreamSha256": "bde2ba1dcb2a279b24d3c26253c0d17f1b5f3dbdf1f4ed56b771d1acda746ea2",
+      "effectiveSha256": "bde2ba1dcb2a279b24d3c26253c0d17f1b5f3dbdf1f4ed56b771d1acda746ea2"
+    },
+    "DragDrop/DataGridRowReorderHandler.cs": {
+      "upstreamSha256": "bd8476aea19f057dba5c55482d6214c57e263f37a6eb59431457cbf72d17de5f",
+      "effectiveSha256": "bd8476aea19f057dba5c55482d6214c57e263f37a6eb59431457cbf72d17de5f"
+    },
+    "DragDrop/IDataGridRowDragDropControllerFactory.cs": {
+      "upstreamSha256": "b5e9e63eb7810617af68f2c025d4f9cd3db24a61aec5396274575557e4247e61",
+      "effectiveSha256": "b5e9e63eb7810617af68f2c025d4f9cd3db24a61aec5396274575557e4247e61"
+    },
+    "DragDrop/IDataGridRowDropHandler.cs": {
+      "upstreamSha256": "5ebdd90dd879d6a9dec190b3ccc577bd92789f369839bab56cb9498deedf73b7",
+      "effectiveSha256": "5ebdd90dd879d6a9dec190b3ccc577bd92789f369839bab56cb9498deedf73b7"
+    },
+    "Editing/DataGridEditingInteractionModel.cs": {
+      "upstreamSha256": "923edcbb2cc8d73c87855c662e278c7eb8f79d067c8586e8d614a256991d6ad0",
+      "effectiveSha256": "923edcbb2cc8d73c87855c662e278c7eb8f79d067c8586e8d614a256991d6ad0"
+    },
+    "Editing/DataGridEditorFocus.cs": {
+      "upstreamSha256": "5e959ec43508ff129c6391c97f4694624bebd9009c9653298207eb9b159d67a2",
+      "effectiveSha256": "5e959ec43508ff129c6391c97f4694624bebd9009c9653298207eb9b159d67a2"
+    },
+    "Editing/DataGridGeneratedEditingInteractionModel.cs": {
+      "upstreamSha256": "b9df6d7de29f3e0d441ae914254069ae756bf1e3cbb54c7875874062075dd485",
+      "effectiveSha256": "b9df6d7de29f3e0d441ae914254069ae756bf1e3cbb54c7875874062075dd485"
+    },
+    "EventArgs.cs": {
+      "upstreamSha256": "edced126dcc49e3c2fc29ad688d668865aeb30bc5087b85bf84257c0be979d93",
+      "effectiveSha256": "edced126dcc49e3c2fc29ad688d668865aeb30bc5087b85bf84257c0be979d93"
+    },
+    "Exporting/CsvClipboardFormatExporter.cs": {
+      "upstreamSha256": "7f2bd5b92260e4c7c40a1542451db0ce315bab02b4ffcab8538d6599b2ffb310",
+      "effectiveSha256": "7f2bd5b92260e4c7c40a1542451db0ce315bab02b4ffcab8538d6599b2ffb310"
+    },
+    "Exporting/DataGridClipboardExportContext.cs": {
+      "upstreamSha256": "9bbd4201423f024aa26f0548f611e0fde2ed1fcb60492ba8a085ec3c3d993adc",
+      "effectiveSha256": "9bbd4201423f024aa26f0548f611e0fde2ed1fcb60492ba8a085ec3c3d993adc"
+    },
+    "Exporting/DataGridClipboardExportFormat.cs": {
+      "upstreamSha256": "3bd1eaeaf0e4f57e654ab0fde6208524239f5a3d776e71867cf4338a6e37c4b5",
+      "effectiveSha256": "3bd1eaeaf0e4f57e654ab0fde6208524239f5a3d776e71867cf4338a6e37c4b5"
+    },
+    "Exporting/DataGridClipboardExporter.cs": {
+      "upstreamSha256": "60eef480fa694ec663dbbca4b2ae75128edcdaba71ee111542c4442fb062cd9d",
+      "effectiveSha256": "60eef480fa694ec663dbbca4b2ae75128edcdaba71ee111542c4442fb062cd9d"
+    },
+    "Exporting/DataGridClipboardFormatting.cs": {
+      "upstreamSha256": "9bb73e97db7512af856c53d79e9a8e86f1622e697ca7b66033245d24c4503f9b",
+      "effectiveSha256": "9bb73e97db7512af856c53d79e9a8e86f1622e697ca7b66033245d24c4503f9b"
+    },
+    "Exporting/HtmlClipboardFormatExporter.cs": {
+      "upstreamSha256": "86198b75ac1fb5d3fdc8b2da908905032e9a29a6d1deb42543be53e82c0def33",
+      "effectiveSha256": "86198b75ac1fb5d3fdc8b2da908905032e9a29a6d1deb42543be53e82c0def33"
+    },
+    "Exporting/IDataGridClipboardExporter.cs": {
+      "upstreamSha256": "a55c878b3719003cf905acb9f18668dd95f0180d99a98da44fb9a0c9a13fe123",
+      "effectiveSha256": "a55c878b3719003cf905acb9f18668dd95f0180d99a98da44fb9a0c9a13fe123"
+    },
+    "Exporting/IDataGridClipboardFormatExporter.cs": {
+      "upstreamSha256": "b5a3ab5349b02251f09369786bbe5c1346fe3659932629dcf06766c042365012",
+      "effectiveSha256": "b5a3ab5349b02251f09369786bbe5c1346fe3659932629dcf06766c042365012"
+    },
+    "Exporting/JsonClipboardExporter.cs": {
+      "upstreamSha256": "120f4091a01466155f4ba0c7a0b1089c29b23048730e78f731a3824ccd0b77ba",
+      "effectiveSha256": "120f4091a01466155f4ba0c7a0b1089c29b23048730e78f731a3824ccd0b77ba"
+    },
+    "Exporting/JsonClipboardFormatExporter.cs": {
+      "upstreamSha256": "4e1a3e28964dd08142e088d7327f4ac98d5a30a9ca724c63d2c674f8d35058f1",
+      "effectiveSha256": "4e1a3e28964dd08142e088d7327f4ac98d5a30a9ca724c63d2c674f8d35058f1"
+    },
+    "Exporting/MarkdownClipboardFormatExporter.cs": {
+      "upstreamSha256": "609afb426e48301b2ea81b7ff67b233def865679544461908e77172988c21deb",
+      "effectiveSha256": "609afb426e48301b2ea81b7ff67b233def865679544461908e77172988c21deb"
+    },
+    "Exporting/TextClipboardFormatExporter.cs": {
+      "upstreamSha256": "6080b68388ee2982d7b3b1a80f5bad816c59fc4a269fc1d4ed732befc8ff0110",
+      "effectiveSha256": "6080b68388ee2982d7b3b1a80f5bad816c59fc4a269fc1d4ed732befc8ff0110"
+    },
+    "Exporting/XmlClipboardFormatExporter.cs": {
+      "upstreamSha256": "611f4b91f5ab5db7935438acc9e327c367aff703b9180c0639d4723206e7b612",
+      "effectiveSha256": "611f4b91f5ab5db7935438acc9e327c367aff703b9180c0639d4723206e7b612"
+    },
+    "Exporting/YamlClipboardFormatExporter.cs": {
+      "upstreamSha256": "d22a56e382cf4694bb0238416d2ce73f5d533d2428f777bfd8f4c04f3e5c513f",
+      "effectiveSha256": "d22a56e382cf4694bb0238416d2ce73f5d533d2428f777bfd8f4c04f3e5c513f"
+    },
+    "Extensions.cs": {
+      "upstreamSha256": "34f73f10df71627e7378b04f9cb73ad63437cb1d4b0ae1bb3027cd9a40647280",
+      "effectiveSha256": "34f73f10df71627e7378b04f9cb73ad63437cb1d4b0ae1bb3027cd9a40647280"
+    },
+    "Filling/DataGridFillModel.cs": {
+      "upstreamSha256": "e209442d8506fd9ff017cd54252abee6fb8092b63593a6035f36730b73098dd4",
+      "effectiveSha256": "e209442d8506fd9ff017cd54252abee6fb8092b63593a6035f36730b73098dd4"
+    },
+    "Filtering/DataGridAccessorFilteringAdapter.cs": {
+      "upstreamSha256": "82e3b2b0ff8f98512bbae6c0064fb6537ce89cc2b3c6376cbebe17bb38a0183c",
+      "effectiveSha256": "82e3b2b0ff8f98512bbae6c0064fb6537ce89cc2b3c6376cbebe17bb38a0183c"
+    },
+    "Filtering/DataGridAccessorFilteringAdapterFactory.cs": {
+      "upstreamSha256": "f18b2d13783bc54d5f34dfaa001d5951c141bd419876c678c8dc454f0408944f",
+      "effectiveSha256": "f18b2d13783bc54d5f34dfaa001d5951c141bd419876c678c8dc454f0408944f"
+    },
+    "Filtering/DataGridColumnFilter.cs": {
+      "upstreamSha256": "34e8110d7b8949f0392191bd9560e8f7fe35f27b84a92f7039ace83f941554ec",
+      "effectiveSha256": "34e8110d7b8949f0392191bd9560e8f7fe35f27b84a92f7039ace83f941554ec"
+    },
+    "Filtering/DataGridDistinctValueFilterContext.cs": {
+      "upstreamSha256": "1d84b4f2d8faff4aba66e59d114df3c1316926a8faa69ff4890a2131dfe5f280",
+      "effectiveSha256": "1d84b4f2d8faff4aba66e59d114df3c1316926a8faa69ff4890a2131dfe5f280"
+    },
+    "Filtering/DataGridDistinctValueFilterFlyout.cs": {
+      "upstreamSha256": "d88ec581ab2762ac64881a7f9d336ca75268d9162d79e2005e97f5db6530508f",
+      "effectiveSha256": "d88ec581ab2762ac64881a7f9d336ca75268d9162d79e2005e97f5db6530508f"
+    },
+    "Filtering/DataGridFilteringAdapter.cs": {
+      "upstreamSha256": "a5436d2bd4ad161c5843394f585e4915b897d99d1ccf1fbb5f533dcaa79d31e1",
+      "effectiveSha256": "a5436d2bd4ad161c5843394f585e4915b897d99d1ccf1fbb5f533dcaa79d31e1"
+    },
+    "Filtering/DataGridHierarchicalFilteringAdapter.cs": {
+      "upstreamSha256": "0498893d79fb7816a4a9305bc9d1573a3f6383fff869e38d255a86d0060c6d14",
+      "effectiveSha256": "0498893d79fb7816a4a9305bc9d1573a3f6383fff869e38d255a86d0060c6d14"
+    },
+    "Filtering/FilterContextInterfaces.cs": {
+      "upstreamSha256": "34fe7e7040311c99ff477bab36eb2098e7f395b3c9564706b2e261f1659d8a5a",
+      "effectiveSha256": "34fe7e7040311c99ff477bab36eb2098e7f395b3c9564706b2e261f1659d8a5a"
+    },
+    "Filtering/FilteringModel.cs": {
+      "upstreamSha256": "71c399bb4dad0abc7e6f153b47fdd7f92917e7470d947fd0586ac9941f07187d",
+      "effectiveSha256": "71c399bb4dad0abc7e6f153b47fdd7f92917e7470d947fd0586ac9941f07187d"
+    },
+    "Filtering/IDataGridFilteringAdapterFactory.cs": {
+      "upstreamSha256": "5553c5924bc8ca9dcd5464790c6c3752b4bb765bde4e7c31c1508db228deb0bb",
+      "effectiveSha256": "5553c5924bc8ca9dcd5464790c6c3752b4bb765bde4e7c31c1508db228deb0bb"
+    },
+    "Formulas/DataGridFormulaModel.cs": {
+      "upstreamSha256": "e414baffe4746e0092e21d5e826e59b872df101816190a57d0b5925cc6e576d4",
+      "effectiveSha256": "e414baffe4746e0092e21d5e826e59b872df101816190a57d0b5925cc6e576d4"
+    },
+    "Formulas/DataGridFormulaMultiValueConverter.cs": {
+      "upstreamSha256": "13e41278aa09f81bea73c8e307058435c369e3d0502b2f38ddc4141a347530b9",
+      "effectiveSha256": "13e41278aa09f81bea73c8e307058435c369e3d0502b2f38ddc4141a347530b9"
+    },
+    "Formulas/DataGridFormulaValueAccessor.cs": {
+      "upstreamSha256": "3a5ae6e9f6d1cd477f02e6b149b6efabad4701b224768d9460ecd9f8dfc52450",
+      "effectiveSha256": "3a5ae6e9f6d1cd477f02e6b149b6efabad4701b224768d9460ecd9f8dfc52450"
+    },
+    "Formulas/DataGridFormulaValueConverter.cs": {
+      "upstreamSha256": "632cef13630afd402f2c1f3ed657adc17e20f3563e22da92c587e302365b2602",
+      "effectiveSha256": "632cef13630afd402f2c1f3ed657adc17e20f3563e22da92c587e302365b2602"
+    },
+    "Hierarchical/DataGridDirectHierarchicalCell.cs": {
+      "upstreamSha256": "4fa26d1201f3ec1a84795e514cd4fb16e1074421761ee75c1869d3673ea5c180",
+      "effectiveSha256": "4fa26d1201f3ec1a84795e514cd4fb16e1074421761ee75c1869d3673ea5c180"
+    },
+    "Hierarchical/DataGridHierarchicalAdapter.cs": {
+      "upstreamSha256": "b7b1fd99a2d9fd970df705c70e08666718d041fd4b310d8fc500a3aa48974351",
+      "effectiveSha256": "b7b1fd99a2d9fd970df705c70e08666718d041fd4b310d8fc500a3aa48974351"
+    },
+    "Hierarchical/DataGridHierarchicalColumn.cs": {
+      "upstreamSha256": "20a0812f56e446dffd791d1e7bda56aa74c341425ff14f0eb08dfdf0f0ee9442",
+      "effectiveSha256": "20a0812f56e446dffd791d1e7bda56aa74c341425ff14f0eb08dfdf0f0ee9442"
+    },
+    "Hierarchical/DataGridHierarchicalPresenter.cs": {
+      "upstreamSha256": "65d48e4920040b30d04e4c93f55c65d0bebb1df811a6f2a08eb42a0ebbdd5b80",
+      "effectiveSha256": "65d48e4920040b30d04e4c93f55c65d0bebb1df811a6f2a08eb42a0ebbdd5b80"
+    },
+    "Hierarchical/HierarchicalModel.Generic.cs": {
+      "upstreamSha256": "26ba51f9f654f1c6928a6898971430ec442092c14dd9f0cff6f26592acd39fee",
+      "effectiveSha256": "26ba51f9f654f1c6928a6898971430ec442092c14dd9f0cff6f26592acd39fee"
+    },
+    "Hierarchical/HierarchicalModel.cs": {
+      "upstreamSha256": "24aa179da8c8e2ec906df34edd6e421a206f472451025df36467fe282e5ed7b7",
+      "effectiveSha256": "24aa179da8c8e2ec906df34edd6e421a206f472451025df36467fe282e5ed7b7"
+    },
+    "Hierarchical/HierarchicalNode.cs": {
+      "upstreamSha256": "4aabe2e5bbd936dc870955c7fd0efe2f49bc5c8fed101462f28e0366ad62d7f8",
+      "effectiveSha256": "4aabe2e5bbd936dc870955c7fd0efe2f49bc5c8fed101462f28e0366ad62d7f8"
+    },
+    "Hierarchical/HierarchicalOptions.cs": {
+      "upstreamSha256": "581b11b925c8bdbe5e48a153a8cd8f2e30ea04f989c0f7a41cc20f291281c780",
+      "effectiveSha256": "581b11b925c8bdbe5e48a153a8cd8f2e30ea04f989c0f7a41cc20f291281c780"
+    },
+    "Hierarchical/HierarchicalSortingAdapter.cs": {
+      "upstreamSha256": "e1919605681311f3854ab12f1aee595da047fefc7459346a9b917ab3e98dc17a",
+      "effectiveSha256": "e1919605681311f3854ab12f1aee595da047fefc7459346a9b917ab3e98dc17a"
+    },
+    "Hierarchical/IHierarchicalNodeItem.cs": {
+      "upstreamSha256": "fc68eb0dc3cad526812a907f7e73e67d36ee5315c35aedecf579e258dedaa717",
+      "effectiveSha256": "fc68eb0dc3cad526812a907f7e73e67d36ee5315c35aedecf579e258dedaa717"
+    },
+    "Hierarchical/IHierarchicalStateProvider.cs": {
+      "upstreamSha256": "b48232c22090acfbc8480b2c4e422a922909c042084a451ff2789727a06c9029",
+      "effectiveSha256": "b48232c22090acfbc8480b2c4e422a922909c042084a451ff2789727a06c9029"
+    },
+    "Hierarchical/ObservableRangeCollection.cs": {
+      "upstreamSha256": "841a9b4537a092ad3df670608fb2777537b728eb04925dca3bf42a89eff22a1d",
+      "effectiveSha256": "841a9b4537a092ad3df670608fb2777537b728eb04925dca3bf42a89eff22a1d"
+    },
+    "IDataGridCellDrawOperationFactory.cs": {
+      "upstreamSha256": "d8ad8c68825f7d9f37d4fa1bdca4e53c8e2169680d6e567e17f2a6b1b1df6d7a",
+      "effectiveSha256": "d8ad8c68825f7d9f37d4fa1bdca4e53c8e2169680d6e567e17f2a6b1b1df6d7a"
+    },
+    "IDataGridCellDrawOperationItemCache.cs": {
+      "upstreamSha256": "97a03db3901852bb05a95bf799351c998f0394ba05fd71aa9e9ebdb30b55c656",
+      "effectiveSha256": "97a03db3901852bb05a95bf799351c998f0394ba05fd71aa9e9ebdb30b55c656"
+    },
+    "IDataGridIndexOf.cs": {
+      "upstreamSha256": "6323b038e8b77a503b8f0b42949cf3c396dfdf3626bb6aafc093291390ff6a6f",
+      "effectiveSha256": "6323b038e8b77a503b8f0b42949cf3c396dfdf3626bb6aafc093291390ff6a6f"
+    },
+    "IndexToValueTable.cs": {
+      "upstreamSha256": "038792230b74673708fa4ca73f46e77ffc0bc1fac7084197643b570a75f1a8a9",
+      "effectiveSha256": "038792230b74673708fa4ca73f46e77ffc0bc1fac7084197643b570a75f1a8a9"
+    },
+    "Interactions/DataGridRangeInteractionModel.cs": {
+      "upstreamSha256": "7b27f444c137cb45ca8e911547e9143830ed922ba9ee0d3e9219cbe9b529d0de",
+      "effectiveSha256": "7b27f444c137cb45ca8e911547e9143830ed922ba9ee0d3e9219cbe9b529d0de"
+    },
+    "Pivoting/PivotAggregators.cs": {
+      "upstreamSha256": "a545057d671451e7904d6b59e74f0c5e26ab3f8a0e6dac503578cc160c30f00e",
+      "effectiveSha256": "a545057d671451e7904d6b59e74f0c5e26ab3f8a0e6dac503578cc160c30f00e"
+    },
+    "Pivoting/PivotChartModels.cs": {
+      "upstreamSha256": "5d985107ea8214f8f38d05b664ef3255ff5347a925d42c86a1e9bbe87b981c75",
+      "effectiveSha256": "5d985107ea8214f8f38d05b664ef3255ff5347a925d42c86a1e9bbe87b981c75"
+    },
+    "Pivoting/PivotConverters.cs": {
+      "upstreamSha256": "3a754293e938b1c10e0878c9627015a88eaaa019d25b36ed580e0d72eae79c4c",
+      "effectiveSha256": "3a754293e938b1c10e0878c9627015a88eaaa019d25b36ed580e0d72eae79c4c"
+    },
+    "Pivoting/PivotEnums.cs": {
+      "upstreamSha256": "2a4501f4256a3929dbf8ba681a8d108837d8340f153af9e38f8e662da6cfd5c9",
+      "effectiveSha256": "2a4501f4256a3929dbf8ba681a8d108837d8340f153af9e38f8e662da6cfd5c9"
+    },
+    "Pivoting/PivotFields.cs": {
+      "upstreamSha256": "1e757a031c5c698c44274f59335a864f0c11d404868ed05af5da27299facb667",
+      "effectiveSha256": "1e757a031c5c698c44274f59335a864f0c11d404868ed05af5da27299facb667"
+    },
+    "Pivoting/PivotLayoutOptions.cs": {
+      "upstreamSha256": "65f8a0ddd074a8c18aff8b2789e3867466b3f6f9540e3147635b3017e39e8682",
+      "effectiveSha256": "65f8a0ddd074a8c18aff8b2789e3867466b3f6f9540e3147635b3017e39e8682"
+    },
+    "Pivoting/PivotObservableCollection.cs": {
+      "upstreamSha256": "ba2dca0bed389803a85e1ede691bd1929d7801defa0f349ad39ef5a5d2b4f79f",
+      "effectiveSha256": "ba2dca0bed389803a85e1ede691bd1929d7801defa0f349ad39ef5a5d2b4f79f"
+    },
+    "Pivoting/PivotResultModels.cs": {
+      "upstreamSha256": "bee6dd719db5fe501037f4d67f228e88eafa8a6276f4fd4c7d1c11e8761bb152",
+      "effectiveSha256": "bee6dd719db5fe501037f4d67f228e88eafa8a6276f4fd4c7d1c11e8761bb152"
+    },
+    "Pivoting/PivotSlicerModels.cs": {
+      "upstreamSha256": "4e81f2d9bf2f0cb6c07345cd3aea6b48e3e982ef56d4cd141eec5cf8adb62a6b",
+      "effectiveSha256": "4e81f2d9bf2f0cb6c07345cd3aea6b48e3e982ef56d4cd141eec5cf8adb62a6b"
+    },
+    "Pivoting/PivotTableBuilder.Formulas.cs": {
+      "upstreamSha256": "6ae26b62e7b3e74792e698586ce2857a7a57ad8543d5b39cb9696d2be1132619",
+      "effectiveSha256": "6ae26b62e7b3e74792e698586ce2857a7a57ad8543d5b39cb9696d2be1132619"
+    },
+    "Pivoting/PivotTableBuilder.cs": {
+      "upstreamSha256": "ab05266aa592454659d45f4355c86068aeb4a88dc2d2c6fbb6543090c257ae81",
+      "effectiveSha256": "ab05266aa592454659d45f4355c86068aeb4a88dc2d2c6fbb6543090c257ae81"
+    },
+    "Pivoting/PivotTableModel.cs": {
+      "upstreamSha256": "cfaf968f89989684aefb7c322a4540bb989f88c57c5fa62ad4f892853a1ab471",
+      "effectiveSha256": "cfaf968f89989684aefb7c322a4540bb989f88c57c5fa62ad4f892853a1ab471"
+    },
+    "Pivoting/PivotValueFilters.cs": {
+      "upstreamSha256": "b3f5d3e6fc51b229a8c2bfbb741a782a98fa3397b7d5748f9995bffd1a80fb83",
+      "effectiveSha256": "b3f5d3e6fc51b229a8c2bfbb741a782a98fa3397b7d5748f9995bffd1a80fb83"
+    },
+    "Primitives/DataGridCellsPresenter.cs": {
+      "upstreamSha256": "8323b58bb4c60bdb3cba9fc39d2bad074322cc259ada14aecc3e471342b53942",
+      "effectiveSha256": "8323b58bb4c60bdb3cba9fc39d2bad074322cc259ada14aecc3e471342b53942"
+    },
+    "Primitives/DataGridColumnHeadersPresenter.cs": {
+      "upstreamSha256": "d4c3bc3270e51cd216143bea802a65ef60fd94945bd6fc06a45f43860e43e68a",
+      "effectiveSha256": "d4c3bc3270e51cd216143bea802a65ef60fd94945bd6fc06a45f43860e43e68a"
+    },
+    "Primitives/DataGridDetailsPresenter.cs": {
+      "upstreamSha256": "0429cf21e2a1aa3e1b5edd01cc244185ee1e4d381cdc757f5751acffd5711298",
+      "effectiveSha256": "0429cf21e2a1aa3e1b5edd01cc244185ee1e4d381cdc757f5751acffd5711298"
+    },
+    "Primitives/DataGridFrozenGrid.cs": {
+      "upstreamSha256": "cb723d8d5a1f9cea6a86e55d6eb1a60b21f7cedbbee37cffa80594d20fbfe18e",
+      "effectiveSha256": "cb723d8d5a1f9cea6a86e55d6eb1a60b21f7cedbbee37cffa80594d20fbfe18e"
+    },
+    "Primitives/DataGridRowsPresenter.FlatVisualLayout.cs": {
+      "upstreamSha256": "afc3551ec5ae107e5aece4bb194d74d5f18be918f4a6430908ba6b949fca1250",
+      "effectiveSha256": "afc3551ec5ae107e5aece4bb194d74d5f18be918f4a6430908ba6b949fca1250"
+    },
+    "Primitives/DataGridRowsPresenter.ScrollAnchor.cs": {
+      "upstreamSha256": "6de404e2c622c680ec077c06db5f7b29fb5dfd3e8d6aa9086cd8177fce9b656d",
+      "effectiveSha256": "6de404e2c622c680ec077c06db5f7b29fb5dfd3e8d6aa9086cd8177fce9b656d"
+    },
+    "Primitives/DataGridRowsPresenter.Scrollable.cs": {
+      "upstreamSha256": "df4be11e7c12957774b3fccc8ae228b92218f1c50a56533c3364ca9953e1b7b1",
+      "effectiveSha256": "df4be11e7c12957774b3fccc8ae228b92218f1c50a56533c3364ca9953e1b7b1"
+    },
+    "Primitives/DataGridRowsPresenter.SnapPoints.cs": {
+      "upstreamSha256": "e7aeedb04462126ab052fb9276428326c04989f0959cd6f1f7f0e6f18008ecbd",
+      "effectiveSha256": "e7aeedb04462126ab052fb9276428326c04989f0959cd6f1f7f0e6f18008ecbd"
+    },
+    "Primitives/DataGridRowsPresenter.VirtualCellSurface.cs": {
+      "upstreamSha256": "88b3d65faa8b68d4eabdcff865568ee232f6af4eade7ed83747fc640dfdc8303",
+      "effectiveSha256": "88b3d65faa8b68d4eabdcff865568ee232f6af4eade7ed83747fc640dfdc8303"
+    },
+    "Primitives/DataGridRowsPresenter.cs": {
+      "upstreamSha256": "efadfaa37e0ac9a50feb96f197cf01d01f7b4d451a2836807cca75cee4abcd6f",
+      "effectiveSha256": "efadfaa37e0ac9a50feb96f197cf01d01f7b4d451a2836807cca75cee4abcd6f"
+    },
+    "Primitives/DataGridSummaryCellsPresenter.cs": {
+      "upstreamSha256": "abf787940b65fa0c440acfc4342b498e0a29068a6971fe138e47779158463b57",
+      "effectiveSha256": "abf787940b65fa0c440acfc4342b498e0a29068a6971fe138e47779158463b57"
+    },
+    "Primitives/DataGridVirtualCellSurface.cs": {
+      "upstreamSha256": "cdab13be585aedd81943c33e784c95a817c51c0b91415891aa53231927a0c4a3",
+      "effectiveSha256": "cdab13be585aedd81943c33e784c95a817c51c0b91415891aa53231927a0c4a3"
+    },
+    "Properties/AssemblyInfo.cs": {
+      "upstreamSha256": "390b8505d074ff558a8b077afe5411779bf361bea2fbf0906b943c36170188d6",
+      "effectiveSha256": "390b8505d074ff558a8b077afe5411779bf361bea2fbf0906b943c36170188d6"
+    },
+    "Range.cs": {
+      "upstreamSha256": "5f5c1c350734c47c0774b3e30f6b1cea8893f3412cbea6254804e7d157858480",
+      "effectiveSha256": "5f5c1c350734c47c0774b3e30f6b1cea8893f3412cbea6254804e7d157858480"
+    },
+    "Reporting/OutlineConverters.cs": {
+      "upstreamSha256": "5073588b463bff85cb0bf64e0e4f6b74262cbc5ba9638dc3457badbad7ea9fa8",
+      "effectiveSha256": "5073588b463bff85cb0bf64e0e4f6b74262cbc5ba9638dc3457badbad7ea9fa8"
+    },
+    "Reporting/OutlineFields.cs": {
+      "upstreamSha256": "fb9df89f2de99fd5d3877f407175c78a31302c7679a4d2f94046d06034195142",
+      "effectiveSha256": "fb9df89f2de99fd5d3877f407175c78a31302c7679a4d2f94046d06034195142"
+    },
+    "Reporting/OutlineLayoutOptions.cs": {
+      "upstreamSha256": "eaff780cbe81aca63b29089b9fd73448fcda8809ec2c5aea5f8adb229435b6b7",
+      "effectiveSha256": "eaff780cbe81aca63b29089b9fd73448fcda8809ec2c5aea5f8adb229435b6b7"
+    },
+    "Reporting/OutlineObservableCollection.cs": {
+      "upstreamSha256": "05cbb408558fa5939ad0b1e0f147a1e9bea10f9dbf5342e1560dde95b178afbd",
+      "effectiveSha256": "05cbb408558fa5939ad0b1e0f147a1e9bea10f9dbf5342e1560dde95b178afbd"
+    },
+    "Reporting/OutlineReportBuilder.cs": {
+      "upstreamSha256": "5c193403a289a0bef602dedbdec2b1457bec8bc1452d8bf69fa81e84458c1680",
+      "effectiveSha256": "5c193403a289a0bef602dedbdec2b1457bec8bc1452d8bf69fa81e84458c1680"
+    },
+    "Reporting/OutlineReportModel.cs": {
+      "upstreamSha256": "2063b029f233bda8d9953ad68b37beaee68a33ebfe5ca03afb322051deeb0730",
+      "effectiveSha256": "2063b029f233bda8d9953ad68b37beaee68a33ebfe5ca03afb322051deeb0730"
+    },
+    "Reporting/OutlineRowModels.cs": {
+      "upstreamSha256": "ed62767b13bb4eee31a4e2914b3736f9e6a82ca6ca38fb5f00ff33cb9e06f320",
+      "effectiveSha256": "ed62767b13bb4eee31a4e2914b3736f9e6a82ca6ca38fb5f00ff33cb9e06f320"
+    },
+    "RowHeightEstimators/AdvancedRowHeightEstimator.cs": {
+      "upstreamSha256": "f067e84398aa5a5936a4ef5c680cee3b4f4d6b43f39edaee17741d7ee60cff5b",
+      "effectiveSha256": "f067e84398aa5a5936a4ef5c680cee3b4f4d6b43f39edaee17741d7ee60cff5b"
+    },
+    "RowHeightEstimators/CachingRowHeightEstimator.cs": {
+      "upstreamSha256": "61b2f0aceb2b3e80d3985965575bbe2a15470bc36dcfc195b8282679800b345e",
+      "effectiveSha256": "61b2f0aceb2b3e80d3985965575bbe2a15470bc36dcfc195b8282679800b345e"
+    },
+    "RowHeightEstimators/DefaultRowHeightEstimator.cs": {
+      "upstreamSha256": "6531e139b1d0c44400d303ad3790a3a28717e10937502c689073664e64166f24",
+      "effectiveSha256": "6531e139b1d0c44400d303ad3790a3a28717e10937502c689073664e64166f24"
+    },
+    "RowHeightEstimators/IDataGridRowHeightEstimator.cs": {
+      "upstreamSha256": "397627513aaf03de0ad9572cf3a4270d9b851c5c266c3cc3616d6334ce3db926",
+      "effectiveSha256": "397627513aaf03de0ad9572cf3a4270d9b851c5c266c3cc3616d6334ce3db926"
+    },
+    "Searching/DataGridAccessorSearchAdapter.cs": {
+      "upstreamSha256": "f014e0cd2301ece32926ca872305a1177fe7b3137c89ad96ae75b55f08a5661e",
+      "effectiveSha256": "f014e0cd2301ece32926ca872305a1177fe7b3137c89ad96ae75b55f08a5661e"
+    },
+    "Searching/DataGridAccessorSearchAdapterFactory.cs": {
+      "upstreamSha256": "f4d50d6497336b31ddc33b16b146879c6fe53752a5d7b914fdedfdcb5c31591c",
+      "effectiveSha256": "f4d50d6497336b31ddc33b16b146879c6fe53752a5d7b914fdedfdcb5c31591c"
+    },
+    "Searching/DataGridColumnSearch.cs": {
+      "upstreamSha256": "26485ca5570fa07beabcedd4c6df2e8b988009eab8587cea2679c06d89d38f7f",
+      "effectiveSha256": "26485ca5570fa07beabcedd4c6df2e8b988009eab8587cea2679c06d89d38f7f"
+    },
+    "Searching/DataGridSearchAdapter.cs": {
+      "upstreamSha256": "a8dd149ed5abb7753d103246a51fc5a543b773bef781311785f8609113765fc7",
+      "effectiveSha256": "a8dd149ed5abb7753d103246a51fc5a543b773bef781311785f8609113765fc7"
+    },
+    "Searching/DataGridSearchTextBlock.cs": {
+      "upstreamSha256": "aef73fba6274af686b741f99bbfac67da13a5c78454a4dde7031ee76d21bca7b",
+      "effectiveSha256": "aef73fba6274af686b741f99bbfac67da13a5c78454a4dde7031ee76d21bca7b"
+    },
+    "Searching/IDataGridSearchAdapterFactory.cs": {
+      "upstreamSha256": "987c6a3d622aef9f4dc361dc79915d85f739d8bd23aa5f2399e2bd218f063670",
+      "effectiveSha256": "987c6a3d622aef9f4dc361dc79915d85f739d8bd23aa5f2399e2bd218f063670"
+    },
+    "Searching/IncrementalSearchResultService.cs": {
+      "upstreamSha256": "fe91792b1d87e0c241c982e8727da839e4c6bb7497a493d36cae9f218423921f",
+      "effectiveSha256": "fe91792b1d87e0c241c982e8727da839e4c6bb7497a493d36cae9f218423921f"
+    },
+    "Searching/SearchModel.cs": {
+      "upstreamSha256": "6db2006478ee419cfd9ba8b1958505fac23cc92dbff8454b3186ef266c4b9e0a",
+      "effectiveSha256": "6db2006478ee419cfd9ba8b1958505fac23cc92dbff8454b3186ef266c4b9e0a"
+    },
+    "Selection/DataGridPagedSelectionSource.cs": {
+      "upstreamSha256": "1075309fba1bfbfe1d82305b5b358c86dcb11f67ed404f3a6b91fc94095f2ba6",
+      "effectiveSha256": "1075309fba1bfbfe1d82305b5b358c86dcb11f67ed404f3a6b91fc94095f2ba6"
+    },
+    "Selection/DataGridSelectedCellsCollection.cs": {
+      "upstreamSha256": "cba9aba3eb0c4f1e0588ec024b7368230a85b24d4e15b155f10f86e7a349f8e0",
+      "effectiveSha256": "cba9aba3eb0c4f1e0588ec024b7368230a85b24d4e15b155f10f86e7a349f8e0"
+    },
+    "Selection/DataGridSelectionModelAdapter.cs": {
+      "upstreamSha256": "7dbcbc133bd4c64932cf3230a8b99b2feed2527dd9fca8a72a45e6792aba3e1f",
+      "effectiveSha256": "7dbcbc133bd4c64932cf3230a8b99b2feed2527dd9fca8a72a45e6792aba3e1f"
+    },
+    "Selection/IdentitySelectionModel.cs": {
+      "upstreamSha256": "b94451847cb3886c3358c3a5088587a03cb864af50852adf5874cceec9d4245d",
+      "effectiveSha256": "b94451847cb3886c3358c3a5088587a03cb864af50852adf5874cceec9d4245d"
+    },
+    "Selection/SelectedItemsView.cs": {
+      "upstreamSha256": "16e56f3854f481df4ecc4b1c4120acc841b49332702defbaa0ce17eb89b938f6",
+      "effectiveSha256": "16e56f3854f481df4ecc4b1c4120acc841b49332702defbaa0ce17eb89b938f6"
+    },
+    "Selection/SelectionModelItemExtensions.cs": {
+      "upstreamSha256": "24c816dc07e4785681c5298c710a9053fcb6c4d129a7f720d01a03ca8e77b1bf",
+      "effectiveSha256": "24c816dc07e4785681c5298c710a9053fcb6c4d129a7f720d01a03ca8e77b1bf"
+    },
+    "Sizing/DataGridColumnWidthSharing.cs": {
+      "upstreamSha256": "5f129eec5dbd1c072f892e9b16899463c99db07ba2dbd181c0a8adc20097417d",
+      "effectiveSha256": "5f129eec5dbd1c072f892e9b16899463c99db07ba2dbd181c0a8adc20097417d"
+    },
+    "Sizing/DataGridColumnWidthSharingScope.cs": {
+      "upstreamSha256": "d07384bb44e8db204ed93f0a0267ea7682c3d2653e55644739cf11c38b0bf733",
+      "effectiveSha256": "d07384bb44e8db204ed93f0a0267ea7682c3d2653e55644739cf11c38b0bf733"
+    },
+    "Sorting/DataGridColumnSort.cs": {
+      "upstreamSha256": "001292ba60818da71bd7b6dfd1b059e2bd95486c25c1aed9584ac9d95ede1dbf",
+      "effectiveSha256": "001292ba60818da71bd7b6dfd1b059e2bd95486c25c1aed9584ac9d95ede1dbf"
+    },
+    "Sorting/DataGridSortComparerHelpers.cs": {
+      "upstreamSha256": "6e2f7a368c1ebe10dc1de22342e248c2ee0333c9503e5fca61c79cc5ad492fb1",
+      "effectiveSha256": "6e2f7a368c1ebe10dc1de22342e248c2ee0333c9503e5fca61c79cc5ad492fb1"
+    },
+    "Sorting/DataGridSortingAdapter.cs": {
+      "upstreamSha256": "e174c65a94042d769dc18c73d838b2b93e9747784f77107c7bd03efacbebe19b",
+      "effectiveSha256": "e174c65a94042d769dc18c73d838b2b93e9747784f77107c7bd03efacbebe19b"
+    },
+    "Sorting/IDataGridSortingAdapterFactory.cs": {
+      "upstreamSha256": "7fc4d5e471c6cc680d7f9d5e54b6cb02e968c7b312bba0720c513d631f5b3801",
+      "effectiveSha256": "7fc4d5e471c6cc680d7f9d5e54b6cb02e968c7b312bba0720c513d631f5b3801"
+    },
+    "Sorting/SortingModel.cs": {
+      "upstreamSha256": "4d560f8074242f71b606c549c4e4bda40f1f5a0772fbae5bfb48ac0f33fa15a5",
+      "effectiveSha256": "4d560f8074242f71b606c549c4e4bda40f1f5a0772fbae5bfb48ac0f33fa15a5"
+    },
+    "StatePersistence/DataGridStatePersistence.cs": {
+      "upstreamSha256": "c5b256619202b977ffa09c6fff5bfa4f3f9dad8edb8116bdfcbae702e857edc3",
+      "effectiveSha256": "c5b256619202b977ffa09c6fff5bfa4f3f9dad8edb8116bdfcbae702e857edc3"
+    },
+    "StatePersistence/DataGridStatePersistenceMapper.cs": {
+      "upstreamSha256": "e648e0352c0ea45744fd6b4ded54d603f1cf8c24da4d6fcf1d6065fa08e50673",
+      "effectiveSha256": "e648e0352c0ea45744fd6b4ded54d603f1cf8c24da4d6fcf1d6065fa08e50673"
+    },
+    "StatePersistence/DataGridStatePersistenceModels.cs": {
+      "upstreamSha256": "7bfaafd989506fdfe9a059bbea32e15dbd524e95e2ce299a50b1fa14210a6487",
+      "effectiveSha256": "7bfaafd989506fdfe9a059bbea32e15dbd524e95e2ce299a50b1fa14210a6487"
+    },
+    "StatePersistence/DataGridStatePersistenceValueConverter.cs": {
+      "upstreamSha256": "73875c24292a4400b93533520d4092b1c57c9fd359f0d6b0ecaca7e3fd291550",
+      "effectiveSha256": "73875c24292a4400b93533520d4092b1c57c9fd359f0d6b0ecaca7e3fd291550"
+    },
+    "StatePersistence/SystemTextJsonDataGridStateSerializer.cs": {
+      "upstreamSha256": "c4574e0048b250ec7d816d6ce509d6a59ce955a2bb492df91c39409441923c49",
+      "effectiveSha256": "c4574e0048b250ec7d816d6ce509d6a59ce955a2bb492df91c39409441923c49"
+    },
+    "Summaries/Calculators/DataGridSummaryCalculators.cs": {
+      "upstreamSha256": "cec7ccfbc7e305740556c5e8d079ecf8f020526eac7c6402d0735d06ed6c6b6a",
+      "effectiveSha256": "cec7ccfbc7e305740556c5e8d079ecf8f020526eac7c6402d0735d06ed6c6b6a"
+    },
+    "Summaries/DataGridAggregateSummaryDescription.cs": {
+      "upstreamSha256": "5c16321d1e0b7554b7d60e62ef2b6685760e87d09af2892c593f47f169874419",
+      "effectiveSha256": "5c16321d1e0b7554b7d60e62ef2b6685760e87d09af2892c593f47f169874419"
+    },
+    "Summaries/DataGridCustomSummaryDescription.cs": {
+      "upstreamSha256": "0bfb12874c59c50e6b1e62d31361d3555144328037b731deb7b7c2b609415f91",
+      "effectiveSha256": "0bfb12874c59c50e6b1e62d31361d3555144328037b731deb7b7c2b609415f91"
+    },
+    "Summaries/DataGridSummaryCache.cs": {
+      "upstreamSha256": "f119136cd15fd9a41ce1d9bab31b4d18796da72a7d0f5094ee03ba669915dfc6",
+      "effectiveSha256": "f119136cd15fd9a41ce1d9bab31b4d18796da72a7d0f5094ee03ba669915dfc6"
+    },
+    "Summaries/DataGridSummaryCalculatorFactory.cs": {
+      "upstreamSha256": "05711913f0a1f587edc7e4af462374fea1e4546f954467cfdf2c2e7f7d9c9d07",
+      "effectiveSha256": "05711913f0a1f587edc7e4af462374fea1e4546f954467cfdf2c2e7f7d9c9d07"
+    },
+    "Summaries/DataGridSummaryDescription.cs": {
+      "upstreamSha256": "de0d8b65f078f07f56fcbd4c91a53233abc60ddd9e28874b3f7b2e3deb206a01",
+      "effectiveSha256": "de0d8b65f078f07f56fcbd4c91a53233abc60ddd9e28874b3f7b2e3deb206a01"
+    },
+    "Summaries/DataGridSummaryDescriptionCollection.cs": {
+      "upstreamSha256": "5e0da2b815a5c74dc245c44fcf0956fdaff16527b761affaf07fc2ec1e312d62",
+      "effectiveSha256": "5e0da2b815a5c74dc245c44fcf0956fdaff16527b761affaf07fc2ec1e312d62"
+    },
+    "Summaries/DataGridSummaryEnums.cs": {
+      "upstreamSha256": "e2df93f1d082615e9b4f6d7ac08e602e10bfa9467c32d0ad2921b73b77324bb3",
+      "effectiveSha256": "e2df93f1d082615e9b4f6d7ac08e602e10bfa9467c32d0ad2921b73b77324bb3"
+    },
+    "Summaries/DataGridSummaryService.cs": {
+      "upstreamSha256": "e472ce6f9e94702d1bde641b05c153fa77261969aa1716ec8fda99b2e62b78f5",
+      "effectiveSha256": "e472ce6f9e94702d1bde641b05c153fa77261969aa1716ec8fda99b2e62b78f5"
+    },
+    "Summaries/IDataGridSummaryCalculator.cs": {
+      "upstreamSha256": "2a55c5047654567fb06d0f6b6c1ce5a982f9701d45ff03a281fe898926492af6",
+      "effectiveSha256": "2a55c5047654567fb06d0f6b6c1ce5a982f9701d45ff03a281fe898926492af6"
+    },
+    "System/Diagnostics/CodeAnalysis/TrimmingAttributes.cs": {
+      "upstreamSha256": "01c2d3a68047ced5dad50e99afdf34de7a88a155e21358ffe46a77d16cd13b49",
+      "effectiveSha256": "01c2d3a68047ced5dad50e99afdf34de7a88a155e21358ffe46a77d16cd13b49"
+    },
+    "Themes/DataGridDensityStyle.cs": {
+      "upstreamSha256": "172839f92604a72ad91c3dda6f60edc404376b57861763025ca9ae15bd28ef11",
+      "effectiveSha256": "172839f92604a72ad91c3dda6f60edc404376b57861763025ca9ae15bd28ef11"
+    },
+    "Themes/DataGridFluentTheme.axaml.cs": {
+      "upstreamSha256": "118a83df67735b51df9cb9f631d0d496e0221fbfec3be83fc478e0d7ec66e416",
+      "effectiveSha256": "118a83df67735b51df9cb9f631d0d496e0221fbfec3be83fc478e0d7ec66e416"
+    },
+    "Themes/DataGridSimpleTheme.axaml.cs": {
+      "upstreamSha256": "01798a2ae5bc1ba09f9d28d062d1249067d41a2289c7cc5b126bea4648dcd073",
+      "effectiveSha256": "01798a2ae5bc1ba09f9d28d062d1249067d41a2289c7cc5b126bea4648dcd073"
+    },
+    "Themes/DensityStyles/Fluent.Compact.xaml": {
+      "upstreamSha256": "333f56a62c5af36a28d34110d9dbc8d2b977a1920cc3214fc8f3db6bb8c2b120",
+      "effectiveSha256": "333f56a62c5af36a28d34110d9dbc8d2b977a1920cc3214fc8f3db6bb8c2b120"
+    },
+    "Themes/DensityStyles/Simple.Compact.xaml": {
+      "upstreamSha256": "accc9d561f2a8a02205fc553558c2a8f19d70ee3109773d093a7078f1539431c",
+      "effectiveSha256": "accc9d561f2a8a02205fc553558c2a8f19d70ee3109773d093a7078f1539431c"
+    },
+    "Themes/Flat.xaml": {
+      "upstreamSha256": "8ad96e68c7cb873ce11c680bae4de9dabd234def5df0b795743d801407363b75",
+      "effectiveSha256": "8ad96e68c7cb873ce11c680bae4de9dabd234def5df0b795743d801407363b75"
+    },
+    "Themes/Fluent.Flat.xaml": {
+      "upstreamSha256": "a9718ef2694fd96ff055572ebb6f05da2aaeaf45a833bd9de71b9a4964a69eac",
+      "effectiveSha256": "a9718ef2694fd96ff055572ebb6f05da2aaeaf45a833bd9de71b9a4964a69eac"
+    },
+    "Themes/Fluent.v2.xaml": {
+      "upstreamSha256": "ed395167ace605256d515f2ecb94a449012b8ff628cc7af70eb940cd204da11e",
+      "effectiveSha256": "ed395167ace605256d515f2ecb94a449012b8ff628cc7af70eb940cd204da11e"
+    },
+    "Themes/Fluent.xaml": {
+      "upstreamSha256": "885af33046f864b050c282b3f2d235bfdb708b7145deddef6661ac1a51ad2a9e",
+      "effectiveSha256": "885af33046f864b050c282b3f2d235bfdb708b7145deddef6661ac1a51ad2a9e"
+    },
+    "Themes/Generic.xaml": {
+      "upstreamSha256": "90f4af77fa212bdf3adbe110d2d95b25ef4a372b4495a05709796ecf3e6834f6",
+      "effectiveSha256": "90f4af77fa212bdf3adbe110d2d95b25ef4a372b4495a05709796ecf3e6834f6"
+    },
+    "Themes/Optimized.xaml": {
+      "upstreamSha256": "d95eb9297733e26133c33a80f763cfb2354fe03f9601b16568ba11844ae0c89a",
+      "effectiveSha256": "d95eb9297733e26133c33a80f763cfb2354fe03f9601b16568ba11844ae0c89a"
+    },
+    "Themes/Simple.Flat.xaml": {
+      "upstreamSha256": "1b3beda8b64570defc43a584a1e8434ea02f5fabb14338f5b8801834379ef150",
+      "effectiveSha256": "1b3beda8b64570defc43a584a1e8434ea02f5fabb14338f5b8801834379ef150"
+    },
+    "Themes/Simple.v2.xaml": {
+      "upstreamSha256": "9d9ef3a12de2f99fce11aaa9a6899fa5d0daebd420ab8d6ce05d2e55c8833174",
+      "effectiveSha256": "9d9ef3a12de2f99fce11aaa9a6899fa5d0daebd420ab8d6ce05d2e55c8833174"
+    },
+    "Themes/Simple.xaml": {
+      "upstreamSha256": "db5efd736f89be70d0a154196fd2c0aec35cf71997987f096501f20d8ca0a1da",
+      "effectiveSha256": "db5efd736f89be70d0a154196fd2c0aec35cf71997987f096501f20d8ca0a1da"
+    },
+    "Utils/BindingCloneHelper.cs": {
+      "upstreamSha256": "1eae8ba2ed090cf8165b5a986d7f36b0591226864c40fc3756a8ea4303c11db3",
+      "effectiveSha256": "1eae8ba2ed090cf8165b5a986d7f36b0591226864c40fc3756a8ea4303c11db3"
+    },
+    "Utils/CellEditBinding.cs": {
+      "upstreamSha256": "c38896c521cd195ed516089a256114e55575eae56dd3b133ab05b9621333cb07",
+      "effectiveSha256": "c38896c521cd195ed516089a256114e55575eae56dd3b133ab05b9621333cb07"
+    },
+    "Utils/DataGridHelper.cs": {
+      "upstreamSha256": "e5074571b161b786dcce476606145e340abb4c2e14956ec2565c8095325ecc23",
+      "effectiveSha256": "e5074571b161b786dcce476606145e340abb4c2e14956ec2565c8095325ecc23"
+    },
+    "Utils/KeyboardHelper.cs": {
+      "upstreamSha256": "ab6cd4d8154140fe79642275a71bc8322764bb93dd9d2f6c9364260e76bfa2ca",
+      "effectiveSha256": "ab6cd4d8154140fe79642275a71bc8322764bb93dd9d2f6c9364260e76bfa2ca"
+    },
+    "Utils/PseudoClassesHelper.cs": {
+      "upstreamSha256": "f91af263203dfbbc6acc5944e888aee0ccdea57531ea00a4fb70f2e63138ce23",
+      "effectiveSha256": "f91af263203dfbbc6acc5944e888aee0ccdea57531ea00a4fb70f2e63138ce23"
+    },
+    "Utils/ReflectionHelper.cs": {
+      "upstreamSha256": "bce3527bca6738bb82cdd8e2575a4d55904d2b7ea8289056082fe46e99f64a42",
+      "effectiveSha256": "bce3527bca6738bb82cdd8e2575a4d55904d2b7ea8289056082fe46e99f64a42"
+    },
+    "Utils/TreeHelper.cs": {
+      "upstreamSha256": "bff0ec3b6856d458de81601d45c85466e7639e1843ea69afc492fceb63c59c0a",
+      "effectiveSha256": "bff0ec3b6856d458de81601d45c85466e7639e1843ea69afc492fceb63c59c0a"
+    },
+    "Utils/ValidationUtil.cs": {
+      "upstreamSha256": "388594343cdb5067a20d9444ddc61ce0e8069dca13fa9fea366d70204beb9b1f",
+      "effectiveSha256": "388594343cdb5067a20d9444ddc61ce0e8069dca13fa9fea366d70204beb9b1f"
+    },
+    "Utils/WeakPropertyChangedListener.cs": {
+      "upstreamSha256": "c31dbaba1f2317d1f0a5cfa79c3024a3c7c35c613389c7f0746d9d17ffb1b1b1",
+      "effectiveSha256": "c31dbaba1f2317d1f0a5cfa79c3024a3c7c35c613389c7f0746d9d17ffb1b1b1"
+    }
+  }
+}
