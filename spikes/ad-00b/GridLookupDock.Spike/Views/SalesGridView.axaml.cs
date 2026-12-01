@@ -3,8 +3,11 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using GridLookupDock.Spike.Editing;
 
@@ -58,6 +61,7 @@ public partial class SalesGridView : UserControl
             _cell.Begin(_cell.RawText, editor.CaretIndex);
         }
 
+        editor.LosingFocus += OnEditorLosingFocus;
         editor.Loaded += OnEditorLoaded;
         ObservePresenter(editor);
         editor.PropertyChanged += EditorChanged;
@@ -65,6 +69,17 @@ public partial class SalesGridView : UserControl
     }
 
     private void OnEditorLoaded(object? sender, RoutedEventArgs e) => ObservePresenter((TextBox)sender!);
+
+    private void OnEditorLosingFocus(object? sender, FocusChangingEventArgs e)
+    {
+        // A scrollbar press requests pointer focus for its nearest focusable ancestor, the grid.
+        // Horizontal scrolling keeps the active editor attached, so keep its keyboard input there.
+        if (e.NavigationMethod == NavigationMethod.Pointer && e.NewFocusedElement == SalesGrid
+            && _editor?.FindAncestorOfType<ScrollViewer>() is { } scroll && scroll.TemplatedParent == SalesGrid
+            && scroll.GetTemplateChildren().OfType<ScrollBar>().Any(bar =>
+                bar.Orientation == Orientation.Horizontal && bar.IsPointerOver))
+            e.TryCancel();
+    }
 
     private void ObservePresenter(TextBox editor)
     {
@@ -223,6 +238,7 @@ public partial class SalesGridView : UserControl
         if (_editor is not null)
         {
             AutomationProperties.SetHelpText(_editor, "");
+            _editor.LosingFocus -= OnEditorLosingFocus;
             _editor.Loaded -= OnEditorLoaded;
             _editor.PropertyChanged -= EditorChanged;
         }

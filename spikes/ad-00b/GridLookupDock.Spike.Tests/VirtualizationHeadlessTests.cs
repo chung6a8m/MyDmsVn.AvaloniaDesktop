@@ -3,9 +3,12 @@ using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GridLookupDock.Spike.Diagnostics;
@@ -94,6 +97,55 @@ public sealed class VirtualizationHeadlessTests(ITestOutputHelper output)
 
         static (int, int, int, int, int) Retention(GridMetrics m) =>
             (m.OwnedRows, m.OwnedCells, m.PopulatedCells, m.VisualRows, m.VisualCells);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DataGridVisualLayoutMode.Virtualized)]
+    [InlineData(DataGridVisualLayoutMode.Nested)]
+    public void DraggingHorizontalThumbKeepsKeyboardInputInQuantity(DataGridVisualLayoutMode mode)
+    {
+        using var fixture = new Fixture(mode);
+        fixture.Show();
+        var grid = fixture.Grid;
+        var window = fixture.Window;
+        var line = fixture.Lines[0];
+        grid.SelectedItem = line;
+        grid.CurrentColumn = grid.Columns[2];
+        grid.Focus();
+        Assert.True(grid.BeginEdit());
+        fixture.Pump();
+        var editor = fixture.Editor();
+        Assert.True(editor.Focus());
+        editor.SelectAll();
+        window.KeyTextInput("-");
+        fixture.Pump();
+
+        var scroll = fixture.Scroll;
+        var bar = scroll.GetVisualDescendants().OfType<ScrollBar>()
+            .Single(b => b.Orientation == Orientation.Horizontal && b.TemplatedParent == scroll);
+        var thumb = bar.GetVisualDescendants().OfType<Thumb>().Single();
+        DragTo(bar.Bounds.Width);
+        Assert.Equal(scroll.Extent.Width - scroll.Viewport.Width, scroll.Offset.X);
+        Assert.Contains(39, fixture.Probe.Snapshot().VisibleColumns);
+        DragTo(0);
+        Assert.Equal(default, scroll.Offset);
+        window.KeyTextInput("7");
+        fixture.Pump();
+        Assert.Equal(("-7", 2, true, 0), (editor.Text, editor.CaretIndex, editor.IsFocused, line.Qty.CommitCount));
+        Assert.Same(line, editor.DataContext);
+
+        void DragTo(double destinationX)
+        {
+            Point center = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
+            Point end = bar.TranslatePoint(new Point(destinationX, bar.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(center);
+            output.WriteLine($"Thumb at {center}, pointer hit {window.InputHitTest(center)}");
+            window.MouseDown(center, MouseButton.Left);
+            output.WriteLine($"Mouse down: focused={window.FocusManager?.GetFocusedElement()?.GetType().Name}");
+            window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+            window.MouseUp(end, MouseButton.Left);
+            fixture.Pump();
+        }
     }
 
     [AvaloniaTheory]
