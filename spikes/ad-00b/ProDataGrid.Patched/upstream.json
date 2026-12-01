@@ -8,11 +8,19 @@
     "**/*.cs",
     "Themes/**/*.xaml"
   ],
-  "patchVersion": "12.2.0-mydmsvn.1",
+  "patchVersion": "12.2.0-mydmsvn.2",
   "patches": [
     {
       "path": "Primitives/DataGridRowsPresenter.FlatVisualLayout.cs",
       "purpose": "Keep the active virtualized editor attached through layout. Detach obsolete compatibility cells on edit transition or teardown."
+    },
+    {
+      "path": "Primitives/DataGridRowsPresenter.VirtualCellSurface.cs",
+      "purpose": "Draw cell text and checkbox strokes with the owning grid's theme foreground, while preserving explicit column foregrounds."
+    },
+    {
+      "path": "DataGrid.cs",
+      "purpose": "Invalidate the drawing surface when the owning grid's foreground changes, including a theme change on an open window."
     }
   ],
   "notices": {
@@ -20,7 +28,7 @@
     "ProDataGrid-licence-avalonia.txt": "213814d306090074d234d760239ff0f67eb9b8d20eefb4d5631bb39dbe0b769b"
   },
   "upstreamSha256": "d51ef612f4a10079bc98e67823b413359d123b54691e6dfe43e142b1863fb1fe",
-  "effectiveSha256": "2ed64c6f19b0350b8cab95263b074d026f46964d454acdfa7639c6e583f9dcf1",
+  "effectiveSha256": "5be9b4d6c8dd8a2376fba842a2b2db74bd5fc54d63210ae142aedecdff860ffc",
   "files": {
     "Automation/Peers/DataGridAutomationPeer.cs": {
       "upstreamSha256": "524b055582e91e7bb7a84c2f6a99972bf3ac7b48d3e12b6db1013425d6f7ffed",
@@ -628,7 +636,7 @@
     },
     "DataGrid.cs": {
       "upstreamSha256": "e7cf773f0a6e56dd682445ab68c10128f7bf1baad9d0eb46cdc18cefa801bf92",
-      "effectiveSha256": "e7cf773f0a6e56dd682445ab68c10128f7bf1baad9d0eb46cdc18cefa801bf92"
+      "effectiveSha256": "f102eee83ec448e0421f64d98d9e890b2be6fdacfe811d2f9f42a0423ebab802"
     },
     "DataGridAutoCompleteColumn.cs": {
       "upstreamSha256": "57c094c75da1a6beaef6fa9bc8eeb83a1922a27b23c2e0ad61bcc4411c1659c3",
@@ -1264,7 +1272,7 @@
     },
     "Primitives/DataGridRowsPresenter.VirtualCellSurface.cs": {
       "upstreamSha256": "88b3d65faa8b68d4eabdcff865568ee232f6af4eade7ed83747fc640dfdc8303",
-      "effectiveSha256": "88b3d65faa8b68d4eabdcff865568ee232f6af4eade7ed83747fc640dfdc8303"
+      "effectiveSha256": "164f5324f75db1ae3f2044926a76e8f3b30c9d3dd0968d37f9515aca13c21728"
     },
     "Primitives/DataGridRowsPresenter.cs": {
       "upstreamSha256": "efadfaa37e0ac9a50feb96f197cf01d01f7b4d451a2836807cca75cee4abcd6f",

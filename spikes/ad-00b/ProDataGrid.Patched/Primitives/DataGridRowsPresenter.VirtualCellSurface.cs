@@ -866,7 +866,11 @@ sealed partial class DataGridRowsPresenter
                 fontStyle = textColumn.FontStyle;
                 fontWeight = textColumn.FontWeight;
                 fontStretch = textColumn.FontStretch;
-                foreground = textColumn.Foreground ?? foreground;
+                // Unset column values inherit the grid brush, as retained cells do.
+                if (textColumn.IsSet(DataGridTextColumn.ForegroundProperty))
+                {
+                    foreground = textColumn.Foreground ?? foreground;
+                }
             }
 
             GetBrushIdentity(
@@ -1651,7 +1655,8 @@ sealed partial class DataGridRowsPresenter
             fontSize = 14d;
         }
 
-        foreground = _virtualCellSurface?.GetValue(TextElement.ForegroundProperty) ?? Brushes.Black;
+        // The draw surface is only a visual child and has no inherited text foreground.
+        foreground = OwningGrid?.Foreground ?? Brushes.Black;
     }
 
     private T? FindVirtualResource<T>(string key)

@@ -597,6 +597,7 @@ internal
             ColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.OnColumnWidthChanged(e));
             ColumnWidthSharingScopeProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.OnColumnWidthSharingScopeChanged(e));
             VisualLayoutModeProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.OnVisualLayoutModeChanged(e));
+            ForegroundProperty.Changed.AddClassHandler<DataGrid>((x, e) => x._rowsPresenter?.InvalidateVirtualCellSurface());
             CellThemeProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.RefreshVirtualCellBackendIfEligibilityChanged());
             FrozenColumnCountProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.OnFrozenColumnCountChanged(e));
             FrozenColumnCountRightProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.OnFrozenColumnCountRightChanged(e));

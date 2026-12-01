@@ -16,7 +16,7 @@ spec.loader.exec_module(native)
 
 SHA = "f" * 40
 HASH = "a" * 64
-PATCH = "12.2.0-mydmsvn.1"
+PATCH = "12.2.0-mydmsvn.2"
 
 
 def sample():

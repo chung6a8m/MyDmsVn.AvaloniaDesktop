@@ -4,7 +4,7 @@
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <AssemblyName>Avalonia.Controls.DataGrid</AssemblyName>
-    <Version>12.2.0-mydmsvn.1</Version>
+    <Version>12.2.0-mydmsvn.2</Version>
     <AssemblyVersion>12.2.0.0</AssemblyVersion>
     <SignAssembly>true</SignAssembly>
     <PublicSign>true</PublicSign>
