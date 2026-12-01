@@ -1,10 +1,12 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 TOOL = Path(__file__).resolve().parents[2] / "tools/import-backend-contract.py"
@@ -162,3 +164,23 @@ class ImportContractTests(unittest.TestCase):
         self.bundle = self.stale
         self.assertTrue(self.do_import().errors)
         self.assertFalse(self.output.exists())
+
+    def test_rejects_directory_link_in_corpus_on_python_311(self):
+        self.assertEqual([], self.do_import().errors)
+        outside = self.root / "outside"
+        outside.mkdir()
+        link = self.output / "alias"
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(outside), str(link))
+        else:
+            link.symlink_to(outside, target_is_directory=True)
+        try:
+            # Python 3.11's pathlib has no is_junction method.
+            with mock.patch.object(Path, "is_junction", return_value=False, create=True):
+                self.assertTrue(self.verify().errors)
+        finally:
+            if os.name == "nt":
+                link.rmdir()
+            else:
+                link.unlink()

@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import tempfile
 
@@ -182,7 +183,12 @@ def build_corpus(repo, bundle, bundle_hash, lock, directory):
 
 
 def linked(path):
-    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
 def local_files(directory):
