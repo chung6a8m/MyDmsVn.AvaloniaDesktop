@@ -1,0 +1,74 @@
+name: AD-00A contracts
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contracts on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      PROJECT: tests/MyDmsVn.Client.Contracts.Tests/MyDmsVn.Client.Contracts.Tests.csproj
+      ROUTES: contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: tests/MyDmsVn.Client.Contracts.Tests/packages.lock.json
+      - name: Record tested source and toolchain
+        run: |
+          mkdir -p artifacts/tests
+          {
+            git rev-parse HEAD
+            python -c "import json,platform; print(platform.platform(), platform.machine(), platform.python_version()); print(json.load(open('backend-contract.lock.json'))['source']['commit'])"
+            git --version
+            dotnet --info
+          } | tee artifacts/tests/environment.txt
+          python -c "import json, subprocess; assert subprocess.check_output(['dotnet','--version'], text=True).strip() == json.load(open('global.json'))['sdk']['version']"
+      - name: Run tooling tests
+        run: python -m unittest discover -s tests/tooling -v
+      - name: Verify frozen blobs offline
+        run: python tools/import-backend-contract.py --verify --lock backend-contract.lock.json --output contracts/backend
+      - name: Verify pinned routes and capture status
+        run: |
+          python tools/verify-route-inventory.py --source "$ROUTES" --expected-count 57 \
+            --inventory contracts/captures/routes/native-route-inventory.json --lock backend-contract.lock.json
+      - name: Restore locked packages and execute contract tests
+        run: |
+          dotnet restore "$PROJECT" --locked-mode --configfile NuGet.config
+          dotnet run --project "$PROJECT" -c Release --no-restore -- -xml artifacts/tests/contracts.xml
+          python tools/verify-test-results.py artifacts/tests/contracts.xml --require-nonzero --allow-skipped 0
+          python -c "from pathlib import Path; import hashlib; files=['artifacts/tests/contracts.xml','tests/MyDmsVn.Client.Contracts.Tests/packages.lock.json','contracts/backend/import-manifest.json']; print('\n'.join(hashlib.sha256(Path(f).read_bytes()).hexdigest()+'  '+f for f in files))" | tee artifacts/tests/sha256.txt
+      - name: Upload contract evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ad-00a-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: artifacts/tests/
+          if-no-files-found: error
