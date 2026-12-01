@@ -9,6 +9,7 @@ import tempfile
 import time
 
 import pyatspi
+from gi.repository import GLib
 
 ARTIFACTS = Path("artifacts/ad-00b").resolve()
 REPORT = ARTIFACTS / "evidence/x11-input.json"
@@ -25,6 +26,9 @@ def await_value(read, description, timeout=12):
 
 
 def find_accessible(matches):
+    context = GLib.MainContext.default()
+    while context.pending():
+        context.iteration(False)
     nodes = deque([pyatspi.Registry.getDesktop(0)])
     while nodes:
         node = nodes.popleft()
@@ -43,21 +47,39 @@ def xdo(*args):
     subprocess.run(["xdotool", *args], check=True, timeout=5)
 
 
+def read_clip():
+    clip = subprocess.run(["xclip", "-selection", "clipboard", "-out"], capture_output=True, timeout=3)
+    return clip.stdout.decode() if clip.returncode == 0 else None
+
+
 def set_clip(value):
     subprocess.run(["xclip", "-selection", "clipboard", "-in"], input=value.encode(),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=3)
+    await_value(lambda: read_clip() == value, "external clipboard owner to publish text")
 
 
-def copied_text(expected):
+def editor_text(expected):
+    editor = find_accessible(lambda name: name == "Tìm sản phẩm")
+    if editor is not None:
+        text = editor.queryText()
+        await_value(lambda: text.getText(0, -1) == expected, f"accessible editor text {expected!r}")
+        return text.getText(0, -1)
+
+    # Some X11 popup hosts expose their content only to the keyboard. Allow the async
+    # paste to consume its X selection before requesting a new selection from Copy.
+    time.sleep(0.6)
     xdo("key", "ctrl+a", "ctrl+c")
-
-    def read():
-        clip = subprocess.run(["xclip", "-selection", "clipboard", "-out"], capture_output=True, timeout=3)
-        return expected if clip.returncode == 0 and clip.stdout.decode() == expected else None
-
-    result = await_value(read, f"copied editor text {expected!r}")
+    value = read_clip()
+    try:
+        def copied():
+            nonlocal value
+            value = read_clip()
+            return value == expected
+        await_value(copied, f"copied editor text {expected!r}")
+    except RuntimeError as error:
+        raise RuntimeError(f"Expected {expected!r}, last copied value {value!r}") from error
     xdo("key", "End")
-    return result
+    return value
 
 
 def scenario(receipt):
@@ -77,15 +99,15 @@ def scenario(receipt):
     # The flyout focuses its filter. Copy back from the focused OS control after each edit.
     set_clip("initial clipboard")
     xdo("type", "TR")
-    receipt["focusedFilter"] = copied_text("TR")
+    receipt["focusedFilter"] = editor_text("TR")
     set_clip("-03")
     xdo("key", "ctrl+v")
-    receipt["afterPaste"] = copied_text("TR-03")
+    receipt["afterPaste"] = editor_text("TR-03")
     xdo("key", "ctrl+z")
-    receipt["afterUndo"] = copied_text("TR")
+    receipt["afterUndo"] = editor_text("TR")
     set_clip("-03")
     xdo("key", "ctrl+v")
-    receipt["filterBeforeSelection"] = copied_text("TR-03")
+    receipt["filterBeforeSelection"] = editor_text("TR-03")
     # Allow the synthetic search to finish before moving focus to its first match.
     time.sleep(0.6)
     xdo("key", "Down", "Return")
@@ -104,6 +126,7 @@ def main():
                "os": Path("/etc/os-release").read_text().splitlines(), "architecture": os.uname().machine}
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     try:
+        pyatspi.Registry.getDesktop(0)  # Start the accessibility bus before the application connects.
         with tempfile.TemporaryDirectory() as cwd:
             app = subprocess.Popen([ARTIFACTS / "package/GridLookupDock.Spike"], cwd=cwd)
             try:
