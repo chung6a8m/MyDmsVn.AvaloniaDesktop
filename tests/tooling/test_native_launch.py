@@ -152,7 +152,7 @@ class NativeReceiptTests(unittest.TestCase):
 
     def test_stale_success_removed_and_failures_keep_fresh_diagnostics(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             package = base / "package"
             package.mkdir()
             report = base / "evidence/observed.json"
