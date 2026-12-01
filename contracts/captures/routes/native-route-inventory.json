@@ -1,0 +1,291 @@
+{
+  "kind": "pinned-source-inventory",
+  "methodPathPairs": 57,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/capabilities",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/customers",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/customers/lookup",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/customers/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/employees",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/employees/lookup",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/employees/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/products",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/products/lookup",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/products/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/warehouses",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/warehouses/lookup",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/warehouses/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/foundation/status",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goods-receipts",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goods-receipts/{receiptId}",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/balances",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/stock-card",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/context",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/{operationId}",
+      "order": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sales-receipts",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sales-receipts/{saleId}",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/security/permissions/catalog",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/security/permissions/check",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/security/roles",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/security/users",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/operations/context",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/operations/{operationId}/resolution",
+      "order": 1
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/operations/resend-context",
+      "order": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/operations/{operationId}/resend-eligibility",
+      "order": 2
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/operations/{operationId}/resend-receipt",
+      "order": 1
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/catalog/customers",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/catalog/employees",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/catalog/products",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/catalog/warehouses",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/goods-receipts",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/goods-receipts/{receiptId}/post",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sales-receipts",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sales-receipts/{saleId}/post",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/security/import/apply",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/security/import/preview",
+      "order": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/security/mutations",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/customers/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/customers/{id:int}/active",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/employees/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/employees/{id:int}/active",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/products/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/products/{id:int}/active",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/warehouses/{id:int}",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/catalog/warehouses/{id:int}/active",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/goods-receipts/{receiptId}/draft",
+      "order": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sales-receipts/{saleId}/draft",
+      "order": 0
+    }
+  ]
+}
