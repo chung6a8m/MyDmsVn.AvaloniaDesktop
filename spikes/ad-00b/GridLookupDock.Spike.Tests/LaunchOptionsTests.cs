@@ -81,11 +81,13 @@ public sealed class LaunchOptionsTests(ITestOutputHelper output)
     }
 
     [AvaloniaTheory]
-    [InlineData("virtualized", "VirtualSurface")]
-    [InlineData("nested", "Nested")]
-    public async Task StartupReceiptFromRenderedDockDocument(string renderer, string backend)
+    [InlineData("virtualized", "VirtualSurface", "vi-VN")]
+    [InlineData("virtualized", "VirtualSurface", "en-US")]
+    [InlineData("nested", "Nested", "vi-VN")]
+    [InlineData("nested", "Nested", "en-US")]
+    public async Task StartupReceiptFromRenderedDockDocument(string renderer, string backend, string culture)
     {
-        var options = LaunchOptions.Parse(["--renderer", renderer, "--editor-culture", "en-US"]);
+        var options = LaunchOptions.Parse(["--renderer", renderer, "--editor-culture", culture]);
         var window = new MainWindow(options);
         var report = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
         try
@@ -102,7 +104,7 @@ public sealed class LaunchOptionsTests(ITestOutputHelper output)
             using var document = JsonDocument.Parse(receipt);
             var data = document.RootElement;
             Assert.Equal("PASS", data.GetProperty("outcome").GetString());
-            Assert.Equal("en-US", data.GetProperty("editorCulture").GetString());
+            Assert.Equal(culture, data.GetProperty("editorCulture").GetString());
             Assert.Equal(backend, data.GetProperty("effectiveBackend").GetString());
             var viewport = data.GetProperty("viewport");
             var extent = data.GetProperty("extent");

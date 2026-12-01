@@ -1,3 +1,4 @@
+import gzip
 import importlib.util
 import io
 import os
@@ -79,6 +80,27 @@ class NativeReceiptTests(unittest.TestCase):
             data = sample()
             data[field][key] = value
             with self.subTest(field=field, key=key, value=value), self.assertRaises(ValueError):
+                self.check(data)
+
+    def test_reported_prefix_and_logical_rows_cover_the_observed_dock_viewport(self):
+        # Dimensions observed on the rendered Dock document. Mutations leave the rest of the receipt intact.
+        data = sample() | {"viewport": {"width": 1278, "height": 612}, "cellsWidth": 1278,
+                           "logicalRows": 20, "lastSlot": 19}
+        self.check(data)
+        for mutation in ({"visibleColumns": list(range(39)), "renderPlanCount": 40},
+                         {"visibleColumns": [0], "renderPlanCount": 1},
+                         {"visibleColumns": [0], "renderPlanCount": 1, "cellsWidth": 120},
+                         {"logicalRows": 1, "lastSlot": 0, "lastLineId": data["firstLineId"]}):
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                self.check(data | mutation)
+
+    def test_coverage_uses_fixture_geometry_at_a_different_viewport_and_rounded_edge(self):
+        # First three fixed columns total 350 DIP. The next header can touch the rounded boundary.
+        for width, visible in ((347, 3), (350, 3), (350.25, 3), (350.25, 4), (500.25, 5)):
+            data = sample() | {"viewport": {"width": width, "height": 320}, "cellsWidth": width,
+                               "visibleColumns": list(range(visible)), "renderPlanCount": visible,
+                               "logicalRows": 10, "lastSlot": 9}
+            with self.subTest(width=width, visible=visible):
                 self.check(data)
 
     def test_recycled_pool_is_part_of_the_idle_window_budget(self):
@@ -221,6 +243,14 @@ class PackageArchiveTests(unittest.TestCase):
         for kind in (tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.FIFOTYPE):
             self.make_archive(omit=self.runtime, extra=self.runtime, kind=kind)
             with self.subTest(kind=kind), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_missing_or_corrupt_gzip_footer_cannot_qualify(self):
+        self.make_archive()
+        original = self.archive.read_bytes()
+        for mutation in (original[:-8], original[:-8] + bytes(8)):
+            self.archive.write_bytes(mutation)
+            with self.subTest(footer=mutation[-8:]), self.assertRaises((EOFError, gzip.BadGzipFile, ValueError)):
                 self.verify()
 
     def test_platform_executable_bits_are_preserved(self):

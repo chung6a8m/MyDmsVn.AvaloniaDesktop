@@ -1,5 +1,6 @@
 """Qualify one published, idle native window. Run from the source checkout used to publish it."""
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -9,6 +10,7 @@ import stat
 import subprocess
 import tarfile
 import tempfile
+import zlib
 from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,8 +54,9 @@ def validate(data, rid, renderer, culture, commit, patch_version, dll_hash):
     require(isinstance(offset, dict) and all(type(offset.get(axis)) in (int, float) and offset[axis] == 0
                                              for axis in ("x", "y")), "Invalid initial scroll offset")
     rows = data["logicalRows"]
-    # Fixed 32-DIP rows; allow partially visible rows at both edges.
-    require(0 < rows <= math.ceil(data["viewport"]["height"] / 32) + 2 and rows < 10000
+    # The origin is fixed. Allow 1 DIP of edge rounding and up to two extra display slots.
+    height = data["viewport"]["height"]
+    require(rows * 32 >= height - 1 and 0 < rows <= math.ceil(height / 32) + 2 and rows < 10000
             and data["firstSlot"] == 0 and data["lastSlot"] == rows - 1, "Invalid initial visible slots")
     for key in ("firstLineId", "lastLineId"):
         require(isinstance(data.get(key), str) and UUID(data[key]).int != 0, f"Missing {key}")
@@ -62,6 +65,15 @@ def validate(data, rid, renderer, culture, commit, patch_version, dll_hash):
     require(isinstance(columns, list) and 0 < len(columns) < 40
             and all(type(column) is int for column in columns)
             and columns == list(range(len(columns))), "Invalid initial visible column indices")
+    # The first five fixed widths total 600 DIP. Each remaining column is 120 DIP.
+    widths = (120, 100, 130, 150, 100) + (120,) * 35
+    # With no row headers, scrollbar/layout rounding can alter the edge but cannot displace a whole column.
+    require(abs(data["cellsWidth"] - data["viewport"]["width"]) < min(widths),
+            "Cells and presenter viewport widths disagree by a full column")
+    end = sum(widths[:len(columns)])
+    start = end - widths[len(columns) - 1]
+    require(start <= data["cellsWidth"] + 1 and end >= data["cellsWidth"] - 1,
+            "Visible column prefix does not cover the initial cells viewport")
     require(data["populatedCells"] <= data["ownedCells"] and data["compatibilityCells"] == 0, "Invalid idle cells")
     # Budget against the full client, allowing initial Dock layout/overscan beyond the smaller grid viewport.
     row_budget = math.ceil(data["window"]["height"] / 32) + 2
@@ -69,7 +81,7 @@ def validate(data, rid, renderer, culture, commit, patch_version, dll_hash):
             "Unbounded or inconsistent materialized rows")
     if renderer == "virtualized":
         require(data.get("effectiveBackend") == "VirtualSurface" and data["surfaceCount"] == 1
-                and len(columns) <= data["renderPlanCount"] <= len(columns) + 2, "Surface/plans missing")
+                and len(columns) <= data["renderPlanCount"] <= len(columns) + 1, "Surface/plans missing")
         require(data["ownedCells"] == data["visualCells"] == 0, "Surface owns idle cell controls")
         require(data["displayedRowControls"] == (0 if data["rowless"] else rows), "Inconsistent surface row backend")
     else:
@@ -116,7 +128,7 @@ def archive_hashes(package, archive, required_files):
         entries[name] = attributes
     seen = set()
     hashes = {}
-    with tarfile.open(archive, "r|gz") as tar:
+    with gzip.open(archive, "rb") as decoded, tarfile.open(fileobj=decoded, mode="r|", bufsize=tarfile.BLOCKSIZE) as tar:
         for member in tar:
             name = member.name.removeprefix("./")
             if name == "" and member.name == "./":
@@ -136,6 +148,10 @@ def archive_hashes(package, archive, required_files):
             with tar.extractfile(member) as stream:
                 require(sha256(stream) == digest, f"Package/archive content differs: {name}")
             hashes[name] = digest
+        # Consume the entire gzip stream so its trailer (CRC and original size) is verified.
+        # The tar reader uses single 512-byte blocks; only tar padding may remain after logical EOF.
+        while padding := decoded.read(1 << 20):
+            require(not padding.strip(b"\0"), "Unexpected data after the tar terminator")
     # tar -C package . includes the entire published directory tree, including empty subdirectories.
     missing = entries.keys() - seen - {"."}
     require(not missing, f"Archive entries missing from publish tree: {sorted(missing)}")
@@ -206,7 +222,7 @@ def main():
         validate(data, args.rid, args.renderer, args.editor_culture, metadata["clientCommit"], metadata["gridPatchVersion"],
                  metadata["packageFileSha256"]["Avalonia.Controls.DataGrid.dll"])
         qualification["outcome"] = "PASS"
-    except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError) as error:
+    except (EOFError, OSError, ValueError, zlib.error, subprocess.SubprocessError, tarfile.TarError) as error:
         qualification["error"] = str(error)
         raise SystemExit(str(error)) from error
     finally:

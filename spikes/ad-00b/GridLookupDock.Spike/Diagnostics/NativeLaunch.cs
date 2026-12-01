@@ -24,6 +24,20 @@ public static class NativeLaunch
         Converters = { new JsonStringEnumConverter() }
     };
 
+    private static bool CoversInitialViewport(DataGrid grid, GridMetrics snapshot)
+    {
+        var count = snapshot.VisibleColumns.Count;
+        if (count == 0 || count >= grid.Columns.Count || !snapshot.VisibleColumns.SequenceEqual(Enumerable.Range(0, count)))
+            return false;
+        // All fixture columns have explicit DIP widths; at origin the last header straddles the cells edge.
+        var end = grid.Columns.Take(count).Sum(column => column.Width.Value);
+        var start = end - grid.Columns[count - 1].Width.Value;
+        return Math.Abs(snapshot.CellsWidth - snapshot.Viewport.Width) < grid.Columns.Min(column => column.Width.Value)
+            && start <= snapshot.CellsWidth + 1 && end >= snapshot.CellsWidth - 1
+            && snapshot.LogicalRows * grid.RowHeight >= snapshot.Viewport.Height - 1
+            && snapshot.LogicalRows <= Math.Ceiling(snapshot.Viewport.Height / grid.RowHeight) + 2;
+    }
+
     public static void Observe(Window window, LaunchOptions options, string report, Action<int> shutdown)
     {
         var assembly = typeof(DataGrid).Assembly;
@@ -83,7 +97,7 @@ public static class NativeLaunch
                         bool displayReady = columns == 40 && last.LogicalRows is > 0 and < 10_000
                             && last.FirstSlot == 0 && last.LastSlot == last.LogicalRows - 1
                             && last.FirstLineId == lines[0].LineId && last.LastLineId == lines[last.LastSlot].LineId
-                            && last.VisibleColumns.Count is > 0 and < 40 && last.VisibleColumns[0] == 0
+                            && CoversInitialViewport(grid, last)
                             && last.CellsWidth > 0 && last.Viewport.Height > 0 && last.Viewport.Width > 0
                             && double.IsFinite(last.Extent.Width) && last.Extent.Width > last.Viewport.Width
                             && double.IsFinite(last.Extent.Height) && last.Extent.Height > last.Viewport.Height
@@ -91,7 +105,8 @@ public static class NativeLaunch
                             && last.OwnedRows <= Math.Ceiling(window.ClientSize.Height / 32) + 2;
                         bool rendererReady = options.Renderer == DataGridVisualLayoutMode.Virtualized
                             ? last.EffectiveBackend == GridBackend.VirtualSurface && last.SurfaceCount == 1
-                                && last.RenderPlanCount >= last.VisibleColumns.Count && last.OwnedCells == 0 && last.VisualCells == 0
+                                && last.RenderPlanCount >= last.VisibleColumns.Count && last.RenderPlanCount <= last.VisibleColumns.Count + 1
+                                && last.OwnedCells == 0 && last.VisualCells == 0
                             : last.EffectiveBackend == GridBackend.Nested && last.DisplayedRowControls > 0
                                 && last.VisualCells > 0 && last.PopulatedCells > 0;
                         if (displayReady && rendererReady && culture == options.EditorCulture.Name)
