@@ -6,6 +6,8 @@
 | --- | --- | --- | --- |
 | [OWN-AD-01](OWN-AD-01.md) | 2026-12-01, Asia/Bangkok | APPROVED | Kiến trúc Avalonia, stack, offline nháp, docking, recovery, kiểm thử và roadmap AD |
 
+Kết quả đánh giá kỹ thuật [AD-00B — grid, lookup và Dock](ad-00b-grid-lookup-dock.md) ghi riêng lựa chọn và giới hạn của từng control.
+
 Owner đã đồng ý với đề xuất trong cuộc trò chuyện và yêu cầu commit tài liệu cùng các Git files vào repository chính `chung6a8m/MyDmsVn.AvaloniaDesktop`. Việc ghi nhận này không yêu cầu duyệt lại cùng kiến trúc.
 
 Các quyết định của VPS được dẫn làm bối cảnh và contract nguồn, không tự trở thành trạng thái hay quyền thực thi của repository này. Khi một increment phát hiện cần thay đổi đáng kể hướng đã duyệt, ghi rõ phương án, tác động và quyết định bổ sung; những chi tiết triển khai thông thường được giải quyết trong phạm vi yêu cầu đang có.
