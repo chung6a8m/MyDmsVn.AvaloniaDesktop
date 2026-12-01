@@ -3,14 +3,13 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Data;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml.Styling;
-using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using GridLookupDock.Spike.Diagnostics;
 using GridLookupDock.Spike.Editing;
 using GridLookupDock.Spike.Views;
 
@@ -37,7 +36,6 @@ public sealed class VirtualizedEditorHeadlessTests
             .Select(i => new SalesLineVm(i % 100 + 1, "hộp", gift: i % 2 == 0)));
         var first = lines[0];
         var view = new SalesGridView(lines);
-        EnableVirtualizedCandidate(view);
         var grid = view.Grid;
         var window = new Window { Width = 1280, Height = 800, Content = view };
         try
@@ -45,6 +43,7 @@ public sealed class VirtualizedEditorHeadlessTests
             window.Show();
             Pump();
             Assert.Contains(grid.GetVisualDescendants(), v => v.GetType().Name == "DataGridVirtualCellSurface");
+            var probe = new GridProbe(grid, lines);
             grid.SelectedItem = first;
             grid.CurrentColumn = grid.Columns[2];
             grid.Focus();
@@ -52,6 +51,11 @@ public sealed class VirtualizedEditorHeadlessTests
             Pump();
             var editor = VisibleEditor();
             Assert.True(editor.Focus());
+            var editing = probe.Snapshot();
+            Assert.Equal((40, 40, 40, 1), (editing.CompatibilityCells, editing.OwnedCells, editing.PopulatedCells, editing.VisualCells));
+            Assert.Equal(new GridEditor(first.LineId, 2, "TextBox", $"Sales-{first.LineId:N}-2", true, true), editing.Editor);
+            Assert.Equal(GridBackend.VirtualSurface, editing.EffectiveBackend);
+            Assert.InRange(editing.LogicalRows, 1, 100);
             var owner = editor.FindAncestorOfType<DataGridCell>();
             Assert.NotNull(owner);
             var logicalParent = owner.Parent;
@@ -70,6 +74,8 @@ public sealed class VirtualizedEditorHeadlessTests
             scroll.Offset = new Vector(scroll.Extent.Width, scroll.Offset.Y);
             Pump();
             Assert.True(scroll.Offset.X > 0);
+            Assert.Equal((true, true), (probe.Snapshot().Editor!.Attached, editor.IsFocused));
+            Assert.Equal((1, 1, 1), (editor.SelectionStart, editor.SelectionEnd, editor.CaretIndex));
             scroll.Offset = new Vector(0, scroll.Offset.Y);
             Pump();
             Assert.Equal(0, scroll.Offset.X);
@@ -79,10 +85,13 @@ public sealed class VirtualizedEditorHeadlessTests
                 (editor.IsFocused, editor.Text, first.QtyText, editor.CaretIndex, first.Qty.Caret,
                  first.Qty.CommitCount, detachments));
 
+            editor.SelectionStart = 0;
+            editor.SelectionEnd = 1;
             grid.Columns[0].Width = new DataGridLength(200);
             window.Width = 900;
             Pump();
             Assert.Same(editor, VisibleEditor());
+            Assert.Equal((0, 1, "-"), (editor.SelectionStart, editor.SelectionEnd, editor.SelectedText));
             Assert.Same(logicalParent, owner.Parent);
             Assert.Same(visualParent, owner.GetVisualParent());
             Assert.Same(first, editor.DataContext);
@@ -109,6 +118,9 @@ public sealed class VirtualizedEditorHeadlessTests
             Assert.True(grid.CommitEdit(DataGridEditingUnit.Row, true));
             Pump();
             Assert.Empty(grid.GetVisualDescendants().OfType<DataGridCell>());
+            var ended = probe.Snapshot();
+            Assert.Null(ended.Editor);
+            Assert.Equal((0, 0, 0), (ended.CompatibilityCells, ended.OwnedCells, ended.VisualCells));
         }
         finally
         {
@@ -133,38 +145,64 @@ public sealed class VirtualizedEditorHeadlessTests
         }
     }
 
-    private static void EnableVirtualizedCandidate(SalesGridView view)
+    [AvaloniaFact]
+    public void DefaultFixtureDisplaysVisibleColumnsWithoutCreatingCellControls()
     {
-        var flat = new Uri("avares://Avalonia.Controls.DataGrid/Themes/Flat.xaml");
-        view.Styles.Add(new StyleInclude(flat) { Source = flat });
-        Assert.True(view.TryFindResource("DataGridFlatTheme", out var theme));
-        var grid = view.Grid;
-        grid.Theme = Assert.IsType<ControlTheme>(theme);
-        grid.HeadersVisibility = DataGridHeadersVisibility.Column;
-        grid.VisualLayoutMode = DataGridVisualLayoutMode.Virtualized;
-        for (var i = 0; i < grid.Columns.Count; i++)
+        var lines = new ObservableCollection<SalesLineVm> { new(18, "hộp") };
+        var view = new SalesGridView(lines);
+        var window = new Window { Width = 1280, Height = 800, Content = view };
+        try
         {
-            string path = i switch
-            {
-                1 => nameof(SalesLineVm.Unit),
-                2 => nameof(SalesLineVm.QtyText),
-                3 => nameof(SalesLineVm.UnitPriceText),
-                4 => nameof(SalesLineVm.Gift),
-                _ => nameof(SalesLineVm.ProductId)
-            };
-            ((DataGridBoundColumn)grid.Columns[i]).Binding = new ReflectionBinding(path)
-            {
-                Mode = i == 4 ? BindingMode.TwoWay : BindingMode.OneWay
-            };
-            IDataGridColumnValueAccessor accessor = i switch
-            {
-                1 => new DataGridColumnValueAccessor<SalesLineVm, string>(row => row.Unit),
-                2 => new DataGridColumnValueAccessor<SalesLineVm, string>(row => row.QtyText),
-                3 => new DataGridColumnValueAccessor<SalesLineVm, string>(row => row.UnitPriceText),
-                4 => new DataGridColumnValueAccessor<SalesLineVm, bool>(row => row.Gift, (row, value) => row.Gift = value),
-                _ => new DataGridColumnValueAccessor<SalesLineVm, int>(row => row.ProductId)
-            };
-            DataGridColumnMetadata.SetValueAccessor(grid.Columns[i], accessor);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
+            Assert.Equal(DataGridVisualLayoutMode.Virtualized, view.Grid.VisualLayoutMode);
+            Assert.Empty(view.Grid.GetVisualDescendants().OfType<DataGridCell>());
+            var metrics = new GridProbe(view.Grid, lines).Snapshot();
+            Assert.Equal(GridBackend.VirtualSurface, metrics.EffectiveBackend);
+            Assert.False(metrics.Fallback);
+            Assert.True(metrics.Rowless);
+            Assert.Equal((1, 1, 0, 0, 0, 0), (metrics.SurfaceCount, metrics.LogicalRows,
+                metrics.OwnedRows, metrics.OwnedCells, metrics.PopulatedCells, metrics.VisualCells));
+            Assert.Equal(Enumerable.Range(0, 11), metrics.VisibleColumns);
+            Assert.Equal(metrics.VisibleColumns.Count, metrics.RenderPlanCount);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void UnsupportedColumnReportsFlatRetainedCellsOutsideTheRowVisuals()
+    {
+        var lines = new ObservableCollection<SalesLineVm> { new(18, "hộp") };
+        var view = new SalesGridView(lines);
+        view.Grid.Columns.Add(new DataGridTemplateColumn { Header = "Unsupported", CellTemplate = new FuncDataTemplate<SalesLineVm>((_, _) => new TextBlock()) });
+        var window = new Window { Width = 1280, Height = 800, Content = view };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
+            var grid = view.Grid;
+            var row = Assert.Single(grid.GetVisualDescendants().OfType<DataGridRow>());
+            Assert.Empty(row.GetVisualDescendants().OfType<DataGridCell>());
+            var visualCells = grid.GetVisualDescendants().OfType<DataGridCell>()
+                .Count(cell => grid.Columns.Contains(cell.OwningColumn));
+            Assert.True(visualCells > 0);
+            var metrics = new GridProbe(grid, lines).Snapshot();
+            Assert.Equal(visualCells, metrics.VisualCells);
+            Assert.Equal((GridBackend.Flat, true, false, 0), (metrics.EffectiveBackend, metrics.Fallback,
+                metrics.Rowless, metrics.SurfaceCount));
+            Assert.Equal((41, 41, 0), (metrics.OwnedCells, metrics.PopulatedCells, metrics.CompatibilityCells));
+            Assert.Contains(4, metrics.VisibleColumns);
+        }
+        finally
+        {
+            window.Close();
         }
     }
 }

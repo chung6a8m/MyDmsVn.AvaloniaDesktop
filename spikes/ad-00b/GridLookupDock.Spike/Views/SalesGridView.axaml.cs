@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -22,19 +21,11 @@ public partial class SalesGridView : UserControl
 
     public SalesGridView() : this([]) { }
 
-    public SalesGridView(ObservableCollection<SalesLineVm> lines)
+    public SalesGridView(ObservableCollection<SalesLineVm> lines,
+        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized)
     {
         InitializeComponent();
-        for (var column = SalesGrid.Columns.Count + 1; column <= 40; column++)
-        {
-            SalesGrid.Columns.Add(new DataGridTextColumn
-            {
-                Header = $"Cột thử {column}",
-                Binding = new ReflectionBinding(nameof(SalesLineVm.ProductId)) { Mode = BindingMode.OneWay },
-                Width = new DataGridLength(120),
-                IsReadOnly = true
-            });
-        }
+        SalesGridRendering.Configure(SalesGrid, renderer);
         SalesGrid.ItemsSource = lines;
         SalesGrid.PreparingCellForEdit += Prepare;
         SalesGrid.CellEditEnding += ValidateEdit;
@@ -162,6 +153,9 @@ public partial class SalesGridView : UserControl
             SalesGrid.CurrentColumn = columns[next];
             SalesGrid.ScrollIntoView(lines[row], columns[next]);
             SalesGrid.Focus();
+            // A cached editor is prepared synchronously. Let the surface attach the target
+            // column of the editing row before BeginEdit asks that editor to take focus.
+            if (SalesGrid.VisualLayoutMode == DataGridVisualLayoutMode.Virtualized) SalesGrid.UpdateLayout();
             SalesGrid.BeginEdit();
         }
         return true;

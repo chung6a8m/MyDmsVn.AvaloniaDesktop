@@ -84,6 +84,23 @@ public sealed class SalesGridHeadlessTests
     }
 
     [AvaloniaFact]
+    public void F2ReopensCachedQuantityEditorOnTheNextDuplicateProductLine()
+    {
+        using var screen = new GridScreen();
+        var grid = screen.View.Grid;
+        screen.EditQuantity().Text = "2";
+        screen.Press(Key.Enter);
+        Assert.Same(screen.Second, grid.SelectedItem);
+        screen.Press(Key.F2);
+        Assert.Same(screen.Second, screen.Editor.DataContext);
+        Assert.True(screen.Editor.IsFocused);
+        screen.Editor.SelectAll();
+        screen.Type("3");
+        Assert.Equal(("2", 1, "3", 0), (screen.First.QtyText, screen.First.Qty.CommitCount,
+            screen.Second.QtyText, screen.Second.Qty.CommitCount));
+    }
+
+    [AvaloniaFact]
     public void InvalidEnterAndTabKeepFocusThenEscapeRestoresOriginalCaret()
     {
         using var screen = new GridScreen();
