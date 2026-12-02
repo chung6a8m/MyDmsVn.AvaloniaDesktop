@@ -20,21 +20,26 @@ public partial class SalesGridView : UserControl
     private EditCellController? _cell;
     private SalesLineVm? _row;
     private EditCellController? _endingCell;
+    private ScrollViewer? _selectionScroll;
+    private Window? _selectionWindow;
+    private (int Start, int End, int Caret) _scrollSelection;
     public DataGrid Grid => SalesGrid;
 
     public SalesGridView() : this([]) { }
 
     public SalesGridView(ObservableCollection<SalesLineVm> lines,
-        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized)
+        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized, GridFixture fixture = GridFixture.Stress)
     {
         InitializeComponent();
-        SalesGridRendering.Configure(SalesGrid, renderer);
+        SalesGridRendering.Configure(SalesGrid, renderer, fixture);
         SalesGrid.ItemsSource = lines;
         SalesGrid.PreparingCellForEdit += Prepare;
         SalesGrid.CellEditEnding += ValidateEdit;
         SalesGrid.CellEditEnded += EndEdit;
         // Dock can detach this view before a recycled TextBox resets to its old display binding.
         DetachedFromVisualTree += (_, _) => DisconnectEditor();
+        AddHandler(PointerWheelChangedEvent, OnGridWheel, RoutingStrategies.Tunnel);
+        AddHandler(PointerWheelChangedEvent, OnGridWheelCompleted, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnEditorKey, RoutingStrategies.Tunnel);
     }
 
@@ -72,13 +77,99 @@ public partial class SalesGridView : UserControl
 
     private void OnEditorLosingFocus(object? sender, FocusChangingEventArgs e)
     {
-        // A scrollbar press requests pointer focus for its nearest focusable ancestor, the grid.
-        // Horizontal scrolling keeps the active editor attached, so keep its keyboard input there.
-        if (e.NavigationMethod == NavigationMethod.Pointer && e.NewFocusedElement == SalesGrid
-            && _editor?.FindAncestorOfType<ScrollViewer>() is { } scroll && scroll.TemplatedParent == SalesGrid
-            && scroll.GetTemplateChildren().OfType<ScrollBar>().Any(bar =>
-                bar.Orientation == Orientation.Horizontal && bar.IsPointerOver))
+        if (e.NavigationMethod != NavigationMethod.Pointer || e.NewFocusedElement != SalesGrid ||
+            _editor?.FindAncestorOfType<ScrollViewer>() is not { } scroll || scroll.TemplatedParent != SalesGrid)
+            return;
+        var bar = scroll.GetTemplateDescendants().OfType<ScrollBar>().FirstOrDefault(b => b.IsPointerOver);
+        if (bar is null) return;
+        if (bar.Orientation == Orientation.Horizontal)
+        {
             e.TryCancel();
+            return;
+        }
+        // The vertical thumb takes focus before it scrolls. The grid can subsequently hide
+        // or detach the TextBox. Remember its selection before TextBox processes LostFocus.
+        RememberScrollSelection(scroll);
+    }
+
+    private void OnGridWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.Delta.Y != 0 && e.KeyModifiers != KeyModifiers.Shift && _editor is { IsFocused: true } &&
+            _editor.FindAncestorOfType<ScrollViewer>() is { } scroll && scroll.TemplatedParent == SalesGrid)
+        {
+            RememberScrollSelection(scroll);
+        }
+    }
+
+    private void OnGridWheelCompleted(object? sender, PointerWheelEventArgs e)
+    {
+        if (_selectionScroll is null) return;
+        // Complete the input event before the next native character, also at scroll limits
+        // where no ScrollChanged notification is raised.
+        SalesGrid.UpdateLayout();
+        RestoreScrollFocus();
+    }
+
+    private void RememberScrollSelection(ScrollViewer scroll)
+    {
+        if (_editor is not null && TopLevel.GetTopLevel(this) is Window window)
+        {
+            ClearScrollFocus();
+            _scrollSelection = (_editor.SelectionStart, _editor.SelectionEnd, _editor.CaretIndex);
+            _selectionScroll = scroll;
+            _selectionWindow = window;
+            scroll.ScrollChanged += OnEditorScroll;
+            SalesGrid.LosingFocus += OnGridLosingFocus;
+            window.Deactivated += OnWindowDeactivated;
+        }
+    }
+
+    private void OnGridLosingFocus(object? sender, FocusChangingEventArgs e)
+    {
+        // The framework must clear focus when it hides/detaches the editing row.
+        if (e.NewFocusedElement is not null && e.NewFocusedElement != SalesGrid)
+            ClearScrollFocus();
+    }
+
+    private void OnWindowDeactivated(object? sender, EventArgs e) => ClearScrollFocus();
+
+    private void OnEditorScroll(object? sender, ScrollChangedEventArgs e) => RestoreScrollFocus();
+
+    private void RestoreScrollFocus()
+    {
+        if (_editor?.IsFocused == true)
+        {
+            ClearScrollFocus();
+            return;
+        }
+        if (_editor is not { } editor || _selectionWindow is not { IsActive: true } window)
+            return;
+        if (!editor.IsEffectivelyVisible || TopLevel.GetTopLevel(editor) != window)
+        {
+            // Only move focus after the row actually left the viewport. A clamped or
+            // small wheel step must leave native composition and selection untouched.
+            if (window.FocusManager?.GetFocusedElement() is null) SalesGrid.Focus();
+            return;
+        }
+        if (!SalesGrid.IsFocused || editor.DataContext != _row) return;
+        var selection = _scrollSelection;
+        ClearScrollFocus();
+        if (editor.Focus())
+        {
+            editor.CaretIndex = selection.Caret;
+            editor.SelectionStart = selection.Start;
+            editor.SelectionEnd = selection.End;
+        }
+    }
+
+    private void ClearScrollFocus()
+    {
+        if (_selectionScroll is null) return;
+        _selectionScroll.ScrollChanged -= OnEditorScroll;
+        SalesGrid.LosingFocus -= OnGridLosingFocus;
+        _selectionWindow!.Deactivated -= OnWindowDeactivated;
+        _selectionScroll = null;
+        _selectionWindow = null;
     }
 
     private void ObservePresenter(TextBox editor)
@@ -171,7 +262,14 @@ public partial class SalesGridView : UserControl
             // A cached editor is prepared synchronously. Let the surface attach the target
             // column of the editing row before BeginEdit asks that editor to take focus.
             if (SalesGrid.VisualLayoutMode == DataGridVisualLayoutMode.Virtualized) SalesGrid.UpdateLayout();
-            SalesGrid.BeginEdit();
+            if (SalesGrid.BeginEdit() && _editor is { } editor && SalesGrid.IsFocused)
+            {
+                // Cached TextBoxes prepare before the virtual surface attaches their cell.
+                // Finish this Tab navigation while the grid still owns keyboard focus.
+                SalesGrid.UpdateLayout();
+                if (SalesGrid.IsFocused && editor.DataContext == lines[row] && editor.Focus())
+                    editor.SelectAll();
+            }
         }
         return true;
     }
@@ -179,6 +277,15 @@ public partial class SalesGridView : UserControl
     private void ValidateEdit(object? sender, DataGridCellEditEndingEventArgs e)
     {
         if (_cell is null || _row is null || !ReferenceEquals(e.EditingElement, _editor)) return;
+        // Recycling a focused Nested row asks the grid to commit while the TextBox is
+        // hidden. Preserve that same edit transaction until the row returns.
+        if (_selectionScroll is not null && _selectionWindow?.IsActive == true &&
+            _selectionWindow.FocusManager?.GetFocusedElement() is null &&
+            (!_editor!.IsEffectivelyVisible || TopLevel.GetTopLevel(_editor) is null))
+        {
+            e.Cancel = true;
+            return;
+        }
         ReadEditor();
         // Dock host activation fires the grid's LostFocus -> CommitEdit even for an incomplete
         // session. Let it release the visual editor while the line keeps its uncommitted draft.
@@ -235,6 +342,7 @@ public partial class SalesGridView : UserControl
 
     private void DisconnectEditor()
     {
+        ClearScrollFocus();
         if (_editor is not null)
         {
             AutomationProperties.SetHelpText(_editor, "");

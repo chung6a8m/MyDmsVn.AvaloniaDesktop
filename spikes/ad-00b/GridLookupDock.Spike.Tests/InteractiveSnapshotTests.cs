@@ -36,6 +36,12 @@ public sealed class InteractiveSnapshotTests
             Assert.Equal(0, idleMetrics.GetProperty("visualCells").GetInt32());
             Assert.Equal(JsonValueKind.Null, idle.GetProperty("interval").ValueKind);
 
+            var initialTheme = idle.GetProperty("windows")[0].GetProperty("theme").GetString();
+            var toggle = Assert.IsType<Button>(window.FindControl<Button>("ToggleTheme"));
+            toggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            var changed = Request("changed-theme").GetProperty("windows")[0].GetProperty("theme").GetString();
+            Assert.Equal(initialTheme == "Light" ? "Dark" : "Light", changed);
+
             grid.SelectedItem = rows[0];
             grid.CurrentColumn = grid.Columns[2];
             grid.Focus();

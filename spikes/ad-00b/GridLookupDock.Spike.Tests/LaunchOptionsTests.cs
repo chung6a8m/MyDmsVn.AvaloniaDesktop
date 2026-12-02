@@ -33,6 +33,9 @@ public sealed class LaunchOptionsTests(ITestOutputHelper output)
     }
 
     [Theory]
+    [InlineData("--fixture unknown")]
+    [InlineData("--fixture")]
+    [InlineData("--fixture sales --fixture stress")]
     [InlineData("--unknown value")]
     [InlineData("--native-probe")]
     [InlineData("--renderer flat")]
@@ -85,9 +88,11 @@ public sealed class LaunchOptionsTests(ITestOutputHelper output)
     [InlineData("virtualized", "VirtualSurface", "en-US")]
     [InlineData("nested", "Nested", "vi-VN")]
     [InlineData("nested", "Nested", "en-US")]
-    public async Task StartupReceiptFromRenderedDockDocument(string renderer, string backend, string culture)
+    [InlineData("virtualized", "VirtualSurface", "vi-VN", "sales")]
+    [InlineData("nested", "Nested", "en-US", "sales")]
+    public async Task StartupReceiptFromRenderedDockDocument(string renderer, string backend, string culture, string fixture = "stress")
     {
-        var options = LaunchOptions.Parse(["--renderer", renderer, "--editor-culture", culture]);
+        var options = LaunchOptions.Parse(["--renderer", renderer, "--editor-culture", culture, "--fixture", fixture]);
         var window = new MainWindow(options);
         var report = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
         try
@@ -105,6 +110,7 @@ public sealed class LaunchOptionsTests(ITestOutputHelper output)
             var data = document.RootElement;
             Assert.Equal("PASS", data.GetProperty("outcome").GetString());
             Assert.Equal(culture, data.GetProperty("editorCulture").GetString());
+            Assert.Equal(fixture == "sales" ? 8 : 40, data.GetProperty("totalColumns").GetInt32());
             Assert.Equal(backend, data.GetProperty("effectiveBackend").GetString());
             var viewport = data.GetProperty("viewport");
             var extent = data.GetProperty("extent");

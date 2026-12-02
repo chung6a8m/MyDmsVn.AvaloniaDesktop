@@ -122,7 +122,7 @@ internal sealed class InteractiveSnapshots(Window main, DocumentSession[] docume
         return new
         {
             handle = handle?.Handle.ToInt64(), handleType = handle?.HandleDescriptor, window.Title, window.IsActive,
-            window.ClientSize, window.Position, window.RenderScaling,
+            window.ClientSize, window.Position, window.RenderScaling, theme = window.ActualThemeVariant.ToString(),
             focusType = focused is not null && TopLevel.GetTopLevel(focused) == window ? focused.GetType().Name : null,
             grids = window.GetVisualDescendants().OfType<SalesGridView>().Where(view => view.IsEffectivelyVisible)
                 .Select(view => GridState(view, window))

@@ -4,7 +4,7 @@ Ngày 2026-12-01, Owner yêu cầu merge PR #2 đã sửa, làm candidate trong 
 
 **Quyết định về shell.** AD-01A có thể triển khai runtime/DI/shell với Dock đã kiểm và document content trung tính sau AD-00A/AD-00B. AD-01A chưa bắt đầu. Bất kỳ phần nào cần chọn grid nhập liệu, kể cả Sales, vẫn phải chờ kết quả qualification và quyết định adoption của AD-00C. Không chuyển mã giả lập của spike thành feature sản phẩm.
 
-**Candidate.** ProDataGrid 12.2.0 dùng source pin, một patch giữ editor và accessor cho 40 cột. Headless đã chứng minh display surface và gõ tiếp qua layout ngang. Đưa dòng đi khỏi viewport theo chiều dọc giữ raw/caret nhưng khi quay về mất focus. Owner cần kết quả native thực về keyboard/IME, Dock, DPI và giới hạn còn lại trước quyết định editor. [Quy trình Windows](../development/prompts/ad-00c-laptop-verification.vi.md).
+**Candidate trong đợt đầu.** ProDataGrid 12.2.0 dùng source pin, một patch giữ editor và accessor cho 40 cột. Headless đã chứng minh display surface và gõ tiếp qua layout ngang. Đưa dòng đi khỏi viewport theo chiều dọc giữ raw/caret nhưng khi quay về mất focus. Owner cần kết quả native thực về keyboard/IME, Dock, DPI và giới hạn còn lại trước quyết định editor. [Quy trình Windows](../development/prompts/ad-00c-laptop-verification.vi.md).
 
 **Nếu cần giữ Nested**, đo trên cùng fixture và workload thực, ghi chi phí cell, độ trễ, allocation, giới hạn số cột/dòng/chứng từ và điều kiện máy. Ngoại lệ cần Owner chấp nhận workload và chi phí đo được. Giữ nguyên FAIL lịch sử của tiêu chí ngang.
 

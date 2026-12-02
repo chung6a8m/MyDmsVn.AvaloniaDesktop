@@ -67,6 +67,7 @@ public static class NativeLaunch
             data["processArchitecture"] = RuntimeInformation.ProcessArchitecture.ToString();
             data["editorCulture"] = culture;
             data["totalColumns"] = columns;
+            data["fixture"] = options.Fixture.ToString();
             data["assembly"] = JsonSerializer.SerializeToNode(identity, Json);
             data["window"] = JsonSerializer.SerializeToNode(new { window.ClientSize.Width, window.ClientSize.Height, window.RenderScaling }, Json);
             data["millisecondsSinceProbeStart"] = watch.ElapsedMilliseconds;
@@ -94,7 +95,7 @@ public static class NativeLaunch
                         waiting = "Waiting for visible primary slots, column headers and completed renderer layout";
                         if (last.Fallback)
                             throw new InvalidOperationException("The requested renderer entered retained fallback.");
-                        bool displayReady = columns == 40 && last.LogicalRows is > 0 and < 10_000
+                        bool displayReady = columns == (options.Fixture == GridFixture.Sales ? 8 : 40) && last.LogicalRows is > 0 and < 10_000
                             && last.FirstSlot == 0 && last.LastSlot == last.LogicalRows - 1
                             && last.FirstLineId == lines[0].LineId && last.LastLineId == lines[last.LastSlot].LineId
                             && CoversInitialViewport(grid, last)

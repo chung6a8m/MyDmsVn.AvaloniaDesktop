@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Styling;
 using Dock.Avalonia.Controls;
 using GridLookupDock.Spike.Diagnostics;
 using GridLookupDock.Spike.Views;
@@ -18,8 +19,10 @@ public partial class MainWindow : Window
     {
         _options = options;
         InitializeComponent();
+        ToggleTheme.Click += (_, _) =>
+            RequestedThemeVariant = ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
         var first = Seed(10_000);
-        var second = Seed(2);
+        var second = Seed(options.Fixture == GridFixture.Sales ? 10_000 : 2);
         _factory = new DockFactory(BuildDocument);
         var root = _factory.CreateWorkspace(first, second);
         WorkspaceHost.Content = new DockControl
@@ -70,13 +73,26 @@ public partial class MainWindow : Window
     }
 
     private Control BuildDocument(DocumentSession session) =>
-        new SalesDocumentView(session, () => _factory.FloatDockable(_factory.Documents[session.DocumentId]), _options.Renderer);
+        new SalesDocumentView(session, () => _factory.FloatDockable(_factory.Documents[session.DocumentId]), _options.Renderer, _options.Fixture);
 
     private DocumentSession Seed(int count)
     {
         var session = new DocumentSession(Guid.NewGuid(), editorCulture: _options.EditorCulture);
         for (var i = 0; i < count; i++)
-            session.AddLine(101, "Gói", qty: i % 5 + 1, unitPrice: 12500m, gift: i % 2 == 1);
+        {
+            if (_options.Fixture == GridFixture.Stress)
+            {
+                session.AddLine(101, "Gói", qty: i % 5 + 1, unitPrice: 12500m, gift: i % 2 == 1);
+                continue;
+            }
+
+            bool coffee = i % 3 != 2;
+            session.AddLine(coffee ? 101 : 208, coffee ? "Gói" : "Hộp",
+                qty: i % 5 + 1.25m, unitPrice: i % 2 == 0 ? 0m : 12500.5m, gift: i % 2 == 1,
+                productCode: coffee ? "CF-01" : "TR-02",
+                productName: coffee ? "Cà phê rang xay nguyên chất đóng gói dùng thử tại cửa hàng" : "Trà",
+                saleLineId: i % 2 == 0 ? 9_007_199_254_740_993L + i : 0);
+        }
         return session;
     }
 }

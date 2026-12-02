@@ -1,5 +1,7 @@
 ﻿# Kiểm chứng AD-00C bằng Codex trên laptop Windows
 
+Đối với đợt Owner duyệt ngày 02/12/2026, dùng [hồ sơ focused qualification](../../evidence/ad-00c/focused-qualification/README.md) để chọn đúng SHA/package. Đợt này ưu tiên Virtualized và đo Nested. TreeDataGrid nằm ngoài phạm vi. Giữ bản quan sát cũ theo đúng SHA. Khi chứng minh nhập liên tục, gửi Shift+Tab và chữ số trong cùng chuỗi input. Với ca cuộn, gửi thao tác trở về và chữ số liên tiếp. Chỉ yêu cầu snapshot sau chữ số. Dùng nút **Đổi sáng/tối** để đổi theme trong cửa sổ spike hiện tại.
+
 Bạn đang thực hiện kiểm chứng Windows cho AD-00C của MyDmsVn.AvaloniaDesktop. Hãy chủ động hoàn tất các bước tự động và các thao tác native có thể thực hiện; chỉ hỏi tôi khi còn một hành động native cụ thể mà công cụ không làm được, hoặc một quyết định Owner thật sự cần chốt.
 
 ## 1. Mục tiêu, phạm vi và nguồn chỉ dẫn
