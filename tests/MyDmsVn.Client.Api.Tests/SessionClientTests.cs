@@ -354,14 +354,16 @@ public sealed class SessionClientTests
         Assert.NotNull(client.Current);
     }
 
-    [Fact]
-    public async Task DisabledOperationContextIsUnverifiedWithoutProtocolFallback()
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "NotFound")]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "Operation.Unavailable")]
+    public async Task DisabledOperationContextIsUnverifiedWithoutProtocolFallback(HttpStatusCode status, string code)
     {
         const string context = "/api/v2/operations/context";
         var requests = new ConcurrentQueue<ObservedRequest>();
         var token = TestContext.Current.CancellationToken;
         using var client = new SessionClient(_ => new Script((_, path) => Task.FromResult(path == context
-            ? Json("""{"error":{"code":"NotFound","message":"Unavailable","details":[]}}""", HttpStatusCode.NotFound)
+            ? Json(JsonSerializer.Serialize(new { error = new { code, message = "Unavailable", details = Array.Empty<string>() } }), status)
             : Default(path)), requests));
 
         await client.LoginAsync(Profile, "alice", "secret", token);
@@ -369,6 +371,21 @@ public sealed class SessionClientTests
         Assert.Equal(WriteCapabilityAssessment.UnverifiedContext, assessment);
         var request = Assert.Single(requests, x => x.Path == context);
         Assert.Equal("GET", request.Method);
+    }
+
+    [Fact]
+    public async Task ForbiddenOperationContextCannotBeReportedAsUnavailable()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var client = new SessionClient(_ => new Script((_, path) => Task.FromResult(
+            path == "/api/v2/operations/context"
+                ? Json("""{"error":{"code":"Operation.Unavailable","message":"Forbidden","details":[]}}""", HttpStatusCode.Forbidden)
+                : Default(path)), new()));
+
+        await client.LoginAsync(Profile, "alice", "secret", token);
+        var error = await Assert.ThrowsAsync<ClientApiException>(() =>
+            client.AssessAsync(WriteCapabilityProfile.MasterWriteV1, "Catalog.products.Update", token));
+        Assert.Equal(ApiFailure.Forbidden, error.Failure);
     }
 
     [Fact]

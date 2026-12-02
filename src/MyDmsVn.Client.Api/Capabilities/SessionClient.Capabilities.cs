@@ -28,8 +28,8 @@ public sealed partial class SessionClient : IWriteCapabilityProbe
                     new KeyValuePair<string, string>("X-MyDmsVn-Master-Write", "master-write-v1"), snapshot).ConfigureAwait(false)
                 : await GetAsync(path, OperationContextCodec.Document, cancellationToken, expectedSnapshot: snapshot).ConfigureAwait(false);
         }
-        catch (ClientApiException error) when (error.Code == "Operation.Unavailable"
-            || (error.HttpStatus == 404 && error.Code == "NotFound"))
+        catch (ClientApiException error) when (error is { HttpStatus: 503, Code: "Operation.Unavailable" }
+            or { HttpStatus: 404, Code: "NotFound" })
         {
             context = null;
         }
