@@ -6,6 +6,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
+using MyDmsVn.Client.Core.Documents;
+using MyDmsVn.Client.LocalStorage;
 
 namespace MyDmsVn.AvaloniaDesktop.Tests;
 
@@ -172,6 +174,29 @@ public sealed class WorkspaceTests
         Assert.False(newHost.IsVisible);
         reopened.Window.Close();
         await reopened.Window.Startup;
+    }
+
+    [AvaloniaFact]
+    public async Task RestoringTinyBoundsKeepsTheShellUsable()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-workspace-"));
+        var store = new WorkspaceLayoutStore(folder.Paths.SettingsDirectory);
+        Assert.True(store.Save(new WorkspaceLayout(["workspace", "settings"], "workspace",
+            new WorkspaceBounds(0, 0, 1, 1, false))));
+        using var runtime = new RuntimeComposition(folder.Paths);
+        using var shell = runtime.OpenShell();
+        var window = shell.Window;
+        window.Show();
+        try
+        {
+            Assert.True(window.Width >= 620);
+            Assert.True(window.Height >= 420);
+        }
+        finally
+        {
+            window.Close();
+            await window.Startup;
+        }
     }
 
     private static void Respond(Window owner, string button)

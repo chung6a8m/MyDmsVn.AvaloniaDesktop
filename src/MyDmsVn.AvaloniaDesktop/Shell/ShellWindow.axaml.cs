@@ -16,6 +16,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
 {
     private readonly ShellViewModel _viewModel;
     private readonly IWorkspaceLayoutStore _layoutStore;
+    private readonly Size _minimumSize;
     private WorkspaceBounds? _normalBounds;
     private bool _approvedExit;
     private bool _exitPending;
@@ -27,6 +28,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         _viewModel = viewModel;
         _layoutStore = layoutStore;
         InitializeComponent();
+        _minimumSize = new Size(MinWidth, MinHeight);
         DataContext = viewModel;
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
@@ -150,10 +152,15 @@ internal sealed partial class ShellWindow : Window, IDisposable
         var decoration = IsVisible && FrameSize is { } frame
             ? new Size(Math.Max(0, frame.Width - ClientSize.Width), Math.Max(0, frame.Height - ClientSize.Height))
             : default;
-        var fitted = WorkspaceGeometry.Fit(bounds, screens, decoration);
+        var requested = bounds with
+        {
+            Width = Math.Max((int)_minimumSize.Width, bounds.Width),
+            Height = Math.Max((int)_minimumSize.Height, bounds.Height),
+        };
+        var fitted = WorkspaceGeometry.Fit(requested, screens, decoration);
         WindowStartupLocation = WindowStartupLocation.Manual;
-        MinWidth = Math.Min(620, fitted.Width);
-        MinHeight = Math.Min(420, fitted.Height);
+        MinWidth = Math.Min(_minimumSize.Width, fitted.Width);
+        MinHeight = Math.Min(_minimumSize.Height, fitted.Height);
         Width = fitted.Width;
         Height = fitted.Height;
         Position = new PixelPoint(fitted.X, fitted.Y);

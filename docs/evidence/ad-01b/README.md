@@ -4,7 +4,7 @@ Phạm vi là workspace Dock và vòng đời của hai chứng từ mẫu. Ki�
 
 - Baseline client `1d08f6acac985430747d054d41749674a0a3ac76` từ `origin/main`. Backend corpus ghim tại `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Các kịch bản workspace dùng dữ liệu tổng hợp trong process.
 - SDK `10.0.404`, xUnit v3 `3.2.2`, Avalonia `12.2.0`, Dock `12.2.0`, lockfiles của repository.
-- Bản ghi SHA thử, số test phát hiện/chạy/đạt/lỗi/bỏ qua, kết quả package smoke và link CI được giữ trong PR tại [danh sách PR](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pulls?q=is%3Apr+head%3Acodex%2Fad-01b-document-workspace). Kết quả kiểm tra sau merge được ghi riêng.
+- Bản ghi SHA thử, số test phát hiện/chạy/đạt/lỗi/bỏ qua, kết quả package smoke và link CI được giữ trong PR tại [PR #7](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/7). Kết quả kiểm tra sau merge được ghi riêng.
 
 | Scenario | Kiểm tra |
 | --- | --- |
