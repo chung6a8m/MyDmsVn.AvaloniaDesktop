@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using MyDmsVn.AvaloniaDesktop.Features.Catalog;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Runtime;
@@ -22,7 +23,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
     private readonly Size _minimumSize;
     private readonly ConnectionViewModel _connection;
     private readonly ProductsViewModel? _products;
-    private bool _confirmingProducts;
+    private readonly CatalogWorkspaceViewModel? _catalog;
+    private bool _confirmingCatalog;
     private WorkspaceBounds? _normalBounds;
     private bool _approvedExit;
     private bool _exitPending;
@@ -30,7 +32,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
     public Task Startup { get; private set; } = Task.CompletedTask;
 
     public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
-        ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore, ProductsViewModel? products = null)
+        ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore, ProductsViewModel? products = null,
+        CatalogWorkspaceViewModel? catalog = null)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
@@ -42,6 +45,10 @@ internal sealed partial class ShellWindow : Window, IDisposable
         _products = products;
         ProductsHost.DataContext = _products;
         ProductsButton.IsVisible = _products is not null;
+        _catalog = catalog;
+        CatalogHost.DataContext = catalog;
+        CatalogButton.IsVisible = catalog is not null;
+        CatalogButton.Content = ShellText.Get("Catalog");
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
         SettingsButton.Content = ShellText.Get("Settings");
@@ -51,6 +58,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         ToolTip.SetTip(SettingsButton, "Ctrl+2");
         ToolTip.SetTip(ConnectionButton, "Ctrl+5");
         ToolTip.SetTip(ProductsButton, "Ctrl+6");
+        ToolTip.SetTip(CatalogButton, "Ctrl+7");
         AutomationProperties.SetName(ThemePicker, ShellText.Get("Theme"));
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
@@ -97,31 +105,35 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     internal DocumentWorkspace Documents { get; }
     public string? ActivePageTitle => ProductsHost.IsVisible ? ShellText.Get("Products")
-        : ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
+        : CatalogHost.IsVisible ? ShellText.Get("Catalog") : ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
     public bool HasActiveDockPage => Documents.Home.ActiveDockable is WorkspaceTab page &&
         this.GetVisualDescendants().Any(visual => ReferenceEquals(visual, page.View));
 
-    private bool IsConfirming => Documents.IsConfirming || _confirmingProducts;
-    private bool HasProductChanges => _products is { } products &&
+    private bool IsConfirming => Documents.IsConfirming || _confirmingCatalog;
+    private bool HasCatalogChanges => _catalog?.HasChanges == true || _products is { } products &&
         (products.HasUnsavedChanges || products.HasRetainedUnsavedChanges);
     internal bool NeedsCloseGuard => !_approvedExit &&
-        (IsConfirming || Documents.HasDirtyDocuments || HasProductChanges);
+        (IsConfirming || Documents.HasDirtyDocuments || HasCatalogChanges);
 
     private void ShowPage(ShellPageKind page)
     {
-        if (IsConfirming || (page == ShellPageKind.Products && _products is null))
+        if (IsConfirming || (page == ShellPageKind.Products && _products is null)
+            || (page == ShellPageKind.Catalog && _catalog is null))
             return;
         if (ConnectionHost.IsVisible && page != ShellPageKind.Connection)
             ConnectionHost.Deactivate();
 
         ConnectionHost.IsVisible = page == ShellPageKind.Connection;
         ProductsHost.IsVisible = page == ShellPageKind.Products;
-        WorkspaceHost.IsVisible = !ConnectionHost.IsVisible && !ProductsHost.IsVisible;
+        CatalogHost.IsVisible = page == ShellPageKind.Catalog;
+        WorkspaceHost.IsVisible = !ConnectionHost.IsVisible && !ProductsHost.IsVisible && !CatalogHost.IsVisible;
 
         if (ConnectionHost.IsVisible)
             ConnectionHost.FocusInitialInput();
         else if (ProductsHost.IsVisible)
             _products?.Activate();
+        else if (CatalogHost.IsVisible)
+            _catalog?.Activate();
         else
             Documents.ShowPage(page);
     }
@@ -130,24 +142,30 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     private async Task<bool> PrepareActorChangeAsync()
     {
-        var productSession = _connection.Session.Current;
+        var catalogSession = _connection.Session.Current;
         if (IsConfirming || !await Documents.PrepareActorChangeAsync())
             return false;
-        if (_products is not { HasUnsavedChanges: true } products || productSession is null)
+        var dirtyProducts = _products?.HasUnsavedChanges == true ? _products : null;
+        var dirtyPages = _catalog?.Pages.Where(page => page.HasUnsavedChanges).ToArray() ?? [];
+        if (catalogSession is null || (dirtyProducts is null && dirtyPages.Length == 0))
             return true;
 
-        _confirmingProducts = true;
+        _confirmingCatalog = true;
         try
         {
             var discard = await new DiscardDialog("ConfirmClose", "DiscardProductQuestion", "DiscardEdits")
                 .ShowDialog<bool>(this);
             if (discard)
-                products.DiscardCurrentEditor(productSession);
+            {
+                dirtyProducts?.DiscardCurrentEditor(catalogSession);
+                foreach (var page in dirtyPages)
+                    page.DiscardCurrentEditor(catalogSession);
+            }
             return discard;
         }
         finally
         {
-            _confirmingProducts = false;
+            _confirmingCatalog = false;
         }
     }
 
@@ -165,6 +183,10 @@ internal sealed partial class ShellWindow : Window, IDisposable
                     return;
                 case Key.D6 when _products is not null:
                     ShowPage(ShellPageKind.Products);
+                    args.Handled = true;
+                    return;
+                case Key.D7 when _catalog is not null:
+                    ShowPage(ShellPageKind.Catalog);
                     args.Handled = true;
                     return;
                 case Key.D1 or Key.D2 or Key.D3 or Key.D4 when !WorkspaceHost.IsVisible:
@@ -211,7 +233,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
     {
         try
         {
-            if (await Documents.ConfirmAppCloseAsync(HasProductChanges) && IsVisible)
+            if (await Documents.ConfirmAppCloseAsync(HasCatalogChanges) && IsVisible)
             {
                 _approvedExit = true;
                 Close();
@@ -267,6 +289,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         _viewModel.PropertyChanged -= OnViewModelChanged;
         ConnectionHost.Deactivate();
         _products?.Dispose();
+        _catalog?.Dispose();
         Documents.OfflineDraftScopeChanged -= UpdateOfflineDraftScope;
         _connection.PrepareActorChangeAsync = null;
         _connection.LockOfflineDraftsAsync = null;

@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "create-product-with-master-write-and-read-exact-detail",
+    "search-page-and-lookup-agree-on-created-product",
+    "update-with-original-rowversion-and-refuse-second-editor-stale-before-dispatch",
+    "concurrent-remote-editor-wins-after-local-admission-before-http-mutation",
+    "set-active-commits-but-lost-ack-retains-one-durable-intent",
+    "other-actor-holds-origin-fence-without-resolution-or-dispatch",
+    "original-actor-reopens-and-resolves-exact-commit-with-authorized-readback-and-zero-resend",
+    "read-authorized-actor-without-write-is-refused-before-dispatch",
+    "revoked-write-permission-refused-under-original-session-without-dispatch"
+  ],
+  "failed": [],
+  "skipped": []
+}

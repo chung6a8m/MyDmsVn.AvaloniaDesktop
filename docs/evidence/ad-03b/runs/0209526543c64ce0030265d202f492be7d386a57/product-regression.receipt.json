@@ -1,0 +1,68 @@
+{
+  "clientCommit": "0209526543c64ce0030265d202f492be7d386a57",
+  "worktreeDirty": false,
+  "backendCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendSha256": "559fcb6c7a302ccb7fd889af40d7a10be662cf8c0751d9bb33dc3f47555aa2f9",
+  "probeSha256": "70fa276276f2abb6b62e19c535aa1ea0aabd91b8475f0e13462892295920c15b",
+  "apiSha256": "f86c4d8d1fdbafba5ffe75b62fe8f2b576cc1980ac7c0b6fafc397effb8e4fa2",
+  "coreSha256": "bfc202a08b4955a0ee587fdcc253cc85662bb2e116ca4972b230574a7b65b5d4",
+  "sdk": "10.0.404",
+  "backendRuntime": "ASP.NET Core and .NET 10.0.15",
+  "probeLockSha256": "0e2965690c5c7ea17dc8e70e19860f1120a054e8c683a3915dd2a1c4f46a0ab6",
+  "backendSourceArchiveSha256": "cdd9b9708a4974009eee8dfa9c107a4653fb4097595a0a3839e039cdc8da2269",
+  "observedAtUtc": "2026-12-02T11:58:29.5049863Z",
+  "schema18Fingerprint": "5F3D0B4A2CD9B904B8A48A1F6C3F2BBAEFC2918D4E0AF7D4B679E9716568451C",
+  "sqlEngine": "SQL Server 2019 Express LocalDB 15.0.4382.1 x64",
+  "osBuild": "10.0.26300.0",
+  "architecture": "X64",
+  "configuration": "Development; WEB5; Desktop API; Master Write required; catalog-rowversion-v1",
+  "passed": 9,
+  "failed": 0,
+  "skipped": 0,
+  "scalarOrder": [
+    "Products",
+    "MasterWriteJournal",
+    "MasterWriteTerminalAudit",
+    "StockLedger"
+  ],
+  "main": {
+    "before": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "afterDispatch": [
+      2,
+      4,
+      1,
+      0
+    ],
+    "afterRecover": [
+      2,
+      4,
+      1,
+      0
+    ],
+    "delta": [
+      1,
+      4,
+      1,
+      0
+    ],
+    "passed": 8,
+    "targetInvariant": "PASS"
+  },
+  "permissionBefore": [
+    2,
+    4,
+    1,
+    0
+  ],
+  "permissionAfter": [
+    2,
+    4,
+    1,
+    0
+  ]
+}

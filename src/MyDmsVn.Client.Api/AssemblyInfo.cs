@@ -3,3 +3,4 @@
 [assembly: InternalsVisibleTo("MyDmsVn.Client.Api.Tests")]
 [assembly: InternalsVisibleTo("MyDmsVn.Ad02b.Live")]
 [assembly: InternalsVisibleTo("MyDmsVn.Ad03a.Live")]
+[assembly: InternalsVisibleTo("MyDmsVn.Ad03b.Live")]

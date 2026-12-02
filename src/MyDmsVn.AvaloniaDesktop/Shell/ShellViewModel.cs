@@ -4,7 +4,7 @@ using MyDmsVn.AvaloniaDesktop.Runtime;
 
 namespace MyDmsVn.AvaloniaDesktop.Shell;
 
-internal enum ShellPageKind { Workspace, Settings, Connection, Products }
+internal enum ShellPageKind { Workspace, Settings, Connection, Products, Catalog }
 
 internal sealed partial class ShellViewModel(ShellLifetime lifetime) : ObservableObject
 {
@@ -27,6 +27,9 @@ internal sealed partial class ShellViewModel(ShellLifetime lifetime) : Observabl
 
     [RelayCommand]
     private void OpenProducts() => NavigationRequested?.Invoke(ShellPageKind.Products);
+
+    [RelayCommand]
+    private void OpenCatalog() => NavigationRequested?.Invoke(ShellPageKind.Catalog);
 
     public Task StartAsync() => lifetime.RecordStartupAsync(
         recorded => Status = ShellText.Get(recorded ? "Ready" : "DiagnosticsUnavailable"));

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyDmsVn.AvaloniaDesktop.Shell;
+using MyDmsVn.Client.Core.Features.Catalog;
 using MyDmsVn.Client.Core.Features.Products;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
@@ -39,12 +40,14 @@ internal sealed partial class RecoveryViewModel : ObservableObject, IDisposable
         try
         {
             var result = await _coordinator.CheckMatchingAsync(session,
-                pending => !ProductCatalog.IsProductOperation(pending), request.Token);
+                pending => !ProductCatalog.IsProductOperation(pending) && !CatalogOperations.IsManagedOperation(pending), request.Token);
             if (IsCurrent(request, session))
                 Message = result switch
                 {
                     { Status: RecoveryStatus.Committed, ResultId: > 0 } =>
                         string.Format(CultureInfo.CurrentCulture, ShellText.Get("RecoveryCommittedWithResult"), result.ResultId),
+                    { Status: RecoveryStatus.OutsideFeature, Kind: { } kind } when !kind.StartsWith("Catalog.products.", StringComparison.Ordinal)
+                        => ShellText.Get("RecoveryOpenCatalog"),
                     { Status: RecoveryStatus.OutsideFeature } => ShellText.Get("RecoveryOpenProducts"),
                     _ => Describe(result.Status),
                 };

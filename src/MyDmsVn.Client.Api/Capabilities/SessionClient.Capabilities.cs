@@ -1,7 +1,6 @@
 ﻿using MyDmsVn.Client.Api.Capabilities;
 using MyDmsVn.Client.Api.Serialization;
 using MyDmsVn.Client.Core.Capabilities;
-using MyDmsVn.Client.Core.Features.Products;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 
@@ -62,7 +61,7 @@ public sealed partial class SessionClient : IWriteCapabilityProbe, IOperationAdm
 
             var assessment = await AssessBoundAsync(snapshot, profile, pending.Kind, features,
                 masterFeatureWriteGranted, linked.Token, pending.DeploymentEpoch,
-                requireCatalogConcurrency: ProductCatalog.IsProductOperation(pending)).ConfigureAwait(false);
+                requireCatalogConcurrency: pending.Kind.StartsWith("Catalog.", StringComparison.Ordinal)).ConfigureAwait(false);
             return assessment == WriteCapabilityAssessment.Supported ? snapshot : null;
         }
     }

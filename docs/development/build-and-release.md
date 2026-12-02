@@ -129,6 +129,15 @@ Chạy các gate AD-00A, AD-01A, AD-02A và AD-02B ở trên. Các suite API, Co
 
 Thay đổi trong editor sản phẩm nằm trong bộ nhớ của ứng dụng. Sau khi phiên gián đoạn, mở lại **Sản phẩm** bằng đúng hồ sơ và tài khoản để tiếp tục. Khi chủ động đăng xuất hoặc thoát ứng dụng, xác nhận nếu có nội dung chưa lưu cần bỏ. Khi cần đối soát sau khởi động lại, đăng nhập đúng địa chỉ và tài khoản đã gửi.
 
+## AD-03B — Khách hàng, Kho và Nhân viên
+
+Chạy validator và các gate AD-00A, AD-01A, AD-02A, AD-02B. Chạy [probe AD-03B](../../tools/ad-03b-live/README.md) qua HTTPS với backend Development đúng pin và SQL tổng hợp. Khi thay đổi đường ghi dùng chung với Product, chạy thêm probe AD-03A. Ghi commit, môi trường, số ca và giới hạn theo [hồ sơ AD-03B](../evidence/ad-03b/README.md).
+
+1. Đăng nhập ở **Kết nối** rồi mở **Danh mục** (`Ctrl+7`). Chọn **Khách hàng**, **Kho** hoặc **Nhân viên**. Tìm theo mã hoặc tên và chọn **Gồm mục ngừng sử dụng** khi cần.
+2. Mở chi tiết để xem dữ liệu. Dùng **Tạo mới**, **Lưu** hoặc đổi trạng thái khi loại thao tác và quyền hiện tại cho phép. Với Nhân viên, ID tài khoản là số nguyên dương hoặc để trống.
+3. Khi có xung đột, xem yêu cầu vừa gửi cùng mục **Dữ liệu máy chủ**. Chọn **Bắt đầu sửa từ dữ liệu máy chủ** và nhập thay đổi muốn lưu. Khi cần tra tham chiếu trong bản nháp, dùng **Tra ID đã lưu** để xác định ID còn hoạt động, inactive, không tồn tại hoặc chưa đọc được.
+4. Khi thiếu xác nhận, quay lại đúng tài khoản và danh mục để **Kiểm tra thao tác chờ đối soát**. Với xác nhận chưa thực hiện, xem quyết định và chọn **Xác nhận đã xem quyết định**. Trước lần ghi mới, kiểm tra lại dữ liệu hiện tại. Nhật ký chặn các lần ghi mới trên cùng HTTPS origin khi còn thao tác chưa giải quyết.
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.
