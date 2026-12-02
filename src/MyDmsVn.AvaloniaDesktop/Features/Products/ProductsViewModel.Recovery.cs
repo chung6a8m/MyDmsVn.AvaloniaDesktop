@@ -116,6 +116,8 @@ internal sealed partial class ProductsViewModel
     private void ApplyRecovery(RecoveryCheck result)
     {
         _reviewed = result.Status == RecoveryStatus.CertifiedNotExecuted ? result : null;
+        // A settled result awaiting reauthorization stays separate from the journal fence.
+        // HasUnresolvedSubmission still protects the editor that owns its original intent.
         _holdForRecovery = result.Status is RecoveryStatus.PendingUnknown or RecoveryStatus.DifferentActor
             or RecoveryStatus.Incompatible or RecoveryStatus.StorageUnavailable or RecoveryStatus.CertifiedNotExecuted
             or RecoveryStatus.OutsideFeature;
@@ -187,6 +189,7 @@ internal sealed partial class ProductsViewModel
         RecoveryStatus.DifferentActor => "Thao tác đang chờ thuộc tài khoản khác. Hãy dùng đúng tài khoản để đối soát.",
         RecoveryStatus.Incompatible => "Thông tin đối soát không tương thích. Thao tác vẫn đang chờ.",
         RecoveryStatus.StorageUnavailable => "Không thể truy cập nhật ký tại máy này. Cần kiểm tra nhật ký trước khi ghi tiếp.",
+        RecoveryStatus.SettledResultUnavailable => "Chưa đọc lại được kết quả của thao tác đã đối soát.",
         RecoveryStatus.Committed => $"Đã xác nhận thao tác cho sản phẩm số {result.ResultId}.",
         RecoveryStatus.CertifiedNotExecuted => "Máy chủ xác nhận thao tác chưa thực hiện. Kiểm tra quyết định trước khi mở đường cho một yêu cầu mới.",
         RecoveryStatus.ClearedForNewIntent => "Đã đối soát thao tác cũ. Nếu cần ghi, hãy xem dữ liệu hiện tại và chủ động tạo yêu cầu mới.",

@@ -319,7 +319,7 @@ public sealed partial class ProductCatalogTests
                 Dispatched.SetResult(pending);
                 return FirstResponse.Task;
             }
-            return Task.FromResult<OperationEvidence?>(new(pending, OperationOutcomeState.Committed, pending.TargetId));
+            return Task.FromResult<OperationEvidence?>(new(pending, OperationOutcomeState.Committed, pending.TargetId ?? 23));
         }
 
         public Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending, bool granted,

@@ -60,6 +60,8 @@ Kết quả CI của HEAD PR hiện tại nằm tại [PR #10 checks](https://gi
 - **F10-03.** Khi transaction xóa pending commit, Core giữ kết quả exact trong bộ nhớ theo hồ sơ và actor. Nếu phiên cũ kết thúc trước khi editor nhận kết quả, lần kiểm tra sau đăng nhập dùng endpoint được bảo vệ để kiểm lại đúng kết quả. Journal đang có thao tác mới được ưu tiên. Trường hợp đã xác nhận NOT_EXECUTED vẫn yêu cầu baseline có quyền hiện tại và thao tác lưu mới. Headless dừng bên gọi sau commit để kiểm tra Create, đối soát khi chưa mở editor, xác nhận NOT_EXECUTED và pending mới.
 - **F10-04.** Biên nhận c7d756cd được giữ nguyên byte cạnh hồ sơ ab769f65. Mỗi biên nhận ghi đúng source, backend và kết quả oracle đã chạy. [Các lượt HTTPS/SQL](HTTPS-SQL.md).
 
+- **F10-05.** Kết quả đã settle nhưng chưa đọc lại được có trạng thái riêng. Khi journal trống, trạng thái này vẫn giữ tương quan của editor đang chờ kết quả và cho phép thao tác độc lập qua admission và durable reservation thông thường. Headless kiểm lượt kiểm tra tiếp theo sau khi đối soát mục mới, một yêu cầu tạo độc lập mang ID mới và đối chứng khi journal vẫn unresolved.
+
 Kết quả của commit sửa review nằm trong [PR #10](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10). Hồ sơ HTTPS/SQL ở trên vẫn ghi riêng đúng SHA đã chạy trên backend.
 
 B là **NOT REQUESTED**.

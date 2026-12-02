@@ -7,7 +7,7 @@ namespace MyDmsVn.Client.Core.Recovery;
 public enum RecoveryStatus
 {
     Clear, PendingUnknown, DifferentActor, Incompatible, StorageUnavailable, Committed,
-    CertifiedNotExecuted, AdmissionRejected, ClearedForNewIntent, OutsideFeature
+    CertifiedNotExecuted, AdmissionRejected, ClearedForNewIntent, OutsideFeature, SettledResultUnavailable
 }
 
 public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
@@ -196,7 +196,10 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                 // Keep the handoff available without hiding other exact settlements.
             }
         }
-        return found ? new(RecoveryStatus.PendingUnknown) : null;
+        if (!IsActive(session)) return new(RecoveryStatus.PendingUnknown);
+        // These entries were published after journal settlement. Missing readback
+        // cannot resolve the original intent or imply a new durable pending entry.
+        return found ? new(RecoveryStatus.SettledResultUnavailable) : null;
     }
 
     private async Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending,

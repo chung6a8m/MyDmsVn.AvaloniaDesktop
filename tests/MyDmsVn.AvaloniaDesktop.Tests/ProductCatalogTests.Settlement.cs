@@ -57,10 +57,13 @@ public sealed partial class ProductCatalogTests
             Assert.Empty(reads.DetailIds);
 
             session.SetCurrent(ProductSession.For(4, actor: 1));
+            await vm.RefreshAvailabilityCommand.ExecuteAsync(null);
             backend.DenyRecovery = true;
             await vm.CheckRecoveryCommand.ExecuteAsync(null);
             Assert.Null(vm.RecoveredProduct);
             Assert.Empty(reads.DetailIds);
+            Assert.Equal(standaloneRecovery, vm.NewProductCommand.CanExecute(null));
+            Assert.False(vm.SaveCommand.CanExecute(null));
 
             backend.DenyRecovery = false;
             await vm.CheckRecoveryCommand.ExecuteAsync(null);
@@ -102,24 +105,52 @@ public sealed partial class ProductCatalogTests
         try
         {
             session.SetCurrent(ProductSession.For(2, actor: 1));
+            await vm.RefreshAvailabilityCommand.ExecuteAsync(null);
+            Assert.True(vm.NewProductCommand.CanExecute(null));
             // The prior result can no longer be reproduced. A newer durable entry
             // must still receive an exact recovery check under the current session.
             var newer = backend.PrepareProductWrite(session.Current!, first.DeploymentEpoch,
                 new(ProductWriteAction.Create, null, "SECOND", "Sản phẩm thứ hai", "kg", true)).Identity;
             Assert.True(await backend.TryReserveAsync(newer, default));
+            backend.Outcome = null;
+            await vm.CheckRecoveryCommand.ExecuteAsync(null);
+            Assert.Equal(newer, backend.Pending);
+            Assert.False(vm.NewProductCommand.CanExecute(null));
+            vm.NewProductCommand.Execute(null);
+            Assert.False(vm.HasEditor);
+            Assert.Empty(backend.Dispatches);
+
             backend.Outcome = new(newer, OperationOutcomeState.Committed, 22);
             backend.PauseAfterSettlement = false;
             await vm.CheckRecoveryCommand.ExecuteAsync(null);
             Assert.Equal(22, vm.RecoveredProduct?.Id);
             Assert.Equal([22], reads.DetailIds);
             Assert.Null(backend.Pending);
+
+            await vm.CheckRecoveryCommand.ExecuteAsync(null);
+            Assert.Equal(22, vm.RecoveredProduct?.Id);
+            Assert.Equal([22], reads.DetailIds);
+            Assert.True(vm.NewProductCommand.CanExecute(null));
+            Assert.Empty(backend.Dispatches);
+            Assert.Null(backend.Pending);
+
+            vm.NewProductCommand.Execute(null);
+            vm.Code = "FRESH";
+            vm.Name = "Sản phẩm độc lập";
+            vm.Unit = "kg";
+            reads.Detail = Task.FromResult(Changed with { Id = 23, Code = "FRESH" });
+            await vm.SaveCommand.ExecuteAsync(null);
+            var fresh = Assert.Single(backend.Dispatches);
+            Assert.NotEqual(first.OperationId, fresh.OperationId);
+            Assert.NotEqual(newer.OperationId, fresh.OperationId);
+            Assert.Null(backend.Pending);
+            Assert.Equal([22, 23], reads.DetailIds);
         }
         finally
         {
             backend.ResumeSettlement.TrySetResult();
             await original;
         }
-        Assert.Empty(backend.Dispatches);
     }
 
     [AvaloniaFact]
