@@ -114,9 +114,9 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-04A-01 | U/C/H | Duplicate product được giữ bằng lineID độc lập, Gift đúng contract; reorder/delete không trộn số liệu hay lỗi dòng | PASS U/C/H · [AD-04A](../evidence/ad-04a/README.md) |
-| G-AD-04A-02 | U/C/H/N | qty/unitPrice giữ precision; edit số theo culture và IME/caret không làm sai wire; preview được phân biệt với giá trị server | PASS U/C/H · Native IME NOT_RUN · [AD-04A](../evidence/ad-04a/README.md) |
-| G-AD-04A-03 | U/H/I | Local save, ServerDraft và PendingUnknown có command đúng; lỗi validation về submitted snapshot, draft được khôi phục sau restart | PASS U/H/I · [AD-04A](../evidence/ad-04a/README.md) · [HTTPS/SQL](../evidence/ad-04a/HTTPS-SQL.md) |
+| G-AD-04A-01 | U/C/H | Duplicate product được giữ bằng lineID độc lập, Gift đúng contract; reorder/delete không trộn số liệu hay lỗi dòng | PASS U/C/H · Main 10/10 jobs; lookup phân trang không tự chọn khi chưa chứng minh duy nhất (F12-02). [Closeout](../evidence/ad-04a/README.md#closeout-2026-12-02) |
+| G-AD-04A-02 | U/C/H/N | qty/unitPrice giữ precision; edit số theo culture và IME/caret không làm sai wire; preview được phân biệt với giá trị server | PASS U/C/H · Native IME NOT_RUN; package startup/shutdown PASS không thay thế native interactive. [Closeout](../evidence/ad-04a/README.md#closeout-2026-12-02) |
+| G-AD-04A-03 | U/H/I | Local save, ServerDraft và PendingUnknown có command đúng; lỗi validation về submitted snapshot, draft được khôi phục sau restart | PASS U/H trên merge SHA; PASS I Sales 7/7 và AD-02B 10 PASS markers trên `35a5fb61` (WEB5), giữ fence nếu snapshot không khớp (F12-01). [Closeout](../evidence/ad-04a/README.md#closeout-2026-12-02) |
 
 ## AD-04B — Sales Post và recovery
 

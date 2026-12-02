@@ -61,3 +61,56 @@ Windows `win-x64` self-contained startup/shutdown ngoài checkout **PASS** theo 
 - Bản ghi Sales WEB4 có sẵn dùng đường đối soát theo protocol cũ. Regression Core kiểm tra journal WEB4 vẫn kết thúc theo kết quả exact khi thiếu nháp AD-04A. Lượt HTTPS/SQL ở trên kiểm WEB5.
 
 Các số liệu trên ghi theo commit gốc của từng lượt kiểm chứng. [PR #12](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12) ghi kết quả chạy lại sau review và [CI của HEAD hiện tại](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12/checks).
+
+## Closeout 2026-12-02
+
+**DONE — phạm vi A của AD-04A, Sales editor và server draft.** [PR #12](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12) đã merge final PR HEAD `a432aa4d6e1069099daf354137a4b65d32f3e6f5` vào main tại `7248ec55eb6c16ab3e22fa53726c59093d18f2c1`. [Compare PR HEAD với merge SHA](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/compare/a432aa4d6e1069099daf354137a4b65d32f3e6f5...7248ec55eb6c16ab3e22fa53726c59093d18f2c1) không có file thay đổi. [Review vòng 2](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12#pullrequestreview-6152902122) ghi MERGE READY, hai findings FIXED, không có finding mới cần xử lý trong phạm vi review.
+
+### Main Full CI (push, exact merge SHA)
+
+| Workflow | Kết quả cuối |
+| --- | --- |
+| [Foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187534) | 1/1 job |
+| [Contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187885) | 3/3 jobs |
+| [Nested editor](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187507) | 3/3 jobs |
+| [Runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187541) | 3/3 jobs |
+
+Tổng **10/10 jobs success**, attempt 1, tất cả workflow là push/main đúng merge SHA. Foundation validator và whitespace PASS. Đối chiếu trực tiếp logs của các job:
+
+| Suite | Windows x64 | Linux x64 | macOS arm64 |
+| --- | ---: | ---: | ---: |
+| Tooling | 45/45 | 45/45 | 45/45 |
+| Contract | 75/75 | 75/75 | 75/75 |
+| Nested spike Headless | 142/142 | 142/142 | 142/142 |
+| API | 241/241 | 241/241 | 241/241 |
+| Core | 51/51 | 51/51 | 51/51 |
+| Platform | 26/26 | 26/26 | 26/26 |
+| Runtime Avalonia Headless | 90/90 | 90/90 | 90/90 |
+| Tổng | 670/670 | 670/670 | 670/670 |
+
+Runtime 408/408 mỗi RID, zero errors/failed/skipped/not run; locked Release build 0 warning/0 error, runtime boundaries 5 projects/7 edges. Contract xác nhận 187 corpus files, 57 method/path, missing=0, extra=0, duplicates=0. Package startup/shutdown ngoài checkout PASS trên ba RID. Kestrel capture và X11-specific checks giữ phạm vi runner tương ứng; các bước không áp dụng theo OS không phải test case bị skip trong suite đã chạy.
+
+| RID | Runtime job | Artifact ID — SHA-256 ZIP theo metadata và upload log |
+| --- | --- | --- |
+| win-x64 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187541/job/143545325229) | 15618087030 — `915f733dc562b5e4ad4f3e322039fcd73f47eb3080932f64be34d780a8f65d7f` |
+| linux-x64 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187541/job/143545324830) | 15617582417 — `e313cf0984ba73af9dc295be943d0068a127463e4872a496d9e0098487c8bab3` |
+| osx-arm64 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46905187541/job/143545324379) | 15619145013 — `68c70f8839215395c352634d100ec09b87a2866a1b2dafc1803e113bbce551d4` |
+
+Runtime artifact names chứa đúng merge SHA; ID và digest metadata khớp upload log, chưa hết hạn tại lần đối chiếu. Không tải/giải nén ZIP, không tự tính hash byte ZIP hoặc đọc toàn bộ raw xUnit XML. Counts lấy từ runner logs trực tiếp. Main CI khác với PR CI 10/10 tại final PR HEAD.
+
+### HTTPS/SQL sau review — provenance và oracle
+
+Giữ nguyên lần chạy WEB5 trên source `35a5fb61ba33ed32e9884dd3fb89947cec09ca35`, backend pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`, SDK 10.0.404, runtime 10.0.15, Windows 11 x64 build 26300, SQL Server 2019 Express LocalDB 15.0.4382.1, schema18 riêng và HTTPS localhost Development với chứng thư tin cậy. [Receipt Sales](runs/35a5fb61ba33ed32e9884dd3fb89947cec09ca35/ad-04a-live/receipt.json) · [Receipt AD-02B](runs/35a5fb61ba33ed32e9884dd3fb89947cec09ca35/ad-02b-live/receipt.json).
+
+- Sales 7/7; AD-02B 10 PASS markers, zero failed/skipped, exit 42 theo kỳ vọng ở pha abort.
+- Oracle Sales trước dispatch: 0/0/0/0/0/0 (drafts/lines/committed creates/committed updates/StockLedger/valuation); sau dispatch và sau recover: 2/4/2/2/0/0; sau race: 2/4/2/3/0/0. Recovery không tạo thêm mutation; stale race 409 giữ pending khi thiếu terminal proof.
+- [Compare SQL source với merge SHA](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/compare/35a5fb61ba33ed32e9884dd3fb89947cec09ca35...7248ec55eb6c16ab3e22fa53726c59093d18f2c1): docs/evidence và thay đổi thu hẹp RequiresSalesSnapshot về WEB5 trong Core/PendingOperation, SalesDraftService và regression WEB4. Không gắn nhãn SQL run là chạy lại trên merge SHA. Legacy WEB4 compatibility được kiểm bằng Core regression trên final PR và main; closeout không tự chạy lại Host/LocalDB. Product HTTPS/SQL regression 9/9 là kết quả vòng triển khai trên SHA đã ghi trong PR, không phải lần chạy sau review.
+
+### Ranh giới closeout và handoff
+
+- F12-01: kiểm tra exact identity/target và submitted snapshot trước khi giải phóng journal cho Sales WEB5; recovery kiểm fingerprint và giữ origin fence nếu mismatch, không replay mutation; WEB4 legacy vẫn phục hồi theo protocol đã ghim.
+- F12-02: auto-commit exact match chỉ khi tập lookup đầy đủ và khớp duy nhất; nếu truncated, yêu cầu explicit selection bằng phím/chuột hoặc thu hẹp từ khóa.
+- Sales keyset list/detail, header và inline Nested editor, stable LineId, duplicate/Gift, raw decimal/caret theo culture, local draft SQLite tách actor/profile và server draft create/update với original rowversion đã có evidence A. Không suy rộng sang Sales posting hoặc inventory/cost authority.
+- B **NOT_REQUESTED**; native active IME **NOT_RUN**; package startup/shutdown và spike native không chứng minh đầy đủ native Sales interactive, UIA, screen reader hoặc mixed DPI. Không mở rộng claim production readiness. AD-01B vẫn IN_PROGRESS cho mixed DPI/đổi màn hình vật lý.
+- AD-04B **NOT_STARTED** là increment tiếp theo; explicit Sales posting, capability/state/rowversion, persist-before-dispatch, origin fence, lost ACK/restart recovery và server-authoritative stock/cost; không tự triển khai trong closeout này.
+- Closeout chỉ cập nhật hồ sơ, roadmap và acceptance matrix; không sửa runtime, package lock, backend pin hoặc frozen corpus. Main Full CI ở trên thuộc merge SHA, không phải commit tài liệu closeout.
