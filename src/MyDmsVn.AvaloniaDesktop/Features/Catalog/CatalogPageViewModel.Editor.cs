@@ -146,14 +146,20 @@ internal sealed partial class CatalogPageViewModel
             _submission = null;
             _needsReview = Original is not null;
         }
+        int? newlyCommittedId = null;
         if (result.Status is RecoveryStatus.Committed or RecoveryStatus.ClearedForNewIntent)
         {
             if (result is { Status: RecoveryStatus.Committed, ResultId: > 0 and <= int.MaxValue })
             {
                 if (owns)
                     ResetEditor();
-                ReadbackId = (int)result.ResultId.Value;
-                RecoveredRow = null;
+                var committedId = (int)result.ResultId.Value;
+                var scope = Scope(session);
+                if (!_readbacks.TryGetValue(scope, out var ids))
+                    _readbacks[scope] = ids = [];
+                if (!ids.Contains(committedId))
+                    ids.Add(committedId);
+                newlyCommittedId = committedId;
             }
             _session.TryRunIfCurrent(session, () => _settlements.Acknowledge(session, result));
         }
@@ -173,7 +179,7 @@ internal sealed partial class CatalogPageViewModel
             RecoveryStatus.ClearedForNewIntent => "Đã đối soát thao tác cũ. Hãy kiểm tra dữ liệu trước khi tạo yêu cầu mới.",
             _ => "Chưa xác định được kết quả. Hãy kiểm tra thao tác chờ đối soát."
         };
-        if (result.Status == RecoveryStatus.Committed && ReadbackId is { } id)
+        if (newlyCommittedId is { } id)
         {
             await ReadBackAsync(id, session, token);
             if (IsCurrent(session))
@@ -193,7 +199,13 @@ internal sealed partial class CatalogPageViewModel
         if (IsCurrent(session))
         {
             RecoveredRow = row;
-            ReadbackId = null;
+            var scope = Scope(session);
+            if (_readbacks.TryGetValue(scope, out var ids))
+            {
+                ids.Remove(id);
+                if (ids.Count == 0)
+                    _readbacks.Remove(scope);
+            }
             Message = $"Đã xác nhận ghi và đọc lại ID {id} từ máy chủ.";
         }
     }
@@ -290,8 +302,6 @@ internal sealed partial class CatalogPageViewModel
             if (HasUnsavedChanges || _submission?.Unresolved == true)
                 _editors[Scope(previous)] = new(previous.Generation, Original, Fields, _submission, Submitted,
                     Errors, _needsReview, HasUnsavedChanges);
-            if (ReadbackId is { } id)
-                _readbacks[Scope(previous)] = id;
         }
         _current = current;
         ClearSession();
@@ -308,8 +318,6 @@ internal sealed partial class CatalogPageViewModel
                 _needsReview = saved.NeedsReview;
                 Message = "Đã mở lại editor của tài khoản này. Hãy kiểm tra quyền ghi và thao tác đang chờ.";
             }
-            if (_readbacks.Remove(Scope(current), out int id))
-                ReadbackId = id;
         }
         OnPropertyChanged(nameof(Connected));
         SearchCommand.NotifyCanExecuteChanged();
@@ -330,7 +338,6 @@ internal sealed partial class CatalogPageViewModel
         Message = "";
         ReferenceId = null;
         ReferenceMessage = "";
-        ReadbackId = null;
         RecoveredRow = null;
         _decision = null;
         _recoveryHold = false;
@@ -399,6 +406,7 @@ internal sealed partial class CatalogPageViewModel
         OnPropertyChanged(nameof(HasRecovered));
         OnPropertyChanged(nameof(RecoveredText));
         OnPropertyChanged(nameof(NeedsReadback));
+        OnPropertyChanged(nameof(RetryReadbackLabel));
         OnPropertyChanged(nameof(NeedsDecision));
         OnPropertyChanged(nameof(DecisionText));
         OpenCommand.NotifyCanExecuteChanged();

@@ -20,7 +20,7 @@ internal sealed partial class CatalogPageViewModel : ObservableObject, IDisposab
     private readonly SavedCatalogLookup _savedLookup;
     private readonly WriteSettlementHandoff _settlements = new();
     private readonly Dictionary<(ConnectionProfile, int), SavedEditor> _editors = [];
-    private readonly Dictionary<(ConnectionProfile, int), int> _readbacks = [];
+    private readonly Dictionary<(ConnectionProfile, int), List<int>> _readbacks = [];
     private SessionSnapshot? _current;
     private long? _activated;
     private CancellationTokenSource? _listing;
@@ -53,7 +53,6 @@ internal sealed partial class CatalogPageViewModel : ObservableObject, IDisposab
     [ObservableProperty] private string? _userId;
     [ObservableProperty] private string _availabilityMessage = "";
     [ObservableProperty] private string _message = "";
-    [ObservableProperty] private int? _readbackId;
     [ObservableProperty] private IManagedCatalogRow? _recoveredRow;
     [ObservableProperty] private string? _referenceId;
     [ObservableProperty] private string _referenceMessage = "";
@@ -92,7 +91,10 @@ internal sealed partial class CatalogPageViewModel : ObservableObject, IDisposab
     public bool HasSubmitted => Submitted is not null;
     public bool HasComparison => CurrentServerRow is not null;
     public bool HasRecovered => RecoveredRow is not null;
+    private int? ReadbackId => _current is { } session && _readbacks.TryGetValue(Scope(session), out var ids)
+        ? ids[0] : null;
     public bool NeedsReadback => ReadbackId.HasValue;
+    public string RetryReadbackLabel => $"Đọc lại kết quả ID {ReadbackId}";
     public bool NeedsDecision => _decision?.Certificate is not null;
     public string DecisionText => _decision?.Certificate is { } cert
         ? $"{_decision.Kind} · ID {_decision.TargetId}\nQuyết định {cert.DecisionId} · Hồ sơ {cert.CaseId} · {cert.DecidedAtUtc}"

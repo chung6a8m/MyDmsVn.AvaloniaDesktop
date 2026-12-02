@@ -19,7 +19,7 @@
                     <TextBlock Text="{Binding DecisionText}" TextWrapping="Wrap" />
                     <Button Content="Xác nhận đã xem quyết định" Command="{Binding ConfirmCommand}" />
                 </StackPanel>
-                <Button IsVisible="{Binding NeedsReadback}" Content="Đọc lại kết quả đối soát" Command="{Binding RetryReadBackCommand}" />
+                <Button IsVisible="{Binding NeedsReadback}" Content="{Binding RetryReadbackLabel}" Command="{Binding RetryReadBackCommand}" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
                     <StackPanel Spacing="8">
                         <TextBlock Text="Danh sách" FontSize="18" FontWeight="SemiBold" />

@@ -167,6 +167,54 @@ public sealed class CatalogPageTests
         Assert.Single(maintenance.Intents);
     }
 
+    [AvaloniaFact]
+    public async Task LaterCommitPreservesEarlierUnreadResultAcrossActorChange()
+    {
+        var later = Warehouse with { Id = 4, Code = "W4" };
+        var reads = new CatalogReads
+        {
+            ReadWarehouse = id => id == Warehouse.Id
+                ? Task.FromException<Warehouse>(new ClientApiException(ApiFailure.Timeout))
+                : Task.FromResult(later)
+        };
+        var session = new CatalogSession();
+        var maintenance = new Maintenance
+        {
+            OnSubmit = edit => new(new(RecoveryStatus.Committed, edit.Code == Warehouse.Code ? Warehouse.Id : later.Id)
+                { OperationId = Guid.NewGuid() }, [])
+        };
+        using var page = new CatalogPageViewModel(CatalogKind.Warehouses, session, reads, maintenance);
+        await page.RefreshAvailabilityCommand.ExecuteAsync(null);
+
+        await CreateAsync(Warehouse);
+        Assert.True(page.RetryReadBackCommand.CanExecute(null));
+        await CreateAsync(later);
+        Assert.Equal(later, page.RecoveredRow);
+        Assert.True(page.RetryReadBackCommand.CanExecute(null));
+
+        session.SwitchActor();
+        Assert.False(page.RetryReadBackCommand.CanExecute(null));
+        session.ReturnToActor();
+        reads.ReadWarehouse = id =>
+        {
+            Assert.Equal(Warehouse.Id, id);
+            return Task.FromResult(Warehouse);
+        };
+        await page.RetryReadBackCommand.ExecuteAsync(null);
+        Assert.Equal(Warehouse, page.RecoveredRow);
+        Assert.False(page.RetryReadBackCommand.CanExecute(null));
+        Assert.Equal(2, maintenance.Intents.Count);
+
+        async Task CreateAsync(Warehouse row)
+        {
+            Assert.True(page.NewEntryCommand.CanExecute(null));
+            page.NewEntryCommand.Execute(null);
+            page.Code = row.Code;
+            page.Name = row.Name;
+            await page.SaveCommand.ExecuteAsync(null);
+        }
+    }
+
     private static async Task OpenAsync(CatalogPageViewModel page)
     {
         await page.RefreshAvailabilityCommand.ExecuteAsync(null);
@@ -238,13 +286,14 @@ public sealed class CatalogPageTests
     {
         public (CatalogKind, CatalogQuery) LastQuery { get; private set; }
         public Task<Warehouse>? WarehouseDetail { get; set; }
+        public Func<int, Task<Warehouse>>? ReadWarehouse { get; set; }
 
         public Task<ReadPage<Customer>> ListCustomersAsync(CatalogQuery query, CancellationToken token) => Page(Customer, query);
         public Task<ReadPage<Warehouse>> ListWarehousesAsync(CatalogQuery query, CancellationToken token) => Page(Warehouse, query);
         public Task<ReadPage<Employee>> ListEmployeesAsync(CatalogQuery query, CancellationToken token) => Page(Employee, query);
 
         public Task<Customer> GetCustomerAsync(int id, CancellationToken token) => Detail(Customer, id);
-        public Task<Warehouse> GetWarehouseAsync(int id, CancellationToken token) => WarehouseDetail ?? Detail(Warehouse, id);
+        public Task<Warehouse> GetWarehouseAsync(int id, CancellationToken token) => ReadWarehouse?.Invoke(id) ?? WarehouseDetail ?? Detail(Warehouse, id);
         public Task<Employee> GetEmployeeAsync(int id, CancellationToken token) => Detail(Employee, id);
 
         private Task<ReadPage<T>> Page<T>(T row, CatalogQuery query) where T : IManagedCatalogRow
