@@ -47,3 +47,16 @@ Client HEAD sạch `d4d685211f66ebe71a2869aa77b6445d5e98582a` chạy lại locke
 | Trước và sau thu hồi quyền | 2 | 4 | 1 | 0 |
 
 Lượt này dùng database tổng hợp mới và cùng Host từ backend pin. Host DLL SHA-256 `559fcb6c7a302ccb7fd889af40d7a10be662cf8c0751d9bb33dc3f47555aa2f9`, probe SHA-256 `1b4245a71619f24ec1fcb5886a95032b55cfd0a4c0915a581c5485a8338c4bdf`. Oracle đối chiếu đúng schema18 fingerprint và bất biến của sản phẩm thử. Receipt SHA-256 `6038975a00ff278217ea69ba4f2a1b0bf5b2fdaf7c119eb87a8ec4771d78f204`. Danh sách ca SHA-256 `64ba9a34e4362693fdd5342baa9709ec9f9245172f3aaa61ac8e1a67b9e142ca`. Các race của UI khi SQLite đã settle và phiên bị thu hồi nằm trong suite Avalonia Headless.
+
+## Lượt chạy lại trên commit sửa review vòng 3
+
+Client HEAD sạch `aec8d9f2f48d4c90274a1704af2797159cf6aca3` chạy lại locked restore và Release build của probe ở thư mục output riêng, 0 cảnh báo và 0 lỗi build. Kết quả **9/9** ca, 0 lỗi và 0 bỏ qua. [Receipt](runs/aec8d9f2f48d4c90274a1704af2797159cf6aca3/https-sql.receipt.json) · [Danh sách ca](runs/aec8d9f2f48d4c90274a1704af2797159cf6aca3/https-sql.scenarios.json).
+
+| Mốc | Products | MasterWriteJournal | MasterWriteTerminalAudit | StockLedger |
+| --- | ---: | ---: | ---: | ---: |
+| Trước khi gửi | 1 | 0 | 0 | 0 |
+| Sau khi gửi | 2 | 4 | 1 | 0 |
+| Sau khi mở lại và đối soát | 2 | 4 | 1 | 0 |
+| Trước và sau thu hồi quyền | 2 | 4 | 1 | 0 |
+
+Lượt này dùng database tổng hợp mới và cùng Host từ backend pin. Host DLL SHA-256 `559fcb6c7a302ccb7fd889af40d7a10be662cf8c0751d9bb33dc3f47555aa2f9`, probe SHA-256 `6fd6bfd432bf8c2d29cfb8a354fa34b9f0a94c4156e6a354de43828696321cf4`. Oracle đối chiếu schema18 fingerprint và bất biến của sản phẩm thử. Receipt SHA-256 `9b79ef135b2305800c469829805f7d1faa071cb442c99338d64b225e0a29e582`. Danh sách ca SHA-256 `64ba9a34e4362693fdd5342baa9709ec9f9245172f3aaa61ac8e1a67b9e142ca`. Các ca F10-05 về làm mới quyền và trạng thái nút ghi nằm trong suite Avalonia Headless.

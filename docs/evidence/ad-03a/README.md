@@ -32,7 +32,7 @@ Package self-contained `win-x64` chạy startup/shutdown ngoài checkout, mã th
 
 ## HTTPS và SQL
 
-Ba lượt chạy trên client `ab769f65`, `c7d756cd` và `d4d68521` với cùng backend pin đạt 9/9 ca mỗi lượt, 0 lỗi và 0 bỏ qua. Oracle xác nhận đúng một Product mới, bốn write journal, một terminal conflict và zero stock ledger. Lần phục hồi sau mất ACK và ca thu hồi quyền giữ nguyên số đếm. [Hồ sơ HTTPS/SQL và receipt](HTTPS-SQL.md).
+Bốn lượt chạy trên client `ab769f65`, `c7d756cd`, `d4d68521` và `aec8d9f2` với cùng backend pin đạt 9/9 ca mỗi lượt, 0 lỗi và 0 bỏ qua. Oracle xác nhận đúng một Product mới, bốn write journal, một terminal conflict và zero stock ledger. Lần phục hồi sau mất ACK và ca thu hồi quyền giữ nguyên số đếm. [Hồ sơ HTTPS/SQL và receipt](HTTPS-SQL.md).
 
 ## CI
 
