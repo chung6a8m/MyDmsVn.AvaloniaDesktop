@@ -1,0 +1,7 @@
+PASS paired-persistence-failure-rolls-back-reservation-and-stops-dispatch
+BEFORE_WIRE 257e5fcb-8d7f-4493-9390-d43a3d6cde1c 571078eff9734125711e5d7a735ddd0f02b740cdb22ee8acfea5cafd87bbe03e 16
+PASS no-network-dispatch-missing-resolution-retains-pending
+INSUFFICIENT 62932c19-ff9d-4244-a5ce-705ea0ddf790 409178d3e0bdc92d96c1f1607b32c20379ec01a75945648978a9c714aff46de1 17
+PASS server-stock-rule-rejection-retains-exact-pending
+UNAUTHORIZED a749d00f-9df0-4d45-848f-803d7215c067 942c7b1a9d777145aafbc26b21ad3e1d7c7d077d4a4a3486d8e28298fd251421 18
+PASS unauthorized-post-is-never-replayed-after-recovery-refresh

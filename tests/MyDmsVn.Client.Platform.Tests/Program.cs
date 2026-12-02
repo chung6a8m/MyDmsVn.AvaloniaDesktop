@@ -48,9 +48,10 @@ internal static class Program
         var staged = PendingStoreTests.PostStage(pending);
         Console.WriteLine("ready");
         var action = await Console.In.ReadLineAsync();
-        if (!await store.TryReserveAsync(pending, staged, null, CancellationToken.None))
+        var expected = action == "reserve:before-commit" ? PendingStoreTests.PostDraft(pending) : null;
+        if (!await store.TryReserveAsync(pending, staged, expected, CancellationToken.None))
             return 4;
-        if (action == "reserve:reserved")
+        if (action is "reserve:reserved" or "reserve:before-commit")
         {
             Console.WriteLine("reserved");
             return await Console.In.ReadLineAsync() == "finish" ? 0 : 3;

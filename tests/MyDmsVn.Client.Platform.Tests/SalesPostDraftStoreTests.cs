@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using System.Diagnostics;
+using Microsoft.Data.Sqlite;
 using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.LocalStorage.Drafts;
@@ -8,6 +9,10 @@ namespace MyDmsVn.Client.Platform.Tests;
 
 public sealed partial class PendingStoreTests
 {
+    private const string PostJournalDirectory = "pending # + é";
+    private const string PostDraftDirectory = "drafts # + é";
+    private const string DraftFileName = "drafts.sqlite3";
+
     [Fact]
     public async Task DraftWriteFailureRollsBackAtomicPostReservation()
     {
@@ -177,6 +182,53 @@ public sealed partial class PendingStoreTests
         Assert.Null(await journal.ReadAsync(pending.Origin, Cancel));
     }
 
+    [Fact]
+    public async Task ProcessKilledBeforePairedReserveCommitRestoresDraftAndLeavesOriginUnreserved()
+    {
+        using var directory = new ScratchDirectory();
+        var (journal, drafts, _) = PostStore(directory.Path);
+        var pending = TestProcessPost();
+        var original = PostDraft(pending);
+        await drafts.SaveAsync(original, Cancel);
+        Assert.Null(await journal.ReadAsync(pending.Origin, Cancel));
+
+        using var process = StartWorker(directory.Path, 1, "--sales-post-worker");
+        using (var connection = OpenPostDrafts(directory.Path))
+        using (var reader = connection.BeginTransaction(deferred: true))
+        {
+            // A real read keeps a SHARED lock. A rollback-mode writer can modify both
+            // files in its transaction but cannot obtain the EXCLUSIVE lock to commit.
+            using var read = connection.CreateCommand();
+            read.Transaction = reader;
+            read.CommandText = "SELECT COUNT(*) FROM local_drafts";
+            Assert.Equal(1L, read.ExecuteScalar());
+            try
+            {
+                Assert.Equal("ready", await WorkerLine(process));
+                await process.StandardInput.WriteLineAsync("reserve:before-commit");
+                string originRollback = Path.Combine(directory.Path, PostJournalDirectory, FileName + "-journal");
+                string draftRollback = Path.Combine(directory.Path, PostDraftDirectory, DraftFileName + "-journal");
+                var elapsed = Stopwatch.StartNew();
+                while ((!File.Exists(originRollback) || !File.Exists(draftRollback)) &&
+                    !process.HasExited && elapsed.Elapsed < TimeSpan.FromSeconds(3))
+                    await Task.Delay(TimeSpan.FromMilliseconds(20), Cancel);
+
+                Assert.True(File.Exists(originRollback), "The worker never tentatively reserved the origin.");
+                Assert.True(File.Exists(draftRollback), "The worker never tentatively staged the draft.");
+                Assert.False(process.HasExited);
+            }
+            finally
+            {
+                await KillWorker(process);
+            }
+        }
+
+        var (newJournal, newDrafts, _) = PostStore(directory.Path);
+        Assert.Equal(original, await newDrafts.ReadAsync(original.Scope, original.DocumentKey, Cancel));
+        Assert.Null(await newJournal.ReadAsync(pending.Origin, Cancel));
+        Assert.True(await newJournal.TryReserveAsync(Operation(2), Cancel));
+    }
+
     [Theory]
     [InlineData("reserve", "reserved", true)]
     [InlineData("settle", "uncommitted", true)]
@@ -209,8 +261,8 @@ public sealed partial class PendingStoreTests
     internal static (SqlitePendingOperationStore Journal, SqliteLocalDraftStore Drafts, SqliteSalesPostDraftStore Combined)
         PostStore(string root)
     {
-        var journal = new SqlitePendingOperationStore(Path.Combine(root, "pending # + é"));
-        var drafts = new SqliteLocalDraftStore(Path.Combine(root, "drafts # + é"));
+        var journal = new SqlitePendingOperationStore(Path.Combine(root, PostJournalDirectory));
+        var drafts = new SqliteLocalDraftStore(Path.Combine(root, PostDraftDirectory));
         return (journal, drafts, new SqliteSalesPostDraftStore(journal, drafts));
     }
 
@@ -226,14 +278,14 @@ public sealed partial class PendingStoreTests
     private static PendingOperation PostOperation() =>
         Operation() with { Kind = "Sales.Post", Method = "POST", RouteScope = "/api/v1/sales-receipts/{saleId}/post" };
 
-    private static LocalDraft PostDraft(PendingOperation pending) =>
+    internal static LocalDraft PostDraft(PendingOperation pending) =>
         new(new DraftScope(pending.Origin, "Laptop", pending.ActorUserId), "sales/42", "Original draft", "42", "AQAAAAAAAAA=");
 
     private static SqliteConnection OpenPostDrafts(string directory)
     {
         var connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
-            DataSource = Path.Combine(directory, "drafts # + é", "drafts.sqlite3"),
+            DataSource = Path.Combine(directory, PostDraftDirectory, DraftFileName),
             Mode = SqliteOpenMode.ReadWrite, Pooling = false,
         }.ToString());
         connection.Open();

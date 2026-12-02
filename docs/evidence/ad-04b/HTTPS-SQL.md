@@ -31,3 +31,9 @@
 Kết quả SQL sau recover giống từng byte với sau dispatch. SQL đối chiếu operation ID, target, fingerprint và rowversion với kết quả HTTPS. Hai dòng của cùng sản phẩm giữ ID và thứ tự. Dòng thường và Gift xuất lần lượt 2.0000 và 1.0000 đơn vị, giảm giá trị tồn tương ứng 5.0000 và 2.5000. Dòng Gift có doanh thu 0.0000. Backend trả tổng doanh thu 14.0000, giá vốn 7.5000 và lợi nhuận 6.5000. Bốn tra cứu âm tính theo UUID riêng không có operation row. [Kết quả exact lookup](runs/c93268455a1636d3bec687003ccdd2dc80c341b1/negative-exact.txt) · [Truy vấn oracle](../../../tools/ad-04b-live/oracle.sql).
 
 `RESULT_EXPIRED` và certified `NOT_EXECUTED` có bằng chứng Core/API từ fixture contract. Lượt HTTPS/SQL giữ nguyên retention của pin và không tạo cutoff nhân tạo. Bằng chứng native/Headless và CI ghi ở [hồ sơ tổng](README.md).
+
+## Lượt chạy lại sau review F13-01 và F13-02
+
+Source sạch 3470d208c34ca2886350adc46588d09a4778d993 đạt **11/11**, 0 lỗi và 0 bỏ qua. Probe và client cùng dùng giao dịch ghép của nháp và journal. Khi trigger SQLite cố ý báo lỗi tại lúc ghi nháp, transaction rollback cả nháp lẫn phần giữ slot, số POST bằng 0. Lượt phục hồi bằng tiến trình mới lưu được bản Posted và rowversion của receipt trong cùng commit với xóa đúng slot. [Receipt, lệnh và hash log](runs/3470d208c34ca2886350adc46588d09a4778d993/receipt.json).
+
+Backend pin, Kestrel Development, Windows 11 x64 build 26300, SDK 10.0.404 và SQL LocalDB x64 schema13 giữ như mục môi trường. Lượt dùng seed thử AD04B-70B4100C42. Oracle đo tồn 20.0000 / 50.0000 trước khi gửi và 17.0000 / 42.5000 sau đúng một lần ghi sổ, với hai dòng ledger và hai dòng valuation. Log oracle sau dispatch và recover giống từng byte. [Sau dispatch](runs/3470d208c34ca2886350adc46588d09a4778d993/oracle-dispatch.txt) · [Sau recover](runs/3470d208c34ca2886350adc46588d09a4778d993/oracle-recover.txt) · [Sau timeout](runs/3470d208c34ca2886350adc46588d09a4778d993/oracle-timeout.txt).

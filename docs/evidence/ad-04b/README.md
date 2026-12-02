@@ -16,7 +16,7 @@
 ## Ranh giới các lượt kiểm
 
 - Các gate tự động theo hướng dẫn build chạy locked restore, Release, contract fixtures, SQLite, Avalonia Headless và smoke startup/shutdown của package. Các số đếm và SHA thực thi được ghi trong PR.
-- Lượt HTTPS/SQL trên commit triển khai đạt **11/11**. Oracle giữ đúng một Sales.Post COMMITTED, hai dòng stock và hai dòng valuation sau restart/đối soát. [Hồ sơ HTTPS/SQL và receipt](HTTPS-SQL.md).
+- Hai lượt HTTPS/SQL trước và sau review đều đạt **11/11**. Oracle giữ đúng một Sales.Post COMMITTED, hai dòng stock và hai dòng valuation sau restart/đối soát. [Hồ sơ HTTPS/SQL và receipt](HTTPS-SQL.md).
 - [Probe HTTPS/SQL](../../../tools/ad-04b-live/README.md) chạy Kestrel Development từ backend pin trên SQL LocalDB tổng hợp riêng. SQL oracle chỉ đọc đối chiếu operation, Sales header/dòng, stock ledger và valuation. Phép thử timeout giữ valuation gate tạm thời trên fixture và ghi nhận SQL waiter.
 - WEB5 RESULT_EXPIRED và chứng nhận NOT_EXECUTED có ca contract/Core. Lượt HTTPS/SQL giữ retention và cấu hình terminal của backend pin. Tương tác native Sales và IME có phạm vi riêng với smoke startup/shutdown. B là **NOT REQUESTED**.
 
