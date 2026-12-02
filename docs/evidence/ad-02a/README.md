@@ -39,4 +39,20 @@ CI của source triển khai đạt 10/10 checks. [Foundation](https://github.co
 
 Review độc lập đối chiếu login/refresh đến muộn, thông báo lỗi khi phiên hết hiệu lực, trường nullable Catalog bị server lược bỏ, tuple inventory và trạng thái operation context khi WEB5 tắt. Các lần sửa đi kèm ca hồi quy. Headless kiểm tra thao tác Kết nối. Native smoke kiểm tra việc mở và đóng gói ứng dụng.
 
+## Sửa findings trên PR #8
+
+Mã runtime sau sửa ở `f5be974e0ea500f3500b468249e8e26cef3fbb13`. Bằng chứng trước vòng review giữ nguyên SHA và số ca đã quan sát.
+
+| Finding | Sửa đổi và ca hồi quy |
+| --- | --- |
+| [F8-01](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8#discussion_r4765623294) | Sau khi vòng lặp Avalonia kết thúc, ứng dụng chờ các phiên đang kết thúc và phiên vừa đóng trong ngân sách tổng 5 giây. Session tests điều khiển login/refresh đang chờ, logout chậm, đổi tài khoản, lỗi và hết thời gian. Native smoke kiểm chứng đóng ứng dụng khi chưa đăng nhập. |
+| [F8-02](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8#discussion_r4765623305) | Error model giữ mã, thông báo, correlation ID và chi tiết có thứ tự, gồm lỗi không gắn với trường. Codec đối chiếu golden payload và từ chối envelope sai. HTTP 401/403 giữ phân loại xác thực/phân quyền khi body sai. Nhật ký dùng mã sự kiện cố định. |
+| [F8-03](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8#discussion_r4765623316) | Decoder đối chiếu ID, trang và giới hạn với truy vấn thực tế. Có 13 ca fake HTTP hồi quy cho detail, offset pagination, keyset và lookup. Cursor vẫn opaque. |
+
+Các mã shutdown phân biệt HTTP logout được xác nhận, chưa xác nhận và hết thời hạn. Logout ACK là bằng chứng phía HTTP. Crash, kill và mất kết nối có thể để phiên server tồn tại đến khi server hết hạn hoặc thu hồi.
+
+Lượt chạy trên Windows 11 build 26300 x64 đạt repository validator, whitespace, kiểm tra 187 file đóng băng và 57 route, locked Release build với 0 warning và 0 error. Chạy 45/45 tooling, 75/75 contract, 144/144 Session/API, 6/6 Platform và 32/32 Avalonia Headless. Không có test lỗi hoặc bỏ qua. Native smoke `win-x64` mở và đóng ứng dụng đã đóng gói với mã thoát 0. SHA-256 archive `a0356e67bf4e75248ffe5a8f9e55623e931f4f24c05cc3a56a8a7fd9cbf867cb`. [Gate local](../../development/build-and-release.md) · [CI cho HEAD của PR #8](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8/checks).
+
+Chạy lại probe HTTPS/SQL trên adapter sau sửa, backend pin và fixture LocalDB schema13 mới. Đạt 11/11 ca, 0 lỗi, 0 bỏ qua. Backend trả 503 `Operation.Unavailable` khi thiếu Master Write và client giữ kết quả chưa xác nhận capability. Hai GET sau khi bearer hết hạn làm SQL ghi nhận đúng một refresh token đã dùng. Cả hai phiên thử đã được thu hồi. Probe gọi logout qua CLI. [Receipt sau review](https-sql.review.receipt.json) · [Các ca thực tế](https-sql.review.scenarios.txt).
+
 B — NOT REQUESTED.

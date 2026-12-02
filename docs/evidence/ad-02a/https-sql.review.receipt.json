@@ -1,0 +1,24 @@
+{
+  "observedUtc": "2026-12-02T06:55:33.6427832Z",
+  "clientSource": "f5be974e0ea500f3500b468249e8e26cef3fbb13",
+  "backendSource": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "hostAssemblySha256": "d6eb13f4c6b8762ea132d03012a3946fb5721eaad31e372337c63202ffb59d09",
+  "clientApiAssemblySha256": "fc2cbb1f1d39be39b08fa846f1e7d12360b80bb7dc7619bc1f7d749b39443104",
+  "probeAssemblySha256": "435a30946351a22e04c9e50be9bda31d44b1d34bf9060f71a0e2bee2c8c793a5",
+  "scenariosUtf8LfSha256": "c34a5943c6857a140118f02c2e3fcf8067eaec071ce86604a789130e7c86ec4a",
+  "engine": "SQL Server 2019 Express LocalDB x64 15.0.4382.1, schema13",
+  "executed": 11,
+  "passed": 11,
+  "failed": 0,
+  "skipped": 0,
+  "sqlBefore": {
+    "sessions": 0,
+    "activeSessions": 0,
+    "consumedRefreshTokens": 0
+  },
+  "sqlAfter": {
+    "sessions": 2,
+    "activeSessions": 0,
+    "consumedRefreshTokens": 1
+  }
+}

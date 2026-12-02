@@ -1,0 +1,12 @@
+PASS HTTPS login and /me admit the seeded actor
+PASS four per-feature capabilities via HTTPS
+PASS typed SQL-backed product search and page
+PASS typed SQL-backed product detail
+PASS WEB5 context matches actor and grants document capability
+PASS schema13 Master capability absent
+PASS concurrent typed reads renew expired bearer through refresh cookie
+PASS account switch reloads identity and permissions
+PASS second actor can read product detail
+PASS forbidden read is classified
+PASS HTTPS logout and local invalidation
+PASS 11 scenarios
