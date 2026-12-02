@@ -66,7 +66,7 @@ internal sealed partial class ProductsViewModel
     private Task OpenDetailAsync(int id) => RunEditorAsync(async (session, request) =>
     {
         EditorMessage = "Đang đọc chi tiết sản phẩm…";
-        var product = await _reads.GetProductAsync(id, request.Token);
+        var product = await ReadDetailForSessionAsync(id, session, request.Token);
         if (IsCurrent(_editorRequest, request, session))
         {
             ResetEditor();
@@ -139,7 +139,7 @@ internal sealed partial class ProductsViewModel
         _submissionAwaitingResult = true;
         try
         {
-            result = await _catalog.SubmitAsync(session, edit, request.Token, reservation);
+            result = await _catalog.SubmitAsync(session, edit, request.Token, reservation, _settlement);
         }
         finally
         {
@@ -183,7 +183,7 @@ internal sealed partial class ProductsViewModel
 
     private Task LoadConflictAsync(int id) => RunEditorAsync(async (session, request) =>
     {
-        var current = await _reads.GetProductAsync(id, request.Token);
+        var current = await ReadDetailForSessionAsync(id, session, request.Token);
         if (IsCurrent(_editorRequest, request, session))
         {
             ConflictProduct = current;
@@ -225,12 +225,13 @@ internal sealed partial class ProductsViewModel
         RecoveryMessage = DescribeRecovery(outcome);
         EditorMessage = "Đã xác nhận ghi. Đang đọc lại sản phẩm…";
         NotifyRecoveryState();
+        AcknowledgeSettlement(session, outcome);
         return ReadBackAsync(id, session, request);
     }
 
     private async Task ReadBackAsync(int id, SessionSnapshot session, CancellationTokenSource request)
     {
-        var product = await _reads.GetProductAsync(id, request.Token);
+        var product = await ReadDetailForSessionAsync(id, session, request.Token);
         if (!IsCurrent(_editorRequest, request, session))
             return;
 

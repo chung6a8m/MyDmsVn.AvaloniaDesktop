@@ -26,7 +26,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     IOperationRecoveryApi recovery, IOperationMutationApi mutation, IOperationAdmissionPolicy policy)
 {
     public async Task<RecoveryCheck> SubmitAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
-        CancellationToken cancellationToken, WriteReservation? reservation = null)
+        CancellationToken cancellationToken, WriteReservation? reservation = null,
+        WriteSettlementHandoff? settlement = null)
     {
         var pending = intent.Identity;
         var body = intent.TakeBody();
@@ -57,7 +58,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                 if (!IsActive(session)) return Identify(new(RecoveryStatus.PendingUnknown), pending);
                 var result = await mutation.DispatchOnceAsync(admitted, pending, body, intent.OriginalVersion,
                     cancellationToken).ConfigureAwait(false);
-                var outcome = await ObserveAsync(admitted, pending, result, cancellationToken).ConfigureAwait(false);
+                var outcome = await ObserveAsync(admitted, pending, result, cancellationToken, settlement).ConfigureAwait(false);
                 return Identify(outcome, pending);
             }
             catch (ClientApiException error)
@@ -85,13 +86,14 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
-        CheckCoreAsync(session, null, cancellationToken);
+        CheckCoreAsync(session, null, cancellationToken, null);
 
     public Task<RecoveryCheck> CheckMatchingAsync(SessionSnapshot session, Func<PendingOperation, bool> includes,
-        CancellationToken cancellationToken) => CheckCoreAsync(session, includes, cancellationToken);
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
+        CheckCoreAsync(session, includes, cancellationToken, settlement);
 
     private async Task<RecoveryCheck> CheckCoreAsync(SessionSnapshot session, Func<PendingOperation, bool>? includes,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement)
     {
         if (!IsActive(session)) return new(RecoveryStatus.PendingUnknown);
         try
@@ -112,7 +114,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (includes is not null && !includes(pending))
                 return Identify(new(RecoveryStatus.OutsideFeature), pending);
             var outcome = await recovery.ReadOutcomeAsync(session, pending, cancellationToken).ConfigureAwait(false);
-            return await ObserveAsync(session, pending, outcome, cancellationToken).ConfigureAwait(false);
+            return await ObserveAsync(session, pending, outcome, cancellationToken, settlement).ConfigureAwait(false);
         }
         catch (ClientApiException)
         {
@@ -125,7 +127,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     public async Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed,
-        IWriteAdmission admission, CancellationToken cancellationToken)
+        IWriteAdmission admission, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null)
     {
         if (reviewed.Status != RecoveryStatus.CertifiedNotExecuted || reviewed.Certification is not { } certified
             || reviewed.SessionGeneration != session.Generation || !IsActive(session) || !Owns(session, certified.Identity))
@@ -146,9 +148,9 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (observed != certified || !IsActive(session))
                 return new(RecoveryStatus.PendingUnknown);
 
-            return await SettleIfCurrentAsync(session, pending, cancellationToken).ConfigureAwait(false)
+            return await SettleIfCurrentAsync(session, certified, settlement, cancellationToken).ConfigureAwait(false)
                     && IsActive(session)
-                ? new(RecoveryStatus.ClearedForNewIntent)
+                ? Identify(new(RecoveryStatus.ClearedForNewIntent), pending)
                 : new(RecoveryStatus.PendingUnknown);
         }
         catch (ClientApiException)
@@ -159,6 +161,42 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         {
             return new(RecoveryStatus.StorageUnavailable);
         }
+    }
+
+    internal async Task<RecoveryCheck?> ReadSettledAsync(SessionSnapshot session, WriteSettlementHandoff settlement,
+        Func<PendingOperation, bool> includes, IWriteAdmission admission, CancellationToken cancellationToken)
+    {
+        if (!IsActive(session)) return new(RecoveryStatus.PendingUnknown);
+        bool found = false;
+        foreach (var expected in settlement.Find(session, includes))
+        {
+            found = true;
+            if (!IsActive(session)) break;
+
+            var pending = expected.Identity;
+            try
+            {
+                // The handoff preserves exact identity across generations. The protected
+                // endpoint still has to authorize and reproduce its terminal outcome.
+                var admitted = expected.State == OperationOutcomeState.CertifiedNotExecuted
+                    ? await AdmitAsync(session, pending, admission, originalVersion: null, confirming: true, cancellationToken)
+                        .ConfigureAwait(false)
+                    : session;
+                if (admitted is null || !IsActive(admitted))
+                    continue;
+
+                var observed = await recovery.ReadOutcomeAsync(admitted, pending, cancellationToken).ConfigureAwait(false);
+                if (observed == expected && IsActive(admitted))
+                    return Identify(expected.State == OperationOutcomeState.Committed
+                        ? new(RecoveryStatus.Committed, expected.ResultId)
+                        : new(RecoveryStatus.ClearedForNewIntent), pending);
+            }
+            catch (ClientApiException)
+            {
+                // Keep the handoff available without hiding other exact settlements.
+            }
+        }
+        return found ? new(RecoveryStatus.PendingUnknown) : null;
     }
 
     private async Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending,
@@ -192,14 +230,14 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     private async Task<RecoveryCheck> ObserveAsync(SessionSnapshot session, PendingOperation pending,
-        OperationEvidence? outcome, CancellationToken cancellationToken)
+        OperationEvidence? outcome, CancellationToken cancellationToken, WriteSettlementHandoff? settlement)
     {
         if (outcome is null || outcome.Identity != pending || !IsActive(session))
             return new(RecoveryStatus.PendingUnknown);
 
         if (outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
             && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
-            && await SettleIfCurrentAsync(session, pending, cancellationToken).ConfigureAwait(false)
+            && await SettleIfCurrentAsync(session, outcome, settlement, cancellationToken).ConfigureAwait(false)
             && IsActive(session))
             return Identify(new(RecoveryStatus.Committed, outcome.ResultId), pending);
 
@@ -213,9 +251,14 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         return new(RecoveryStatus.PendingUnknown);
     }
 
-    private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, PendingOperation pending,
-        CancellationToken cancellationToken) =>
-        journal.TrySettleAsync(pending, commit => sessionClient.TryRunIfCurrent(session, commit), cancellationToken);
+    private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, OperationEvidence evidence,
+        WriteSettlementHandoff? settlement, CancellationToken cancellationToken) =>
+        journal.TrySettleAsync(evidence.Identity, commit => sessionClient.TryRunIfCurrent(session, () =>
+        {
+            commit();
+            // Record only after commit succeeds and before the session guard is released.
+            settlement?.Record(session, evidence);
+        }), cancellationToken);
 
     private bool IsActive(SessionSnapshot session) =>
         sessionClient.Current is { } active && SameGeneration(active, session);

@@ -20,9 +20,11 @@ public interface IProductCatalog
 {
     Task<ProductWriteAvailability> GetWriteAvailabilityAsync(SessionSnapshot session, CancellationToken cancellationToken);
     Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit edit, CancellationToken cancellationToken,
-        WriteReservation? reservation = null);
-    Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken);
-    Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed, CancellationToken cancellationToken);
+        WriteReservation? reservation = null, WriteSettlementHandoff? settlement = null);
+    Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken,
+        WriteSettlementHandoff? settlement = null);
+    Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed, CancellationToken cancellationToken,
+        WriteSettlementHandoff? settlement = null);
 }
 
 public sealed record ProductWriteContext(OperationCapabilityContext? Operation, bool CanRead, bool CanWrite);

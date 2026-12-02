@@ -8,6 +8,7 @@ namespace MyDmsVn.AvaloniaDesktop.Features.Products;
 
 internal sealed partial class ProductsViewModel
 {
+    private readonly WriteSettlementHandoff _settlement = new();
     private bool _holdForRecovery;
     private RecoveryCheck? _reviewed;
     private int? _reviewTargetId;
@@ -40,11 +41,13 @@ internal sealed partial class ProductsViewModel
     private Task CheckRecoveryAsync() => CanCheckRecovery() ? RunEditorAsync(async (session, request) =>
     {
         RecoveryMessage = "Đang kiểm tra thao tác chờ đối soát…";
-        var result = await _catalog.CheckAsync(session, request.Token);
+        var result = await _catalog.CheckAsync(session, request.Token, _settlement);
         if (!IsCurrent(_editorRequest, request, session))
             return;
 
         ApplyRecovery(result);
+        if (result.Status == RecoveryStatus.ClearedForNewIntent)
+            AcknowledgeSettlement(session, result);
         if (result is { Status: RecoveryStatus.Committed, ResultId: > 0 and <= int.MaxValue })
         {
             if (HasEditor && OwnsSubmission(result))
@@ -54,6 +57,7 @@ internal sealed partial class ProductsViewModel
             }
             int id = (int)result.ResultId.Value;
             SetPendingRecoveredReadback(id);
+            AcknowledgeSettlement(session, result);
             await ReadRecoveredProductAsync(id, session, request);
         }
     }) : Task.CompletedTask;
@@ -64,18 +68,12 @@ internal sealed partial class ProductsViewModel
     private Task ConfirmRecoveryAsync() => CanConfirmRecovery() && _reviewed is { } reviewed
         ? RunEditorAsync(async (session, request) =>
         {
-            var result = await _catalog.ConfirmNotExecutedAsync(session, reviewed, request.Token);
+            var result = await _catalog.ConfirmNotExecutedAsync(session, reviewed, request.Token, _settlement);
             if (!IsCurrent(_editorRequest, request, session))
                 return;
-            if (result.Status == RecoveryStatus.ClearedForNewIntent)
-            {
-                if (!HasUnresolvedSubmission || OwnsSubmission(reviewed))
-                {
-                    ClearSubmissionCorrelation();
-                    PrepareReviewedBaseline(reviewed);
-                }
-            }
             ApplyRecovery(result);
+            if (result.Status == RecoveryStatus.ClearedForNewIntent)
+                AcknowledgeSettlement(session, result);
         })
         : Task.CompletedTask;
 
@@ -95,9 +93,18 @@ internal sealed partial class ProductsViewModel
 
     private bool CanRetryRecoveryReadback() => CanRead() && !EditorBusy && CanRetryRecoveredReadback;
 
+    private Task<Product> ReadDetailForSessionAsync(int id, SessionSnapshot session, CancellationToken cancellationToken)
+    {
+        Task<Product>? detail = null;
+        // Capture the read adapter's active session under the same generation guard.
+        if (!_session.TryRunIfCurrent(session, () => detail = _reads.GetProductAsync(id, cancellationToken)))
+            throw new OperationCanceledException();
+        return detail!;
+    }
+
     private async Task ReadRecoveredProductAsync(int id, SessionSnapshot session, CancellationTokenSource request)
     {
-        var product = await _reads.GetProductAsync(id, request.Token);
+        var product = await ReadDetailForSessionAsync(id, session, request.Token);
         if (IsCurrent(_editorRequest, request, session))
         {
             RecoveredProduct = product;
@@ -112,9 +119,18 @@ internal sealed partial class ProductsViewModel
         _holdForRecovery = result.Status is RecoveryStatus.PendingUnknown or RecoveryStatus.DifferentActor
             or RecoveryStatus.Incompatible or RecoveryStatus.StorageUnavailable or RecoveryStatus.CertifiedNotExecuted
             or RecoveryStatus.OutsideFeature;
-        if (_reviewed?.RejectionCode == "Catalog.ConcurrencyConflict" &&
-            (!HasUnresolvedSubmission || OwnsSubmission(result)))
-            PrepareReviewedBaseline(result);
+        if (!HasUnresolvedSubmission || OwnsSubmission(result))
+        {
+            if (result.Status == RecoveryStatus.ClearedForNewIntent)
+            {
+                ClearSubmissionCorrelation();
+                PrepareReviewedBaseline(result);
+            }
+            else if (_reviewed?.RejectionCode == "Catalog.ConcurrencyConflict")
+            {
+                PrepareReviewedBaseline(result);
+            }
+        }
 
         RecoveryMessage = result.Status == RecoveryStatus.Clear && HasUnresolvedSubmission
             ? "Nhật ký hiện không còn mục đang chờ. Chưa xác nhận được kết quả của yêu cầu vừa gửi trong editor."
@@ -136,6 +152,9 @@ internal sealed partial class ProductsViewModel
         _needsReview = true;
         ConflictProduct = null;
     }
+
+    private void AcknowledgeSettlement(SessionSnapshot session, RecoveryCheck result) =>
+        _session.TryRunIfCurrent(session, () => _settlement.Acknowledge(session, result));
 
     private void SetPendingRecoveredReadback(int id)
     {

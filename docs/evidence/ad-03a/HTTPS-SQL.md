@@ -21,3 +21,16 @@
 Oracle kiểm sản phẩm ở đúng phiên bản của editor thắng và đã chuyển trạng thái inactive. Journal chứa đúng một Create, hai Update và một SetActive cho ID đó. Server giữ một terminal CatalogConcurrencyConflict cho Update thua. Lần bấm tiếp sau lost ACK giữ nguyên identity và không phát mutation mới. Tiến trình mới giữ fence với actor khác, đọc exact COMMITTED với actor gốc rồi đọc lại sản phẩm. Thu hồi grant sau khi actor đã đọc và được xác nhận có quyền ghi dẫn đến từ chối dưới cùng session, với zero mutation và journal rỗng.
 
 Lượt này kiểm client Core/API và SQLite qua HTTPS cùng oracle SQL. UI native và package dùng hồ sơ riêng. Ca mất ACK mô phỏng tại client sau khi nhận HTTPS 2xx; backend commit và SQL được đối chiếu độc lập.
+
+## Lượt chạy lại trên commit sửa review vòng 1
+
+Client HEAD sạch `c7d756cdb8bfd46ea2fc33c5877e944200f50bb7` chạy lại bằng locked restore và Release build của probe ở thư mục output riêng. Kết quả **9/9** ca, 0 lỗi và 0 bỏ qua. [Receipt](runs/c7d756cdb8bfd46ea2fc33c5877e944200f50bb7/https-sql.receipt.json) · [Danh sách ca](runs/c7d756cdb8bfd46ea2fc33c5877e944200f50bb7/https-sql.scenarios.json).
+
+| Mốc | Products | MasterWriteJournal | MasterWriteTerminalAudit | StockLedger |
+| --- | ---: | ---: | ---: | ---: |
+| Trước khi gửi | 1 | 0 | 0 | 0 |
+| Sau khi gửi | 2 | 4 | 1 | 0 |
+| Sau khi mở lại và đối soát | 2 | 4 | 1 | 0 |
+| Trước và sau thu hồi quyền | 2 | 4 | 1 | 0 |
+
+Lượt này dùng fixture LocalDB mới và build lại Host từ cùng backend pin. Host DLL SHA-256 `559fcb6c7a302ccb7fd889af40d7a10be662cf8c0751d9bb33dc3f47555aa2f9`, probe SHA-256 `5489a9cbf2b35ffde52d54237cf4ae1c2564ab7ebe813ea6d65f217213992910`. Oracle kiểm cùng schema18 fingerprint và các bất biến trên đúng sản phẩm thử. Tệp receipt được sao chép nguyên byte, SHA-256 `8789ef2b63dfdd805efd455bb9e37c88bbccef211064c05e0d5655eb01cdeb91`. Danh sách ca SHA-256 `64ba9a34e4362693fdd5342baa9709ec9f9245172f3aaa61ac8e1a67b9e142ca`.

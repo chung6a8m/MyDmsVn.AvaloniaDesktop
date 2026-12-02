@@ -239,6 +239,10 @@ public sealed partial class ProductCatalogTests
         private readonly Guid _epoch = Guid.NewGuid();
         private PendingOperation? _firstReservation;
         public bool PauseAfterJournalCommit { get; init; }
+        public bool PauseAfterSettlement { get; set; }
+        public bool DenyRecovery { get; set; }
+        public TaskCompletionSource Settled { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource ResumeSettlement { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Product Baseline { get; set; } = Original;
         public PendingOperation? Pending { get; private set; }
         public OperationEvidence? Outcome { get; set; }
@@ -285,12 +289,23 @@ public sealed partial class ProductCatalogTests
             return PauseAfterJournalCommit ? ReserveResponse.Task : Task.FromResult(true);
         }
 
-        public Task<bool> TrySettleAsync(PendingOperation expected, Func<Action, bool> commit, CancellationToken token) =>
-            Task.FromResult(Pending == expected && commit(() => Pending = null));
+        public async Task<bool> TrySettleAsync(PendingOperation expected, Func<Action, bool> commit, CancellationToken token)
+        {
+            if (Pending != expected || !commit(() => Pending = null))
+                return false;
+            if (PauseAfterSettlement)
+            {
+                Settled.SetResult();
+                await ResumeSettlement.Task;
+            }
+            return true;
+        }
 
         public Task<OperationEvidence?> ReadOutcomeAsync(SessionSnapshot session, PendingOperation pending, CancellationToken token)
         {
             RecoveryActors.Add(session.Identity.UserId);
+            if (DenyRecovery)
+                throw new ClientApiException(ApiFailure.Forbidden);
             return Task.FromResult(Outcome);
         }
 

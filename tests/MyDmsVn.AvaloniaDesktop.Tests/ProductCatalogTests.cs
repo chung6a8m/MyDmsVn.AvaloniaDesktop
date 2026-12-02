@@ -376,20 +376,21 @@ public sealed partial class ProductCatalogTests
             Task.FromResult(Availability);
 
         public Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit intent, CancellationToken ct,
-            WriteReservation? reservation = null)
+            WriteReservation? reservation = null, WriteSettlementHandoff? settlement = null)
         {
             Intents.Add(intent);
             return SubmitHandler?.Invoke(intent) ?? Submit ?? throw new NotSupportedException();
         }
 
-        public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken ct)
+        public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken ct,
+            WriteSettlementHandoff? settlement = null)
         {
             RecoveryChecks++;
             return Check ?? throw new NotSupportedException();
         }
 
         public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed,
-            CancellationToken ct) => throw new NotSupportedException();
+            CancellationToken ct, WriteSettlementHandoff? settlement = null) => throw new NotSupportedException();
     }
 
     private sealed class ProductReads : IReadApi

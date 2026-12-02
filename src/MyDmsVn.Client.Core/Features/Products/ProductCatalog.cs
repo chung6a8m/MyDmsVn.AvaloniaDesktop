@@ -22,7 +22,7 @@ public sealed class ProductCatalog(IProductWriteApi api, WriteRecoveryCoordinato
     }
 
     public async Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit edit, CancellationToken cancellationToken,
-        WriteReservation? reservation = null)
+        WriteReservation? reservation = null, WriteSettlementHandoff? settlement = null)
     {
         var errors = Validate(edit);
         if (errors.Count != 0)
@@ -43,7 +43,7 @@ public sealed class ProductCatalog(IProductWriteApi api, WriteRecoveryCoordinato
             return Rejected(assessment.ToString());
         var intent = api.PrepareProductWrite(session, context.Operation!.DeploymentEpoch, edit);
         var admission = new ProductAdmission(api);
-        var outcome = await coordinator.SubmitAsync(session, intent, admission, cancellationToken, reservation).ConfigureAwait(false);
+        var outcome = await coordinator.SubmitAsync(session, intent, admission, cancellationToken, reservation, settlement).ConfigureAwait(false);
         if (outcome.Status == RecoveryStatus.AdmissionRejected)
         {
             if (admission.ErrorCode is { } admissionError)
@@ -56,7 +56,7 @@ public sealed class ProductCatalog(IProductWriteApi api, WriteRecoveryCoordinato
         var submittedErrors = MapSubmittedErrors(outcome.SubmissionError, edit.Action);
         if (outcome is { Status: RecoveryStatus.PendingUnknown, SubmissionError.Code: Conflict })
         {
-            var exact = await coordinator.CheckMatchingAsync(session, pending => pending == intent.Identity, cancellationToken)
+            var exact = await coordinator.CheckMatchingAsync(session, pending => pending == intent.Identity, cancellationToken, settlement)
                 .ConfigureAwait(false);
             if (exact.Status is RecoveryStatus.Committed or RecoveryStatus.CertifiedNotExecuted)
                 outcome = exact;
@@ -64,12 +64,23 @@ public sealed class ProductCatalog(IProductWriteApi api, WriteRecoveryCoordinato
         return new(outcome, submittedErrors);
     }
 
-    public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
-        coordinator.CheckMatchingAsync(session, IsProductOperation, cancellationToken);
+    public async Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken,
+        WriteSettlementHandoff? settlement = null)
+    {
+        var current = await coordinator.CheckMatchingAsync(session, IsProductOperation, cancellationToken, settlement)
+            .ConfigureAwait(false);
+        if (current.Status != RecoveryStatus.Clear || settlement is null)
+            return current;
 
-    public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed, CancellationToken cancellationToken) =>
+        // The live journal takes priority over any previous settlement awaiting delivery.
+        return await coordinator.ReadSettledAsync(session, settlement, IsProductOperation,
+            new ProductAdmission(api), cancellationToken).ConfigureAwait(false) ?? current;
+    }
+
+    public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed, CancellationToken cancellationToken,
+        WriteSettlementHandoff? settlement = null) =>
         reviewed.Certification is { } certificate && IsProductOperation(certificate.Identity)
-            ? coordinator.ConfirmNotExecutedAsync(session, reviewed, new ProductAdmission(api), cancellationToken)
+            ? coordinator.ConfirmNotExecutedAsync(session, reviewed, new ProductAdmission(api), cancellationToken, settlement)
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
 
     private static bool IsProductKind(string? kind) =>
