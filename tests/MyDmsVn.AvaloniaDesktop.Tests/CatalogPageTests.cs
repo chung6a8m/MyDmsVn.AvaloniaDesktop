@@ -215,6 +215,33 @@ public sealed class CatalogPageTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task PersistentReadbackFailureLeavesLaterUnreadResultReachable()
+    {
+        var readerReady = false;
+        var later = Warehouse with { Id = 4, Code = "W4" };
+        var reads = new CatalogReads
+        {
+            ReadWarehouse = id => readerReady && id == later.Id
+                ? Task.FromResult(later)
+                : Task.FromException<Warehouse>(new ClientApiException(ApiFailure.Forbidden))
+        };
+        var maintenance = new Maintenance();
+        using var page = new CatalogPageViewModel(CatalogKind.Warehouses, new CatalogSession(), reads, maintenance);
+        maintenance.Recovery = new(RecoveryStatus.Committed, Warehouse.Id) { OperationId = Guid.NewGuid() };
+        await page.CheckRecoveryCommand.ExecuteAsync(null);
+        maintenance.Recovery = new(RecoveryStatus.Committed, later.Id) { OperationId = Guid.NewGuid() };
+        await page.CheckRecoveryCommand.ExecuteAsync(null);
+
+        readerReady = true;
+        await page.RetryReadBackCommand.ExecuteAsync(null);
+        await page.RetryReadBackCommand.ExecuteAsync(null);
+        Assert.Equal(later, page.RecoveredRow);
+        Assert.True(page.RetryReadBackCommand.CanExecute(null));
+        Assert.Contains(Warehouse.Id.ToString(), page.RetryReadbackLabel);
+        Assert.Empty(maintenance.Intents);
+    }
+
     private static async Task OpenAsync(CatalogPageViewModel page)
     {
         await page.RefreshAvailabilityCommand.ExecuteAsync(null);

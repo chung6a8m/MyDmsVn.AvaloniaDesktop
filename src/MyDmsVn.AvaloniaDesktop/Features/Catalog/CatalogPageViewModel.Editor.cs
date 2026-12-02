@@ -189,7 +189,21 @@ internal sealed partial class CatalogPageViewModel
 
     [RelayCommand(CanExecute = nameof(CanReadBack))]
     private Task RetryReadBackAsync() => CanReadBack() && ReadbackId is { } id
-        ? RunAsync((session, token) => ReadBackAsync(id, session, token)) : Task.CompletedTask;
+        ? RunAsync(async (session, token) =>
+        {
+            try
+            {
+                await ReadBackAsync(id, session, token);
+            }
+            catch (ClientApiException error) when (IsCurrent(session))
+            {
+                var ids = _readbacks[Scope(session)];
+                ids.Remove(id);
+                ids.Add(id);
+                Message = $"Chưa đọc được ID {id}. {DescribeFailure(error)}";
+            }
+        })
+        : Task.CompletedTask;
 
     private bool CanReadBack() => Ready() && NeedsReadback;
 
