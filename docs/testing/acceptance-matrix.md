@@ -99,7 +99,7 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 | G-AD-03A-02 | C/I/H | Hai editor dùng rowversion khác nhau tạo conflict rõ; giữ local edits để người dùng xử lý, không refresh token rồi ghi đè | PASS C/H với original rowversion và đối chiếu. PASS I với stale preflight và stale race HTTP 409. |
 | G-AD-03A-03 | U/C/I | Master-write kind/supportedKinds/catalogConcurrency và exact recovery áp dụng cho intent catalog; lỗi map về submitted snapshot | PASS U/C với matched operation, capability và lỗi theo snapshot. PASS I với NOT_EXECUTED, lost ACK, actor fence và exact COMMITTED/readback. |
 
-[Hồ sơ AD-03A](../evidence/ad-03a/README.md) ghi commit, môi trường và phạm vi đã chạy.
+[Hồ sơ AD-03A](../evidence/ad-03a/README.md) · [Closeout](../evidence/ad-03a/README.md#closeout-2026-12-02): A DONE, PR #10 đã merge; main `0db9c12c44bcf674a61a85df7448249f49c139ca` 10/10 jobs, runtime 310/310 mỗi RID (70 Headless). I: 9/9 trên code SHA `aec8d9f2` với backend pin; diff đến main chỉ evidence/docs. N/P: startup/shutdown package trên ba RID, không claim Product native interactive. B NOT_REQUESTED.
 
 ## AD-03B — Customer, Warehouse, Employee
 

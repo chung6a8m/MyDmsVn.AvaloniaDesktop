@@ -65,3 +65,49 @@ Kết quả CI của HEAD PR hiện tại nằm tại [PR #10 checks](https://gi
 Kết quả của commit sửa review nằm trong [PR #10](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10). Hồ sơ HTTPS/SQL ở trên vẫn ghi riêng đúng SHA đã chạy trên backend.
 
 B là **NOT REQUESTED**.
+
+## Closeout 2026-12-02
+
+**DONE — phạm vi A của AD-03A, Product Catalog.** [PR #10](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10) đã merge tại final PR HEAD `7acfe8eb2704a21a8788eadbdd4cfe92c5dddf73`; main merge commit `0db9c12c44bcf674a61a85df7448249f49c139ca`. [Compare PR HEAD với merge HEAD](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/compare/7acfe8eb2704a21a8788eadbdd4cfe92c5dddf73...0db9c12c44bcf674a61a85df7448249f49c139ca) không có file thay đổi. Review vòng 4 ghi MERGE READY, F10-01 đến F10-05 FIX VERIFIED. Năm inline thread còn chưa được đánh dấu resolved trên GitHub, không phải finding mới. [Checkpoint sau merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10#issuecomment-7343162919).
+
+### Main Full CI (push, exact merge SHA)
+
+| Workflow | Kết quả |
+| --- | --- |
+| [Foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556772) | 1/1 job |
+| [Contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556719) | 3/3 jobs |
+| [Nested editor](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556716) | 3/3 jobs |
+| [Runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556730) | 3/3 jobs |
+
+Tổng **10/10 jobs success**, không còn job pending, failed hoặc cancelled. Đã đọc log runtime cả ba RID: mỗi RID 199/199 API + 16/16 Core + 25/25 Platform + 70/70 Avalonia Headless = 310/310, zero errors/failed/skipped/not run; locked Release build 0 warning/0 error; package startup/shutdown ngoài checkout PASS. Đã đối chiếu log Contracts trên ba OS: 45/45 tooling, 75/75 contract, 187 corpus files, 57 cặp method/path, missing=0, extra=0, duplicates=0. Kestrel capture chỉ thuộc Ubuntu job. Nested spike đạt 142/142 Headless mỗi RID, zero errors/failed/skipped/not run; bốn native launch cho mỗi RID (Sales/stress 10.000 dòng, vi-VN/en-US) PASS, không suy ra Product native interactive PASS. Foundation validator và whitespace gate trên merge SHA PASS.
+
+| RID / runner | Runtime job | Artifact ID — SHA-256 ZIP theo metadata và upload log |
+| --- | --- | --- |
+| win-x64 / windows-2025 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556730/job/143405865164) | 15594428529 — `add636394482af179fb4709eee79d17a57db30e94c75b1ad0f64063890559d28` |
+| linux-x64 / Ubuntu 24.04 X11/Xvfb | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556730/job/143405865678) | 15596670084 — `cbe8b21be42702cc373fa334d1b64840c11193037fe1be33fe31b401633f7644` |
+| osx-arm64 / macOS 15 Apple Silicon | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46865556730/job/143405865752) | 15594678828 — `9bb59ba93370a64381c976f7e8f2b42cae0fa848cc52cb41540f271a52f89dc3` |
+
+Ba artifact mang đúng merge SHA trong tên, chưa hết hạn tại thời điểm kiểm tra; ID và digest khớp upload log. Chưa tải/giải nén hoặc tự tính hash byte ZIP của ba artifact trong closeout này. PR HEAD có 10/10 jobs, local Windows 430/430 (45 tooling, 75 contract, 199 API, 16 Core, 25 Platform, 70 Headless; trong đó Product Headless 23/23) theo hồ sơ PR; không chuyển kết quả local thành lượt chạy mới trên main.
+
+### HTTPS/SQL — evidence đúng source
+
+Giữ nguyên bốn receipt lịch sử trong [hồ sơ HTTPS/SQL](HTTPS-SQL.md). Lượt cuối client `aec8d9f2f48d4c90274a1704af2797159cf6aca3`, backend pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`, Windows 11 x64 build 26300, SDK 10.0.404, .NET/ASP.NET Core 10.0.15, SQL Server 2019 Express LocalDB 15.0.4382.1 x64, schema18 tổng hợp, TLS localhost, WEB5, Desktop API, Master Write bắt buộc và catalog-rowversion-v1. Đọc trực tiếp và tính lại SHA-256 hai Git blob ở merge SHA; khớp [receipt](runs/aec8d9f2f48d4c90274a1704af2797159cf6aca3/https-sql.receipt.json) `9b79ef135b2305800c469829805f7d1faa071cb442c99338d64b225e0a29e582` và [scenarios](runs/aec8d9f2f48d4c90274a1704af2797159cf6aca3/https-sql.scenarios.json) `64ba9a34e4362693fdd5342baa9709ec9f9245172f3aaa61ac8e1a67b9e142ca`.
+
+| Mốc | Products | MasterWriteJournal | MasterWriteTerminalAudit | StockLedger |
+| --- | ---: | ---: | ---: | ---: |
+| Before | 1 | 0 | 0 | 0 |
+| After dispatch | 2 | 4 | 1 | 0 |
+| After recovery | 2 | 4 | 1 | 0 |
+| Before/after permission revocation | 2 | 4 | 1 | 0 |
+
+Receipt 9/9, 0 fail/skip, targetInvariant PASS. Delta (+1,+4,+1,0); một Create, hai Update, một SetActive và một terminal conflict, zero stock posting. Probe kiểm exact certified NOT_EXECUTED ở stale race, fresh baseline và chỉ clear cho new intent; mất ACK giữ durable intent, khác actor giữ origin fence, actor gốc settle COMMITTED và đọc lại có quyền, zero resend. Thu hồi quyền trong cùng session không phát mutation. Các race F10-01–05 về editor/session và settlement handoff được kiểm riêng bằng Headless/controlled tests, không suy rộng toàn bộ ma trận fault injection sang SQL thật.
+
+[Compare code SHA đến PR HEAD](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/compare/aec8d9f2f48d4c90274a1704af2797159cf6aca3...7acfe8eb2704a21a8788eadbdd4cfe92c5dddf73) chỉ thay bốn file evidence/docs; PR HEAD và merge tree giống nhau. Evidence SQL áp dụng cho source unchanged, không có lượt SQL mới trên main và không ghi SQL PASS trên merge SHA. Closeout không tự chạy lại Host/LocalDB.
+
+### Ranh giới closeout và handoff
+
+- Product Catalog có list/search/detail, Create/Update/SetActive, quyền/kind/capability và original rowversion, conflict/readback, exact recovery. Giữ journal live fail-closed và phân biệt settled-but-unavailable với unresolved pending. Không tự replay, không đổi backend contract hay feature flags.
+- Nội dung Product chưa lưu chỉ giữ trong RAM theo hồ sơ/origin/actor trong cùng tiến trình; journal pending bền vững qua restart. Không claim crash bảo toàn unsaved editor, mã hóa SQLite, hoặc durable handoff của kết quả đã settle trong RAM qua restart.
+- Native Product interactive, active IME, accessibility, mixed DPI và qualification phát hành chưa được chứng minh bởi startup/shutdown hoặc spike. B NOT_REQUESTED; không mở rộng claim production readiness.
+- AD-01B vẫn IN_PROGRESS vì mixed DPI/đổi màn hình vật lý; AD-03B NOT_STARTED, là increment tiếp theo (Customer, Warehouse, Employee), giữ DTO/quyền/validation/rowversion riêng từng feature và dùng lại exact write/recovery coordinator, không tạo generic bypass. AD-04A/04B sở hữu Sales editor/server draft/posting.
+- Closeout chỉ cập nhật tài liệu và [ma trận nghiệm thu](../../testing/acceptance-matrix.md#ad-03a--product-catalog); không sửa runtime, backend pin, package, contract corpus hoặc dependency roadmap.
