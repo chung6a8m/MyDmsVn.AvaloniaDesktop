@@ -11,3 +11,7 @@ Ngày 2026-12-01, Owner yêu cầu merge PR #2 đã sửa, làm candidate trong 
 **Nếu vẫn thiếu hành vi bắt buộc**, đánh giá TreeDataGrid hiện hành trên cùng fixture và bộ ca raw edit, LineId, Gift, commit/cancel, IME, Dock và virtualization. Tài liệu Avalonia đã đối chiếu ngày 2026-12-01 mô tả gói Pro trở lên, license key và horizontal cell recycling. Kiểm lại version/quyền sử dụng trước thử nghiệm; purchase, adoption và release cần quyết định riêng. [TreeDataGrid](https://docs.avaloniaui.net/controls/data-display/structured-data/treedatagrid) · [CellsPresenter](https://docs.avaloniaui.net/api/avalonia/controls/primitives/treedatagridcellspresenter).
 
 TableView hiện chỉ đọc và realize toàn bộ cột. Nó không đáp ứng bài toán nhập liệu/viewport ngang đang thử. Phạm vi dừng ở candidate có pin hoặc thử nghiệm so sánh được cấp phép. [TableView](https://docs.avaloniaui.net/controls/data-display/structured-data/tableview).
+
+## Phạm vi Owner duyệt ngày 2026-12-02
+
+Tiếp tục đầu tư Virtualized trong một đợt tập trung. Đo Nested trên cùng workload để đánh giá fallback. Hai câu hỏi ưu tiên là khả năng đọc active editor qua UI Automation và khả năng giữ VirtualSurface với các cột Sales đại diện. Workload nhiều chứng từ là thăm dò. TreeDataGrid nằm ngoài đợt này. Quyết định adoption và ngoại lệ cho Nested vẫn mở. [Kế hoạch](../superpowers/plans/2026-12-02-ad-00c-focused-qualification.md).

@@ -1,0 +1,117 @@
+{
+  "status": "READY_HISTORICAL_BASELINE",
+  "archive_path": "ad00c-laptop-baseline-a853d67.zip",
+  "archive_layout": [
+    "BASELINE-README.vi.md",
+    "baseline-manifest.json",
+    "evidence/"
+  ],
+  "source_commit": "a853d67f7c62e3f38a28dd913c5edfcb7f9f443a",
+  "grid_patch_version": "12.2.0-mydmsvn.2",
+  "parent_head_at_handoff": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+  "original_upload_sha256": "af5a08c31724cd8e6b4127ebd72fbda4bf380b09f6bf97de766a6753099cb5b9",
+  "file_count": 555,
+  "evidence_file_count": 553,
+  "generated_wrapper_file_count": 2,
+  "archive_size_bytes": 1321068,
+  "compressed_payload_bytes": 1215936,
+  "uncompressed_size_bytes": 6477984,
+  "sha256": "d208b63418b48184b2fb4d69c01b06537b97026ecdcce8587dcd15351ac2c3bf",
+  "verification": {
+    "original_upload_sha256_matched": true,
+    "copied_evidence_members_checked_against_extracted_source": 553,
+    "copied_evidence_members_checked_byte_for_byte_against_original_upload": 553,
+    "native_functional": {
+      "rows": 114,
+      "status_counts": {
+        "FAIL": 8,
+        "NOT_RUN": 8,
+        "PASS": 98
+      },
+      "reference_occurrences": 291,
+      "unique_reference_paths": 203,
+      "included_and_verified_unique_reference_paths": 203,
+      "missing_reference_paths": []
+    },
+    "native_scroll_csv": {
+      "rows": 300,
+      "unique_receipt_paths": 300,
+      "recorded_sha256_matches": 300,
+      "missing_receipt_paths": [],
+      "hash_mismatches": []
+    },
+    "functional_and_scroll_unique_path_overlap": 0,
+    "phase_audit_report_hashes_matched": 7,
+    "startup_report_hashes_matched": 4,
+    "uia_provider_source_hash_matched": true,
+    "uia_provider_result_hashes_matched": 3,
+    "session_files": 9,
+    "memory_files": 2,
+    "memory_samples": 5,
+    "historical_xunit_totals": {
+      "spike.xml": {
+        "total": 87,
+        "passed": 87,
+        "failed": 0,
+        "skipped": 0
+      },
+      "contracts.xml": {
+        "total": 75,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "forbidden_members": [],
+    "archive_crc_integrity": "PASS",
+    "archive_members_match_manifest_and_original_upload": "PASS",
+    "deterministic_repeat_build_same_bytes": true
+  },
+  "inventory": {
+    "copied_evidence_files": 553,
+    "copied_evidence_bytes": 6210343,
+    "copied_evidence_extensions": {
+      ".cs": 1,
+      ".csv": 2,
+      ".json": 535,
+      ".jsonl": 2,
+      ".md": 7,
+      ".png": 4,
+      ".xml": 2
+    },
+    "source_evidence_files": 1884,
+    "source_evidence_bytes": 34291209,
+    "omitted_source_evidence_files": 1331,
+    "omitted_source_evidence_extensions": {
+      ".json": 278,
+      ".jsonl": 2,
+      ".log": 8,
+      ".md": 2,
+      ".ndjson": 1,
+      ".png": 263,
+      ".py": 1,
+      ".request": 771,
+      ".txt": 5
+    }
+  },
+  "omitted_local_link_target_pairs": 16,
+  "omitted_unique_local_link_targets": 16,
+  "unavailable_c70_local_link_targets": [
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/contrast-pixels-red.xml",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/environment-hardware.json",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/gates-after-notice-materialization.txt",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/native-input/2026-12-01T14-57-05-808Z-original-activated.png",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/native-input/2026-12-01T14-59-10-298Z-original-nested-idle.png",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/notice-diagnosis.json",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/original-thumb-comparison.md",
+    "ad-00c/c70c12d40738c7ee687372efb082cef94b579554/win-x64/laptop-01/evidence/package-manifest.json"
+  ],
+  "historical_limitations": [
+    "All raw observations are a853/.2; no native evidence for parent HEAD 5b905e4/.3 is created or claimed.",
+    "Original reports retain intentionally omitted local links; all are enumerated in baseline-manifest.json.",
+    "Earlier c70 raw evidence is absent from the original uploaded ZIP.",
+    "Full package, binaries, .request files, full command transcript and unselected images are intentionally absent."
+  ],
+  "blocking_issues": [],
+  "archive_path_scope": "Relative to this summary file in the handoff; original machine paths inside raw evidence remain historical provenance."
+}
