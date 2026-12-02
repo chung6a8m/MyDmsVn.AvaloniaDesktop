@@ -132,6 +132,29 @@ public sealed partial class SessionClient : IOperationRecoveryApi, IOperationMut
         }
     }
 
+    private async Task<T> ReadBoundOperationAsync<T>(SessionSnapshot session,
+        Func<SessionScope, Lease, CancellationToken, Task<T>> read, CancellationToken cancellationToken)
+    {
+        var (scope, lease) = OperationLease(session, requireExactSnapshot: false);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(scope.Stale, cancellationToken);
+        try
+        {
+            try
+            {
+                return await read(scope, lease, linked.Token).ConfigureAwait(false);
+            }
+            catch (ClientApiException error) when (error.Failure == ApiFailure.Unauthorized)
+            {
+                lease = await RefreshAsync(scope, lease).WaitAsync(linked.Token).ConfigureAwait(false);
+                return await read(scope, lease, linked.Token).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            EnsureOperationLease(scope, lease, linked.Token);
+        }
+    }
+
     private static bool OwnsOperation(SessionSnapshot session, PendingOperation pending) =>
         session.Identity.UserId == pending.ActorUserId
         && session.Profile.Origin.GetLeftPart(UriPartial.Authority) == pending.Origin;

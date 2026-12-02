@@ -3,6 +3,8 @@ using MyDmsVn.AvaloniaDesktop.Features.Catalog;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Features.Recovery;
+using MyDmsVn.AvaloniaDesktop.Features.Sales;
+using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Api.Session;
 using MyDmsVn.Client.Core.Capabilities;
@@ -29,7 +31,10 @@ internal sealed class RuntimeComposition : IDisposable
         _provider = new ServiceCollection()
             .AddSingleton(paths)
             .AddSingleton<IWorkspaceLayoutStore>(_ => new WorkspaceLayoutStore(paths.SettingsDirectory))
-            .AddSingleton<ILocalDraftStore>(_ => new SqliteLocalDraftStore(paths.DraftDirectory))
+            .AddSingleton(_ => new SqliteLocalDraftStore(paths.DraftDirectory))
+            .AddSingleton<ILocalDraftStore>(services => services.GetRequiredService<SqliteLocalDraftStore>())
+            .AddSingleton<ILocalDraftIndex>(services => services.GetRequiredService<SqliteLocalDraftStore>())
+            .AddSingleton<IConditionalLocalDraftStore>(services => services.GetRequiredService<SqliteLocalDraftStore>())
             .AddSingleton<IPendingOperationStore>(_ => new SqlitePendingOperationStore(paths.PendingOperationsDirectory))
             .AddSingleton<SafeDiagnostics>()
             .AddSingleton<SessionClient>()
@@ -45,6 +50,10 @@ internal sealed class RuntimeComposition : IDisposable
             .AddSingleton<IProductCatalog, ProductCatalog>()
             .AddSingleton<ICatalogWriteApi>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<ICatalogMaintenance, CatalogMaintenance>()
+            .AddSingleton<ISalesWriteApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<SalesDrafts>()
+            .AddSingleton<SalesDraftService>()
+            .AddScoped<SalesWorkspaceViewModel>()
             .AddScoped<ShellLifetime>()
             .AddScoped<RecoveryViewModel>()
             .AddScoped<ShellViewModel>()

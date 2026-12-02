@@ -16,7 +16,7 @@ GRAPH = {DESKTOP: ADAPTERS | {CORE}, CORE: set(), **{name: {CORE} for name in AD
 DESKTOP_PACKAGES = {
     "Avalonia", "Avalonia.Desktop", "Avalonia.Themes.Fluent",
     "CommunityToolkit.Mvvm", "Dock.Avalonia", "Dock.Avalonia.Themes.Fluent",
-    "Dock.Model.Mvvm", "Microsoft.Extensions.DependencyInjection",
+    "Dock.Model.Mvvm", "Microsoft.Extensions.DependencyInjection", "ProDataGrid",
 }
 
 

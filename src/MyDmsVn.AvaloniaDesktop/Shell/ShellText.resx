@@ -63,4 +63,6 @@
     <data name="RecoveryCommittedWithResult" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác. Mã kết quả {0}.</value></data>
     <data name="RecoveryCertifiedNotExecuted" xml:space="preserve"><value>Máy chủ xác nhận thao tác chưa được thực hiện. Bản ghi vẫn được giữ và đang chặn thao tác ghi mới.</value></data>
     <data name="RecoveryUnknown" xml:space="preserve"><value>Chưa xác định được kết quả. Bản ghi vẫn chờ đối soát.</value></data>
+  <data name="ReloadSaleQuestion" xml:space="preserve"><value>Mở lại phiên bản hiện tại trên máy chủ sẽ thay nội dung đang nhập trong tab. Tiếp tục?</value></data>
+  <data name="ReloadSale" xml:space="preserve"><value>Mở bản máy chủ</value></data>
 </root>

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using MyDmsVn.Client.Api.Reads;
 using MyDmsVn.Client.Api.Serialization;
+using MyDmsVn.Client.Core.Reads;
 
 namespace MyDmsVn.Client.Api.Operations;
 
@@ -12,9 +13,8 @@ internal static class OriginalDocumentResult
 {
     private const decimal QuantityMax = 99999999999999.9999m;
     private const decimal PriceMax = 999999999999999.9999m;
-    private const decimal AmountMax = 999999999999999999999999.9999m;
 
-    internal static long Read(string kind, JsonElement outcome)
+    internal static (long Id, SaleDetail? Sale) Read(string kind, JsonElement outcome)
     {
         if (outcome.ValueKind != JsonValueKind.Object || Encoding.UTF8.GetByteCount(outcome.GetRawText()) > 1_048_576)
             throw new JsonException("Invalid original command envelope.");
@@ -22,10 +22,10 @@ internal static class OriginalDocumentResult
         var data = AuthCodec.Data(outcome);
         return kind switch
         {
-            "Sales.Post" => Post(data, "saleId", versioned: true),
-            "Receipt.Post" => Post(data, "receiptId", versioned: false),
+            "Sales.Post" => (Post(data, "saleId", versioned: true), null),
+            "Receipt.Post" => (Post(data, "receiptId", versioned: false), null),
             "Sales.Create" or "Sales.Update" => Sale(data),
-            "Receipt.Create" or "Receipt.Update" => Receipt(data),
+            "Receipt.Create" or "Receipt.Update" => (Receipt(data), null),
             _ => throw new JsonException("Unsupported original command result.")
         };
     }
@@ -40,37 +40,37 @@ internal static class OriginalDocumentResult
         return id;
     });
 
-    private static long Sale(JsonElement data) => ReadFields.Object(data, fields =>
+    private static (long Id, SaleDetail Sale) Sale(JsonElement data)
     {
-        long id = Header(fields, "sale", "SA");
-        Reference(fields, "customer", displayName: true);
-        Reference(fields, "warehouse", displayName: true);
-        Reference(fields, "employee", displayName: true);
-        if (fields.OptionalText("note") is { } note)
+        var sale = ReadPayload.Sale(data);
+        Require(sale.Status == DocumentStatus.Draft && ValidNumber(sale.SaleNumber, "SA"));
+        ValidateSalesReference(sale.Customer);
+        ValidateSalesReference(sale.Warehouse);
+        ValidateSalesReference(sale.Employee);
+        if (sale.Note is { } note)
             BoundedText(note, 1000);
 
-        var lines = ReadFields.Array(fields.Required("lines"), SaleLine);
-        ValidateOrder(lines);
         BigInteger total = 0;
-        foreach (var line in lines)
-            total += line.Amount;
-        Require(total == Scaled(fields.Decimal("totalAmount", 4, AmountMax)));
-        return id;
-    });
+        foreach (var line in sale.Lines)
+        {
+            ValidateSalesReference(new DocumentReference(line.ProductId, line.ProductDisplayName, line.ProductIsActive));
+            Require(!string.IsNullOrWhiteSpace(line.Unit));
+            BoundedText(line.Unit, 32);
+            BigInteger quantity = Scaled(line.Quantity);
+            BigInteger price = Scaled(line.UnitPrice);
+            BigInteger expectedAmount = line.IsGift ? 0 : (quantity * price + 5000) / 10000;
+            Require(expectedAmount == Scaled(line.LineAmount));
+            total += expectedAmount;
+        }
+        Require(total == Scaled(sale.TotalAmount));
+        return (sale.SaleId, sale);
+    }
 
-    private static ResultLine SaleLine(JsonElement data) => ReadFields.Object(data, fields =>
+    private static void ValidateSalesReference(DocumentReference reference)
     {
-        var line = Line(fields, "saleLineId", "lineNo", displayName: true);
-        string unit = fields.Text("unit");
-        Require(!string.IsNullOrWhiteSpace(unit));
-        BoundedText(unit, 32);
-        BigInteger quantity = Scaled(fields.Decimal("qty", 4, QuantityMax, positive: true));
-        BigInteger price = Scaled(fields.Decimal("unitPrice", 4, PriceMax));
-        BigInteger expectedAmount = fields.Boolean("isGift") ? 0 : (quantity * price + 5000) / 10000;
-        BigInteger amount = Scaled(fields.Decimal("lineAmount", 4, AmountMax));
-        Require(expectedAmount == amount);
-        return line with { Amount = amount };
-    });
+        Require(reference.IsActive && reference.DisplayName is not null);
+        BoundedText(reference.DisplayName!, 291);
+    }
 
     private static long Receipt(JsonElement data) => ReadFields.Object(data, fields =>
     {
@@ -99,14 +99,17 @@ internal static class OriginalDocumentResult
     {
         long id = fields.LongString(prefix + "Id");
         string number = fields.Text(prefix + "Number");
-        Require(number.Length == 12 && number.StartsWith(numberPrefix, StringComparison.Ordinal)
-            && number.AsSpan(2).IndexOfAnyExceptInRange('0', '9') == -1
-            && number.AsSpan(2).IndexOfAnyExcept('0') >= 0);
+        Require(ValidNumber(number, numberPrefix));
         _ = fields.Date(prefix + "Date");
         Require(fields.Text("status") == "Draft");
         _ = fields.Version("version");
         return id;
     }
+
+    private static bool ValidNumber(string number, string prefix) =>
+        number.Length == 12 && number.StartsWith(prefix, StringComparison.Ordinal)
+        && number.AsSpan(2).IndexOfAnyExceptInRange('0', '9') == -1
+        && number.AsSpan(2).IndexOfAnyExcept('0') >= 0;
 
     private static void Reference(ReadFields fields, string prefix, bool displayName)
     {

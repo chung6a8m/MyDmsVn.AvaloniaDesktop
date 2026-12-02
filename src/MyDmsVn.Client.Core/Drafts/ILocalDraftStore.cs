@@ -21,3 +21,14 @@ public interface ILocalDraftStore
     Task SaveAsync(LocalDraft draft, CancellationToken cancellationToken);
     Task DeleteAsync(DraftScope scope, string documentKey, CancellationToken cancellationToken);
 }
+
+public interface IConditionalLocalDraftStore : ILocalDraftStore
+{
+    // A null expected draft means the key must not exist.
+    Task<bool> TrySaveAsync(LocalDraft draft, LocalDraft? expected, CancellationToken cancellationToken);
+}
+
+public interface ILocalDraftIndex
+{
+    Task<IReadOnlyList<string>> ListKeysAsync(DraftScope scope, string prefix, CancellationToken cancellationToken);
+}

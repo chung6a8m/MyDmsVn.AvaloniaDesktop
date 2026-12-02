@@ -86,6 +86,17 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
         }
       },
+      "ProDataGrid": {
+        "type": "Direct",
+        "requested": "[12.2.0, 12.2.0]",
+        "resolved": "12.2.0",
+        "contentHash": "TEusWDbpUXGR/enbooC43Ut5kta21emGRlnm9SC+DYPR6Gj2SoogFvRc0SgCwaND7U/8yPKgoCeCpP1uGoZoug==",
+        "dependencies": {
+          "Avalonia": "12.2.0",
+          "ProDataGrid.FormulaEngine": "12.2.0",
+          "ProDataGrid.FormulaEngine.Excel": "12.2.0"
+        }
+      },
       "Avalonia.Angle.Windows.Natives": {
         "type": "Transitive",
         "resolved": "2.1.27548.20260419",
@@ -269,6 +280,19 @@
         "type": "Transitive",
         "resolved": "10.0.15",
         "contentHash": "KczR2nV7ooeimtZxAawPht/FJUHnX+uoWy7y4pba+iaRQBwUM2NwtiqZg+/FpZDHUf2RkkzveGkhMTWDNzmDUA=="
+      },
+      "ProDataGrid.FormulaEngine": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "9WjSotJP58/hNHAencMfajGHz+AmG3KNw+pRXd65CQUYFB2gOrK85riHViFdV/MGCVipPme+hZntEOWZIa7xpA=="
+      },
+      "ProDataGrid.FormulaEngine.Excel": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "2odQFeKa7M3DTdnnnT6WE9mIUDhnahnvPRsr0zfw+HmWwbvpPwtj0V91GTD5nqr8grsOPDAdAXbEFd5scNgqjA==",
+        "dependencies": {
+          "ProDataGrid.FormulaEngine": "12.2.0"
+        }
       },
       "SkiaSharp": {
         "type": "Transitive",

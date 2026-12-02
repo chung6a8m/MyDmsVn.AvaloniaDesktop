@@ -1,0 +1,52 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sales="using:MyDmsVn.AvaloniaDesktop.Features.Sales"
+             xmlns:reads="using:MyDmsVn.Client.Core.Reads"
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Sales.SalesWorkspaceView"
+             x:DataType="sales:SalesWorkspaceViewModel" x:CompileBindings="True">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="8" Margin="16">
+        <WrapPanel Grid.ColumnSpan="2" ItemSpacing="8" LineSpacing="6">
+            <Button Content="Lập phiếu bán" Command="{Binding NewCommand}" />
+            <Button Content="Tải nháp cục bộ" Command="{Binding RefreshDraftsCommand}" />
+        </WrapPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox Text="{Binding Search, Mode=TwoWay}" MaxLength="100" PlaceholderText="Tìm phiếu máy chủ"
+                     AutomationProperties.Name="Tìm phiếu máy chủ" />
+            <Button Grid.Column="1" Content="Tìm" Command="{Binding SearchCommand}" />
+        </Grid>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="Nháp trên máy này" VerticalAlignment="Center" />
+        <ListBox Grid.Row="2" ItemsSource="{Binding Sales}" SelectedItem="{Binding SelectedSale, Mode=TwoWay}"
+                 AutomationProperties.Name="Phiếu bán trên máy chủ">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="reads:SaleSummary">
+                    <StackPanel Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding SaleNumber}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SaleDate, StringFormat='{}{0:d}'}" />
+                            <TextBlock Text="{Binding Status}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding CustomerDisplayName}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding TotalAmount}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <ListBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding SavedDrafts}"
+                 SelectedItem="{Binding SelectedDraft, Mode=TwoWay}" AutomationProperties.Name="Nháp cục bộ">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="sales:SavedSale">
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <WrapPanel Grid.Row="3" ItemSpacing="6" LineSpacing="6">
+            <Button Content="Mở phiếu" Command="{Binding OpenSaleCommand}" />
+            <Button Content="Trang trước" Command="{Binding PreviousCommand}" />
+            <Button Content="Trang sau" Command="{Binding NextCommand}" />
+        </WrapPanel>
+        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+            <Button Content="Mở nháp cục bộ" Command="{Binding OpenDraftCommand}" />
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</UserControl>

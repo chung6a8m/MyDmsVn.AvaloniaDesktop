@@ -1,8 +1,8 @@
 ﻿using System.Globalization;
 using System.Net;
-using MyDmsVn.Client.Api.Capabilities;
 using MyDmsVn.Client.Api.Session;
 using MyDmsVn.Client.Contracts.Tests.Harness;
+using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 using MyDmsVn.Client.LocalStorage.PendingOperations;
@@ -23,6 +23,8 @@ try
     using var client = new SessionClient(cookies => new LostAckHandler(counters, phase,
         new HttpClientHandler { CookieContainer = cookies, UseCookies = true, AllowAutoRedirect = false }));
     var coordinator = new WriteRecoveryCoordinator(client, journal, client, client, client);
+    var sales = new SalesDraftService(client, coordinator);
+    var (submission, fingerprint) = DraftFixture();
     var origin = PendingOperation.CanonicalOrigin(profile.Origin);
     var token = CancellationToken.None;
 
@@ -31,16 +33,6 @@ try
         scenario = "authenticate-synthetic-writer";
         var writer = await client.LoginAsync(profile, "vps04a_ci_writer", Required("VPS04A_LIVE_PASSWORD"), token);
 
-        var context = await client.GetAsync("/api/v2/operations/context", OperationContextCodec.Document, token,
-            expectedSnapshot: writer);
-        var draft = new SalesDocumentWire(new DateOnly(2024, 2, 29), Id("CUSTOMER"), Id("WAREHOUSE"),
-            Id("EMPLOYEE"), "AD-02B disposable HTTPS exercise",
-            [new(0, Id("PRODUCT"), 1.25m, 2m, false), new(0, Id("PRODUCT"), 2m, 3m, true)]);
-        const string route = "/api/v1/sales-receipts";
-        var intent = new WriteIntent(origin, context.Protocol, context.DeploymentEpoch, writer.Identity.UserId,
-            CanonicalIntent.Hash(new("Sales.Create", "POST", route, null, new SalesPayload(draft))),
-            "Sales.Create", "POST", route, null, WireCodec.Encode(draft), null);
-
         if (phase == "blocked")
         {
             scenario = "unreadable-journal-refuses-write-before-https-dispatch";
@@ -48,7 +40,7 @@ try
             var storeFile = Path.Combine(journalPath, "pending-operations.sqlite3");
             using (var fixture = new FileStream(storeFile, FileMode.CreateNew, FileAccess.Write))
                 fixture.Write("Not a SQLite database."u8);
-            var blocked = await coordinator.SubmitAsync(writer, intent, new CreateFixtureAdmission(), token);
+            var blocked = (await sales.SubmitAsync(writer, submission, token)).Recovery;
             Require(blocked.Status == RecoveryStatus.StorageUnavailable && counters.Mutations == 0);
             Require(File.ReadAllBytes(storeFile).AsSpan().SequenceEqual("Not a SQLite database."u8));
             await client.LogoutAsync(token);
@@ -61,12 +53,16 @@ try
         Pass(scenario);
 
         scenario = "lost-ack-leaves-durable-exact-identity-after-one-post";
-        var result = await coordinator.SubmitAsync(writer, intent, new CreateFixtureAdmission(), token);
+        var reservation = new WriteReservation();
+        var result = (await sales.SubmitAsync(writer, submission, token, reservation: reservation)).Recovery;
         Require(phase == "dispatch");
         Require(result.Status == RecoveryStatus.PendingUnknown && counters.Mutations == 1 && counters.Acks == 1);
-        Require(await journal.ReadAsync(origin, token) == intent.Identity && counters.Resolutions == 0);
+        var pending = await journal.ReadAsync(origin, token);
+        Require(pending is { Protocol: "web5-resolution-v1", Kind: "Sales.Create", TargetId: null }
+            && pending.ActorUserId == writer.Identity.UserId && pending.Fingerprint == fingerprint
+            && pending.OperationId == reservation.ReservedOperationId && counters.Resolutions == 0);
         await client.LogoutAsync(token);
-        Require(await journal.ReadAsync(origin, token) == intent.Identity);
+        Require(await journal.ReadAsync(origin, token) == pending);
         Pass(scenario);
     }
     else
@@ -82,14 +78,17 @@ try
 
         scenario = "reopened-original-actor-reads-committed-and-settles-with-zero-posts";
         var writer = await client.LoginAsync(alias, "vps04a_ci_writer", Required("VPS04A_LIVE_PASSWORD"), token);
-        Require(await coordinator.CheckAsync(writer, token) is { Status: RecoveryStatus.Committed, ResultId: > 0 });
+        Require((await coordinator.CheckAsync(writer, token)).Status == RecoveryStatus.OutsideFeature
+            && counters.Resolutions == 0 && await journal.ReadAsync(origin, token) == pending);
+        Require(pending.Fingerprint == fingerprint);
+        Require(await sales.CheckAsync(writer, pending, submission, token) is { Status: RecoveryStatus.Committed, ResultId: > 0 });
         Require(counters.Resolutions == 1 && counters.Mutations == 0 && await journal.ReadAsync(origin, token) is null);
         Pass(scenario);
 
         scenario = "unobserved-prepared-intent-keeps-fence";
         pending = pending with { OperationId = Guid.NewGuid() };
         Require(await journal.TryReserveAsync(pending, token));
-        Require((await coordinator.CheckAsync(writer, token)).Status == RecoveryStatus.PendingUnknown);
+        Require((await sales.CheckAsync(writer, pending, submission, token)).Status == RecoveryStatus.PendingUnknown);
         Require(counters.NotObserved == 1 && counters.Mutations == 0 && await journal.ReadAsync(origin, token) == pending);
         await client.LogoutAsync(token);
         Pass(scenario);
@@ -112,11 +111,20 @@ static void Require(bool condition)
     if (!condition) throw new InvalidOperationException("Unexpected fixture result.");
 }
 
-file sealed class CreateFixtureAdmission : IWriteAdmission
+static (SalesSubmission Submission, string Fingerprint) DraftFixture()
 {
-    // The create has no prior rowversion. The runtime policy queries live permission and epoch.
-    public Task<WriteAdmission?> ReadAuthorizedBaselineAsync(SessionSnapshot session, PendingOperation pending,
-        CancellationToken cancellationToken) => Task.FromResult<WriteAdmission?>(new(null));
+    var draft = new SalesDocumentWire(new DateOnly(2024, 2, 29), Id("CUSTOMER"), Id("WAREHOUSE"),
+        Id("EMPLOYEE"), "AD-02B disposable HTTPS exercise",
+        [new(0, Id("PRODUCT"), 1.25m, 2m, false), new(0, Id("PRODUCT"), 2m, 3m, true)]);
+    var submittedLines = draft.Lines.Select((line, index) => new SalesSubmittedLine(
+        new Guid(index + 1, 0, 0, new byte[8]), null, line.ProductId, line.Qty, line.UnitPrice, line.Gift)).ToArray();
+    var submission = new SalesSubmission(draft.SaleDate, draft.CustomerId, draft.WarehouseId,
+        draft.EmployeeId, draft.Note, submittedLines);
+
+    // Both processes recreate the same synthetic snapshot. The contract harness
+    // independently verifies the durable identity against its pinned fingerprint.
+    var proof = CanonicalIntent.Hash(new("Sales.Create", "POST", "/api/v1/sales-receipts", null, new SalesPayload(draft)));
+    return (submission, proof);
 }
 
 file sealed class WireCounters

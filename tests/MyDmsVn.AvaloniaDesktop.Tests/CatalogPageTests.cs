@@ -11,7 +11,7 @@ using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.AvaloniaDesktop.Tests;
 
-public sealed class CatalogPageTests
+public sealed partial class CatalogPageTests
 {
     private const string Version = "AAAAAAAAAAE=";
     private static readonly Customer Customer = new(3, "C3", "Khách hàng", true, "", "0123", null, Version);
@@ -253,7 +253,14 @@ public sealed class CatalogPageTests
     private sealed class CatalogSession : ISessionClient
     {
         public SessionSnapshot? Current { get; private set; } = Snapshot(1);
-        public SessionFault? LastFault => null;
+        public SessionFault? LastFault { get; private set; }
+
+        public void DisconnectSales(ApiFailure failure)
+        {
+            LastFault = new SessionFault(Current!.Generation, failure);
+            Current = null;
+            Changed?.Invoke();
+        }
         public event Action? Changed;
 
         public void SwitchActor()
@@ -333,11 +340,19 @@ public sealed class CatalogPageTests
             ? Task.FromResult(row)
             : Task.FromException<T>(new ClientApiException(ApiFailure.Application, $"{typeof(T).Name}.NotFound", 404));
 
-        public Task<ReadPage<Product>> ListProductsAsync(CatalogQuery query, CancellationToken token) => throw new NotSupportedException();
+        public Func<CatalogQuery, Task<ReadPage<Product>>>? ReadProducts { get; init; }
+
+        public Task<ReadPage<Product>> ListProductsAsync(CatalogQuery query, CancellationToken token) =>
+            ReadProducts?.Invoke(query) ?? throw new NotSupportedException();
         public Task<Product> GetProductAsync(int id, CancellationToken token) => throw new NotSupportedException();
         public Task<IReadOnlyList<CatalogLookup>> LookupAsync(CatalogKind kind, LookupQuery query, CancellationToken token) => throw new NotSupportedException();
-        public Task<SalesPage> ListSalesAsync(SalesQuery query, CancellationToken token) => throw new NotSupportedException();
-        public Task<SaleDetail> GetSaleAsync(long id, CancellationToken token) => throw new NotSupportedException();
+        public Func<SalesQuery, Task<SalesPage>>? ReadSales { get; init; }
+
+        public Task<SalesPage> ListSalesAsync(SalesQuery query, CancellationToken token) =>
+            ReadSales?.Invoke(query) ?? throw new NotSupportedException();
+        public Func<long, Task<SaleDetail>>? ReadSale { get; init; }
+        public Task<SaleDetail> GetSaleAsync(long id, CancellationToken token) =>
+            ReadSale?.Invoke(id) ?? throw new NotSupportedException();
         public Task<ReadPage<ReceiptDetail>> ListReceiptsAsync(ReceiptQuery query, CancellationToken token) => throw new NotSupportedException();
         public Task<ReceiptDetail> GetReceiptAsync(long id, CancellationToken token) => throw new NotSupportedException();
         public Task<ReadPage<StockBalance>> ListBalancesAsync(BalanceQuery query, CancellationToken token) => throw new NotSupportedException();

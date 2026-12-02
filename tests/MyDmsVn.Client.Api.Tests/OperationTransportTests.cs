@@ -45,6 +45,35 @@ public sealed class OperationTransportTests
         Assert.Equal(1, handler.OperationCalls);
     }
 
+    [Fact]
+    public void Committed_sales_draft_exposes_original_version_and_ordered_identity()
+    {
+        var payload = Fixture("sales-update-committed");
+        var evidence = Decode(payload, Identity(payload));
+        var sale = Assert.IsType<MyDmsVn.Client.Core.Reads.SaleDetail>(evidence?.Sale);
+        Assert.Equal("AAAAAAAAAAI=", sale.Version);
+        Assert.Equal(new[] { 9007199254740993L, 9007199254740994L, long.MaxValue },
+            sale.Lines.Select(line => line.SaleLineId));
+        Assert.All(sale.Lines, line => Assert.Equal(104, line.ProductId));
+        Assert.True(sale.Lines[2].IsGift);
+        Assert.Equal(0.0001m, sale.Lines[1].Quantity);
+        Assert.Equal(2.5001m, sale.TotalAmount);
+    }
+
+    [Theory]
+    [InlineData("isGift", null)]
+    [InlineData("unitPrice", 3)]
+    [InlineData("saleLineId", "9007199254740993")]
+    [InlineData("lineNo", 2)]
+    [InlineData("lineAmount", "6.0000")]
+    public void Invalid_committed_sales_line_cannot_settle(string member, object? value)
+    {
+        var payload = Fixture("sales-update-committed");
+        var pending = Identity(payload);
+        payload["data"]!["outcome"]!["data"]!["lines"]![2]![member] = JsonValue.Create(value);
+        Assert.Throws<JsonException>(() => Decode(payload, pending));
+    }
+
     [Theory]
     [InlineData("not-executed", OperationOutcomeState.CertifiedNotExecuted)]
     [InlineData("indeterminate", OperationOutcomeState.Unknown)]

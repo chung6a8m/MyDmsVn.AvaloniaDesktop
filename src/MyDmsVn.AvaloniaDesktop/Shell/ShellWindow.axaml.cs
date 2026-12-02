@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using MyDmsVn.AvaloniaDesktop.Features.Catalog;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Features.Products;
+using MyDmsVn.AvaloniaDesktop.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
 using MyDmsVn.Client.Core.Documents;
@@ -33,7 +34,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
         ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore, ProductsViewModel? products = null,
-        CatalogWorkspaceViewModel? catalog = null)
+        CatalogWorkspaceViewModel? catalog = null, SalesWorkspaceViewModel? sales = null)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
@@ -63,7 +64,15 @@ internal sealed partial class ShellWindow : Window, IDisposable
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
         var layout = _layoutStore.Load();
-        Documents = new DocumentWorkspace(this, layout, _connection.Session, draftStore);
+        Documents = new DocumentWorkspace(this, layout, _connection.Session, draftStore, sales);
+        SalesButton.IsVisible = sales is not null;
+        SalesButton.Click += (_, _) =>
+        {
+            if (IsConfirming)
+                return;
+            ShowPage(ShellPageKind.Workspace);
+            Documents.ShowSales();
+        };
         _connection.PrepareActorChangeAsync = PrepareActorChangeAsync;
         _connection.LockOfflineDraftsAsync = Documents.LockOfflineDraftsAsync;
         UpdateOfflineDraftScope(Documents.HasOfflineDraftScope);

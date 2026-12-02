@@ -268,6 +268,19 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "ProDataGrid.FormulaEngine": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "9WjSotJP58/hNHAencMfajGHz+AmG3KNw+pRXd65CQUYFB2gOrK85riHViFdV/MGCVipPme+hZntEOWZIa7xpA=="
+      },
+      "ProDataGrid.FormulaEngine.Excel": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "2odQFeKa7M3DTdnnnT6WE9mIUDhnahnvPRsr0zfw+HmWwbvpPwtj0V91GTD5nqr8grsOPDAdAXbEFd5scNgqjA==",
+        "dependencies": {
+          "ProDataGrid.FormulaEngine": "12.2.0"
+        }
+      },
       "SkiaSharp": {
         "type": "Transitive",
         "resolved": "3.119.4",
@@ -410,7 +423,8 @@
           "MyDmsVn.Client.Api": "[1.0.0, )",
           "MyDmsVn.Client.Core": "[1.0.0, )",
           "MyDmsVn.Client.LocalStorage": "[1.0.0, )",
-          "MyDmsVn.Client.Platform": "[1.0.0, )"
+          "MyDmsVn.Client.Platform": "[1.0.0, )",
+          "ProDataGrid": "[12.2.0, 12.2.0]"
         }
       },
       "mydmsvn.client.api": {
@@ -528,6 +542,17 @@
         "contentHash": "7DUIgHeJpBs1RG0hYwWDOImXP03+uPrV5KtyUPxrZsiWadlg95aYijNKCZ2j2UmufQAmN6XEQfx4B/J6TuE7lg==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
+        }
+      },
+      "ProDataGrid": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.0, 12.2.0]",
+        "resolved": "12.2.0",
+        "contentHash": "TEusWDbpUXGR/enbooC43Ut5kta21emGRlnm9SC+DYPR6Gj2SoogFvRc0SgCwaND7U/8yPKgoCeCpP1uGoZoug==",
+        "dependencies": {
+          "Avalonia": "12.2.0",
+          "ProDataGrid.FormulaEngine": "12.2.0",
+          "ProDataGrid.FormulaEngine.Excel": "12.2.0"
         }
       }
     }

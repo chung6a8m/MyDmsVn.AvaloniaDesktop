@@ -24,6 +24,32 @@ public sealed class DraftStoreTests
     }
 
     [Fact]
+    public async Task ConcurrentStoresCannotOverwriteAnotherEditorsPendingCorrelation()
+    {
+        using var directory = new ScratchDirectory();
+        var first = new SqliteLocalDraftStore(directory.Path);
+        var second = new SqliteLocalDraftStore(directory.Path);
+        var initial = new LocalDraft(Scope, "sales/concurrent", "initial raw", "42", "AQAAAAAAAAA=");
+        Assert.True(await first.TrySaveAsync(initial, null, Cancel));
+        Assert.False(await second.TrySaveAsync(initial with { RawContent = "different new raw" }, null, Cancel));
+        var baseline = await second.ReadAsync(Scope, initial.DocumentKey, Cancel);
+        Assert.Equal(initial, baseline);
+
+        var one = initial with { RawContent = "draft with pending intent 1" };
+        var two = initial with { RawContent = "draft with pending intent 2" };
+        var saved = await Task.WhenAll(first.TrySaveAsync(one, baseline, Cancel), second.TrySaveAsync(two, baseline, Cancel));
+        Assert.Single(saved, succeeded => succeeded);
+        var winner = saved[0] ? one : two;
+        Assert.Equal(winner, await first.ReadAsync(Scope, initial.DocumentKey, Cancel));
+
+        Assert.False(await second.TrySaveAsync(initial with { RawContent = "stale local save" }, initial, Cancel));
+        Assert.Equal(winner, await second.ReadAsync(Scope, initial.DocumentKey, Cancel));
+        var settled = winner with { ServerVersion = "AgAAAAAAAAA=", RawContent = "reconciled" };
+        Assert.True(await first.TrySaveAsync(settled, winner, Cancel));
+        Assert.Equal(settled, await second.ReadAsync(Scope, initial.DocumentKey, Cancel));
+    }
+
+    [Fact]
     public async Task DeleteByOneActorAndProfileDoesNotAffectOtherDrafts()
     {
         using var directory = new ScratchDirectory();

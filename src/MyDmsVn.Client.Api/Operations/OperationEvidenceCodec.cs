@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text.Json;
 using MyDmsVn.Client.Api.Reads;
+using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
 
 namespace MyDmsVn.Client.Api.Operations;
@@ -52,11 +53,12 @@ internal static class OperationEvidenceCodec
             if (state != "COMMITTED" || !IsAbsent(terminal) || rejectionCode is not null)
                 return new OperationEvidence(pending, OperationOutcomeState.Unknown);
 
-            long? resultId = master
-                ? MasterResult(kind, result, security)
+            (long? resultId, SaleDetail? sale) resultData = master
+                ? (MasterResult(kind, result, security), null)
                 : OriginalDocumentResult.Read(kind, outcome);
+            var (resultId, sale) = resultData;
             return resultId is > 0 && (target is null || resultId == target)
-                ? new OperationEvidence(pending, OperationOutcomeState.Committed, resultId)
+                ? new OperationEvidence(pending, OperationOutcomeState.Committed, resultId) { Sale = sale }
                 : new OperationEvidence(pending, OperationOutcomeState.Unknown);
         });
     }
