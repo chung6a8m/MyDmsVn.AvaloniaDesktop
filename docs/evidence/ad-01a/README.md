@@ -11,3 +11,5 @@ AD-01A gồm shell tiếng Việt dùng Fluent Compact và Dock, DI theo scope c
 | G-AD-01A-03 | Platform unit kiểm thư mục user tách install và theo vai trò, mã log allowlist và hành vi khi ổ đĩa hoặc quyền ngăn ghi. Keyring và write barrier có increment sở hữu riêng. |
 
 CI upload report đã làm sạch, receipt và archive smoke theo SHA tại tab Checks của PR. Các lượt smoke kiểm startup/shutdown, còn thao tác bàn phím và theme được xác nhận ở lớp Headless. Artifact smoke chưa qua installer, signing hoặc Product Trial B.
+
+[Kiểm chứng local Windows x64 tại `b12a54ac5be739aab61629c6d3d56d96b8949c47`](runs/b12a54ac5be739aab61629c6d3d56d96b8949c47/win-x64/README.md) gồm lệnh, xUnit XML, receipt, package hashes và notices index.
