@@ -182,7 +182,7 @@ internal sealed partial class SalesWorkspaceViewModel(
         if (edit is null)
             Message = "Nháp không còn trong kho cục bộ.";
         else
-            Open(scope, row.Key, edit, false, false, true, matchExactKey: edit.PendingIdentity is not null);
+            Open(scope, row.Key, edit, false, false, true, matchExactKey: edit.IsPosted || edit.PendingIdentity is not null);
     }) : Task.CompletedTask;
 
     private bool CanOpenSale() => IsOnline && !Busy && SelectedSale is not null;

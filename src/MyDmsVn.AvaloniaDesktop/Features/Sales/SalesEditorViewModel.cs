@@ -378,6 +378,12 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
                 Message = "Nội dung đã thay đổi trong khi đọc. Hãy xác nhận lại nếu muốn mở bản máy chủ.";
                 return;
             }
+            if (_baseline.IsPosted &&
+                (detail.SaleId != id || detail.Status != DocumentStatus.Posted || detail.Version != _baseline.OriginalVersion))
+            {
+                Message = "Chi tiết máy chủ không khớp với phiên bản phiếu đã ghi sổ. Phiếu vẫn ở chế độ chỉ đọc.";
+                return;
+            }
             _baseline = SalesEdit.FromServer(detail, CultureInfo.GetCultureInfo(_baseline.CultureName));
             _needsReload = false;
             ReadOnly = detail.Status != DocumentStatus.Draft;

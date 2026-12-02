@@ -87,12 +87,12 @@ public sealed partial class CatalogPageTests
                 SalesPost = new(posted.SaleId, DateTimeOffset.Parse(posted.PostedAtUtc!, CultureInfo.InvariantCulture), PostedVersion)
             };
 
-            bool detailAvailable = false;
+            SaleDetail? reloadDetail = null;
             var reopenedReads = new CatalogReads
             {
                 ReadSales = _ => Task.FromResult(new SalesPage(
                     [Summary(posted.SaleId) with { Status = listedStatus }], null, null)),
-                ReadSale = _ => detailAvailable ? Task.FromResult(posted)
+                ReadSale = _ => reloadDetail is { } detail ? Task.FromResult(detail)
                     : Task.FromException<SaleDetail>(new ClientApiException(ApiFailure.Forbidden, "Auth.Forbidden", 403)),
             };
             Assert.True(await drafts.TrySaveAsync(scope, "sales/earlier-key", null,
@@ -140,14 +140,34 @@ public sealed partial class CatalogPageTests
             // can fill in the server amounts because the receipt transition is durable.
             reopened.Dispose();
             transport.Outcome = null;
-            detailAvailable = true;
-            using var restored = new SalesEditorViewModel(session, reopenedReads, writes, posts, drafts, scope, key,
-                receiptBaseline, readOnly: false, isNew: false, hasExistingDraft: true, serverTotal: null);
-            restored.SetOnline(current.Generation);
+            opened = null;
+            await workspace.RefreshDraftsCommand.ExecuteAsync(null);
+            workspace.SelectedDraft = Assert.Single(workspace.SavedDrafts, item => item.Key == key);
+            await workspace.OpenDraftCommand.ExecuteAsync(null);
+            Assert.Null(attemptedActivation);
+            using var restored = Assert.IsType<SalesEditorViewModel>(opened);
+            Assert.Equal(key, restored.Key);
             Assert.False(restored.CheckCommand.CanExecute(null));
             Assert.False(restored.PostCommand.CanExecute(null));
             Assert.False(restored.SubmitCommand.CanExecute(null));
             Assert.True(restored.ReadOnly);
+            SaleDetail[] mismatches = [
+                posted with { Status = DocumentStatus.Draft },
+                posted with { SaleId = posted.SaleId + 1 },
+                posted with { Version = Version },
+            ];
+            foreach (var mismatch in mismatches)
+            {
+                reloadDetail = mismatch;
+                await restored.ReloadServerAsync();
+                Assert.True(restored.ReadOnly);
+                Assert.False(restored.PostCommand.CanExecute(null));
+                Assert.Null(restored.ServerCost);
+                Assert.Contains("không khớp với phiên bản phiếu đã ghi sổ", restored.Message, StringComparison.Ordinal);
+                Assert.Equal(PostedVersion, (await drafts.ReadAsync(scope, key, default))!.OriginalVersion);
+            }
+
+            reloadDetail = posted;
             await restored.ReloadServerAsync();
             Assert.Equal(posted.TotalAmount, restored.ServerTotal);
             Assert.Equal(posted.TotalCost, restored.ServerCost);
