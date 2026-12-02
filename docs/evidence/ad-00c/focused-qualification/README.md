@@ -1,8 +1,17 @@
-﻿# AD-00C focused qualification
+﻿# AD-00C — qualification tập trung
 
-PR #3 was open at `5b905e4daebc1ae231f248bc8d0dc921ca16b199` when qualification started on 2 December 2026. This branch evaluates Virtualized first and measures Nested as a fallback. Editor adoption remains open.
+**Virtualized vẫn là candidate.** Tám cột Sales giữ được VirtualSurface. Trên Windows, candidate cuối nhận phím ngay sau Shift+Tab và sau khi dòng đang sửa trở lại viewport qua cuộn hoặc kéo thumb. Cả hai renderer còn thiếu selection qua TextPattern. Active composition và mixed-DPI chưa được kiểm chứng. [Quyết định và số đo](decision-and-risks.vi.md) · [Ma trận cột](column-compatibility.csv) · [Ma trận thao tác theo SHA](cases.json).
 
-- [Historical Windows run and immutable archive](historical/README.md)
-- [Representative columns and comparative workload](columns-and-workload.md)
-- [Column compatibility and fallback conditions](column-compatibility.csv)
-- [Scope and stop conditions](../../../superpowers/plans/2026-12-02-ad-00c-focused-qualification.md)
+| Source | Phạm vi | Bằng chứng |
+| --- | --- | --- |
+| `a853d67`, grid .2 | 553 raw member lịch sử, 114 dòng quan sát và 300 receipt cuộn | [ZIP gốc và link lược bỏ](historical/README.md) |
+| Parent `5b905e4daebc1ae231f248bc8d0dc921ca16b199`, grid .3 | Package nền, tái hiện trên native, đối chứng UIA, fixture 10.000 × 40 | [Native input](runs/5b905e4daebc1ae231f248bc8d0dc921ca16b199/win-x64/native-input/manifest.json) · [Số đo và raw](runs/5b905e4daebc1ae231f248bc8d0dc921ca16b199/win-x64/native-measurements/manifest.json) |
+| Candidate `80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9` | Sửa Gift/scroll, đại diện tám cột, hai chứng từ lớn, hai renderer/culture, đối chứng provider và Dock | [Native input](runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/native-input/manifest.json) · [Bốn process Windows](runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/native-measurements/manifest.json) · [Headless, cột, split](runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/columns-headless/README.md) · [Nguyên nhân và red/green](runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/focus-diagnosis.md) |
+| Candidate `b118999250bca17f152789c28bc0e4cc08f259a2` | Sửa bổ sung cho toàn bộ lần kéo thumb dọc; ổn định phép đo hai pane sau Dock | [Review và ca thất bại trước sửa](runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/gradual-thumb.md) · [Native sau sửa](runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/native-input/manifest.json) · [Bốn workload](runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/columns-headless/manifest.json) |
+| Gates | Tooling / contract / spike / package, bốn Windows startup; CI và binary độc lập | [Candidate đầu](runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/local-gates/manifest.json) · [CI đầu (Windows split FAIL)](runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/local-gates/ci.json) · [Candidate sau review](runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/local-gates/manifest.json) · [CI sau review](runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/local-gates/ci.json) · [Artifact Windows của Actions](runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/local-gates/actions-win-package.json) |
+
+Mỗi manifest ghi SHA-256 và kích thước archive. Giải nén ZIP cùng thư mục để truy các JSON/XML theo đường dẫn thành viên; index case lưu hash từng receipt. Các `objectId` chỉ dùng để so trong cùng PID. Lỗi và lượt driver không đạt điều kiện setup vẫn được giữ theo từng lượt. Các bước C2 chỉ bao phủ lại thay đổi và ca liên quan. [Cấu hình cột và lệnh workload](columns-and-workload.md).
+
+[PR con #4](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/4) ghi HEAD sau commit bằng chứng, hash package của HEAD đó, native đã chạy và CI của từng job. [PR cha #3](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/3) còn mở khi bắt đầu, base con là `codex/ad-00c-grid-qualification`. Spike Actions giữ runtime artifact 14 ngày. Các ZIP chẩn đoán nhỏ trong repository duy trì hồ sơ sau khi artifact hết hạn. Archive đóng local và archive do CI đóng có danh tính riêng. [Phạm vi Owner](../../../decisions/ad-00c-grid-qualification.md).
+
+[Hướng dẫn tái hiện trên Windows](native-method.md) · [Mã nguồn harness và các lệnh kiểm tra](native-harness.zip).

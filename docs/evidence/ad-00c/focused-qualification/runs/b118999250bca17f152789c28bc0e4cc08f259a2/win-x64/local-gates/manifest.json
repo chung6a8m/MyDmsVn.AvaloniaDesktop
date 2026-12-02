@@ -1,0 +1,195 @@
+{
+  "testedSourceSha": "b118999250bca17f152789c28bc0e4cc08f259a2",
+  "parentPr": 3,
+  "parentSha": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+  "environment": {
+    "runtimeIdentifier": "win-x64",
+    "runtime": ".NET 10.0.15",
+    "os": "Microsoft Windows 10.0.26300",
+    "processArchitecture": "X64"
+  },
+  "telemetryOptOut": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "AVALONIA_TELEMETRY_OPTOUT": "1"
+  },
+  "sdk": "10.0.404",
+  "backend": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "gridUpstream": "8ea600f0659664a1ec572716a261f6c349a02de4",
+  "patchVersion": "12.2.0-mydmsvn.3",
+  "effectiveSourceSha256": "6329d61472f70699b3466df5152c96dbc82fb049d0a1b866f1f6e6da1ac03726",
+  "inputSha256": {
+    "spikes/ad-00b/GridLookupDock.Spike.Tests/packages.lock.json": "f0a6b1621d6f79d878b20b684904ca5337ec014d4d6048c22efe2ce7c3ff7759",
+    "spikes/ad-00b/GridLookupDock.Spike/packages.lock.json": "2fab67131f6eb814ea1ddb01d6cd0662e4f8dfb6c977a8e89ad7d7b6bda9214f",
+    "spikes/ad-00b/ProDataGrid.Patched/packages.lock.json": "9d58a885fb7dde145f36a311984a6e62c43a00eede4061ef0e156acfbe90b33d",
+    "tests/MyDmsVn.Client.Contracts.Tests/packages.lock.json": "fa1cfaceb70fa1191eed37d6d9e43ce974349c0c5d61ba0a8a318a85decafb6c",
+    "tools/live-openapi/packages.lock.json": "bc6388eee1fde8a94b02e4b503f267fee14e9632ad398c97fe2e78a4601509bd",
+    "NuGet.config": "f545a7e2ea14ac53cdfb91217cae67b8ff14275313f6298f9a3331d205b6c948",
+    "global.json": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380",
+    "spikes/ad-00b/ProDataGrid.Patched/upstream.json": "a4ee63771f1830e3c3b04a0f07cd5dcb309be5c478e29bfca8ad358603347d0b"
+  },
+  "gridAssembly": {
+    "fullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0-mydmsvn.3+b118999250bca17f152789c28bc0e4cc08f259a2",
+    "sha256": "1dff43a73fd30742995b758ddacf270500d4358fc5fa9b5546bf0b203d041ac7"
+  },
+  "localPackage": {
+    "name": "spike-win-x64.tar.gz",
+    "bytes": 74809940,
+    "sha256": "f1b5c3ff8ee4f48d6ff1224903063aa04ef172ba5afca3b897816cd2c5833f22",
+    "retention": "Local archive retained in the task workspace. No remote copy of these exact archive bytes. CI publishes its own RID builds."
+  },
+  "counts": {
+    "spike": {
+      "total": 148,
+      "passed": 148,
+      "failed": 0,
+      "skipped": 0,
+      "not-run": 0,
+      "errors": 0,
+      "records": 148
+    },
+    "contracts": {
+      "total": 75,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "not-run": 0,
+      "errors": 0,
+      "records": 75
+    },
+    "tooling": {
+      "executed": 45,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "startup": [
+    {
+      "case": "launch-nested-en-US.result",
+      "report": "launch-nested-en-US.json",
+      "status": "PASS",
+      "renderer": "nested",
+      "culture": "en-US",
+      "expected": "Visible nonempty native window and matching loaded grid/source",
+      "observed": {
+        "effectiveBackend": "Nested",
+        "surfaceCount": 0,
+        "logicalRows": 19,
+        "renderPlanCount": 0,
+        "rowless": false,
+        "ownedCells": 760,
+        "visualCells": 760,
+        "window": {
+          "width": 1280,
+          "height": 800,
+          "renderScaling": 1
+        }
+      }
+    },
+    {
+      "case": "launch-nested-vi-VN.result",
+      "report": "launch-nested-vi-VN.json",
+      "status": "PASS",
+      "renderer": "nested",
+      "culture": "vi-VN",
+      "expected": "Visible nonempty native window and matching loaded grid/source",
+      "observed": {
+        "effectiveBackend": "Nested",
+        "surfaceCount": 0,
+        "logicalRows": 19,
+        "renderPlanCount": 0,
+        "rowless": false,
+        "ownedCells": 760,
+        "visualCells": 760,
+        "window": {
+          "width": 1280,
+          "height": 800,
+          "renderScaling": 1
+        }
+      }
+    },
+    {
+      "case": "launch-virtualized-en-US.result",
+      "report": "launch-virtualized-en-US.json",
+      "status": "PASS",
+      "renderer": "virtualized",
+      "culture": "en-US",
+      "expected": "Visible nonempty native window and matching loaded grid/source",
+      "observed": {
+        "effectiveBackend": "VirtualSurface",
+        "surfaceCount": 1,
+        "logicalRows": 19,
+        "renderPlanCount": 11,
+        "rowless": true,
+        "ownedCells": 0,
+        "visualCells": 0,
+        "window": {
+          "width": 1280,
+          "height": 800,
+          "renderScaling": 1
+        }
+      }
+    },
+    {
+      "case": "launch-virtualized-vi-VN.result",
+      "report": "launch-virtualized-vi-VN.json",
+      "status": "PASS",
+      "renderer": "virtualized",
+      "culture": "vi-VN",
+      "expected": "Visible nonempty native window and matching loaded grid/source",
+      "observed": {
+        "effectiveBackend": "VirtualSurface",
+        "surfaceCount": 1,
+        "logicalRows": 19,
+        "renderPlanCount": 11,
+        "rowless": true,
+        "ownedCells": 0,
+        "visualCells": 0,
+        "window": {
+          "width": 1280,
+          "height": 800,
+          "renderScaling": 1
+        }
+      }
+    }
+  ],
+  "selectedEvidence": {
+    "name": "selected-evidence.zip",
+    "bytes": 97035,
+    "sha256": "4e83db4da70652c9a88527e8b7d01bd6e4165d38c573fc66f8e5371514b0afeb",
+    "members": {
+      "launch-nested-en-US.json": "4dbfe94f110fcfb47610a02bded724e7f7839c387a24565efdeaee9c94c689d6",
+      "launch-nested-en-US.result.json": "e3a3ce3476fd5555138c19aad03aa0ee651b5f2b48a6017ec41ffaec387d10b8",
+      "launch-nested-vi-VN.json": "d8fbf30159f938e47a028b626980d939c974012ecc1ae08b6c17710dde1cc7a8",
+      "launch-nested-vi-VN.result.json": "42272a88dcbc93bb286009e32b257dd990c1b4ecf33c5acec367a35b7e189321",
+      "launch-virtualized-en-US.json": "807126672b9546354aff79581db47651499be40823c67039e7ea53821ceb6ba9",
+      "launch-virtualized-en-US.result.json": "e7c0f1032ccdddaf09671ebc82bc5bd12985aa79bd03c1d4e123916806768c71",
+      "launch-virtualized-vi-VN.json": "d70a1b33202961a021814f80167e08fa99e2f1e96ffa8a75a75f0085976b1004",
+      "launch-virtualized-vi-VN.result.json": "477a030434eebfc9c0c557c5955eb042da3eb89ca6a97fc24a0bb4bdd7269623",
+      "spike.xml": "74b1fb0d9d8c8faf5b38e386936607b43d67998876311788a06b128c08371451",
+      "contracts.xml": "1b3d8c4ad40112c0b51faf512e32d3a420b6fa13cfcc8b0da4133e67fb5c5630",
+      "tooling.log": "ca9fd9f3c85f770367ffc3c9e0236d6319d8e040410d10c53a34e72a7014a407"
+    }
+  },
+  "derived": [
+    {
+      "file": "spike.xml",
+      "originalSha256": "98f73f284adead6af56cfdc22d4b68061d54e36aa593ddbab699dade5edfda33",
+      "derivedSha256": "74b1fb0d9d8c8faf5b38e386936607b43d67998876311788a06b128c08371451",
+      "operation": "Remove host/user attributes and assembly path; serialize XML as UTF-8. All case records retained."
+    },
+    {
+      "file": "contracts.xml",
+      "originalSha256": "32c6cfdd19e3179617ca816a4ae56b6c6e0dea99e729deb146720b53fb9c2452",
+      "derivedSha256": "1b3d8c4ad40112c0b51faf512e32d3a420b6fa13cfcc8b0da4133e67fb5c5630",
+      "operation": "Remove host/user attributes and assembly path; serialize XML as UTF-8. All case records retained."
+    },
+    {
+      "file": "tooling.log",
+      "originalSha256": "59ceef422bc4b60f3cf2a8559425d1c482edf4e4decf217c8ae6d66f69009754",
+      "derivedSha256": "ca9fd9f3c85f770367ffc3c9e0236d6319d8e040410d10c53a34e72a7014a407",
+      "operation": "Select test identifiers/outcomes and runner summary."
+    }
+  ]
+}

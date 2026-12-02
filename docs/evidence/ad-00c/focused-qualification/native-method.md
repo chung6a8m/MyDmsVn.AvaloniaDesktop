@@ -1,0 +1,32 @@
+﻿# Windows native input and UI Automation
+
+The Windows runs used the self-contained win-x64 spike on an Acer Nitro AN515-58, one 1920 × 1080 display at 96 DPI, Windows build 26300 and .NET 10.0.15. Windows reported an active hypervisor and a local session. Initial client size was 1280 × 800 at scale 1. Each session used a fresh process and snapshot directory, and a temporary working directory outside the package and repository. Both telemetry opt-outs were set.
+
+## Reproduce a case
+
+Extract [the native harness sources](native-harness.zip) into scratch. The harness uses Windows PowerShell, the installed .NET Framework 4.x C# compiler and UIAutomationClient, and the Python 3.14 standard library. Run build-probes.ps1 to compile the helpers. Use freshly published binaries and the full SHA in the spike DLL ProductVersion. The input driver checks the foreground PID and the HWND under the target point. This coordinate harness was qualified at the geometry above.
+
+~~~powershell
+$tested = (Get-Item "$package\GridLookupDock.Spike.dll").VersionInfo.ProductVersion.Split('+')[-1]
+python probe.py gift $package "$scratch\gift-virtualized" $tested virtualized vi-VN
+python probe.py vthumb-small $package "$scratch\vthumb-small-nested" $tested nested vi-VN
+python probe.py uia-2 $package "$scratch\uia-2-virtualized" $tested virtualized vi-VN
+python run_suite.py $package "$scratch\child" $tested focused2
+python analyze.py "$scratch\child" $tested "$scratch\child-cases.json"
+~~~
+
+Use the core, dock, focused2, extra or final suite name. Run one suite at a time on a desktop dedicated to the spike. The clipboard case copies its unique numeric test payload into the system clipboard. It verifies sequence change, originating PID and exact text while the clipboard is locked before permitting paste. It aborts before reading if ownership cannot be verified. The original clipboard content is never read. The separate measure.py harness samples without explicitly attaching UIA.
+
+## Interpret the receipts
+
+The native-input directory for each tested source contains a manifest and cases.json. The raw reference paths resolve **inside the adjacent selected-evidence.zip**. The archive member-hashes.json gives SHA-256 and byte size for its raw members. Each input process has a directory. Compare editor objectId only within a PID. CommitCount counts fixture cell commits. Observations overlap when one interaction checks input and accessibility. An early snapshot sometimes preceded grid realization. The following ready snapshot supplies the baseline for that process.
+
+- Cached Price uses 42, Tab, Space, then Shift+Tab and 7 in one SendInput call. A fresh Price edit should select its contents, retain the original LineId and toggled Gift, and receive 7 with a collapsed caret at index 1. The only Price commit comes before Gift.
+- Vertical and combined wheel tests submit return wheel events and 7 in one input array. Tests beginning with sel select the trailing 23 in -23. The gradual thumb fixture inserts the same product 32 times into the short document, edits logical row 5, and observes a small displacement while the row is still visible before moving it outside the viewport. The v2 return sends the final absolute move, release and 7 together. Check X, Y, slot range, selection, focus, raw and committed values. On the 10,000-row fixture, a single physical pixel could advance beyond the target row.
+- UIA requests use a dedicated process and a restricted HWND. The historical reader is provided as ReadOnlyUia.cs. The focusDirect and editorPoint reads validate the PID and HWND in the runtime ID. The independent focus route walks raw-view parents. On the C grid samples, focused and point reads returned the Edit with the expected Name, ID, HelpText and Value while the parent walk returned null. Grid selection was consistent across two reads of its Selection provider. Native LineId comes from the app observer. The evidence supplies no independent UIA-row-to-LineId mapping. GridPattern and a logical cell pattern remain unverified. The Virtualized selected row had no returned cell children in these samples.
+- The plain control is the existing lookup filter inside its own HWND. A scoped point and the ProductFilter peer returned the Edit with keyboard focus and value 42. The global focused-element query returned the main window in this popup scenario. Plain, Nested and Virtualized all lacked TextPattern for selected-text access. The same historical reader also obtained an Edit and Value on the original .2 package in a new bounded early-attach process. The historical E_FAIL has an undetermined cause. A separate broad FindAll for visible buttons hit E_FAIL during Nested Dock restore on C. Direct mouse clicks on Restore subsequently exercised the lifecycle.
+- F3-01 uses real pointer hover, with actual client coordinates inside the focused editor bounds. A targeted Dock button invoke closes or floats the document without removing hover. Alt+F4 handles the distinct main-window close. F3-02 drags a real floating tab to the right Dock compass, then opens the secondary editor. The snapshot preserves two documents, both grids and the focused editor with layout=null and layoutError. Dock restore is same-session only.
+- Both C renderers switched Dark → Light → Dark on the same window. The target-window PNGs show readable numeric cells and alternating Gift checkbox states in each theme. Nested Light has a pale checkbox fill. The Light PrintWindow captures also leave Dock tab labels illegible on white. The separate tab strip appearance remains open. No calibrated contrast measurement was taken.
+- Windows Narrator was installed, with no active screen reader or isolated speech observation path. Spoken validation and editor narration were unobserved. UniKeyNT 4.6.2.0 was present and Windows reported one display. Active native IME composition and mixed-DPI movement remain unobserved. Headless simulated composition and completed Telex input have separate evidence.
+
+Parent exploratory controls whose caller used the later docs SHA while the executable still contained the parent SHA appear as excluded in the parent manifest. The original receipt bytes remain local. Conclusions use correctly identified repetitions. BLOCKED thumb attempts indicate that the driver missed the specified geometry. The successful horizontal thumb repeats and conclusive fifth-row vertical runs have separate receipts.

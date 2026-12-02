@@ -1,0 +1,168 @@
+{
+  "testedSourceSha": "b118999250bca17f152789c28bc0e4cc08f259a2",
+  "scope": "C2 headless regression reruns after pointer-gesture and draw-readiness changes; C1 remains the separate two-replicate comparison.",
+  "entry": "dotnet run --no-build --no-restore -c Release --project spikes/ad-00b/GridLookupDock.Spike.Tests -- -method *GridWorkloadTests.<method> -xml <method>.xml",
+  "telemetryOptOut": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "AVALONIA_TELEMETRY_OPTOUT": "1"
+  },
+  "cases": [
+    {
+      "method": "SalesVirtualized",
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0,
+      "pid": 31156,
+      "utc": "2026-12-02T00:49:38.5783069+00:00",
+      "raw": "SalesVirtualized.xml",
+      "bytes": 43472,
+      "sha256": "377470a1e2a122d3647bf73c8c9f152892e3fcf846dd9a9b61a74026cae5a6c1",
+      "sampleCount": 30,
+      "split": [
+        {
+          "TotalRows": 10000,
+          "EffectiveBackend": "VirtualSurface",
+          "LogicalRows": 19,
+          "CellsWidth": 636,
+          "RenderPlanCount": 6,
+          "OwnedCells": 0,
+          "VisualCells": 0,
+          "FirstLineId": "da3dce5c-d176-40bd-95ee-52a021148b4e"
+        },
+        {
+          "TotalRows": 10000,
+          "EffectiveBackend": "VirtualSurface",
+          "LogicalRows": 19,
+          "CellsWidth": 636,
+          "RenderPlanCount": 6,
+          "OwnedCells": 0,
+          "VisualCells": 0,
+          "FirstLineId": "723936ee-792b-4691-a3cf-266103f73b02"
+        }
+      ]
+    },
+    {
+      "method": "SalesNested",
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0,
+      "pid": 18136,
+      "utc": "2026-12-02T00:49:41.8676644+00:00",
+      "raw": "SalesNested.xml",
+      "bytes": 43244,
+      "sha256": "2fc6b37e2b2fe04a6f2a6d333872f89019ea2c6ccd7ad0d03e374452dc3c7a28",
+      "sampleCount": 30,
+      "split": [
+        {
+          "TotalRows": 10000,
+          "EffectiveBackend": "Nested",
+          "LogicalRows": 19,
+          "CellsWidth": 636,
+          "RenderPlanCount": 0,
+          "OwnedCells": 184,
+          "VisualCells": 152,
+          "FirstLineId": "9c7dfea1-f24e-4b42-b198-c2d60341993d"
+        },
+        {
+          "TotalRows": 10000,
+          "EffectiveBackend": "Nested",
+          "LogicalRows": 19,
+          "CellsWidth": 636,
+          "RenderPlanCount": 0,
+          "OwnedCells": 160,
+          "VisualCells": 160,
+          "FirstLineId": "9b1d7b68-f541-4786-98f6-545dbb5b699f"
+        }
+      ]
+    },
+    {
+      "method": "StressNested",
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0,
+      "pid": 19684,
+      "utc": "2026-12-02T00:49:47.8855757+00:00",
+      "raw": "StressNested.xml",
+      "bytes": 43562,
+      "sha256": "165cca3b189878ea0d8f7dc57699615d807672e2683d0f98260d6c88444004dd",
+      "sampleCount": 30,
+      "split": [
+        {
+          "TotalRows": 10000,
+          "EffectiveBackend": "Nested",
+          "LogicalRows": 19,
+          "CellsWidth": 636,
+          "RenderPlanCount": 0,
+          "OwnedCells": 920,
+          "VisualCells": 760,
+          "FirstLineId": "870ac9a9-d034-4304-9dee-96cf234ff3ed"
+        },
+        {
+          "TotalRows": 2,
+          "EffectiveBackend": "Nested",
+          "LogicalRows": 2,
+          "CellsWidth": 636,
+          "RenderPlanCount": 0,
+          "OwnedCells": 80,
+          "VisualCells": 80,
+          "FirstLineId": "aa05b6c6-7c1c-4785-8dc5-66b90d182a6e"
+        }
+      ]
+    },
+    {
+      "method": "StressVirtualized",
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0,
+      "pid": 4976,
+      "utc": "2026-12-02T00:49:53.848903+00:00",
+      "raw": "StressVirtualized.xml",
+      "bytes": 43786,
+      "sha256": "9591f90f11336e562464726961922db8b94bdad031f48acd78d005df550e8eca",
+      "sampleCount": 30,
+      "split": [
+        {
+          "TotalRows": 10000,
+          "EffectiveBackend": "VirtualSurface",
+          "LogicalRows": 19,
+          "CellsWidth": 636,
+          "RenderPlanCount": 6,
+          "OwnedCells": 0,
+          "VisualCells": 0,
+          "FirstLineId": "36ed8bd8-1db2-4351-a4d6-51e81cbb31e2"
+        },
+        {
+          "TotalRows": 2,
+          "EffectiveBackend": "VirtualSurface",
+          "LogicalRows": 2,
+          "CellsWidth": 636,
+          "RenderPlanCount": 6,
+          "OwnedCells": 0,
+          "VisualCells": 0,
+          "FirstLineId": "fd22cece-61bc-4f3f-8b89-55a1c71a41a0"
+        }
+      ]
+    }
+  ],
+  "loadedGrid": {
+    "FullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0-mydmsvn.3+b118999250bca17f152789c28bc0e4cc08f259a2",
+    "sha256": "1dff43a73fd30742995b758ddacf270500d4358fc5fa9b5546bf0b203d041ac7",
+    "FrameworkDescription": ".NET 10.0.15",
+    "RuntimeIdentifier": "win-x64",
+    "OSDescription": "Microsoft Windows 10.0.26300"
+  },
+  "rawArchive": {
+    "name": "selected-evidence.zip",
+    "size": 15584,
+    "sha256": "e500741fa7a15ab81cf3d3be43bdae9dffc343b19150bddcf42f4560440fb62a"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "note": "Run-specific case indices contain the sequences, observations and hashed raw members. Rows can share a process and protocol. Counts are not independent tests.",
+  "indices": [
+    {
+      "testedSourceSha": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+      "category": "Windows native input / UIA",
+      "index": "runs/5b905e4daebc1ae231f248bc8d0dc921ca16b199/win-x64/native-input/cases.json",
+      "sha256": "48f16bb6ec63f8facbd8dbd22d5227504bcffb4c86c9f25c9d4f74d34fed7932",
+      "rows": 34,
+      "statusCounts": {
+        "FAIL": 13,
+        "NOT_RUN": 4,
+        "PASS": 17
+      }
+    },
+    {
+      "testedSourceSha": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+      "category": "Windows native input / UIA",
+      "index": "runs/80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9/win-x64/native-input/cases.json",
+      "sha256": "b3c6c912755e55539cb94a717f31d572eec97f454f509fc942ed930403bad623",
+      "rows": 97,
+      "statusCounts": {
+        "BLOCKED": 7,
+        "FAIL": 7,
+        "NOT_RUN": 4,
+        "PASS": 79
+      }
+    },
+    {
+      "testedSourceSha": "b118999250bca17f152789c28bc0e4cc08f259a2",
+      "category": "Windows native input / UIA",
+      "index": "runs/b118999250bca17f152789c28bc0e4cc08f259a2/win-x64/native-input/cases.json",
+      "sha256": "796eea419d236d82411ebea0f3d03a8c165e9752e0d5601a4c43a57b8b8ac9be",
+      "rows": 50,
+      "statusCounts": {
+        "FAIL": 4,
+        "NOT_RUN": 3,
+        "PASS": 43
+      }
+    }
+  ]
+}
