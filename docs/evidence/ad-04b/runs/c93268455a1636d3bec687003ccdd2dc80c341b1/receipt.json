@@ -1,0 +1,101 @@
+{
+  "sourceSha": "c93268455a1636d3bec687003ccdd2dc80c341b1",
+  "baseSha": "40f4bac8b550c762a880bcf1e8ef6ac89779ab3c",
+  "backendSha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendCompressedArchiveSha256": "c7f92b18f43f8ab30766173924074c4f4b5bb968f16ed7d370e0611e62f11158",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "clientProbeDllSha256": "fd751b90c10e0b7f4d115ed1e979f6c25903141e96dc3190bc23182eddb61b54",
+  "startedUtc": "2026-12-02T15:19:25.6804175+00:00",
+  "endedUtc": "2026-12-02T15:19:42.3334311+00:00",
+  "environment": {
+    "os": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.26300",
+    "architecture": "X64",
+    "sdk": "10.0.404",
+    "runtime": "10.0.15",
+    "serverRuntime": "10.0.15",
+    "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1",
+    "schema": "DbUp 001-013, exact schema13 compatibility check passed",
+    "transport": "Trusted HTTPS localhost Development",
+    "webOperation": "WEB5, Desktop API, WEB6 disabled",
+    "syntheticTag": "AD04B-C6063A3803"
+  },
+  "commands": [
+    "dotnet restore tools/ad-04b-live --locked-mode --configfile NuGet.config --artifacts-path <out>",
+    "dotnet build tools/ad-04b-live -c Release --no-restore --artifacts-path <out>",
+    "dotnet <MyDmsVn.Ad04b.Live.dll> dispatch",
+    "dotnet <MyDmsVn.Ad04b.Live.dll> recover",
+    "dotnet <MyDmsVn.Ad04b.Live.dll> faults",
+    "dotnet <MyDmsVn.Ad04b.Live.dll> timeout",
+    "sqlcmd <isolated fixture connection> -i tools/ad-04b-live/hold-valuation-gate.sql",
+    "sqlcmd <SELECT-only fixture connection> -i tools/ad-04b-live/oracle.sql -v RunTag=<tag> PostOperation=<uuid> WarehouseId=<id> ProductId=<id>"
+  ],
+  "totals": {
+    "discovered": 11,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phases": {
+    "dispatch": {
+      "discovered": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "reject-stale-rowversion-before-post",
+        "persist-exact-post-and-drop-successful-https-ack",
+        "same-origin-fence-blocks-second-explicit-post"
+      ]
+    },
+    "recover": {
+      "discovered": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "restart-fences-other-actor-and-protects-local-correlation",
+        "wrong-epoch-protected-resolution-retains-pending",
+        "exact-post-recovery-returns-server-cost-without-resend"
+      ]
+    },
+    "faults": {
+      "discovered": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "persistence-failure-stops-dispatch",
+        "no-network-dispatch-missing-resolution-retains-pending",
+        "server-stock-rule-rejection-retains-exact-pending",
+        "unauthorized-post-is-never-replayed-after-recovery-refresh"
+      ]
+    },
+    "timeout": {
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "deadline-during-real-post-keeps-slot-and-does-not-replay"
+      ]
+    }
+  },
+  "contractOnly": [
+    "RESULT_EXPIRED",
+    "certified NOT_EXECUTED"
+  ],
+  "logsSha256": {
+    "dispatch.txt": "b82f5b42c8bbdfc18646eabf353e4b6a3aefebbc36c58ae9a8266b4f6cdf1037",
+    "recover.txt": "b35d1c2d3856bea30f942a81ac2a935fcd6f3afc5e97bf4dda5e775a40eea58c",
+    "faults.txt": "78f58ab01d0e6252f8d1d509ef0cb424adc773aaf7c8ef8ab5c2d2e7d72e4be9",
+    "timeout.txt": "b7a351d0c0b2c6b2c8d1ac3d6e41ce391ba9a8e6c91293bf08298f2ec2cba231",
+    "negative-exact.txt": "b129061d418e44b40ba9b30ebea0c5bfa41fa48fbd3ed51a67683462ec29a8a6",
+    "oracle-before.txt": "52ddf0978340280586ebe152c216b8ae3badf55ebacd9022057eb45c59f51ac5",
+    "oracle-dispatch.txt": "6288b6c9290f07984d9f3f46b2f06e61c7a00b45b0e7ef51f27c12f48945edea",
+    "oracle-recover.txt": "6288b6c9290f07984d9f3f46b2f06e61c7a00b45b0e7ef51f27c12f48945edea",
+    "oracle-faults.txt": "38a252a50bc1f245e329ec05ff648487947cfa15d0d175b37df40545a3e3724a",
+    "oracle-timeout.txt": "811bdd99ed87af1506cbf011eb6fd251f4527c13a035a101343575282a30e91e",
+    "fixture-gate.txt": "426844e860912d992ab4673a173c18c856ba3c2cfa7c0a68450daeb678f84c59"
+  }
+}

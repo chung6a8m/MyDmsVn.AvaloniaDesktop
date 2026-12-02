@@ -14,7 +14,11 @@ public sealed record SalesRawLine(Guid LineId, long? SaleLineId, int? ProductId,
 public sealed record SalesSubmittedLine(Guid LineId, long? SaleLineId, int ProductId,
     decimal Quantity, decimal UnitPrice, bool IsGift);
 
-public sealed record SalesFieldError(Guid? LineId, string? Field, string Code);
+public sealed record SalesFieldError(Guid? LineId, string? Field, string Code)
+{
+    internal static bool IsCode(string code) => code.Length is > 0 and <= 128 &&
+        code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
+}
 
 public sealed class SalesSubmission
 {
@@ -92,9 +96,9 @@ public sealed class SalesSubmission
     {
         if (error is null)
             return [];
-        var details = error.Details.Where(detail => IsCode(detail.Code)).Select(Map).Distinct().ToArray();
+        var details = error.Details.Where(detail => SalesFieldError.IsCode(detail.Code)).Select(Map).Distinct().ToArray();
         return details.Length != 0 ? Array.AsReadOnly(details)
-            : [new(null, null, IsCode(error.Code) ? error.Code : "Sales.SubmissionRejected")];
+            : [new(null, null, SalesFieldError.IsCode(error.Code) ? error.Code : "Sales.SubmissionRejected")];
 
         SalesFieldError Map(ClientApiErrorDetail detail)
         {
@@ -116,12 +120,9 @@ public sealed class SalesSubmission
             return new(null, HeaderFields.FirstOrDefault(candidate => candidate.Equals(field, StringComparison.OrdinalIgnoreCase)), detail.Code);
         }
     }
-
-    private static bool IsCode(string code) => code.Length is > 0 and <= 128 &&
-        code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
 }
 
-public sealed record SalesWriteContext(OperationCapabilityContext? Operation, bool CanRead, bool CanWrite);
+public sealed record SalesWriteContext(OperationCapabilityContext? Operation, bool CanRead, bool CanWrite, bool CanPost = false);
 public sealed record SalesWriteBaseline(bool Authorized, SaleDetail? Current);
 public sealed record SalesWriteResult(RecoveryCheck Recovery, IReadOnlyList<SalesFieldError> Errors);
 
@@ -131,4 +132,11 @@ public interface ISalesWriteApi
     Task<SalesWriteBaseline> ReadSalesWriteBaselineAsync(SessionSnapshot session, long? saleId, CancellationToken cancellationToken);
     string FingerprintSalesWrite(SalesSubmission submission);
     WriteIntent PrepareSalesWrite(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission);
+}
+public interface ISalesPostApi
+{
+    Task<SalesWriteContext> ReadSalesPostContextAsync(SessionSnapshot session, CancellationToken cancellationToken);
+    Task<SalesWriteBaseline> ReadSalesPostBaselineAsync(SessionSnapshot session, long saleId, CancellationToken cancellationToken);
+    string FingerprintSalesPost(long saleId, string originalVersion);
+    WriteIntent PrepareSalesPost(SessionSnapshot session, Guid deploymentEpoch, long saleId, string originalVersion);
 }

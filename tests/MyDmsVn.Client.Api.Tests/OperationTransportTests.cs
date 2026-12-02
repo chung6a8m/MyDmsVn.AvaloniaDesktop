@@ -2,8 +2,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MyDmsVn.Client.Api.Operations;
+using MyDmsVn.Client.Api.Sales;
 using MyDmsVn.Client.Api.Serialization;
 using MyDmsVn.Client.Api.Session;
+using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 
@@ -43,6 +45,81 @@ public sealed class OperationTransportTests
         Assert.Equal(pending, evidence?.Identity);
         Assert.True(evidence?.ResultId > 0);
         Assert.Equal(1, handler.OperationCalls);
+    }
+
+    [Fact]
+    public async Task Sales_post_uses_pinned_request_body_and_fingerprint()
+    {
+        using var handler = new OperationsHandler();
+        using var client = new SessionClient(_ => handler);
+        var session = await Login(client);
+        var expected = Identity(Fixture("sales-post-committed"));
+        var api = Assert.IsAssignableFrom<ISalesPostApi>(client);
+        var intent = api.PrepareSalesPost(session, expected.DeploymentEpoch, long.MaxValue, "AAAAAAAAAAI=");
+
+        Assert.Equal(expected with { OperationId = intent.Identity.OperationId }, intent.Identity);
+        Assert.Equal("AAAAAAAAAAI=", intent.OriginalVersion);
+
+        var (request, fingerprint) = SalesWriteCodec.EncodePost(long.MaxValue, "AAAAAAAAAAI=");
+        using var actual = JsonDocument.Parse(request);
+        using var pinned = JsonDocument.Parse(File.ReadAllBytes(
+            Path.Combine(AppContext.BaseDirectory, "Fixtures", "web4-v1", "sales-post-request.json")));
+        Assert.True(JsonElement.DeepEquals(pinned.RootElement, actual.RootElement));
+        Assert.Equal(expected.Fingerprint, fingerprint);
+        Assert.Throws<ArgumentOutOfRangeException>(() => api.PrepareSalesPost(session, expected.DeploymentEpoch, 0, "AAAAAAAAAAI="));
+        Assert.Throws<ArgumentException>(() => api.PrepareSalesPost(session, expected.DeploymentEpoch, long.MaxValue, "AA=="));
+    }
+
+    [Fact]
+    public void Committed_sales_post_exposes_the_server_posted_timestamp_and_version()
+    {
+        var payload = Fixture("sales-post-committed");
+        var evidence = Decode(payload, Identity(payload));
+        var posted = Assert.IsType<SalesPostReceipt>(evidence?.SalesPost);
+        Assert.Equal(long.MaxValue, posted.SaleId);
+        Assert.Equal(new DateTimeOffset(2026, 10, 31, 3, 0, 0, TimeSpan.Zero), posted.PostedAtUtc);
+        Assert.Equal("AAAAAAAAAAM=", posted.Version);
+    }
+
+    [Theory]
+    [InlineData("status", "Draft")]
+    [InlineData("postedAtUtc", "2026-10-31T03:00:00+00:00")]
+    [InlineData("version", "AA==")]
+    [InlineData("saleId", 7)]
+    public void Malformed_sales_post_original_result_cannot_be_terminal(string member, object value)
+    {
+        var payload = Fixture("sales-post-committed");
+        var pending = Identity(payload);
+        payload["data"]!["outcome"]!["data"]![member] = JsonValue.Create(value);
+        Assert.Throws<JsonException>(() => Decode(payload, pending));
+    }
+
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public async Task Sales_post_baseline_reads_the_exact_sale_only_with_a_fresh_read_and_post_grant(
+        bool readGranted, bool postGranted, bool authorized)
+    {
+        using var handler = new OperationsHandler();
+        using var client = new SessionClient(_ => handler);
+        var session = await Login(client);
+        handler.GrantRead = readGranted;
+        handler.GrantPost = postGranted;
+        handler.Handler = (request, _) =>
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Equal("/api/v1/sales-receipts/9223372036854775807", request.RequestUri!.AbsolutePath);
+            var file = Path.Combine(AppContext.BaseDirectory, "Fixtures", "web2-v1", "sales-get-draft-response.json");
+            return Task.FromResult(SessionClientTests.Json(File.ReadAllText(file)));
+        };
+
+        var api = Assert.IsAssignableFrom<ISalesPostApi>(client);
+        var baseline = await api.ReadSalesPostBaselineAsync(session, long.MaxValue, Token);
+        Assert.Equal(authorized, baseline.Authorized);
+        Assert.Equal(authorized ? 1 : 0, handler.OperationCalls);
+        if (authorized)
+            Assert.Equal("AAAAAAAAAAI=", baseline.Current?.Version);
     }
 
     [Fact]
@@ -177,17 +254,24 @@ public sealed class OperationTransportTests
         var payload = Fixture("sales-post-committed");
         var pending = Identity(payload);
         List<HttpMethod> requests = [];
-        handler.Handler = (request, _) =>
+        handler.Handler = async (request, token) =>
         {
             requests.Add(request.Method);
-            return Task.FromResult(request.Method == HttpMethod.Post
-                ? SessionClientTests.Ok("""{"saleId":"9223372036854775807"}""")
-                : SessionClientTests.Json(payload.ToJsonString()));
+            if (request.Method == HttpMethod.Post)
+            {
+                var body = await request.Content!.ReadAsStringAsync(token);
+                Assert.Equal("""{"expectedVersion":"AAAAAAAAAAI="}""", body);
+                return SessionClientTests.Ok("""{"saleId":"9223372036854775807"}""");
+            }
+            return SessionClientTests.Json(payload.ToJsonString());
         };
         var session = await Login(client);
+        var (body, fingerprint) = SalesWriteCodec.EncodePost(long.MaxValue, "AAAAAAAAAAI=");
+        Assert.Equal(pending.Fingerprint, fingerprint);
         var evidence = await ((IOperationMutationApi)client)
-            .DispatchOnceAsync(session, pending, """{"expectedVersion":"AAAAAAAAAAE="}"""u8.ToArray(), "AAAAAAAAAAE=", Token);
+            .DispatchOnceAsync(session, pending, body, "AAAAAAAAAAI=", Token);
         Assert.Equal(OperationOutcomeState.Committed, evidence?.State);
+        Assert.Equal("AAAAAAAAAAM=", evidence?.SalesPost?.Version);
         Assert.Equal<HttpMethod>([HttpMethod.Post, HttpMethod.Get], requests);
     }
 
@@ -341,10 +425,12 @@ public sealed class OperationTransportTests
     }
 
     [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(false, true, false)]
-    [InlineData(true, false, false)]
-    public async Task Preflight_binds_a_fresh_document_grant_and_current_epoch(bool postGranted, bool matchesEpoch, bool admitted)
+    [InlineData(true, true, true, true)]
+    [InlineData(true, false, true, false)]
+    [InlineData(true, true, false, false)]
+    [InlineData(false, true, true, false)]
+    public async Task Preflight_binds_a_fresh_document_grant_and_current_epoch(bool readGranted, bool postGranted,
+        bool matchesEpoch, bool admitted)
     {
         using var handler = new OperationsHandler { GrantPost = true };
         using var client = new SessionClient(_ => handler);
@@ -358,6 +444,7 @@ public sealed class OperationTransportTests
             return Task.FromResult(SessionClientTests.Json(context.ToJsonString()));
         };
         var session = await Login(client);
+        handler.GrantRead = readGranted;
         handler.GrantPost = postGranted;
         var admittedSession = await ((IOperationAdmissionPolicy)client).AdmitAsync(session, pending, false, Token);
         if (admitted)
@@ -479,6 +566,7 @@ public sealed class OperationTransportTests
     {
         public int OperationCalls { get; private set; }
         public int RefreshCalls { get; private set; }
+        public bool GrantRead { get; set; } = true;
         public bool GrantPost { get; set; }
         public Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> Handler { get; set; } =
             (_, _) => throw new InvalidOperationException("Unexpected operation request.");
@@ -497,7 +585,7 @@ public sealed class OperationTransportTests
                 return Task.FromResult(SessionClientTests.Ok(
                     """{"userId":42,"username":"synthetic","displayName":"Synthetic user"}"""));
             if (path == "/api/v1/auth/capabilities")
-                return Task.FromResult(SessionClientTests.Ok(JsonSerializer.Serialize(new { read = true, post = GrantPost })));
+                return Task.FromResult(SessionClientTests.Ok(JsonSerializer.Serialize(new { read = GrantRead, post = GrantPost })));
             if (path.StartsWith("/api/v1/auth/", StringComparison.Ordinal))
                 return Task.FromResult(SessionClientTests.Default(path + request.RequestUri.Query));
             OperationCalls++;

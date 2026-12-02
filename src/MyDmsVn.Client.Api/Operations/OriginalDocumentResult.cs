@@ -1,9 +1,11 @@
-﻿using System.Numerics;
+﻿using System.Globalization;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using MyDmsVn.Client.Api.Reads;
 using MyDmsVn.Client.Api.Serialization;
 using MyDmsVn.Client.Core.Reads;
+using MyDmsVn.Client.Core.Recovery;
 
 namespace MyDmsVn.Client.Api.Operations;
 
@@ -14,7 +16,7 @@ internal static class OriginalDocumentResult
     private const decimal QuantityMax = 99999999999999.9999m;
     private const decimal PriceMax = 999999999999999.9999m;
 
-    internal static (long Id, SaleDetail? Sale) Read(string kind, JsonElement outcome)
+    internal static (long Id, SaleDetail? Sale, SalesPostReceipt? SalesPost) Read(string kind, JsonElement outcome)
     {
         if (outcome.ValueKind != JsonValueKind.Object || Encoding.UTF8.GetByteCount(outcome.GetRawText()) > 1_048_576)
             throw new JsonException("Invalid original command envelope.");
@@ -22,25 +24,37 @@ internal static class OriginalDocumentResult
         var data = AuthCodec.Data(outcome);
         return kind switch
         {
-            "Sales.Post" => (Post(data, "saleId", versioned: true), null),
-            "Receipt.Post" => (Post(data, "receiptId", versioned: false), null),
+            "Sales.Post" => PostedSale(data),
+            "Receipt.Post" => (PostedReceipt(data), null, null),
             "Sales.Create" or "Sales.Update" => Sale(data),
-            "Receipt.Create" or "Receipt.Update" => (Receipt(data), null),
+            "Receipt.Create" or "Receipt.Update" => (Receipt(data), null, null),
             _ => throw new JsonException("Unsupported original command result.")
         };
     }
 
-    private static long Post(JsonElement value, string idField, bool versioned) => ReadFields.Object(value, fields =>
+    private static (long, SaleDetail?, SalesPostReceipt) PostedSale(JsonElement data)
     {
-        long id = fields.LongString(idField);
+        var posted = ReadFields.Object(data, fields =>
+        {
+            long id = fields.LongString("saleId");
+            Require(fields.Text("status") == "Posted");
+            string timestamp = fields.Utc("postedAtUtc");
+            var postedAt = DateTimeOffset.ParseExact(timestamp, "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'",
+                CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+            return new SalesPostReceipt(id, postedAt, fields.Version("version"));
+        });
+        return (posted.SaleId, null, posted);
+    }
+
+    private static long PostedReceipt(JsonElement data) => ReadFields.Object(data, fields =>
+    {
+        long id = fields.LongString("receiptId");
         Require(fields.Text("status") == "Posted");
         _ = fields.Utc("postedAtUtc");
-        if (versioned)
-            _ = fields.Version("version");
         return id;
     });
 
-    private static (long Id, SaleDetail Sale) Sale(JsonElement data)
+    private static (long Id, SaleDetail Sale, SalesPostReceipt?) Sale(JsonElement data)
     {
         var sale = ReadPayload.Sale(data);
         Require(sale.Status == DocumentStatus.Draft && ValidNumber(sale.SaleNumber, "SA"));
@@ -63,7 +77,7 @@ internal static class OriginalDocumentResult
             total += expectedAmount;
         }
         Require(total == Scaled(sale.TotalAmount));
-        return (sale.SaleId, sale);
+        return (sale.SaleId, sale, null);
     }
 
     private static void ValidateSalesReference(DocumentReference reference)

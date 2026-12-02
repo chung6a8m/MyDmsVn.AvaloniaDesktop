@@ -14,6 +14,8 @@ internal static class SalesWriteCodec
 {
     private const string Collection = "/api/v1/sales-receipts";
     private const string UpdateDraft = Collection + "/{saleId}/draft";
+    private const string Post = Collection + "/{saleId}/post";
+    private const string PostKind = "Sales.Post";
     private const decimal QuantityMax = 99999999999999.9999m;
     private const decimal PriceMax = 999999999999999.9999m;
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
@@ -28,12 +30,44 @@ internal static class SalesWriteCodec
     internal static WriteIntent Prepare(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission)
     {
         var (kind, method, route) = Scope(submission.SaleId);
-        var (body, fingerprint) = Encode(submission);
+        return Prepare(session, deploymentEpoch, kind, method, route, submission.SaleId, submission.OriginalVersion,
+            Encode(submission));
+    }
+
+    internal static WriteIntent PreparePost(SessionSnapshot session, Guid deploymentEpoch, long saleId, string originalVersion) =>
+        Prepare(session, deploymentEpoch, PostKind, "POST", Post, saleId, originalVersion, EncodePost(saleId, originalVersion));
+
+    internal static string FingerprintPost(long saleId, string originalVersion) =>
+        EncodePost(saleId, originalVersion, includeRequest: false).Fingerprint;
+
+    internal static (byte[] Request, string Fingerprint) EncodePost(long saleId, string originalVersion,
+        bool includeRequest = true)
+    {
+        if (saleId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(saleId));
+        try
+        {
+            _ = ReadFields.ValidateVersion(originalVersion ?? "", "expectedVersion");
+        }
+        catch (JsonException error)
+        {
+            throw new ArgumentException("Invalid original Sales rowversion.", nameof(originalVersion), error);
+        }
+
+        var body = new { expectedVersion = originalVersion };
+        return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [],
+            Fingerprint(body, PostKind, "POST", Post, saleId));
+    }
+
+    private static WriteIntent Prepare(SessionSnapshot session, Guid deploymentEpoch, string kind, string method,
+        string route, long? saleId, string? originalVersion, (byte[] Request, string Fingerprint) encoded)
+    {
+        var (body, fingerprint) = encoded;
         try
         {
             return new WriteIntent(PendingOperation.CanonicalOrigin(session.Profile.Origin), "web5-resolution-v1",
-                deploymentEpoch, session.Identity.UserId, fingerprint, kind, method, route, submission.SaleId,
-                body, submission.OriginalVersion);
+                deploymentEpoch, session.Identity.UserId, fingerprint, kind, method, route, saleId,
+                body, originalVersion);
         }
         finally
         {
@@ -65,20 +99,26 @@ internal static class SalesWriteCodec
         var body = new WireDraft(submission.SaleDate.ToString("yyyy-MM-dd", Invariant), submission.CustomerId,
             submission.WarehouseId, submission.EmployeeId, submission.Note, lines, submission.OriginalVersion);
 
+        var (kind, method, route) = Scope(submission.SaleId);
+        return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [],
+            Fingerprint(body, kind, method, route, submission.SaleId));
+    }
+
+    private static string Fingerprint<T>(T body, string kind, string method, string route, long? saleId)
+    {
         // WEB5 uses the WEB4 canonical document fingerprint. In that form a missing
         // note is always JSON null, while Create has no expectedVersion member.
-        var (kind, method, route) = Scope(submission.SaleId);
         var canonical = JsonSerializer.SerializeToElement(new
         {
             body,
             contract = "web4-v1",
             method,
             operationKind = kind,
-            requestTargetId = submission.SaleId?.ToString(Invariant),
+            requestTargetId = saleId?.ToString(Invariant),
             routeScope = route
         }, FingerprintJson);
 
-        return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [], Hash(canonical));
+        return Hash(canonical);
     }
 
     private static void ValidateHeader(SalesSubmission submission)

@@ -14,15 +14,25 @@ public interface IPendingOperationStore
         CancellationToken cancellationToken);
 }
 
+internal interface IPairedWritePersistence
+{
+    Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken cancellationToken);
+    Task<bool> TrySettleAsync(OperationEvidence evidence, Func<Action, bool> commitIfAuthorized,
+        CancellationToken cancellationToken);
+}
+
 public sealed record RecoveryCertificate(string DecisionId, string CaseId, string DecidedAtUtc,
     string? RejectionCode = null);
 
 public enum OperationOutcomeState { Unknown, Committed, CertifiedNotExecuted }
 
+public sealed record SalesPostReceipt(long SaleId, DateTimeOffset PostedAtUtc, string Version);
+
 public sealed record OperationEvidence(PendingOperation Identity, OperationOutcomeState State,
     long? ResultId = null, RecoveryCertificate? Certificate = null)
 {
     public SaleDetail? Sale { get; init; }
+    public SalesPostReceipt? SalesPost { get; init; }
 }
 
 public interface IOperationRecoveryApi

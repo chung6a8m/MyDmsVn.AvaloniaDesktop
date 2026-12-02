@@ -9,11 +9,19 @@ using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Api.Session;
 
-public sealed partial class SessionClient : ISalesWriteApi
+public sealed partial class SessionClient : ISalesWriteApi, ISalesPostApi
 {
     private const string SalesCapabilityPath = Auth + "capabilities?feature=sales";
 
     Task<SalesWriteContext> ISalesWriteApi.ReadSalesWriteContextAsync(SessionSnapshot session,
+        CancellationToken cancellationToken) =>
+        ReadSalesWriteContextAsync(session, cancellationToken);
+
+    Task<SalesWriteContext> ISalesPostApi.ReadSalesPostContextAsync(SessionSnapshot session,
+        CancellationToken cancellationToken) =>
+        ReadSalesWriteContextAsync(session, cancellationToken);
+
+    private Task<SalesWriteContext> ReadSalesWriteContextAsync(SessionSnapshot session,
         CancellationToken cancellationToken) =>
         ReadBoundOperationAsync(session, async (scope, lease, token) =>
         {
@@ -29,15 +37,23 @@ public sealed partial class SessionClient : ISalesWriteApi
             {
                 operation = null;
             }
-            return new SalesWriteContext(operation, grants.CanRead, grants.CanWrite);
+            return new SalesWriteContext(operation, grants.CanRead, grants.CanWrite, grants.CanPost);
         }, cancellationToken);
 
     Task<SalesWriteBaseline> ISalesWriteApi.ReadSalesWriteBaselineAsync(SessionSnapshot session, long? saleId,
         CancellationToken cancellationToken) =>
+        ReadSalesBaselineAsync(session, saleId, posting: false, cancellationToken);
+
+    Task<SalesWriteBaseline> ISalesPostApi.ReadSalesPostBaselineAsync(SessionSnapshot session, long saleId,
+        CancellationToken cancellationToken) =>
+        ReadSalesBaselineAsync(session, saleId, posting: true, cancellationToken);
+
+    private Task<SalesWriteBaseline> ReadSalesBaselineAsync(SessionSnapshot session, long? saleId, bool posting,
+        CancellationToken cancellationToken) =>
         ReadBoundOperationAsync(session, async (scope, lease, token) =>
         {
             var grants = await ReadSalesGrantsAsync(scope, lease, token).ConfigureAwait(false);
-            if (!grants.CanRead || !grants.CanWrite)
+            if (!grants.CanRead || !(posting ? grants.CanPost : grants.CanWrite))
                 return new SalesWriteBaseline(false, null);
             if (saleId is null)
                 return new SalesWriteBaseline(true, null);
@@ -60,4 +76,11 @@ public sealed partial class SessionClient : ISalesWriteApi
 
     WriteIntent ISalesWriteApi.PrepareSalesWrite(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission) =>
         Sales.SalesWriteCodec.Prepare(session, deploymentEpoch, submission);
+
+    string ISalesPostApi.FingerprintSalesPost(long saleId, string originalVersion) =>
+        Sales.SalesWriteCodec.FingerprintPost(saleId, originalVersion);
+
+    WriteIntent ISalesPostApi.PrepareSalesPost(SessionSnapshot session, Guid deploymentEpoch, long saleId,
+        string originalVersion) =>
+        Sales.SalesWriteCodec.PreparePost(session, deploymentEpoch, saleId, originalVersion);
 }

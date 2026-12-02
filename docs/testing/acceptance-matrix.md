@@ -122,9 +122,11 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-04B-01 | U/H/I | Double click, command binding và dock restore chỉ tạo một intent được fence; post đúng capability/rowversion | NOT_STARTED |
-| G-AD-04B-02 | C/I | Post commit rồi mất response được settle qua exact recovery; không có write thứ hai, kể cả qua refresh hoặc reopen | NOT_STARTED |
-| G-AD-04B-03 | C/H/I | Quyền hết hạn/conflict/stock rule từ server được trình bày chính xác; tồn kho/moving-average/cost không lấy preview làm authoritative | NOT_STARTED |
+| G-AD-04B-01 | U/H/I | Double click, command binding và dock restore chỉ tạo một intent được fence; post đúng capability/rowversion | U/H kiểm xác nhận, chặn thao tác lặp và mở lại nháp đúng yêu cầu. I kiểm stale preflight, journal trước dispatch và origin fence. |
+| G-AD-04B-02 | C/I | Post commit rồi mất response được settle qua exact recovery; không có write thứ hai, kể cả qua refresh hoặc reopen | C kiểm fingerprint, identity và terminal evidence. I kiểm mất ACK sau commit, restart, epoch/actor mismatch, 401/GET refresh, timeout có SQL waiter và không có POST phát lại. |
+| G-AD-04B-03 | C/H/I | Quyền hết hạn/conflict/stock rule từ server được trình bày chính xác; tồn kho/moving-average/cost không lấy preview làm authoritative | C/H kiểm mã lỗi và dữ liệu chi tiết Posted. I kiểm thiếu quyền, rowversion cũ và thiếu tồn kho. Oracle đối chiếu stock và valuation của dòng bán và Gift. |
+
+[Hồ sơ AD-04B](../evidence/ad-04b/README.md) ghi phạm vi và kết quả theo SHA. Expired và certified NOT_EXECUTED dùng ca contract/Core. Native Sales interaction và IME cần bằng chứng riêng.
 
 ## AD-05A — Goods Receipt
 

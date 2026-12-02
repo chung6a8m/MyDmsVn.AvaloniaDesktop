@@ -368,19 +368,23 @@ public sealed class ConnectionTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task ConnectionRecoveryRoutesDraftAndCatalogToTheirEditorsWithoutSettlingTheJournal(bool sales)
+    [InlineData("Sales.Update")]
+    [InlineData("Sales.Post")]
+    [InlineData("Catalog.products.Update")]
+    public async Task ConnectionRecoveryRoutesDraftAndCatalogToTheirEditorsWithoutSettlingTheJournal(string kind)
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
         var session = new TestSession();
         session.Connect(actor: 1);
         const string origin = "https://example.test";
-        var identity = sales
-            ? new PendingOperation(origin, "web5-resolution-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
-                new string('a', 64), "Sales.Update", "PUT", "/api/v1/sales-receipts/{saleId}/draft", 42)
-            : new PendingOperation(origin, "master-write-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
-                new string('a', 64), "Catalog.products.Update", "PUT", "/api/v1/catalog/products/{id}", 42);
+        var (protocol, method, route) = kind switch
+        {
+            "Sales.Update" => ("web5-resolution-v1", "PUT", "/api/v1/sales-receipts/{saleId}/draft"),
+            "Sales.Post" => ("web5-resolution-v1", "POST", "/api/v1/sales-receipts/{saleId}/post"),
+            _ => ("master-write-v1", "PUT", "/api/v1/catalog/products/{id}"),
+        };
+        var identity = new PendingOperation(origin, protocol, Guid.NewGuid(), 1, Guid.NewGuid(),
+            new string('a', 64), kind, method, route, 42);
         var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
         Assert.True(await journal.TryReserveAsync(identity, default));
         var transport = new RecoveryTransport
@@ -392,7 +396,7 @@ public sealed class ConnectionTests
 
         await recovery.CheckCommand.ExecuteAsync(null);
 
-        Assert.Equal(sales ? "Mở nháp tương ứng trong Bán hàng để đối soát." : ShellText.Get("RecoveryOpenProducts"), recovery.Message);
+        Assert.Equal(kind.StartsWith("Sales.", StringComparison.Ordinal) ? "Mở nháp tương ứng trong Bán hàng để đối soát." : ShellText.Get("RecoveryOpenProducts"), recovery.Message);
         Assert.Equal(0, transport.Reads);
         Assert.Equal(identity, await journal.ReadAsync(origin, default));
     }

@@ -10,12 +10,12 @@ public sealed class SqliteLocalDraftStore(string directory) : IConditionalLocalD
     private const int MaxContentBytes = 4 * 1024 * 1024;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
-    private readonly SqliteDatabase _database = new(directory, "drafts.sqlite3", 0x4d594452, 1, Migrate);
+    internal SqliteDatabase Database { get; } = new(directory, "drafts.sqlite3", 0x4d594452, 1, Migrate);
 
     public Task<IReadOnlyList<string>> ListKeysAsync(DraftScope scope, string prefix, CancellationToken cancellationToken)
     {
         ValidateKey(scope, prefix);
-        return _database.RunAsync<IReadOnlyList<string>>(connection =>
+        return Database.RunAsync<IReadOnlyList<string>>(connection =>
         {
             using var select = KeyCommand(connection, null, scope, prefix, """
                 SELECT document_key FROM local_drafts
@@ -37,13 +37,13 @@ public sealed class SqliteLocalDraftStore(string directory) : IConditionalLocalD
     public Task<LocalDraft?> ReadAsync(DraftScope scope, string documentKey, CancellationToken cancellationToken)
     {
         ValidateKey(scope, documentKey);
-        return _database.RunAsync(connection => Read(connection, null, scope, documentKey), cancellationToken);
+        return Database.RunAsync(connection => Read(connection, null, scope, documentKey), cancellationToken);
     }
 
-    private static LocalDraft? Read(SqliteConnection connection, SqliteTransaction? transaction, DraftScope scope, string documentKey)
+    private static LocalDraft? Read(SqliteConnection connection, SqliteTransaction? transaction, DraftScope scope, string documentKey, string table = "main.local_drafts")
     {
-        using var select = KeyCommand(connection, transaction, scope, documentKey, """
-            SELECT raw_content, server_id, server_version FROM local_drafts
+        using var select = KeyCommand(connection, transaction, scope, documentKey, $"""
+            SELECT raw_content, server_id, server_version FROM {table}
             WHERE origin = $origin AND profile = $profile AND actor_user_id = $actor AND document_key = $key
             """);
         using var row = select.ExecuteReader();
@@ -72,6 +72,21 @@ public sealed class SqliteLocalDraftStore(string directory) : IConditionalLocalD
 
     private Task<bool> SaveCoreAsync(LocalDraft draft, LocalDraft? expected, bool conditional, CancellationToken cancellationToken)
     {
+        byte[] rawContent = EncodeForSave(draft, expected);
+        return Database.RunAsync(connection =>
+        {
+            using var transaction = connection.BeginTransaction(deferred: false);
+            if (conditional && Read(connection, transaction, draft.Scope, draft.DocumentKey) != expected)
+                return false;
+            bool saved = Save(connection, transaction, draft, rawContent);
+            cancellationToken.ThrowIfCancellationRequested();
+            transaction.Commit();
+            return saved;
+        }, cancellationToken);
+    }
+
+    internal static byte[] EncodeForSave(LocalDraft draft, LocalDraft? expected)
+    {
         ArgumentNullException.ThrowIfNull(draft);
         ValidateKey(draft.Scope, draft.DocumentKey);
         ArgumentNullException.ThrowIfNull(draft.RawContent);
@@ -80,33 +95,36 @@ public sealed class SqliteLocalDraftStore(string directory) : IConditionalLocalD
         if (Utf8.GetByteCount(draft.RawContent) > MaxContentBytes ||
             !IsBaselineToken(draft.ServerId) || !IsBaselineToken(draft.ServerVersion))
             throw new ArgumentException("The local draft exceeds its storage limits or has an invalid baseline.", nameof(draft));
-        byte[] rawContent = Utf8.GetBytes(draft.RawContent);
+        return Utf8.GetBytes(draft.RawContent);
+    }
 
-        return _database.RunAsync(connection =>
-        {
-            using var transaction = connection.BeginTransaction(deferred: false);
-            if (conditional && Read(connection, transaction, draft.Scope, draft.DocumentKey) != expected)
-                return false;
-            using var save = KeyCommand(connection, transaction, draft.Scope, draft.DocumentKey, """
-                INSERT INTO local_drafts (origin, profile, actor_user_id, document_key, raw_content, server_id, server_version)
-                VALUES ($origin, $profile, $actor, $key, $raw, $server, $version)
-                ON CONFLICT (origin, profile, actor_user_id, document_key)
-                DO UPDATE SET raw_content = excluded.raw_content, server_id = excluded.server_id, server_version = excluded.server_version
-                """);
-            save.Parameters.Add("$raw", SqliteType.Blob).Value = rawContent;
-            save.Parameters.AddWithValue("$server", (object?)draft.ServerId ?? DBNull.Value);
-            save.Parameters.AddWithValue("$version", (object?)draft.ServerVersion ?? DBNull.Value);
-            bool saved = save.ExecuteNonQuery() == 1;
-            cancellationToken.ThrowIfCancellationRequested();
-            transaction.Commit();
-            return saved;
-        }, cancellationToken);
+    internal static bool SaveAttached(SqliteConnection connection, SqliteTransaction transaction, LocalDraft draft,
+        LocalDraft? expected, byte[] rawContent)
+    {
+        const string table = "drafts.local_drafts";
+        return Read(connection, transaction, draft.Scope, draft.DocumentKey, table) == expected &&
+            Save(connection, transaction, draft, rawContent, table);
+    }
+
+    private static bool Save(SqliteConnection connection, SqliteTransaction transaction, LocalDraft draft,
+        byte[] rawContent, string table = "main.local_drafts")
+    {
+        using var save = KeyCommand(connection, transaction, draft.Scope, draft.DocumentKey, $"""
+            INSERT INTO {table} (origin, profile, actor_user_id, document_key, raw_content, server_id, server_version)
+            VALUES ($origin, $profile, $actor, $key, $raw, $server, $version)
+            ON CONFLICT (origin, profile, actor_user_id, document_key)
+            DO UPDATE SET raw_content = excluded.raw_content, server_id = excluded.server_id, server_version = excluded.server_version
+            """);
+        save.Parameters.Add("$raw", SqliteType.Blob).Value = rawContent;
+        save.Parameters.AddWithValue("$server", (object?)draft.ServerId ?? DBNull.Value);
+        save.Parameters.AddWithValue("$version", (object?)draft.ServerVersion ?? DBNull.Value);
+        return save.ExecuteNonQuery() == 1;
     }
 
     public Task DeleteAsync(DraftScope scope, string documentKey, CancellationToken cancellationToken)
     {
         ValidateKey(scope, documentKey);
-        return _database.RunAsync(connection =>
+        return Database.RunAsync(connection =>
         {
             using var transaction = connection.BeginTransaction(deferred: false);
             using var delete = KeyCommand(connection, transaction, scope, documentKey, """

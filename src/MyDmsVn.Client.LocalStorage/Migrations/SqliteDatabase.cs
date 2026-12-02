@@ -24,6 +24,38 @@ internal sealed class SqliteDatabase(string directory, string fileName, int appl
             }
         }, cancellationToken);
 
+    public Task<T> RunWithDraftsAsync<T>(SqliteDatabase drafts, Func<SqliteConnection, SqliteTransaction, T> operation,
+        CancellationToken cancellationToken) =>
+        RunAsync(connection =>
+        {
+            // Initialize or migrate through the regular owner-scoped path before attaching.
+            using (drafts.Open(cancellationToken)) { }
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!Exists(drafts._path))
+                throw new IOException("The draft database disappeared before attachment.");
+
+            using (var attach = Command(connection, null, "ATTACH DATABASE $path AS drafts"))
+            {
+                attach.Parameters.AddWithValue("$path", drafts._path);
+                attach.ExecuteNonQuery();
+            }
+            // EXTRA is connection-specific. Acquire the write locks before checking
+            // journal modes and format again, so the commit cannot span mixed modes.
+            ConfigureDurability(connection, "drafts");
+            using var transaction = connection.BeginTransaction(deferred: false);
+            RequireDeleteJournalMode(connection, transaction, "main");
+            RequireDeleteJournalMode(connection, transaction, "drafts");
+            if (!HasCurrentFormat(connection, transaction, "main") ||
+                !drafts.HasCurrentFormat(connection, transaction, "drafts"))
+                throw new IOException("The local database has an unrecognized format.");
+
+            return operation(connection, transaction);
+        }, cancellationToken);
+
+    private bool HasCurrentFormat(SqliteConnection connection, SqliteTransaction transaction, string schema) =>
+        IntegerPragma(connection, transaction, $"{schema}.application_id") == applicationId &&
+        IntegerPragma(connection, transaction, $"{schema}.user_version") == currentVersion;
+
     public static SqliteCommand Command(SqliteConnection connection, SqliteTransaction? transaction, string sql)
     {
         var command = connection.CreateCommand();
@@ -132,11 +164,7 @@ internal sealed class SqliteDatabase(string directory, string fileName, int appl
         try
         {
             connection.Open();
-            using var journalMode = Command(connection, null, "PRAGMA journal_mode");
-            if (journalMode.ExecuteScalar() is not string mode || mode != "delete")
-                throw new IOException("The local database has an unexpected journal mode.");
-            // EXTRA also synchronizes the rollback journal directory after commit on Unix.
-            Execute(connection, null, "PRAGMA synchronous = EXTRA");
+            ConfigureDurability(connection, "main");
             if (OperatingSystem.IsMacOS())
                 Execute(connection, null, "PRAGMA fullfsync = ON");
             return connection;
@@ -146,6 +174,20 @@ internal sealed class SqliteDatabase(string directory, string fileName, int appl
             connection.Dispose();
             throw;
         }
+    }
+
+    private static void ConfigureDurability(SqliteConnection connection, string schema)
+    {
+        RequireDeleteJournalMode(connection, null, schema);
+        // EXTRA also synchronizes the rollback journal directory after commit on Unix.
+        Execute(connection, null, $"PRAGMA {schema}.synchronous = EXTRA");
+    }
+
+    private static void RequireDeleteJournalMode(SqliteConnection connection, SqliteTransaction? transaction, string schema)
+    {
+        using var journalMode = Command(connection, transaction, $"PRAGMA {schema}.journal_mode");
+        if (journalMode.ExecuteScalar() is not string mode || mode != "delete")
+            throw new IOException("The local database has an unexpected journal mode.");
     }
 
     private static int IntegerPragma(SqliteConnection connection, SqliteTransaction? transaction, string name)

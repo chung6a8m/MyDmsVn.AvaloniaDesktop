@@ -17,6 +17,7 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     private readonly ISessionClient _session;
     private readonly IReadApi _reads;
     private readonly SalesDraftService _writes;
+    private readonly SalesPostService _posts;
     private readonly SalesDrafts _drafts;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly WriteSettlementHandoff _settlement = new();
@@ -40,6 +41,8 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private string _validationMessage = "";
     [ObservableProperty] private decimal? _serverTotal;
+    [ObservableProperty] private decimal? _serverCost;
+    [ObservableProperty] private decimal? _serverGrossProfit;
     [ObservableProperty] private bool _busy;
     [ObservableProperty] private bool _readOnly;
     [ObservableProperty] private CatalogLookup? _customerChoice;
@@ -49,12 +52,14 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     [ObservableProperty] private string _warehouseSearch = "";
     [ObservableProperty] private string _employeeSearch = "";
 
-    public SalesEditorViewModel(ISessionClient session, IReadApi reads, SalesDraftService writes, SalesDrafts drafts,
-        DraftScope scope, string key, SalesEdit edit, bool readOnly, bool isNew, bool hasExistingDraft, decimal? serverTotal)
+    public SalesEditorViewModel(ISessionClient session, IReadApi reads, SalesDraftService writes, SalesPostService posts,
+        SalesDrafts drafts, DraftScope scope, string key, SalesEdit edit, bool readOnly, bool isNew, bool hasExistingDraft,
+        decimal? serverTotal, decimal? serverCost = null, decimal? serverGrossProfit = null)
     {
         _session = session;
         _reads = reads;
         _writes = writes;
+        _posts = posts;
         _drafts = drafts;
         Scope = scope;
         Key = key;
@@ -62,6 +67,8 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
         _baseline = edit;
         _readOnly = readOnly || edit.IsPosted;
         _serverTotal = serverTotal;
+        _serverCost = serverCost;
+        _serverGrossProfit = serverGrossProfit;
         LoadFields(edit);
         _savedRevision = _revision;
         if (isNew)
@@ -77,11 +84,14 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     public long? ServerId => _baseline.SaleId;
     public string Title => _baseline.SaleNumber ?? "Phiếu bán mới";
     public bool HasChanges => _revision != _savedRevision;
-    public bool CanEdit => !ReadOnly;
+    public bool CanEdit => !ReadOnly && !_posting && !HasPendingPost;
+    public bool IsPosted => _baseline.IsPosted;
     public bool IsOnline => _generation.HasValue && _session.Current?.Generation == _generation;
     public bool HasPending => _baseline.PendingIdentity is not null;
     public string LocalState => HasChanges ? "Có thay đổi chưa lưu cục bộ" : "Không có thay đổi cục bộ chưa lưu";
-    public string ServerState => ReadOnly ? "Phiếu máy chủ · chỉ đọc"
+    public string ServerState => IsPosted ? "Đã ghi sổ · chỉ đọc"
+        : ReadOnly ? "Phiếu máy chủ · chỉ đọc"
+        : HasPendingPost ? "Ghi sổ đang chờ đối soát"
         : HasPending ? "Yêu cầu máy chủ đang chờ đối soát"
         : ServerId.HasValue ? "Có phiên bản nháp trên máy chủ" : "Phiếu mới cục bộ";
     public decimal? PreviewTotal => Snapshot().PreviewTotal;
@@ -110,6 +120,7 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
         if (_generation == generation)
             return;
         _generation = generation;
+        _reviewed = null;
         ResetProductLookup?.Invoke();
         Customers.Clear();
         Warehouses.Clear();
@@ -265,7 +276,14 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     [RelayCommand(CanExecute = nameof(CanCheck))]
     private Task CheckAsync() => RunOnlineAsync(async (session, cancellation) =>
     {
-        if (_baseline.PendingIdentity is not { } identity || _baseline.PendingSubmission is not { } submission)
+        if (_baseline.PendingIdentity is not { } identity)
+            return;
+        if (HasPendingPost)
+        {
+            await RecoverPostAsync(session, identity, cancellation);
+            return;
+        }
+        if (_baseline.PendingSubmission is not { } submission)
             return;
         var result = await _writes.CheckAsync(session, identity, submission, cancellation, _settlement);
         if (StillOnline(session))
@@ -277,6 +295,11 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     {
         if (_baseline.PendingIdentity is not { } identity || _reviewed is not { } reviewed)
             return;
+        if (HasPendingPost)
+        {
+            await RecoverPostAsync(session, identity, cancellation, reviewed);
+            return;
+        }
         var result = await _writes.ConfirmNotExecutedAsync(session, identity, reviewed, cancellation, _settlement);
         if (StillOnline(session))
             await ApplyRecoveryAsync(session, result);
@@ -346,10 +369,16 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
                 Message = "Nội dung đã thay đổi trong khi đọc. Hãy xác nhận lại nếu muốn mở bản máy chủ.";
                 return;
             }
+            if (_baseline.IsPosted &&
+                (detail.SaleId != id || detail.Status != DocumentStatus.Posted || detail.Version != _baseline.OriginalVersion))
+            {
+                Message = "Chi tiết máy chủ không khớp với phiên bản phiếu đã ghi sổ. Phiếu vẫn ở chế độ chỉ đọc.";
+                return;
+            }
             _baseline = SalesEdit.FromServer(detail, CultureInfo.GetCultureInfo(_baseline.CultureName));
             _needsReload = false;
             ReadOnly = detail.Status != DocumentStatus.Draft;
-            ServerTotal = detail.TotalAmount;
+            SetServerAmounts(detail);
             LoadFields(_baseline);
             ValidationMessage = "";
             Changed();
@@ -484,6 +513,9 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(HasChanges));
         OnPropertyChanged(nameof(CanEdit));
+        OnPropertyChanged(nameof(IsPosted));
+        OnPropertyChanged(nameof(HasPendingPost));
+        OnPropertyChanged(nameof(PostOperation));
         OnPropertyChanged(nameof(IsOnline));
         OnPropertyChanged(nameof(HasPending));
         OnPropertyChanged(nameof(LocalState));
@@ -496,6 +528,7 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
         OnPropertyChanged(nameof(EmployeeLabel));
         SaveDraftCommand.NotifyCanExecuteChanged();
         SubmitCommand.NotifyCanExecuteChanged();
+        PostCommand.NotifyCanExecuteChanged();
         CheckCommand.NotifyCanExecuteChanged();
         ConfirmCommand.NotifyCanExecuteChanged();
         LookupCustomersCommand.NotifyCanExecuteChanged();

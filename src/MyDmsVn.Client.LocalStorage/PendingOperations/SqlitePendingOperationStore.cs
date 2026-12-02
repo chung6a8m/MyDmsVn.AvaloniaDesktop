@@ -7,7 +7,7 @@ namespace MyDmsVn.Client.LocalStorage.PendingOperations;
 
 public sealed class SqlitePendingOperationStore : IPendingOperationStore
 {
-    private readonly SqliteDatabase _database;
+    internal SqliteDatabase Database { get; }
     private readonly int? _maximumPageCount;
 
     public SqlitePendingOperationStore(string directory) : this(directory, null) { }
@@ -15,45 +15,28 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
     // Inject a real quota failure without exhausting the test machine's disk.
     internal SqlitePendingOperationStore(string directory, int? maximumPageCount)
     {
-        _database = new(directory, "pending-operations.sqlite3", 0x4d59504e, 2, Migrate);
+        Database = new(directory, "pending-operations.sqlite3", 0x4d59504e, 2, Migrate);
         _maximumPageCount = maximumPageCount;
     }
 
     public Task<PendingOperation?> ReadAsync(string origin, CancellationToken cancellationToken)
     {
         ValidateOrigin(origin);
-        return _database.RunAsync(connection => Read(connection, null, origin), cancellationToken);
+        return Database.RunAsync(connection => Read(connection, null, origin), cancellationToken);
     }
 
     public Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(pending);
         pending.Validate();
-        return _database.RunAsync(connection =>
+        return Database.RunAsync(connection =>
         {
             if (_maximumPageCount is { } maximum)
                 SqliteDatabase.Execute(connection, null, FormattableString.Invariant($"PRAGMA max_page_count = {maximum}"));
             // BEGIN IMMEDIATE acquires SQLite's cross-process writer lock before the insert.
             // The primary key is the entire fence scope, independent of actor and profile.
             using var transaction = connection.BeginTransaction(deferred: false);
-            ValidateIntegrity(connection, transaction);
-            using var insert = SqliteDatabase.Command(connection, transaction, """
-                INSERT INTO pending_operations
-                    (origin, protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id)
-                VALUES ($origin, $protocol, $epoch, $actor, $operation, $fingerprint, $kind, $method, $route, $target)
-                ON CONFLICT (origin) DO NOTHING
-                """);
-            insert.Parameters.AddWithValue("$origin", pending.Origin);
-            insert.Parameters.AddWithValue("$protocol", pending.Protocol);
-            insert.Parameters.AddWithValue("$epoch", pending.DeploymentEpoch.ToString("D"));
-            insert.Parameters.AddWithValue("$actor", pending.ActorUserId);
-            insert.Parameters.AddWithValue("$operation", pending.OperationId.ToString("D"));
-            insert.Parameters.AddWithValue("$fingerprint", pending.Fingerprint);
-            insert.Parameters.AddWithValue("$kind", pending.Kind);
-            insert.Parameters.AddWithValue("$method", pending.Method);
-            insert.Parameters.AddWithValue("$route", pending.RouteScope);
-            insert.Parameters.AddWithValue("$target", (object?)pending.TargetId ?? DBNull.Value);
-            bool reserved = insert.ExecuteNonQuery() == 1;
+            bool reserved = TryInsert(connection, transaction, pending);
             cancellationToken.ThrowIfCancellationRequested();
             transaction.Commit();
             return reserved;
@@ -66,19 +49,12 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(commitIfAuthorized);
         expected.ValidateForRecovery();
-        return _database.RunAsync(connection =>
+        return Database.RunAsync(connection =>
         {
             using var transaction = connection.BeginTransaction(deferred: false);
-            ValidateIntegrity(connection, transaction);
-            if (Read(connection, transaction, expected.Origin) != expected)
+            if (!TryDeleteExact(connection, transaction, expected))
                 return false;
 
-            using var delete = SqliteDatabase.Command(connection, transaction, """
-                DELETE FROM pending_operations WHERE origin = $origin
-                """);
-            delete.Parameters.AddWithValue("$origin", expected.Origin);
-            if (delete.ExecuteNonQuery() != 1)
-                throw new IOException("The pending journal changed during settlement.");
             // SQLite lock acquisition and the exact DELETE precede the session guard.
             // Leaving this transaction without a commit rolls back the tentative delete.
             return commitIfAuthorized(() =>
@@ -89,11 +65,48 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         }, cancellationToken);
     }
 
+    internal static bool TryInsert(SqliteConnection connection, SqliteTransaction transaction, PendingOperation pending)
+    {
+        ValidateIntegrity(connection, transaction);
+        using var insert = SqliteDatabase.Command(connection, transaction, """
+            INSERT INTO main.pending_operations
+                (origin, protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id)
+            VALUES ($origin, $protocol, $epoch, $actor, $operation, $fingerprint, $kind, $method, $route, $target)
+            ON CONFLICT (origin) DO NOTHING
+            """);
+        insert.Parameters.AddWithValue("$origin", pending.Origin);
+        insert.Parameters.AddWithValue("$protocol", pending.Protocol);
+        insert.Parameters.AddWithValue("$epoch", pending.DeploymentEpoch.ToString("D"));
+        insert.Parameters.AddWithValue("$actor", pending.ActorUserId);
+        insert.Parameters.AddWithValue("$operation", pending.OperationId.ToString("D"));
+        insert.Parameters.AddWithValue("$fingerprint", pending.Fingerprint);
+        insert.Parameters.AddWithValue("$kind", pending.Kind);
+        insert.Parameters.AddWithValue("$method", pending.Method);
+        insert.Parameters.AddWithValue("$route", pending.RouteScope);
+        insert.Parameters.AddWithValue("$target", (object?)pending.TargetId ?? DBNull.Value);
+        return insert.ExecuteNonQuery() == 1;
+    }
+
+    internal static bool TryDeleteExact(SqliteConnection connection, SqliteTransaction transaction, PendingOperation expected)
+    {
+        ValidateIntegrity(connection, transaction);
+        if (Read(connection, transaction, expected.Origin) != expected)
+            return false;
+
+        using var delete = SqliteDatabase.Command(connection, transaction, """
+            DELETE FROM main.pending_operations WHERE origin = $origin
+            """);
+        delete.Parameters.AddWithValue("$origin", expected.Origin);
+        if (delete.ExecuteNonQuery() != 1)
+            throw new IOException("The pending journal changed during settlement.");
+        return true;
+    }
+
     private static PendingOperation? Read(SqliteConnection connection, SqliteTransaction? transaction, string origin)
     {
         using var select = SqliteDatabase.Command(connection, transaction, """
             SELECT protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id
-            FROM pending_operations WHERE origin = $origin
+            FROM main.pending_operations WHERE origin = $origin
             """);
         select.Parameters.AddWithValue("$origin", origin);
         using var row = select.ExecuteReader();
@@ -134,7 +147,7 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
 
     private static void ValidateIntegrity(SqliteConnection connection, SqliteTransaction transaction)
     {
-        using var check = SqliteDatabase.Command(connection, transaction, "PRAGMA integrity_check(1)");
+        using var check = SqliteDatabase.Command(connection, transaction, "PRAGMA main.integrity_check(1)");
         if (!Equals(check.ExecuteScalar(), "ok"))
             throw new IOException("The pending journal failed its integrity check.");
     }
