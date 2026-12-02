@@ -10,7 +10,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | --- | --- | --- | --- | --- |
 | AD-00A | Contract corpus và toolchain có thể tái lập | — | DONE | [Corpus](../contracts/import-provenance.md), [capture HTTPS và đối chiếu 57 cặp](../contracts/openapi-capture.md), [review và CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/1/checks). |
 | AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | DONE | [Quyết định](../decisions/ad-00b-grid-lookup-dock.md), [số đo và native](../evidence/ad-00b/README.md), [CI theo HEAD](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/2/checks). ProDataGrid INCONCLUSIVE. |
-| AD-00D | Nền tảng editor chứng từ Nested và lookup inline | AD-00B | IN_PROGRESS | [OWN-AD-02](../decisions/OWN-AD-02.md) duyệt renderer. [Hồ sơ AD-00D và tình trạng lượt laptop Windows](../evidence/ad-00d/README.md#nhận-dạng-và-kết-quả-của-ad-00d) theo branch `codex/ad-00d-nested-inline-lookup`. |
+| AD-00D | Nền tảng editor chứng từ Nested và lookup inline | AD-00B | DONE | [PR #5 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/5). [Kiểm chứng laptop Windows x64](../evidence/ad-00d/runs/bb0405e856bd388bfde87fc60f671adaaabcb659/win-x64/README.md) đạt 11/11 ca trên spike Sales tổng hợp. [Hồ sơ AD-00D](../evidence/ad-00d/README.md) · [CI editor trên main](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46808143835) · [CI contract trên main](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46808143842). |
 | AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | NOT_STARTED | Shell trung lập có thể thực hiện song song với AD-00D khi được giao. |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | NOT_STARTED | — |
 | AD-02A | Session, capability và API đọc | AD-01A | NOT_STARTED | — |
@@ -52,4 +52,4 @@ Mô hình vận hành: A thực hiện thường xuyên. B được kích hoạt
 
 ## Bước tiếp theo
 
-AD-00B đã hoàn tất đánh giá ban đầu. Qualification AD-00C ở PR #3/#4 chưa hoàn tất tại các SHA lịch sử. [OWN-AD-02](../decisions/OWN-AD-02.md) chốt renderer và chuyển trọng tâm sang lookup inline AD-00D. Tiếp tục hồ sơ AD-00D cùng [lượt chạy laptop được yêu cầu](../development/prompts/ad-00d-laptop-verification.vi.md). UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light theo các increment Workspace/nền tảng tương ứng.
+AD-00B đã hoàn tất đánh giá ban đầu. Qualification AD-00C ở PR #3/#4 chưa hoàn tất tại các SHA lịch sử. [OWN-AD-02](../decisions/OWN-AD-02.md) chốt renderer và chuyển trọng tâm sang lookup inline AD-00D. AD-00D đã hoàn tất nền tảng editor trên spike với dữ liệu tổng hợp. AD-04A sở hữu tích hợp editor Sales với dữ liệu thật, API và lưu nháp. UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light theo các increment Workspace/nền tảng tương ứng.
