@@ -1,6 +1,6 @@
 ﻿<Project>
   <PropertyGroup>
-    <ManagePackageVersionsCentrally Condition="'$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop' Or '$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Platform.Tests'">true</ManagePackageVersionsCentrally>
+    <ManagePackageVersionsCentrally Condition="'$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop' Or '$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Platform.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Api.Tests'">true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageVersion Include="Avalonia" Version="[12.2.0]" />

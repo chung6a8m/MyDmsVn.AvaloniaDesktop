@@ -16,13 +16,19 @@ public sealed class SafeDiagnosticsTests
         Assert.True(diagnostics.Record(DiagnosticEvent.Startup));
         Assert.True(diagnostics.Record(DiagnosticEvent.UnhandledError));
         Assert.True(diagnostics.Record(DiagnosticEvent.Shutdown));
+        Assert.True(diagnostics.Record(DiagnosticEvent.SessionLogoutAcknowledged));
+        Assert.True(diagnostics.Record(DiagnosticEvent.SessionRevocationUnconfirmed));
+        Assert.True(diagnostics.Record(DiagnosticEvent.SessionRevocationTimedOut));
 
         var log = Assert.Single(Directory.GetFiles(paths.LogDirectory));
         var lines = File.ReadAllLines(log);
         Assert.Collection(lines,
             line => AssertLine(line, "startup"),
             line => AssertLine(line, "unhandled-error"),
-            line => AssertLine(line, "shutdown"));
+            line => AssertLine(line, "shutdown"),
+            line => AssertLine(line, "session-logout-acknowledged"),
+            line => AssertLine(line, "session-revocation-unconfirmed"),
+            line => AssertLine(line, "session-revocation-timed-out"));
         Assert.False(Directory.Exists(paths.SettingsDirectory));
         Assert.False(Directory.Exists(paths.DraftDirectory));
     }

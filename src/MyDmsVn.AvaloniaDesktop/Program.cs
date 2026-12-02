@@ -17,8 +17,17 @@ internal static class Program
         try
         {
             composition = new RuntimeComposition(smoke?.Paths ?? AppPaths.ForCurrentUser());
-            var code = AppBuilder.Configure(() => new App(composition, smoke))
-                .UsePlatformDetect().StartWithClassicDesktopLifetime([]);
+            int code;
+            try
+            {
+                code = AppBuilder.Configure(() => new App(composition, smoke))
+                    .UsePlatformDetect().StartWithClassicDesktopLifetime([]);
+            }
+            finally
+            {
+                // The desktop loop has ended. Keep the process alive for bounded session retirement.
+                composition.ShutdownSessionsAsync().GetAwaiter().GetResult();
+            }
             return smoke?.Complete(code) ?? code;
         }
         catch (Exception)

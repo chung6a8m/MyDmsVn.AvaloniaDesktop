@@ -88,6 +88,23 @@ dotnet publish $app --configuration Release --runtime win-x64 --self-contained t
 
 Chạy executable từ thư mục publish hoặc artifact theo đúng SHA của PR. Với output self-contained, tính SHA-256 của `GridLookupDock.Spike.exe` và `Avalonia.Controls.DataGrid.dll` bằng `Get-FileHash -Algorithm SHA256`. Kiểm tra bản ghi của `G-AD-00D-01` theo [ca kiểm chứng](../evidence/ad-00d/cases.json). Cần snapshot thấy row/cell đã dựng, `surfaceCount=0`, `rowless=false`, `fallback=false` và hash DLL đang load khớp gói chính thức, hoặc `*.result.json` có `outcome=PASS` từ packaged native probe với `provenance.clientCommit` đúng SHA. Đối chiếu RID, package và hash của raw receipt đi kèm. Ghi identity package và artifact, môi trường và kết quả từng lớp. [Prompt kiểm chứng laptop Windows](prompts/ad-00d-laptop-verification.vi.md) hướng dẫn chọn source, chạy UI native và gắn evidence vào PR.
 
+## AD-02A — Phiên HTTPS và API đọc
+
+Mở **Kết nối** bằng `Ctrl+5`. Nhập tên hồ sơ cục bộ, HTTPS origin của backend Development và tài khoản thử. Màn hình hiển thị tài khoản server xác nhận, quyền đọc server trả về và trang sản phẩm để thử tìm kiếm, phân trang và hủy đọc.
+
+Chạy cùng repository validator, AD-00A và runtime gate AD-01A. Runtime CI chạy thêm suite sau trên từng RID của matrix.
+
+```powershell
+$e = 'artifacts/ad-02a'
+New-Item -ItemType Directory -Force $e | Out-Null
+dotnet restore MyDmsVn.AvaloniaDesktop.slnx --locked-mode --configfile NuGet.config
+dotnet build MyDmsVn.AvaloniaDesktop.slnx -c Release --no-restore
+dotnet run --project tests/MyDmsVn.Client.Api.Tests -c Release --no-build --no-restore -- -xml "$e/session-api.xml"
+python tools/verify-test-results.py "$e/session-api.xml" --require-nonzero --allow-skipped 0
+```
+
+Test transport dùng handler kiểm soát được để ép race và lỗi, đồng thời dùng fixtures nguyên bản để đối chiếu JSON. Với gate HTTPS/SQL, dùng artifact backend đúng pin, TLS tin cậy và database thử riêng đã provision dữ liệu tổng hợp. Ghi chính xác thao tác đã chạy, hash artifact, schema và kết quả trong [hồ sơ AD-02A](../evidence/ad-02a/README.md).
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

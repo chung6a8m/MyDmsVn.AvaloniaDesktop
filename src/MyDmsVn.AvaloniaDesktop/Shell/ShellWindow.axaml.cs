@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
 using MyDmsVn.Client.Core.Documents;
@@ -23,18 +24,22 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     public Task Startup { get; private set; } = Task.CompletedTask;
 
-    public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore)
+    public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
+        ConnectionViewModel connectionViewModel)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
         InitializeComponent();
         _minimumSize = new Size(MinWidth, MinHeight);
         DataContext = viewModel;
+        ConnectionHost.DataContext = connectionViewModel;
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
         SettingsButton.Content = ShellText.Get("Settings");
+        ConnectionButton.Content = ShellText.Get("Connection");
         ToolTip.SetTip(WorkspaceButton, "Ctrl+1");
         ToolTip.SetTip(SettingsButton, "Ctrl+2");
+        ToolTip.SetTip(ConnectionButton, "Ctrl+5");
         AutomationProperties.SetName(ThemePicker, ShellText.Get("Theme"));
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
@@ -46,9 +51,9 @@ internal sealed partial class ShellWindow : Window, IDisposable
         if (_normalBounds is { } saved)
             ApplyBounds(saved);
 
-        viewModel.NavigationRequested += Documents.ShowPage;
+        viewModel.NavigationRequested += ShowPage;
         viewModel.PropertyChanged += OnViewModelChanged;
-        AddHandler(KeyDownEvent, (_, args) => args.Handled |= Documents.HandleShortcut(args), RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
         Opened += (_, _) =>
         {
             if (layout?.Window is { } restored)
@@ -76,11 +81,53 @@ internal sealed partial class ShellWindow : Window, IDisposable
     }
 
     internal DocumentWorkspace Documents { get; }
-    public string? ActivePageTitle => Documents.Home.ActiveDockable?.Title;
+    public string? ActivePageTitle => ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
     public bool HasActiveDockPage => Documents.Home.ActiveDockable is WorkspaceTab page &&
         this.GetVisualDescendants().Any(visual => ReferenceEquals(visual, page.View));
 
     internal bool NeedsCloseGuard => !_approvedExit && (Documents.IsConfirming || Documents.HasDirtyDocuments);
+
+    private void ShowPage(ShellPageKind page)
+    {
+        if (Documents.IsConfirming)
+            return;
+        if (page == ShellPageKind.Connection)
+        {
+            WorkspaceHost.IsVisible = false;
+            ConnectionHost.IsVisible = true;
+            ConnectionHost.FocusInitialInput();
+            return;
+        }
+        LeaveConnection();
+        Documents.ShowPage(page);
+    }
+
+    private void LeaveConnection()
+    {
+        if (!ConnectionHost.IsVisible)
+            return;
+        ConnectionHost.Deactivate();
+        ConnectionHost.IsVisible = false;
+        WorkspaceHost.IsVisible = true;
+    }
+
+    private void OnShortcut(object? sender, KeyEventArgs args)
+    {
+        if (!Documents.IsConfirming && args.KeyModifiers == KeyModifiers.Control && args.Key == Key.D5)
+        {
+            ShowPage(ShellPageKind.Connection);
+            args.Handled = true;
+            return;
+        }
+        if (ConnectionHost.IsVisible)
+        {
+            if (Documents.IsConfirming || args.KeyModifiers != KeyModifiers.Control ||
+                args.Key is not (Key.D1 or Key.D2 or Key.D3 or Key.D4))
+                return;
+            LeaveConnection();
+        }
+        args.Handled |= Documents.HandleShortcut(args);
+    }
 
     private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs change)
     {
@@ -169,8 +216,9 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     public void Dispose()
     {
-        _viewModel.NavigationRequested -= Documents.ShowPage;
+        _viewModel.NavigationRequested -= ShowPage;
         _viewModel.PropertyChanged -= OnViewModelChanged;
+        ConnectionHost.Deactivate();
         Documents.Dispose();
     }
 }

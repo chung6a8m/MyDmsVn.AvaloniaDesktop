@@ -1,6 +1,11 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Shell;
+using MyDmsVn.Client.Api.Session;
+using MyDmsVn.Client.Core.Capabilities;
 using MyDmsVn.Client.Core.Documents;
+using MyDmsVn.Client.Core.Reads;
+using MyDmsVn.Client.Core.Session;
 using MyDmsVn.Client.LocalStorage;
 using MyDmsVn.Client.Platform;
 
@@ -16,13 +21,33 @@ internal sealed class RuntimeComposition : IDisposable
             .AddSingleton(paths)
             .AddSingleton<IWorkspaceLayoutStore>(_ => new WorkspaceLayoutStore(paths.SettingsDirectory))
             .AddSingleton<SafeDiagnostics>()
+            .AddSingleton<SessionClient>()
+            .AddSingleton<ISessionClient>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IReadApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IProductReader>(services => services.GetRequiredService<IReadApi>())
+            .AddSingleton<IWriteCapabilityProbe>(services => services.GetRequiredService<SessionClient>())
             .AddScoped<ShellLifetime>()
             .AddScoped<ShellViewModel>()
+            .AddScoped<ConnectionViewModel>()
             .AddScoped<ShellWindow>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 
     public SafeDiagnostics Diagnostics => _provider.GetRequiredService<SafeDiagnostics>();
+
+    public async Task ShutdownSessionsAsync()
+    {
+        var result = await _provider.GetRequiredService<SessionClient>().ShutdownAsync().ConfigureAwait(false);
+        DiagnosticEvent? diagnostic = result switch
+        {
+            SessionShutdownResult.Acknowledged => DiagnosticEvent.SessionLogoutAcknowledged,
+            SessionShutdownResult.Unconfirmed => DiagnosticEvent.SessionRevocationUnconfirmed,
+            SessionShutdownResult.TimedOut => DiagnosticEvent.SessionRevocationTimedOut,
+            _ => null,
+        };
+        if (diagnostic is { } eventCode)
+            Diagnostics.Record(eventCode);
+    }
 
     public ShellScope OpenShell()
     {

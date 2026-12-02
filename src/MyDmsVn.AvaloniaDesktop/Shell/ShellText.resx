@@ -5,6 +5,7 @@
     <data name="AppTitle" xml:space="preserve"><value>MyDmsVn</value></data>
     <data name="Workspace" xml:space="preserve"><value>Không gian làm việc</value></data>
     <data name="Settings" xml:space="preserve"><value>Cài đặt</value></data>
+    <data name="Connection" xml:space="preserve"><value>Kết nối</value></data>
     <data name="WorkspaceBody" xml:space="preserve"><value>Mở hai chứng từ mẫu để thử chuyển tab và tách cửa sổ.</value></data>
     <data name="SettingsBody" xml:space="preserve"><value>Dùng menu giao diện trên thanh công cụ để chọn chế độ hiển thị.</value></data>
     <data name="Theme" xml:space="preserve"><value>Giao diện</value></data>

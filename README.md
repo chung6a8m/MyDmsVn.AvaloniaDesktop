@@ -2,7 +2,7 @@
 
 Desktop client đa nền tảng cho MyDmsVn, dùng Avalonia UI và backend [MyDmsVn-Vps](https://github.com/chung6a8m/MyDmsVn-Vps).
 
-Kiến trúc và lộ trình được Owner phê duyệt ngày **01/12/2026**. Repository có corpus backend, harness contract, [spike grid/lookup/Dock](spikes/ad-00b/README.md) và [runtime shell AD-01A](docs/development/build-and-release.md#ad-01a--runtime-shell). Xem [trạng thái increment và phụ thuộc](docs/roadmap/README.md).
+Kiến trúc và lộ trình được Owner phê duyệt ngày **01/12/2026**. Repository có corpus backend, harness contract, [spike grid/lookup/Dock](spikes/ad-00b/README.md) và [runtime shell AD-01A](docs/development/build-and-release.md#ad-01a--runtime-shell) và [phiên HTTPS cùng API đọc AD-02A](docs/evidence/ad-02a/README.md). Xem [trạng thái increment và phụ thuộc](docs/roadmap/README.md).
 
 ## Bắt đầu với Codex
 
