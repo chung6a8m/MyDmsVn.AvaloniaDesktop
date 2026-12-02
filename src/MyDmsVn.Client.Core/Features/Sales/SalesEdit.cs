@@ -97,25 +97,11 @@ public sealed record SalesEdit(DateOnly? SaleDate, int? CustomerId, int? Warehou
 
     public static SalesEdit? ApplyCommitted(SalesEdit current, SalesSubmission submitted, SaleDetail result)
     {
-        if (result.Status != DocumentStatus.Draft || result.SaleId <= 0 || !WriteIntent.IsRowVersion(result.Version)
-            || current.SaleId != submitted.SaleId || current.OriginalVersion != submitted.OriginalVersion
-            || (submitted.SaleId is { } id && result.SaleId != id) || result.SaleDate != submitted.SaleDate
-            || result.Customer.Id != submitted.CustomerId || result.Warehouse.Id != submitted.WarehouseId
-            || result.Employee.Id != submitted.EmployeeId || result.Lines.Count != submitted.Lines.Count)
+        if (current.SaleId != submitted.SaleId || current.OriginalVersion != submitted.OriginalVersion ||
+            !submitted.MatchesResult(result))
             return null;
 
-        var ids = new Dictionary<Guid, long>();
-        var resultIds = new HashSet<long>();
-        for (int i = 0; i < submitted.Lines.Count; i++)
-        {
-            var sent = submitted.Lines[i];
-            var actual = result.Lines[i];
-            if (actual.LineNo != i + 1 || actual.SaleLineId <= 0 || !resultIds.Add(actual.SaleLineId) ||
-                (sent.SaleLineId.HasValue && sent.SaleLineId != actual.SaleLineId) ||
-                sent.ProductId != actual.ProductId || sent.Quantity != actual.Quantity ||
-                sent.UnitPrice != actual.UnitPrice || sent.IsGift != actual.IsGift || !ids.TryAdd(sent.LineId, actual.SaleLineId))
-                return null;
-        }
+        var ids = submitted.Lines.Zip(result.Lines).ToDictionary(pair => pair.First.LineId, pair => pair.Second.SaleLineId);
 
         // Stable IDs let the editor adopt server-assigned IDs even after moving or
         // removing submitted lines. Everything the user is currently typing stays raw.

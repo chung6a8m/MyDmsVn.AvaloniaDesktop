@@ -145,10 +145,11 @@ file sealed class Probe
         var pending = await journal.ReadAsync(scope.Origin, token);
         Require(pending is { Protocol: "web5-resolution-v1", Kind: "Sales.Update", TargetId: > 0 }
             && local?.PendingIdentity == pending && local.PendingSubmission is not null);
+        var submitted = local!.PendingSubmission!;
         await client.LogoutAsync(token);
         var other = await client.LoginAsync(writer.Profile, Reader, Required("VPS04A_LIVE_DENIED_PASSWORD"), token);
         Require(other.Identity.UserId != writer.Identity.UserId);
-        Require((await service.CheckAsync(other, pending!, token)).Status == RecoveryStatus.DifferentActor
+        Require((await service.CheckAsync(other, pending!, submitted, token)).Status == RecoveryStatus.DifferentActor
             && state.Resolutions == 0 && state.Mutations == 0 && await journal.ReadAsync(scope.Origin, token) == pending
             && await drafts.ReadAsync(scope with { ActorUserId = other.Identity.UserId }, Key, token) is null);
         await client.LogoutAsync(token);
@@ -156,14 +157,14 @@ file sealed class Probe
 
         _scenario = "exact-committed-recovery-applies-original-result-without-resend";
         var session = await LoginAsync(client, writer.Profile, token);
-        var recovered = await service.CheckAsync(session, pending!, token);
+        var recovered = await service.CheckAsync(session, pending!, submitted, token);
         var sale = recovered.Sale;
         Require(recovered.Status == RecoveryStatus.Committed && recovered.ResultId == pending!.TargetId && sale is not null
             && sale.Note == tag + " lost-ack" && sale.Version != local!.OriginalVersion
             && state.Resolutions == 1 && state.Mutations == 0 && await journal.ReadAsync(scope.Origin, token) is null);
         var current = await client.GetSaleAsync(sale!.SaleId, token);
         Require(current.Version == sale.Version && current.Lines.SequenceEqual(sale.Lines));
-        var applied = SalesEdit.ApplyCommitted(local!, local!.PendingSubmission!, sale);
+        var applied = SalesEdit.ApplyCommitted(local!, submitted, sale);
         Require(applied is not null && applied.PendingIdentity is null && applied.OriginalVersion == sale.Version);
         Require(await drafts.TrySaveAsync(scope, Key, local, applied, token));
         Console.WriteLine($"RECOVERED {sale.SaleId} {VersionHex(sale)} {string.Join(',', sale.Lines.Select(line => line.SaleLineId))}");
@@ -186,11 +187,12 @@ file sealed class Probe
                 Submission(restored! with { Note = tag + " race-winner" }), ct));
             Require(winner.Version != restored!.OriginalVersion);
         };
-        var loser = await service.SubmitAsync(session, Submission(restored! with { Note = tag + " race-loser" }), token);
+        var loserSubmission = Submission(restored! with { Note = tag + " race-loser" });
+        var loser = await service.SubmitAsync(session, loserSubmission, token);
         var pending = await journal.ReadAsync(scope.Origin, token);
         Require(loser.Recovery.Status == RecoveryStatus.PendingUnknown && state.Mutations == 1 && state.Conflicts == 1
             && loser.Errors.Any(error => error.Code == "SalesReceipt.ConcurrencyConflict") && pending?.TargetId == restored!.SaleId);
-        var check = await service.CheckAsync(session, pending!, token);
+        var check = await service.CheckAsync(session, pending!, loserSubmission, token);
         Require(check.Status == RecoveryStatus.PendingUnknown && state.Mutations == 1
             && await journal.ReadAsync(scope.Origin, token) == pending);
         var current = await client.GetSaleAsync(restored!.SaleId!.Value, token);

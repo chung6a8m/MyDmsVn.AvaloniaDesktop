@@ -26,7 +26,7 @@ internal sealed class ProductLookupTextBox : TextBox
         ItemTemplate = new FuncDataTemplate<Product>((option, _) =>
             new TextBlock { Text = option is null ? "" : $"{option.Code}    {option.Name}    {option.Unit}" })
     };
-    private readonly TextBlock _status = new();
+    private readonly TextBlock _status = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly Popup _popup;
     private ProductEditSession? _shownEdit;
     private ResultPress? _press;

@@ -46,6 +46,8 @@ internal sealed partial class RecoveryViewModel : ObservableObject, IDisposable
                 {
                     { Status: RecoveryStatus.Committed, ResultId: > 0 } =>
                         string.Format(CultureInfo.CurrentCulture, ShellText.Get("RecoveryCommittedWithResult"), result.ResultId),
+                    { Status: RecoveryStatus.OutsideFeature, Kind: "Sales.Create" or "Sales.Update" } =>
+                        "Mở nháp tương ứng trong Bán hàng để đối soát.",
                     { Status: RecoveryStatus.OutsideFeature, Kind: { } kind } when !kind.StartsWith("Catalog.products.", StringComparison.Ordinal)
                         => ShellText.Get("RecoveryOpenCatalog"),
                     { Status: RecoveryStatus.OutsideFeature } => ShellText.Get("RecoveryOpenProducts"),

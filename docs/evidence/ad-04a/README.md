@@ -51,3 +51,10 @@ Nháp lưu nhận dạng và snapshot ngay trước khi coordinator giữ slot b
 ## Phạm vi native
 
 Windows `win-x64` self-contained startup/shutdown ngoài checkout **PASS** theo `tools/verify-runtime-smoke.py` trên source commit ở trên. Package gồm notices cho 40 gói. [Smoke report](runs/a112cf459445898ba71922302101b0d78c6f3658/native-smoke.json) · [Receipt](runs/a112cf459445898ba71922302101b0d78c6f3658/native-smoke.receipt.json). Receipt trong Git thêm một LF cuối tệp theo quy ước repository, SHA-256 `15bebcb58179d65a018ab27f6fb2800e2b794045895a450808ff938214a5a4c3`. Smoke report giữ hash byte gốc của receipt. Các test Headless kiểm hành vi focus và raw/caret. Native IME đang composition và tương tác trên phần cứng theo từng OS cần lượt kiểm tra riêng. B là **NOT REQUESTED**.
+
+## Review PR #12
+
+- Kết quả COMMITTED của Sales dùng snapshot bất biến và fingerprint của yêu cầu trước khi kết thúc journal. Regression kiểm ACK và kết quả đọc lại sai số lượng, tra cứu từ Kết nối, giữ fence qua lần ghi kế tiếp và đối soát khi kết quả chính xác xuất hiện. [Finding P1](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12#discussion_r4770834241).
+- Lookup chỉ tự chọn một mã hoặc tên khớp chính xác khi đã nhận đủ kết quả. Khi kết quả còn trang kế tiếp, thu hẹp từ khóa hoặc chọn rõ sản phẩm bằng phím hay chuột. Regression dùng mã/tên trùng qua hai trang cho Enter và Tab. [Finding P2](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12#discussion_r4770834259).
+
+Các số liệu trên ghi theo commit gốc của từng lượt kiểm chứng. [PR #12](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12) ghi kết quả chạy lại sau review và [CI của HEAD hiện tại](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12/checks).

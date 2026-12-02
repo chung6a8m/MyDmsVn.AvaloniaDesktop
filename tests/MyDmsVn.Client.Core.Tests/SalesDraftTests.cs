@@ -103,7 +103,7 @@ public sealed class SalesDraftTests
         Assert.Equal(hub.Pending, identity);
         Assert.Equal("1,25", reopened.Lines[0].Quantity);
         Assert.Equal(submission!.Lines, reopened.PendingSubmission!.Lines);
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await hub.Service.CheckAsync(hub.Session, identity, ct)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await hub.Service.CheckAsync(hub.Session, identity, submission!, ct)).Status);
         var replay = await hub.Service.SubmitAsync(hub.Session, submission, ct);
         Assert.Equal(RecoveryStatus.PendingUnknown, replay.Recovery.Status);
         Assert.Equal(1, hub.DispatchCount);
@@ -111,21 +111,68 @@ public sealed class SalesDraftTests
         var exact = Server();
         hub.Outcome = new(identity with { Fingerprint = new string('b', 64) }, OperationOutcomeState.Committed, exact.SaleId)
             { Sale = exact };
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await hub.Service.CheckAsync(hub.Session, identity, ct)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await hub.Service.CheckAsync(hub.Session, identity, submission!, ct)).Status);
         Assert.Equal(identity, hub.Pending);
 
         hub.Outcome = hub.Outcome with { Identity = identity };
-        var committed = await hub.Service.CheckAsync(hub.Session, identity, ct);
+        var committed = await hub.Service.CheckAsync(hub.Session, identity, submission!, ct);
         Assert.Equal(RecoveryStatus.Committed, committed.Status);
         Assert.Equal(exact, committed.Sale);
         Assert.Null(hub.Pending);
-        var afterRestart = await hub.NewService().CheckAsync(hub.Session, identity, ct);
+        var afterRestart = await hub.NewService().CheckAsync(hub.Session, identity, submission!, ct);
         Assert.Equal(RecoveryStatus.Committed, afterRestart.Status);
         Assert.Equal(1, hub.DispatchCount);
         Assert.NotNull(SalesEdit.ApplyCommitted(reopened, reopened.PendingSubmission, exact));
 
         hub.Outcome = null;
-        Assert.Equal(RecoveryStatus.SettledResultUnavailable, (await hub.Service.CheckAsync(hub.Session, identity, ct)).Status);
+        Assert.Equal(RecoveryStatus.SettledResultUnavailable, (await hub.Service.CheckAsync(hub.Session, identity, submission!, ct)).Status);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MismatchingCommittedSaleNeverReleasesTheOriginFence(bool lostAck)
+    {
+        var hub = new WriteHub { CanDispatch = true };
+        var ct = TestContext.Current.CancellationToken;
+        Assert.Empty(Edit(Line("1,25", "2")).Validate(out var submitted));
+        var exact = Server();
+        var mismatched = exact with { Lines = [ResultLine(82, 1, 2m, 2m)], TotalAmount = 4m };
+        PendingOperation? identity = null;
+        var submittedResult = await hub.Service.SubmitAsync(hub.Session, submitted!, ct,
+            persistSubmission: (operation, _) =>
+            {
+                identity = operation;
+                if (!lostAck)
+                    hub.Ack = new(operation, OperationOutcomeState.Committed, exact.SaleId) { Sale = mismatched };
+                return Task.CompletedTask;
+            });
+        Assert.Equal(RecoveryStatus.PendingUnknown, submittedResult.Recovery.Status);
+        Assert.Equal(identity, hub.Pending);
+        var expected = Assert.IsType<PendingOperation>(identity);
+
+        hub.Outcome = new(expected, OperationOutcomeState.Committed, exact.SaleId) { Sale = mismatched };
+        Assert.Equal(RecoveryStatus.OutsideFeature, (await hub.Coordinator.CheckAsync(hub.Session, ct)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await hub.NewService().CheckAsync(hub.Session, expected, submitted!, ct)).Status);
+        Assert.Equal(expected, hub.Pending);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await hub.Service.SubmitAsync(hub.Session, submitted!, ct)).Recovery.Status);
+        Assert.Equal(1, hub.DispatchCount);
+
+        // A different local snapshot cannot validate the original fingerprint,
+        // even if its contents happen to agree with the wrong server result.
+        Assert.Empty((Edit(Line("1,25", "2")) with { Note = "different submission" }).Validate(out var otherSubmission));
+        hub.Outcome = hub.Outcome with { Sale = exact with { Note = otherSubmission!.Note } };
+        Assert.Equal(RecoveryStatus.PendingUnknown,
+            (await hub.NewService().CheckAsync(hub.Session, expected, otherSubmission, ct)).Status);
+        Assert.Equal(expected, hub.Pending);
+
+        hub.Outcome = hub.Outcome with { Sale = exact };
+        Assert.Equal(RecoveryStatus.Committed, (await hub.NewService().CheckAsync(hub.Session, expected, submitted!, ct)).Status);
+        Assert.Null(hub.Pending);
+        hub.Outcome = hub.Outcome with { Sale = mismatched };
+        Assert.Equal(RecoveryStatus.SettledResultUnavailable,
+            (await hub.NewService().CheckAsync(hub.Session, expected, submitted!, ct)).Status);
+        Assert.Equal(1, hub.DispatchCount);
     }
 
     [Fact]
@@ -160,7 +207,7 @@ public sealed class SalesDraftTests
         var identity = Assert.IsType<PendingOperation>(hub.Pending);
         var certificate = new RecoveryCertificate(Guid.NewGuid().ToString("D"), "case_04a", "2026-12-02T01:00:00.0000000Z");
         hub.Outcome = new(identity, OperationOutcomeState.CertifiedNotExecuted, Certificate: certificate);
-        var review = await hub.Service.CheckAsync(hub.Session, identity, ct);
+        var review = await hub.Service.CheckAsync(hub.Session, identity, submission!, ct);
         Assert.Equal(RecoveryStatus.CertifiedNotExecuted, review.Status);
         Assert.Equal(identity, hub.Pending);
 
@@ -227,6 +274,7 @@ public sealed class SalesDraftTests
         public PendingOperation? Pending { get; private set; }
         public SaleDetail? Baseline { get; set; }
         public OperationEvidence? Outcome { get; set; }
+        public OperationEvidence? Ack { get; set; }
         public bool CanDispatch { get; set; }
         public int DispatchCount { get; private set; }
 
@@ -235,16 +283,19 @@ public sealed class SalesDraftTests
         public SessionSnapshot? Current => Session;
         public SessionFault? LastFault => null;
         public event Action? Changed { add { } remove { } }
-        public SalesDraftService NewService() => new(this, new(this, this, this, this, this));
+        public WriteRecoveryCoordinator Coordinator => new(this, this, this, this, this);
+        public SalesDraftService NewService() => new(this, Coordinator);
 
         public Task<SalesWriteContext> ReadSalesWriteContextAsync(SessionSnapshot session, CancellationToken ct) =>
             Task.FromResult(new SalesWriteContext(new("web5-resolution-v1", Epoch, session.Identity.UserId, null, null), true, true));
         public Task<SalesWriteBaseline> ReadSalesWriteBaselineAsync(SessionSnapshot session, long? id, CancellationToken ct) =>
             Task.FromResult(new SalesWriteBaseline(true, Baseline));
+        public string FingerprintSalesWrite(SalesSubmission submission) => new(submission.Note is null ? 'a' : 'b', 64);
+
         public WriteIntent PrepareSalesWrite(SessionSnapshot session, Guid epoch, SalesSubmission submission) => submission.SaleId is { } id
-            ? new("https://example.test", "web5-resolution-v1", epoch, 7, new string('a', 64),
+            ? new("https://example.test", "web5-resolution-v1", epoch, 7, FingerprintSalesWrite(submission),
                 "Sales.Update", "PUT", "/api/v1/sales-receipts/{saleId}/draft", id, "{}"u8, submission.OriginalVersion)
-            : new("https://example.test", "web5-resolution-v1", epoch, 7, new string('a', 64),
+            : new("https://example.test", "web5-resolution-v1", epoch, 7, FingerprintSalesWrite(submission),
                 "Sales.Create", "POST", "/api/v1/sales-receipts", null, "{}"u8, null);
 
         public Task<PendingOperation?> ReadAsync(string origin, CancellationToken ct) => Task.FromResult(Pending);
@@ -264,7 +315,7 @@ public sealed class SalesDraftTests
             Assert.True(CanDispatch);
             Assert.Equal(Pending, pending);
             DispatchCount++;
-            throw new ClientApiException(ApiFailure.Timeout);
+            return Ack is { } ack ? Task.FromResult<OperationEvidence?>(ack) : throw new ClientApiException(ApiFailure.Timeout);
         }
         public Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending, bool masterWriteGranted,
             CancellationToken ct) => Task.FromResult<SessionSnapshot?>(Session);

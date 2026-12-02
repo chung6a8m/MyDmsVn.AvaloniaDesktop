@@ -55,6 +55,9 @@ public sealed partial class SessionClient : ISalesWriteApi
     private Task<SessionCapabilities> ReadSalesGrantsAsync(SessionScope scope, Lease lease, CancellationToken token) =>
         SendAsync(scope, HttpMethod.Get, SalesCapabilityPath, AuthCodec.Capabilities, token, lease.Token);
 
+    string ISalesWriteApi.FingerprintSalesWrite(SalesSubmission submission) =>
+        Sales.SalesWriteCodec.Fingerprint(submission);
+
     WriteIntent ISalesWriteApi.PrepareSalesWrite(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission) =>
         Sales.SalesWriteCodec.Prepare(session, deploymentEpoch, submission);
 }

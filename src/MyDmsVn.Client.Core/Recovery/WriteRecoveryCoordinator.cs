@@ -27,10 +27,20 @@ public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
 public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPendingOperationStore journal,
     IOperationRecoveryApi recovery, IOperationMutationApi mutation, IOperationAdmissionPolicy policy)
 {
-    public async Task<RecoveryCheck> SubmitAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
+    public Task<RecoveryCheck> SubmitAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
         CancellationToken cancellationToken, WriteReservation? reservation = null,
         WriteSettlementHandoff? settlement = null,
-        Func<PendingOperation, CancellationToken, Task>? persistSubmission = null)
+        Func<PendingOperation, CancellationToken, Task>? persistSubmission = null) =>
+        SubmitCoreAsync(session, intent, admission, cancellationToken, reservation, settlement, persistSubmission, null);
+
+    internal Task<RecoveryCheck> SubmitSalesAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
+        CancellationToken cancellationToken, WriteReservation? reservation, WriteSettlementHandoff? settlement,
+        Func<PendingOperation, CancellationToken, Task>? persistSubmission, Func<OperationEvidence, bool> matchesSubmission) =>
+        SubmitCoreAsync(session, intent, admission, cancellationToken, reservation, settlement, persistSubmission, matchesSubmission);
+
+    private async Task<RecoveryCheck> SubmitCoreAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
+        CancellationToken cancellationToken, WriteReservation? reservation, WriteSettlementHandoff? settlement,
+        Func<PendingOperation, CancellationToken, Task>? persistSubmission, Func<OperationEvidence, bool>? matchesSubmission)
     {
         var pending = intent.Identity;
         var body = intent.TakeBody();
@@ -40,6 +50,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         {
             if (!IsActive(session) || !Owns(session, pending))
                 return new(RecoveryStatus.AdmissionRejected);
+            if (pending.RequiresSalesSnapshot && matchesSubmission is null)
+                return Identify(new(RecoveryStatus.OutsideFeature), pending);
 
             if (await journal.ReadAsync(pending.Origin, cancellationToken).ConfigureAwait(false) is not null)
                 return new(RecoveryStatus.PendingUnknown);
@@ -65,7 +77,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                 if (!IsActive(session)) return Identify(new(RecoveryStatus.PendingUnknown), pending);
                 var result = await mutation.DispatchOnceAsync(admitted, pending, body, intent.OriginalVersion,
                     cancellationToken).ConfigureAwait(false);
-                var outcome = await ObserveAsync(admitted, pending, result, cancellationToken, settlement).ConfigureAwait(false);
+                var outcome = await ObserveAsync(admitted, pending, result, cancellationToken, settlement, matchesSubmission).ConfigureAwait(false);
                 return Identify(outcome, pending);
             }
             catch (ClientApiException error)
@@ -93,14 +105,14 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
-        CheckCoreAsync(session, null, cancellationToken, null);
+        CheckCoreAsync(session, null, cancellationToken, null, null);
 
     public Task<RecoveryCheck> CheckMatchingAsync(SessionSnapshot session, Func<PendingOperation, bool> includes,
         CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
-        CheckCoreAsync(session, includes, cancellationToken, settlement);
+        CheckCoreAsync(session, includes, cancellationToken, settlement, null);
 
     private async Task<RecoveryCheck> CheckCoreAsync(SessionSnapshot session, Func<PendingOperation, bool>? includes,
-        CancellationToken cancellationToken, WriteSettlementHandoff? settlement)
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement, Func<OperationEvidence, bool>? matchesSubmission)
     {
         if (!IsActive(session)) return new(RecoveryStatus.PendingUnknown);
         try
@@ -118,10 +130,10 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             {
                 return new(RecoveryStatus.Incompatible);
             }
-            if (includes is not null && !includes(pending))
+            if ((pending.RequiresSalesSnapshot && matchesSubmission is null) || (includes is not null && !includes(pending)))
                 return Identify(new(RecoveryStatus.OutsideFeature), pending);
             var outcome = await recovery.ReadOutcomeAsync(session, pending, cancellationToken).ConfigureAwait(false);
-            return await ObserveAsync(session, pending, outcome, cancellationToken, settlement).ConfigureAwait(false);
+            return await ObserveAsync(session, pending, outcome, cancellationToken, settlement, matchesSubmission).ConfigureAwait(false);
         }
         catch (ClientApiException)
         {
@@ -221,7 +233,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     internal async Task<RecoveryCheck> CheckKnownAsync(SessionSnapshot session, PendingOperation expected,
-        CancellationToken cancellationToken, WriteSettlementHandoff? settlement)
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement, Func<OperationEvidence, bool> matchesSubmission)
     {
         if (!IsActive(session) || !Owns(session, expected))
             return new(RecoveryStatus.DifferentActor);
@@ -234,7 +246,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             return new(RecoveryStatus.Incompatible);
         }
 
-        var pending = await CheckMatchingAsync(session, candidate => candidate == expected, cancellationToken, settlement)
+        var pending = await CheckCoreAsync(session, candidate => candidate == expected, cancellationToken, settlement, matchesSubmission)
             .ConfigureAwait(false);
         if (pending.Status is not (RecoveryStatus.Clear or RecoveryStatus.OutsideFeature) || pending.OperationId == expected.OperationId)
             return pending;
@@ -246,8 +258,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             var observed = await recovery.ReadOutcomeAsync(session, expected, cancellationToken).ConfigureAwait(false);
             if (observed is null || observed.Identity != expected || !IsActive(session))
                 return new(RecoveryStatus.SettledResultUnavailable);
-            if (observed is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
-                && (!expected.TargetId.HasValue || expected.TargetId == observed.ResultId))
+            if (IsCommittedEvidence(expected, observed, matchesSubmission))
                 return Identify(new(RecoveryStatus.Committed, observed.ResultId) { Sale = observed.Sale }, expected);
             if (observed is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
                 && IsCertificate(expected, certificate))
@@ -304,13 +315,13 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     private async Task<RecoveryCheck> ObserveAsync(SessionSnapshot session, PendingOperation pending,
-        OperationEvidence? outcome, CancellationToken cancellationToken, WriteSettlementHandoff? settlement)
+        OperationEvidence? outcome, CancellationToken cancellationToken, WriteSettlementHandoff? settlement,
+        Func<OperationEvidence, bool>? matchesSubmission)
     {
         if (outcome is null || outcome.Identity != pending || !IsActive(session))
             return new(RecoveryStatus.PendingUnknown);
 
-        if (outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
-            && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
+        if (IsCommittedEvidence(pending, outcome, matchesSubmission)
             && await SettleIfCurrentAsync(session, outcome, settlement, cancellationToken).ConfigureAwait(false)
             && IsActive(session))
             return Identify(new(RecoveryStatus.Committed, outcome.ResultId) { Sale = outcome.Sale }, pending);
@@ -324,6 +335,12 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 
         return new(RecoveryStatus.PendingUnknown);
     }
+
+    private static bool IsCommittedEvidence(PendingOperation pending, OperationEvidence outcome,
+        Func<OperationEvidence, bool>? matchesSubmission) =>
+        outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
+        && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
+        && (!pending.RequiresSalesSnapshot || matchesSubmission?.Invoke(outcome) == true);
 
     private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, OperationEvidence evidence,
         WriteSettlementHandoff? settlement, CancellationToken cancellationToken) =>

@@ -64,6 +64,30 @@ public sealed class SalesSubmission
         }
     }
 
+    internal bool MatchesResult(SaleDetail result)
+    {
+        if (result.Status != DocumentStatus.Draft || result.SaleId <= 0 || !WriteIntent.IsRowVersion(result.Version)
+            || (SaleId is { } id && result.SaleId != id) || result.SaleDate != SaleDate
+            || result.Customer.Id != CustomerId || result.Warehouse.Id != WarehouseId
+            || result.Employee.Id != EmployeeId || result.Note != Note || result.Lines.Count != Lines.Count)
+            return false;
+
+        var clientLineIds = new HashSet<Guid>();
+        var resultLineIds = new HashSet<long>();
+        for (int i = 0; i < Lines.Count; i++)
+        {
+            var sent = Lines[i];
+            var actual = result.Lines[i];
+            if (actual.LineNo != i + 1 || actual.SaleLineId <= 0 || !resultLineIds.Add(actual.SaleLineId)
+                || sent.LineId == Guid.Empty || !clientLineIds.Add(sent.LineId)
+                || (sent.SaleLineId.HasValue && sent.SaleLineId != actual.SaleLineId)
+                || sent.ProductId != actual.ProductId || sent.Quantity != actual.Quantity
+                || sent.UnitPrice != actual.UnitPrice || sent.IsGift != actual.IsGift)
+                return false;
+        }
+        return true;
+    }
+
     public IReadOnlyList<SalesFieldError> MapErrors(ClientApiError? error)
     {
         if (error is null)
@@ -105,5 +129,6 @@ public interface ISalesWriteApi
 {
     Task<SalesWriteContext> ReadSalesWriteContextAsync(SessionSnapshot session, CancellationToken cancellationToken);
     Task<SalesWriteBaseline> ReadSalesWriteBaselineAsync(SessionSnapshot session, long? saleId, CancellationToken cancellationToken);
+    string FingerprintSalesWrite(SalesSubmission submission);
     WriteIntent PrepareSalesWrite(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission);
 }

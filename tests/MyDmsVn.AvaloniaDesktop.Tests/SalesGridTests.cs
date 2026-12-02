@@ -59,13 +59,42 @@ public sealed class SalesGridTests
         Assert.Equal(205, screen.Lines[0].Raw.ProductId);
     }
 
+    [AvaloniaTheory]
+    [InlineData(Key.Enter)]
+    [InlineData(Key.Tab)]
+    public void ExactNameOnTruncatedPageRequiresExplicitSelection(Key key)
+    {
+        using var screen = new Screen();
+        var before = screen.Original.Raw;
+        var otherTea = new Product(300, "TEA-OTHER", Tea.Name, true, "Gói", null);
+        var firstPage = new[] { Tea }.Concat(Enumerable.Range(0, 24)
+            .Select(i => new Product(400 + i, $"ITEM-{i}", $"Trà vị {i}", true, "Hộp", null))).ToArray();
+        screen.Window.KeyTextInput(Tea.Name);
+        screen.Pump();
+        screen.Provider.FinishPages(Tea.Name, firstPage, [otherTea]);
+        screen.Pump();
+
+        screen.Key(key);
+        Assert.Equal(before, screen.Original.Raw);
+        Assert.Same(screen.Grid.Columns[0], screen.Grid.CurrentColumn);
+        Assert.Equal(Tea.Name, screen.Editor.Text);
+        Assert.True(screen.View.FindControl<TextBlock>("CellError")!.IsVisible);
+        var popup = Assert.Single(screen.Window.OpenedPopups).Child!;
+        Assert.Contains(popup.GetVisualDescendants().OfType<TextBlock>(), text =>
+            text.IsEffectivelyVisible && text.Text?.Contains("Thu hẹp", StringComparison.Ordinal) == true);
+
+        screen.Key(Key.Down);
+        screen.Key(key);
+        Assert.Equal(Tea.Id, screen.Original.ProductId);
+    }
+
     [AvaloniaFact]
-    public void ClickingAResultCommitsAfterPointerRelease()
+    public void ClickingAResultOnATruncatedPageCommitsAfterPointerRelease()
     {
         using var screen = new Screen();
         screen.Window.KeyTextInput("r");
         screen.Pump();
-        screen.Provider.Finish("r", Rice);
+        screen.Provider.FinishPages("r", [Rice], [new(207, "RICE-OTHER", "Gạo", true, "Kg", null)]);
         screen.Pump();
         var content = Assert.Single(screen.Window.OpenedPopups).Child!;
         var result = Assert.Single(content.GetVisualDescendants().OfType<ListBoxItem>());
@@ -116,8 +145,10 @@ public sealed class SalesGridTests
 
         public CancellationToken TokenFor(string query) => _requests[query].Token;
 
-        public void Finish(string query, params Product[] products) =>
-            _requests[query].Result.SetResult(new ReadPage<Product>(products, 1, 25, products.Length));
+        public void Finish(string query, params Product[] products) => FinishPages(query, products, []);
+
+        public void FinishPages(string query, Product[] firstPage, Product[] laterPage) =>
+            _requests[query].Result.SetResult(new ReadPage<Product>(firstPage, 1, 25, firstPage.Length + laterPage.Length));
     }
 
     private sealed class Screen : IDisposable

@@ -265,9 +265,9 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     [RelayCommand(CanExecute = nameof(CanCheck))]
     private Task CheckAsync() => RunOnlineAsync(async (session, cancellation) =>
     {
-        if (_baseline.PendingIdentity is not { } identity)
+        if (_baseline.PendingIdentity is not { } identity || _baseline.PendingSubmission is not { } submission)
             return;
-        var result = await _writes.CheckAsync(session, identity, cancellation, _settlement);
+        var result = await _writes.CheckAsync(session, identity, submission, cancellation, _settlement);
         if (StillOnline(session))
             await ApplyRecoveryAsync(session, result);
     });

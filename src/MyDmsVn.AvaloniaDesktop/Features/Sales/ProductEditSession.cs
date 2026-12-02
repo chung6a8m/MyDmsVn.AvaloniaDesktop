@@ -8,6 +8,7 @@ namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
 internal sealed class ProductEditSession(SalesLineViewModel row, IProductReader reader)
 {
     private CancellationTokenSource? _request;
+    private bool _hasCompleteResults;
 
     public SalesLineViewModel Row { get; } = row;
     public Guid LineId => Row.LineId;
@@ -33,6 +34,7 @@ internal sealed class ProductEditSession(SalesLineViewModel row, IProductReader 
         PendingText = text;
         Highlighted = Candidate = null;
         Items = [];
+        _hasCompleteResults = false;
         Error = null;
         IsPopupOpen = true;
         SearchStatus = "Đang tìm…";
@@ -50,7 +52,11 @@ internal sealed class ProductEditSession(SalesLineViewModel row, IProductReader 
             if (generation == QueryGeneration)
             {
                 Items = page.Items.Where(product => product.Id > 0 && product.IsActive).ToArray();
-                SearchStatus = Items.Count == 0 ? "Không có sản phẩm phù hợp." : "";
+                // Count the wire page before filtering inactive or invalid product entries.
+                _hasCompleteResults = page.TotalCount == page.Items.Count;
+                SearchStatus = !_hasCompleteResults
+                    ? "Thu hẹp từ khóa hoặc chọn trong các kết quả đang hiển thị."
+                    : Items.Count == 0 ? "Không có sản phẩm phù hợp." : "";
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested)
@@ -115,7 +121,7 @@ internal sealed class ProductEditSession(SalesLineViewModel row, IProductReader 
         {
             return true;
         }
-        else if (_request is null && PendingText.Trim() is { Length: > 0 } text)
+        else if (_hasCompleteResults && PendingText.Trim() is { Length: > 0 } text)
         {
             var matches = Items.Where(product =>
                 string.Equals(product.Code, text, StringComparison.OrdinalIgnoreCase) ||
@@ -137,6 +143,7 @@ internal sealed class ProductEditSession(SalesLineViewModel row, IProductReader 
         PendingText = Row.ProductText;
         Highlighted = Candidate = null;
         Items = [];
+        _hasCompleteResults = false;
         Error = null;
         IsPopupOpen = false;
         Changed?.Invoke();

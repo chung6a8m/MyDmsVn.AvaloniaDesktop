@@ -76,7 +76,8 @@ public sealed class SalesDraftService(ISalesWriteApi api, WriteRecoveryCoordinat
 
         WriteIntent intent = api.PrepareSalesWrite(session, context.Operation!.DeploymentEpoch, submission);
         var admission = new SalesAdmission(api);
-        var result = await coordinator.SubmitAsync(session, intent, admission, cancellationToken, reservation, settlement, persistSubmission)
+        var result = await coordinator.SubmitSalesAsync(session, intent, admission, cancellationToken, reservation, settlement,
+            persistSubmission, evidence => MatchesResult(submission, evidence))
             .ConfigureAwait(false);
         if (result.Status == RecoveryStatus.AdmissionRejected)
         {
@@ -88,10 +89,11 @@ public sealed class SalesDraftService(ISalesWriteApi api, WriteRecoveryCoordinat
         return new(result, submission.MapErrors(result.SubmissionError));
     }
 
-    public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, PendingOperation identity,
+    public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, PendingOperation identity, SalesSubmission submission,
         CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
         Includes(identity)
-            ? coordinator.CheckKnownAsync(session, identity, cancellationToken, settlement)
+            ? coordinator.CheckKnownAsync(session, identity, cancellationToken, settlement,
+                evidence => MatchesResult(submission, evidence) && HasExactFingerprint(identity, submission))
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.Incompatible));
 
     public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, PendingOperation identity,
@@ -101,7 +103,22 @@ public sealed class SalesDraftService(ISalesWriteApi api, WriteRecoveryCoordinat
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
 
     private static bool Includes(PendingOperation pending) =>
-        pending.Protocol == "web5-resolution-v1" && pending.Kind is "Sales.Create" or "Sales.Update";
+        pending.Protocol == "web5-resolution-v1" && pending.RequiresSalesSnapshot;
+
+    private static bool MatchesResult(SalesSubmission submission, OperationEvidence evidence) =>
+        evidence.Sale is { } sale && sale.SaleId == evidence.ResultId && submission.MatchesResult(sale);
+
+    private bool HasExactFingerprint(PendingOperation identity, SalesSubmission submission)
+    {
+        try
+        {
+            return api.FingerprintSalesWrite(submission) == identity.Fingerprint;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
 
     private static SalesWriteResult Rejected(string code) =>
         new(new(RecoveryStatus.AdmissionRejected), [new(null, null, code)]);

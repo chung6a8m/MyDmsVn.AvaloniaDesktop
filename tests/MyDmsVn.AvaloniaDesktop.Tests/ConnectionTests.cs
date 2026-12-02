@@ -326,7 +326,7 @@ public sealed class ConnectionTests
         session.Connect(actor: 2);
         var origin = "https://example.test";
         var identity = new PendingOperation(origin, "web5-resolution-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
-            new string('a', 64), "Sales.Create", "POST", "/api/v1/sales-receipts", null);
+            new string('a', 64), "Receipt.Create", "POST", "/api/v1/goods-receipts", null);
         var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
         Assert.True(await journal.TryReserveAsync(identity, default));
         var transport = new RecoveryTransport();
@@ -367,15 +367,20 @@ public sealed class ConnectionTests
         await window.Startup;
     }
 
-    [AvaloniaFact]
-    public async Task ConnectionRecoveryRoutesProductToItsEditorWithoutSettlingTheJournal()
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConnectionRecoveryRoutesDraftAndCatalogToTheirEditorsWithoutSettlingTheJournal(bool sales)
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
         var session = new TestSession();
         session.Connect(actor: 1);
         const string origin = "https://example.test";
-        var identity = new PendingOperation(origin, "master-write-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
-            new string('a', 64), "Catalog.products.Update", "PUT", "/api/v1/catalog/products/{id}", 42);
+        var identity = sales
+            ? new PendingOperation(origin, "web5-resolution-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
+                new string('a', 64), "Sales.Update", "PUT", "/api/v1/sales-receipts/{saleId}/draft", 42)
+            : new PendingOperation(origin, "master-write-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
+                new string('a', 64), "Catalog.products.Update", "PUT", "/api/v1/catalog/products/{id}", 42);
         var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
         Assert.True(await journal.TryReserveAsync(identity, default));
         var transport = new RecoveryTransport
@@ -387,7 +392,7 @@ public sealed class ConnectionTests
 
         await recovery.CheckCommand.ExecuteAsync(null);
 
-        Assert.Equal(ShellText.Get("RecoveryOpenProducts"), recovery.Message);
+        Assert.Equal(sales ? "Mở nháp tương ứng trong Bán hàng để đối soát." : ShellText.Get("RecoveryOpenProducts"), recovery.Message);
         Assert.Equal(0, transport.Reads);
         Assert.Equal(identity, await journal.ReadAsync(origin, default));
     }

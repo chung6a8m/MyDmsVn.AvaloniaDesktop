@@ -41,7 +41,9 @@ internal static class SalesWriteCodec
         }
     }
 
-    internal static (byte[] Request, string Fingerprint) Encode(SalesSubmission submission)
+    internal static string Fingerprint(SalesSubmission submission) => Encode(submission, includeRequest: false).Fingerprint;
+
+    internal static (byte[] Request, string Fingerprint) Encode(SalesSubmission submission, bool includeRequest = true)
     {
         ValidateHeader(submission);
         var lines = new WireLine[submission.Lines.Count];
@@ -76,7 +78,7 @@ internal static class SalesWriteCodec
             routeScope = route
         }, FingerprintJson);
 
-        return (JsonSerializer.SerializeToUtf8Bytes(body, WireJson), Hash(canonical));
+        return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [], Hash(canonical));
     }
 
     private static void ValidateHeader(SalesSubmission submission)

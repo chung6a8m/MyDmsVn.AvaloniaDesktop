@@ -5,6 +5,8 @@ namespace MyDmsVn.Client.Core.Recovery;
 public sealed record PendingOperation(string Origin, string Protocol, Guid DeploymentEpoch, int ActorUserId,
     Guid OperationId, string Fingerprint, string Kind, string Method, string RouteScope, long? TargetId)
 {
+    internal bool RequiresSalesSnapshot => Kind is "Sales.Create" or "Sales.Update";
+
     public bool IsCurrentProtocol => Protocol is "web5-resolution-v1" or "master-write-v1";
 
     public bool IsRecoverableProtocol => IsCurrentProtocol || Protocol == "web4-v1";
