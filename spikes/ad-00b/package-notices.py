@@ -14,8 +14,16 @@ SOURCE_NOTICES = {
     "8ea600f0659664a1ec572716a261f6c349a02de4": ["ProDataGrid-licence.txt", "ProDataGrid-licence-avalonia.txt"],
     "cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815": ["MicroCom-LICENSE.txt"],
     "b4a7fed0b878f74cb54f7cca84d2889af4e596ba": ["Tmds.DBus-COPYING.txt"],
+    "8e0f8ed2312954727f8919d7d1c2f78b483b4ee7": ["dotnet-LICENSE.txt"],
 }
 
+
+# SQLitePCLRaw nuspecs omit a source commit and declare Apache-2.0.
+# Apply this fallback only to the reviewed package IDs and version.
+SQLITE_PCL_RAW_2_1_13 = {
+    "SQLitePCLRaw.bundle_e_sqlite3", "SQLitePCLRaw.core",
+    "SQLitePCLRaw.lib.e_sqlite3", "SQLitePCLRaw.provider.e_sqlite3",
+}
 
 def collect(publish: Path, project: Path) -> None:
     deps = json.loads((publish / f"{project.stem}.deps.json").read_bytes())
@@ -42,6 +50,10 @@ def collect(publish: Path, project: Path) -> None:
         metadata = ET.parse(folder / f"{name.lower()}.nuspec").getroot().find("{*}metadata")
         repository = metadata.find("{*}repository")
         source_files = SOURCE_NOTICES.get(repository.get("commit") if repository is not None else None, [])
+        license_element = metadata.find("{*}license")
+        declared_license = license_element.text if license_element is not None else "See notices"
+        if name in SQLITE_PCL_RAW_2_1_13 and version == "2.1.13" and declared_license == "Apache-2.0":
+            source_files = ["SQLitePCLRaw-LICENSE.txt"]
         bundled = sorted(path for path in folder.iterdir()
                          if path.is_file() and any(word in path.name.lower() for word in ("notice", "license", "copying")))
         if not bundled and not source_files:
@@ -55,8 +67,11 @@ def collect(publish: Path, project: Path) -> None:
         for filename in source_files:
             shutil.copyfile(SPIKE / "notices" / filename, notices / filename)
             copied.append(filename)
-        license_element = metadata.find("{*}license")
-        declared_license = license_element.text if license_element is not None else "See notices"
+        copyright_text = metadata.findtext("{*}copyright")
+        if copyright_text:
+            copied.append(copyright_text)
+        if name == "SQLitePCLRaw.lib.e_sqlite3":
+            copied.append("SQLite source and public-domain notice: https://sqlite.org/copyright.html")
         index.append(f"{name} {version} ({declared_license})\n  " + "\n  ".join(copied))
     if not runtime_packs:
         raise ValueError("The publish folder must contain a self-contained runtime")

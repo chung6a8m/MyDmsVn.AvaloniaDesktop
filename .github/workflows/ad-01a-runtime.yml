@@ -55,6 +55,7 @@ jobs:
             tests/MyDmsVn.AvaloniaDesktop.Tests/packages.lock.json
             tests/MyDmsVn.Client.Platform.Tests/packages.lock.json
             tests/MyDmsVn.Client.Api.Tests/packages.lock.json
+            tests/MyDmsVn.Client.Core.Tests/packages.lock.json
       - name: Verify source, SDK and runtime architecture boundaries
         run: |
           mkdir -p "$EVIDENCE"
@@ -70,11 +71,13 @@ jobs:
         run: |
           dotnet restore "$SOLUTION" --locked-mode --configfile NuGet.config
           dotnet build "$SOLUTION" -c Release --no-restore
-      - name: Run session and API contract, platform unit and Avalonia Headless tests
+      - name: Run session API, write recovery, platform and Avalonia Headless tests
         run: |
           mkdir -p "$RAW_XUNIT"
           dotnet run --project tests/MyDmsVn.Client.Api.Tests -c Release --no-build --no-restore -- -xml "$RAW_XUNIT/session-api.xml"
           python tools/verify-test-results.py "$RAW_XUNIT/session-api.xml" --require-nonzero --allow-skipped 0 | tee "$EVIDENCE/session-api-counts.txt"
+          dotnet run --project tests/MyDmsVn.Client.Core.Tests -c Release --no-build --no-restore -- -xml "$RAW_XUNIT/recovery.xml"
+          python tools/verify-test-results.py "$RAW_XUNIT/recovery.xml" --require-nonzero --allow-skipped 0 | tee "$EVIDENCE/recovery-counts.txt"
           dotnet run --project tests/MyDmsVn.Client.Platform.Tests -c Release --no-build --no-restore -- -xml "$RAW_XUNIT/platform.xml"
           dotnet run --project tests/MyDmsVn.AvaloniaDesktop.Tests -c Release --no-build --no-restore -- -xml "$RAW_XUNIT/headless.xml"
           python tools/verify-test-results.py "$RAW_XUNIT/platform.xml" --require-nonzero --allow-skipped 0 | tee "$EVIDENCE/platform-counts.txt"

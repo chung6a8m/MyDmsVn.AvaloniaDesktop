@@ -9,16 +9,19 @@ namespace MyDmsVn.AvaloniaDesktop.Workspace;
 
 internal sealed class DiscardDialog : Window
 {
-    public DiscardDialog(bool closingApp)
+    public DiscardDialog(bool closingApp) : this("ConfirmClose",
+        closingApp ? "DiscardAppQuestion" : "DiscardTabQuestion", "DiscardEdits") { }
+
+    public DiscardDialog(string title, string question, string action)
     {
-        Title = ShellText.Get("ConfirmClose");
+        Title = ShellText.Get(title);
         Width = 410;
         CanResize = false;
         ShowInTaskbar = false;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var keep = new Button { Name = "KeepEditing", Content = ShellText.Get("KeepEditing"), IsDefault = true, IsCancel = true };
-        var discard = new Button { Name = "DiscardEdits", Content = ShellText.Get("DiscardEdits") };
+        var discard = new Button { Name = "DiscardEdits", Content = ShellText.Get(action) };
         keep.Click += (_, _) => Close(false);
         discard.Click += (_, _) => Close(true);
         Content = new StackPanel
@@ -29,7 +32,7 @@ internal sealed class DiscardDialog : Window
             {
                 new TextBlock
                 {
-                    Text = ShellText.Get(closingApp ? "DiscardAppQuestion" : "DiscardTabQuestion"),
+                    Text = ShellText.Get(question),
                     TextWrapping = TextWrapping.Wrap,
                 },
                 new StackPanel

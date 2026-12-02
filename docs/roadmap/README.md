@@ -14,7 +14,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | DONE | [PR #6 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/6). [Hồ sơ AD-01A](../evidence/ad-01a/README.md) · [Kiểm chứng laptop Windows x64](../evidence/ad-01a/runs/b12a54ac5be739aab61629c6d3d56d96b8949c47/win-x64/README.md) · [CI runtime trên main](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46815161496). Package smoke startup/shutdown qua trên ba RID. |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | IN_PROGRESS | [PR #7](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/7) · [Hồ sơ AD-01B](../evidence/ad-01b/README.md). Kiểm chứng mixed DPI và đổi màn hình vật lý còn mở. |
 | AD-02A | Session, capability và API đọc | AD-01A | DONE | [PR #8](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8) · [Hồ sơ](../evidence/ad-02a/README.md). |
-| AD-02B | Nháp bền vững và write/recovery coordinator | AD-01B, AD-02A | NOT_STARTED | — |
+| AD-02B | Nháp bền vững và write/recovery coordinator | AD-01B, AD-02A | IN_PROGRESS | [Hồ sơ kiểm chứng](../evidence/ad-02b/README.md) |
 | AD-03A | Product Catalog hoàn chỉnh | AD-02B | NOT_STARTED | — |
 | AD-03B | Customer, Warehouse, Employee | AD-03A | NOT_STARTED | — |
 | AD-04A | Sales editor và server draft | AD-03A, AD-03B | NOT_STARTED | — |

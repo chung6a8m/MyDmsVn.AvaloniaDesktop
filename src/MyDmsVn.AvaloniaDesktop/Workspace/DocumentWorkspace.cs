@@ -10,6 +10,9 @@ using Dock.Model.Mvvm;
 using Dock.Model.Mvvm.Controls;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Documents;
+using MyDmsVn.Client.Core.Drafts;
+using MyDmsVn.Client.Core.Recovery;
+using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.AvaloniaDesktop.Workspace;
 
@@ -19,13 +22,20 @@ internal sealed class DocumentWorkspace : IDisposable
     private readonly Dictionary<string, WorkspaceTab> _tabs = new(StringComparer.Ordinal);
     private readonly WorkspaceFactory _factory;
     private readonly string[] _restoreFloating;
+    private readonly ISessionClient _session;
+    private readonly ILocalDraftStore _draftStore;
+    private DraftScope? _draftScope;
+    private long? _draftGeneration;
     private SampleDocument? _approvedTab;
     private bool _confirming;
     private bool _disposed;
 
-    public DocumentWorkspace(ShellWindow window, WorkspaceLayout? layout)
+    public DocumentWorkspace(ShellWindow window, WorkspaceLayout? layout, ISessionClient session, ILocalDraftStore draftStore)
     {
         _window = window;
+        _session = session;
+        _draftStore = draftStore;
+        ReadSession();
         _factory = new WorkspaceFactory(this);
         _factory.DefaultHostWindowLocator = CreateHost;
         var homePage = AddPage("workspace", "Workspace", "WorkspaceBody");
@@ -63,12 +73,16 @@ internal sealed class DocumentWorkspace : IDisposable
         Root.DefaultDockable = Home;
         _factory.InitLayout(Root);
         Home.PropertyChanged += OnHomeChanged;
+        _session.Changed += OnSessionChanged;
     }
 
     public IRootDock Root { get; }
     public DocumentDock Home { get; }
     public Factory Factory => _factory;
     public bool IsConfirming => _confirming;
+    public bool HasOfflineDraftScope { get; private set; }
+
+    public event Action<bool>? OfflineDraftScopeChanged;
     public bool HasDirtyDocuments => _tabs.Values.OfType<SampleDocument>().Any(tab => tab.Editor.IsDirty);
 
     private static bool IsSample(string id) => id is "sample-a" or "sample-b";
@@ -83,7 +97,94 @@ internal sealed class DocumentWorkspace : IDisposable
         return page;
     }
 
-    private SampleDocument CreateSample(string id) => new(id, SampleTitle(id), ToggleFloating);
+    private SampleDocument CreateSample(string id)
+    {
+        var sample = new SampleDocument(id, SampleTitle(id), ToggleFloating, _draftStore);
+        sample.SetDraftScope(_draftScope);
+        return sample;
+    }
+
+    private void OnSessionChanged()
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            ReadSession();
+        else
+            Dispatcher.UIThread.Post(ReadSession);
+    }
+
+    private void ReadSession()
+    {
+        if (_disposed)
+            return;
+        if (_session.Current is { } session)
+        {
+            _draftGeneration = session.Generation;
+            SetOfflineDraftScope(false);
+            SetDraftScope(new DraftScope(PendingOperation.CanonicalOrigin(session.Profile.Origin),
+                session.Profile.Name, session.Identity.UserId));
+        }
+        else if (_draftScope is not null && _session.LastFault is { } fault && fault.Generation == _draftGeneration &&
+            fault.Failure is ApiFailure.Network or ApiFailure.Timeout)
+        {
+            SetOfflineDraftScope(true);
+        }
+        else if (!HasOfflineDraftScope)
+        {
+            SetDraftScope(null);
+        }
+    }
+
+    private void SetOfflineDraftScope(bool enabled)
+    {
+        if (HasOfflineDraftScope == enabled)
+            return;
+        HasOfflineDraftScope = enabled;
+        OfflineDraftScopeChanged?.Invoke(enabled);
+    }
+
+    private void SetDraftScope(DraftScope? scope)
+    {
+        if (_draftScope == scope)
+            return;
+        _draftScope = scope;
+        foreach (var sample in _tabs.Values.OfType<SampleDocument>())
+            sample.SetDraftScope(scope);
+    }
+
+    public async Task<bool> LockOfflineDraftsAsync()
+    {
+        if (!HasOfflineDraftScope || !await PrepareActorChangeAsync() || !HasOfflineDraftScope)
+            return false;
+        SetOfflineDraftScope(false);
+        SetDraftScope(null);
+        return true;
+    }
+
+    public Task<bool> PrepareActorChangeAsync() =>
+        _draftScope is null ? Task.FromResult(true) : SaveAllOpenDraftsAsync();
+
+    private async Task<bool> SaveAllOpenDraftsAsync() =>
+        await SaveOpenDraftsAsync(_tabs.Values.OfType<SampleDocument>().ToArray()) && !HasDirtyDocuments;
+
+    private async Task<bool> SaveOpenDraftsAsync(IReadOnlyList<SampleDocument> samples)
+    {
+        if (_confirming || _disposed)
+            return false;
+        _confirming = true;
+        try
+        {
+            foreach (var sample in samples)
+            {
+                if (sample.Editor.IsDirty && !await sample.Editor.SaveAsync())
+                    return false;
+            }
+            return samples.All(sample => !sample.Editor.IsDirty);
+        }
+        finally
+        {
+            _confirming = false;
+        }
+    }
 
     public SampleDocument OpenSample(string id)
     {
@@ -229,7 +330,7 @@ internal sealed class DocumentWorkspace : IDisposable
             host.IsEnabled = false;
         try
         {
-            var confirmed = await ConfirmAsync(_window, closingApp: true);
+            var confirmed = await SaveAllOpenDraftsAsync() || await ConfirmAsync(_window, closingApp: true);
             if (!confirmed && !_disposed)
                 focused?.Focus();
             return confirmed;
@@ -260,7 +361,8 @@ internal sealed class DocumentWorkspace : IDisposable
             return;
         Activate(sample);
         var owner = FloatingWindow(sample)?.Host as Window ?? _window;
-        if (await ConfirmAsync(owner, closingApp: false) && !_disposed && IsOpen(sample))
+        if ((await SaveOpenDraftsAsync([sample]) || await ConfirmAsync(owner, closingApp: false)) &&
+            !_disposed && IsOpen(sample))
         {
             _approvedTab = sample;
             try
@@ -301,6 +403,7 @@ internal sealed class DocumentWorkspace : IDisposable
         if (_disposed)
             return;
         _disposed = true;
+        _session.Changed -= OnSessionChanged;
         Home.PropertyChanged -= OnHomeChanged;
         foreach (var sample in _tabs.Values.OfType<SampleDocument>())
             sample.Editor.Dispose();

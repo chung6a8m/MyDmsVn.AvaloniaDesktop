@@ -10,6 +10,7 @@ using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
 using MyDmsVn.Client.Core.Documents;
+using MyDmsVn.Client.Core.Drafts;
 
 namespace MyDmsVn.AvaloniaDesktop.Shell;
 
@@ -18,6 +19,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
     private readonly ShellViewModel _viewModel;
     private readonly IWorkspaceLayoutStore _layoutStore;
     private readonly Size _minimumSize;
+    private readonly ConnectionViewModel _connection;
     private WorkspaceBounds? _normalBounds;
     private bool _approvedExit;
     private bool _exitPending;
@@ -25,14 +27,15 @@ internal sealed partial class ShellWindow : Window, IDisposable
     public Task Startup { get; private set; } = Task.CompletedTask;
 
     public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
-        ConnectionViewModel connectionViewModel)
+        ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
         InitializeComponent();
         _minimumSize = new Size(MinWidth, MinHeight);
         DataContext = viewModel;
-        ConnectionHost.DataContext = connectionViewModel;
+        _connection = connectionViewModel;
+        ConnectionHost.DataContext = _connection;
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
         SettingsButton.Content = ShellText.Get("Settings");
@@ -44,7 +47,11 @@ internal sealed partial class ShellWindow : Window, IDisposable
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
         var layout = _layoutStore.Load();
-        Documents = new DocumentWorkspace(this, layout);
+        Documents = new DocumentWorkspace(this, layout, _connection.Session, draftStore);
+        _connection.PrepareActorChangeAsync = Documents.PrepareActorChangeAsync;
+        _connection.LockOfflineDraftsAsync = Documents.LockOfflineDraftsAsync;
+        UpdateOfflineDraftScope(Documents.HasOfflineDraftScope);
+        Documents.OfflineDraftScopeChanged += UpdateOfflineDraftScope;
         WorkspaceHost.Factory = Documents.Factory;
         WorkspaceHost.Layout = Documents.Root;
         _normalBounds = layout?.Window;
@@ -101,6 +108,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
         LeaveConnection();
         Documents.ShowPage(page);
     }
+
+    private void UpdateOfflineDraftScope(bool enabled) => _connection.HasOfflineDraftScope = enabled;
 
     private void LeaveConnection()
     {
@@ -219,6 +228,9 @@ internal sealed partial class ShellWindow : Window, IDisposable
         _viewModel.NavigationRequested -= ShowPage;
         _viewModel.PropertyChanged -= OnViewModelChanged;
         ConnectionHost.Deactivate();
+        Documents.OfflineDraftScopeChanged -= UpdateOfflineDraftScope;
+        _connection.PrepareActorChangeAsync = null;
+        _connection.LockOfflineDraftsAsync = null;
         Documents.Dispose();
     }
 }

@@ -1,6 +1,8 @@
 ﻿using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyDmsVn.AvaloniaDesktop.Features.Recovery;
+using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Session;
 
@@ -32,6 +34,9 @@ internal sealed partial class ConnectionViewModel : ObservableObject, IDisposabl
     private bool _authenticating;
 
     [ObservableProperty]
+    private bool _hasOfflineDraftScope;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnected), nameof(ConnectedOrigin), nameof(ReadPermissions))]
     private SessionSnapshot? _snapshot;
 
@@ -45,13 +50,19 @@ internal sealed partial class ConnectionViewModel : ObservableObject, IDisposabl
     [NotifyPropertyChangedFor(nameof(CanGoBack), nameof(CanGoForward))]
     private bool _reading;
 
-    public ConnectionViewModel(ISessionClient session, IProductReader products)
+    public ConnectionViewModel(ISessionClient session, IProductReader products, RecoveryViewModel? recovery = null)
     {
         _session = session;
         _products = products;
+        Recovery = recovery;
         _session.Changed += OnSessionChanged;
         UpdateSession();
     }
+
+    public RecoveryViewModel? Recovery { get; }
+    internal Func<Task<bool>>? PrepareActorChangeAsync { get; set; }
+    internal Func<Task<bool>>? LockOfflineDraftsAsync { get; set; }
+    internal ISessionClient Session => _session;
 
     public bool IsConnected => Snapshot is not null;
     public string? ConnectedOrigin => Snapshot?.Profile.Origin.GetLeftPart(UriPartial.Authority);
@@ -91,6 +102,8 @@ internal sealed partial class ConnectionViewModel : ObservableObject, IDisposabl
         ConnectionMessage = "Đang đăng nhập…";
         try
         {
+            if (!await FlushDraftsAsync())
+                return;
             var authenticated = await _session.LoginAsync(profile, Username.Trim(), password, _lifetime.Token);
             UpdateSession();
             if (!_disposed && Snapshot?.Generation == authenticated.Generation)
@@ -125,6 +138,8 @@ internal sealed partial class ConnectionViewModel : ObservableObject, IDisposabl
         ConnectionMessage = "Đang đăng xuất…";
         try
         {
+            if (!await FlushDraftsAsync())
+                return;
             await _session.LogoutAsync(_lifetime.Token);
             UpdateSession();
             if (!_disposed)
@@ -170,11 +185,40 @@ internal sealed partial class ConnectionViewModel : ObservableObject, IDisposabl
         ReadMessage = "Đã hủy yêu cầu đọc.";
     }
 
+    [RelayCommand]
+    private async Task LockLocalDraftsAsync()
+    {
+        if (_disposed || Authenticating || LockOfflineDraftsAsync is not { } lockDrafts)
+            return;
+        Authenticating = true;
+        try
+        {
+            var locked = await lockDrafts();
+            if (!_disposed)
+                ConnectionMessage = ShellText.Get(locked ? "DraftOfflineLocked" : "DraftFinishBeforeActorChange");
+        }
+        finally
+        {
+            if (!_disposed)
+                Authenticating = false;
+        }
+    }
+
+    private async Task<bool> FlushDraftsAsync()
+    {
+        if (PrepareActorChangeAsync is not { } prepare || await prepare())
+            return !_disposed;
+        if (!_disposed)
+            ConnectionMessage = ShellText.Get("DraftFinishBeforeActorChange");
+        return false;
+    }
+
     partial void OnSearchTextChanged(string value) => ClearRead();
 
     public void Deactivate()
     {
         ClearRead();
+        Recovery?.Cancel();
         SearchText = "";
     }
 
