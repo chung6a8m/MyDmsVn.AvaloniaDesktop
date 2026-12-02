@@ -148,6 +148,20 @@ Chạy validator, whitespace và các gate AD-00A, AD-01A, AD-02A, AD-02B. Sales
 4. **Lưu nháp máy chủ** gửi một yêu cầu có chủ đích. Nếu phiên bản gốc đã cũ, chọn **Mở lại bản máy chủ**, đọc cảnh báo về nội dung trong tab và bắt đầu sửa từ phiên bản vừa đọc. Nếu yêu cầu đang chờ, dùng **Đối soát yêu cầu** trong nháp tương ứng. Với quyết định xác nhận chưa thực hiện, đọc quyết định rồi chọn **Xác nhận đã xem quyết định**. Với phiếu có ID máy chủ, mở lại bản máy chủ trước lần lưu mới.
 5. Với native package, kiểm tra keyboard và chuột trong grid, nhập decimal theo culture, caret và IME trên môi trường thực sự chạy. Ghi riêng với smoke startup/shutdown và Headless.
 
+## AD-04B — Sales Post và recovery
+
+Chạy validator, whitespace (working tree, index và diff từ base), các gate AD-00A, AD-01A, AD-02A, AD-02B và Headless hồi quy Nested AD-00D. Chạy bộ test Core, API, Platform và Desktop ở cấu hình Release từ solution đã locked restore. Xác nhận báo cáo xUnit có test thực thi và zero skip theo lệnh trong từng gate. Dùng packaged startup/shutdown để kiểm bản publish trên RID thực tế.
+
+Chạy [probe AD-04B](../../tools/ad-04b-live/README.md) trên HTTPS Development từ backend pin, SQL fixture tổng hợp riêng và oracle SQL chỉ đọc. Giữ cùng journal giữa các tiến trình kiểm mất ACK và phục hồi. So sánh journal, trạng thái phiếu và tác động stock/valuation trước và sau đối soát. Ghi độc lập các ca chặn trước dispatch, timeout/cancel, quyền, concurrency và kết quả hết hạn theo lớp bằng chứng thực tế. [Hồ sơ AD-04B](../evidence/ad-04b/README.md).
+
+### Ghi sổ và đối soát phiếu bán
+
+1. Mở **Bán hàng**, lưu phiếu lên máy chủ và hoàn tất mọi ô đang sửa. Mở bản nháp máy chủ mới nhất nếu có xung đột. Chọn **Ghi sổ**, kiểm tra phiếu trong hộp xác nhận rồi chọn **Ghi sổ phiếu bán**. Phiên hiện tại phải có quyền đọc và ghi sổ phiếu.
+2. Sau khi máy chủ xác nhận ghi sổ, phiếu chuyển sang chỉ đọc. Nếu chi tiết chưa tải được, chọn **Mở lại bản máy chủ** để xem dữ liệu với quyền hiện tại. Tổng dự tính ở đầu vào chỉ hỗ trợ soạn nháp. Tồn kho và giá vốn do máy chủ quyết định.
+3. Nếu mất kết nối, hết phiên, hoặc thấy lỗi sau khi gửi, dùng cùng hồ sơ kết nối và tài khoản, mở phiếu hoặc nháp cục bộ tương ứng, rồi chọn **Đối soát yêu cầu**. Ghi lại mã lỗi và mã yêu cầu để hỗ trợ tra cứu. Kết quả chưa có, hết hạn hoặc không thể đọc vẫn giữ yêu cầu chờ. Có thể đọc dữ liệu và lưu nháp cục bộ ở các phiếu khác.
+4. Với chứng nhận máy chủ cho biết yêu cầu chưa thực hiện, đọc quyết định và chọn **Xác nhận đã xem quyết định**. Ứng dụng kiểm tra lại quyền, bản máy chủ và chứng nhận. Sau khi kết thúc yêu cầu cũ, mở lại bản máy chủ, kiểm tra nội dung và chủ động xác nhận ghi sổ mới nếu phiếu còn ở trạng thái nháp.
+5. Nếu thấy lỗi nghiệp vụ tồn kho, giữ mã lỗi máy chủ và đối soát yêu cầu đã gửi. Người vận hành kiểm tra dữ liệu kho trên máy chủ theo quyền hiện tại. Xử lý hỗ trợ theo Owner nếu kết quả vẫn chưa xác định.
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.
