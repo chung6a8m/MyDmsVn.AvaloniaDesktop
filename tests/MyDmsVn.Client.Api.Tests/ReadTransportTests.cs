@@ -1,5 +1,7 @@
 ﻿using System.Net;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using MyDmsVn.Client.Api.Session;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Session;
@@ -28,6 +30,127 @@ public sealed class ReadTransportTests
         await cancellation.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await request);
     }
+
+    [Theory]
+    [InlineData("products")]
+    [InlineData("customers")]
+    [InlineData("warehouses")]
+    [InlineData("employees")]
+    [InlineData("sales-receipts")]
+    [InlineData("goods-receipts")]
+    public async Task Detail_rejects_a_valid_response_for_another_entity(string entity)
+    {
+        const int requestedId = 7;
+        const string catalog = """{"data":{"id":8,"code":"A","name":"Tên","isActive":true}}""";
+        switch (entity)
+        {
+            case "products":
+                await AssertInvalidReadAsync("/api/v1/catalog/products/7",
+                    """{"data":{"id":8,"code":"A","name":"Tên","isActive":true,"unit":"cái"}}""",
+                    (api, token) => api.GetProductAsync(requestedId, token));
+                break;
+            case "customers":
+                await AssertInvalidReadAsync("/api/v1/catalog/customers/7", catalog,
+                    (api, token) => api.GetCustomerAsync(requestedId, token));
+                break;
+            case "warehouses":
+                await AssertInvalidReadAsync("/api/v1/catalog/warehouses/7", catalog,
+                    (api, token) => api.GetWarehouseAsync(requestedId, token));
+                break;
+            case "employees":
+                await AssertInvalidReadAsync("/api/v1/catalog/employees/7", catalog,
+                    (api, token) => api.GetEmployeeAsync(requestedId, token));
+                break;
+            case "sales-receipts":
+                await AssertInvalidReadAsync("/api/v1/sales-receipts/7", FixtureJson("web2-v1", "sales-get-draft-response.json"),
+                    (api, token) => api.GetSaleAsync(requestedId, token));
+                break;
+            case "goods-receipts":
+                await AssertInvalidReadAsync("/api/v1/goods-receipts/7", FixtureJson("web3-v1", "receipt-get-draft-response.json"),
+                    (api, token) => api.GetReceiptAsync(requestedId, token));
+                break;
+        }
+    }
+
+    [Theory]
+    [InlineData(1, 2, 1)]
+    [InlineData(2, 3, 1)]
+    [InlineData(2, 2, 3)]
+    public Task Catalog_rejects_wrong_page_metadata_or_too_many_rows(int pageNumber, int pageSize, int count)
+    {
+        string payload = JsonSerializer.Serialize(new
+        {
+            data = new
+            {
+                pageNumber,
+                pageSize,
+                totalCount = 10,
+                items = Enumerable.Range(1, count).Select(id => new { id, code = $"P{id}", name = "Tên", isActive = true, unit = "cái" })
+            }
+        });
+        return AssertInvalidReadAsync("/api/v1/catalog/products?pageNumber=2&pageSize=2", payload,
+            (api, token) => api.ListProductsAsync(new CatalogQuery(PageNumber: 2, PageSize: 2), token));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 3)]
+    public async Task WEB3_rejects_metadata_for_a_different_offset_request(int pageNumber, int pageSize)
+    {
+        string Page(string file)
+        {
+            var payload = JsonNode.Parse(FixtureJson("web3-v1", file))!;
+            payload["data"]!["pageNumber"] = pageNumber;
+            payload["data"]!["pageSize"] = pageSize;
+            return payload.ToJsonString();
+        }
+
+        await AssertInvalidReadAsync("/api/v1/goods-receipts?pageNumber=2&pageSize=2", Page("receipt-list-response.json"),
+            (api, token) => api.ListReceiptsAsync(new ReceiptQuery(PageNumber: 2, PageSize: 2), token));
+        await AssertInvalidReadAsync("/api/v1/inventory/balances?pageNumber=2&pageSize=2", Page("balances-response.json"),
+            (api, token) => api.ListBalancesAsync(new BalanceQuery(PageNumber: 2, PageSize: 2), token));
+        await AssertInvalidReadAsync("/api/v1/inventory/stock-card?pageNumber=2&pageSize=2&warehouseId=1&productId=7",
+            Page("stock-card-response.json"),
+            (api, token) => api.ListStockCardAsync(new StockCardQuery(1, 7, PageNumber: 2, PageSize: 2), token));
+    }
+
+    [Fact]
+    public Task Sales_rejects_more_rows_than_the_keyset_request_allows()
+    {
+        var payload = JsonNode.Parse(FixtureJson("web2-v1", "sales-list-response.json"))!;
+        var items = payload["data"]!["items"]!.AsArray();
+        var another = items[0]!.DeepClone();
+        another["saleId"] = "8";
+        items.Add(another);
+        return AssertInvalidReadAsync("/api/v1/sales-receipts?pageSize=1&cursor=a%2B%2F%3D", payload.ToJsonString(),
+            (api, token) => api.ListSalesAsync(new SalesQuery(PageSize: 1, Cursor: "a+/="), token));
+    }
+
+    [Fact]
+    public Task Catalog_lookup_rejects_more_rows_than_its_limit()
+    {
+        string payload = """
+            {"data":[{"id":7,"code":"A","name":"Tên A","isActive":true},{"id":8,"code":"B","name":"Tên B","isActive":true}]}
+            """;
+        return AssertInvalidReadAsync("/api/v1/catalog/products/lookup?limit=1", payload,
+            (api, token) => api.LookupAsync(CatalogKind.Products, new LookupQuery(Limit: 1), token));
+    }
+
+    private static async Task AssertInvalidReadAsync(
+        string expectedPath, string payload, Func<IReadApi, CancellationToken, Task> read)
+    {
+        var requests = new System.Collections.Concurrent.ConcurrentQueue<SessionClientTests.ObservedRequest>();
+        using var client = new SessionClient(_ => new SessionClientTests.Script((_, path) => Task.FromResult(
+            path == expectedPath ? SessionClientTests.Json(payload) : SessionClientTests.Default(path)), requests));
+        var token = TestContext.Current.CancellationToken;
+        await client.LoginAsync(ConnectionProfile.Create("Test", "https://dev.example"), "synthetic", "inert", token);
+        var error = await Assert.ThrowsAsync<ClientApiException>(() => read(client, token));
+        Assert.Equal(ApiFailure.InvalidResponse, error.Failure);
+        Assert.Single(requests, request => request.Method == "GET" && request.Path == expectedPath);
+    }
+
+    private static string FixtureJson(string corpus, string file) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", corpus, file));
 
     private sealed class CatalogHandler(TaskCompletionSource stopped) : HttpMessageHandler
     {

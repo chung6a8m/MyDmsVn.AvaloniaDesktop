@@ -95,24 +95,113 @@ public class AuthCodecTests
         Assert.Throws<JsonException>(() => AuthCodec.Data(fixture.RootElement));
     }
 
-    [Theory]
-    [InlineData("web2-v1", "error-400.json", "ValidationError")]
-    [InlineData("web2-v1", "error-401-invalid-credentials.json", "Auth.InvalidCredentials")]
-    [InlineData("web3-v1", "error-429-auth-rate-limited.json", "Auth.RateLimited")]
-    public void ErrorEnvelopeReturnsOnlyTheStructuredCode(string corpus, string file, string expected)
+    [Fact]
+    public void Web2ValidationRetainsOrderedDetailsIncludingFieldlessIssue()
     {
-        using var fixture = ParseFixture(corpus, file);
-        Assert.Equal(expected, AuthCodec.ErrorCode(fixture.RootElement));
+        using var fixture = ParseFixture("web2-v1", "error-400.json");
+        var error = AuthCodec.Error(fixture.RootElement);
+
+        Assert.Equal("ValidationError", error.Code);
+        Assert.Equal("The request is invalid.", error.Message);
+        Assert.Equal("web2-fixture-400", error.CorrelationId);
+        Assert.Collection(error.Details,
+            fieldIssue =>
+            {
+                Assert.Equal("Validation.PrecisionScale", fieldIssue.Code);
+                Assert.Equal("Quantity must be positive and fit decimal(18,4).", fieldIssue.Message);
+                Assert.Equal("lines[1].qty", fieldIssue.Field);
+            },
+            fieldlessIssue =>
+            {
+                Assert.Equal("SalesReceipt.AggregateOutOfRange", fieldlessIssue.Code);
+                Assert.Equal("Document total exceeds the supported range.", fieldlessIssue.Message);
+                Assert.Null(fieldlessIssue.Field);
+            });
+
+        var exception = new ClientApiException(ApiFailure.Application, httpStatus: 400, error: error);
+        Assert.Same(error, exception.Error);
+        Assert.Equal(error.Code, exception.Code);
+        Assert.DoesNotContain(error.Message, exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(error.Details[0].Message, exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(error.CorrelationId!, exception.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Web3ValuationErrorRetainsItsFieldlessIssue()
+    {
+        using var fixture = ParseFixture("web3-v1", "error-400-valuation-post.json");
+        var error = AuthCodec.Error(fixture.RootElement);
+
+        Assert.Equal("ValidationError", error.Code);
+        Assert.Equal("The request is invalid.", error.Message);
+        Assert.Equal("WEB3_FIXTURE_ONLY", error.CorrelationId);
+        var detail = Assert.Single(error.Details);
+        Assert.Equal("GoodsReceipt.ValuationOutOfRange", detail.Code);
+        Assert.Equal("Receipt value or resulting stock exceeds the supported range.", detail.Message);
+        Assert.Null(detail.Field);
     }
 
     [Theory]
-    [InlineData("""{"error":{"code":"Auth.Forbidden","message":"Found","code":"Other"}}""")]
+    [InlineData("web2-v1", "error-401-invalid-credentials.json", "Auth.InvalidCredentials",
+        "The username or password is invalid.", "web2-fixture-401-invalid-credentials")]
+    [InlineData("web3-v1", "error-429-auth-rate-limited.json", "Auth.RateLimited",
+        "Too many authentication attempts. Try again later.", "WEB3_FIXTURE_ONLY")]
+    [InlineData("web5-resolution-v1", "error-operation-unavailable.json", "Operation.Unavailable",
+        "The operation cannot be resolved.", "web4-corpus-001")]
+    public void GoldenErrorsRetainMessageEmptyDetailsAndCorrelation(
+        string corpus, string file, string code, string message, string correlationId)
+    {
+        using var fixture = ParseFixture(corpus, file);
+        var error = AuthCodec.Error(fixture.RootElement);
+
+        Assert.Equal(code, error.Code);
+        Assert.Equal(message, error.Message);
+        Assert.Equal(correlationId, error.CorrelationId);
+        Assert.Empty(error.Details);
+    }
+
+    [Fact]
+    public void CorrelationMayBeOmittedOrUseUpTo128AllowedAsciiCharacters()
+    {
+        using var withoutCorrelation = JsonDocument.Parse("""{"error":{"code":"NotFound","message":"Missing","details":[]}}""");
+        Assert.Null(AuthCodec.Error(withoutCorrelation.RootElement).CorrelationId);
+        var correlation = "Ab_9-" + new string('Z', 123);
+        using var withCorrelation = JsonDocument.Parse(JsonSerializer.Serialize(new
+        {
+            error = new { code = "NotFound", message = "Missing", details = Array.Empty<object>(), correlationId = correlation }
+        }));
+        Assert.Equal(correlation, AuthCodec.Error(withCorrelation.RootElement).CorrelationId);
+    }
+
+    [Theory]
+    [InlineData("""{"error":{"code":"Auth.Forbidden","message":"Found","details":[],"code":"Other"}}""")]
     [InlineData("""{"error":{"code":"Auth.Forbidden","message":"Found","details":[{"code":true,"message":"Failed"}]}}""")]
-    [InlineData("""{"error":{"code":"Auth.Forbidden","message":"Found"},"data":{}}""")]
+    [InlineData("""{"error":{"code":"Auth.Forbidden","message":"Found","details":[]},"data":{}}""")]
+    [InlineData("""{"error":{"code":"Operation.Unavailable","message":"Unavailable"}}""")]
+    [InlineData("""{"error":{"code":"Operation.Unavailable","message":"Unavailable","details":null}}""")]
+    [InlineData("""{"error":{"code":"Operation.Unavailable","message":"Unavailable","details":{}}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[{"code":"Required","message":"Missing","field":null}]}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[],"correlationId":null}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[],"correlationId":""}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[],"correlationId":"bad.token"}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[],"correlationId":"không"}}""")]
+    [InlineData("""{"error":{"code":"Operation.Unavailable","message":" ","details":[]}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[{"code":" ","message":"Missing"}]}}""")]
+    [InlineData("""{"error":{"code":"ValidationError","message":"Invalid","details":[{"code":"Required","message":""}]}}""")]
     public void InvalidErrorEnvelopeIsRejected(string json)
     {
         using var fixture = JsonDocument.Parse(json);
-        Assert.Throws<JsonException>(() => AuthCodec.ErrorCode(fixture.RootElement));
+        Assert.Throws<JsonException>(() => AuthCodec.Error(fixture.RootElement));
+    }
+
+    [Fact]
+    public void CorrelationOf129CharactersIsRejected()
+    {
+        using var fixture = JsonDocument.Parse(JsonSerializer.Serialize(new
+        {
+            error = new { code = "Forbidden", message = "Forbidden", details = Array.Empty<object>(), correlationId = new string('a', 129) }
+        }));
+        Assert.Throws<JsonException>(() => AuthCodec.Error(fixture.RootElement));
     }
 
     [Fact]

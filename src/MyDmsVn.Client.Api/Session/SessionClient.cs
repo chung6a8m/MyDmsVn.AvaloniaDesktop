@@ -9,6 +9,8 @@ using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Api.Session;
 
+public enum SessionShutdownResult { NoSessions, Acknowledged, Unconfirmed, TimedOut }
+
 public sealed partial class SessionClient : ISessionClient, IDisposable
 {
     private const string Auth = "/api/v1/auth/";
@@ -16,10 +18,12 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
     private readonly object _gate = new();
     private readonly Func<CookieContainer, HttpMessageHandler> _createHandler;
     private readonly TimeSpan _requestTimeout;
+    private readonly TimeSpan _shutdownTimeout;
+    private readonly Dictionary<SessionScope, Task<ClientApiException?>> _retirements = new();
     private SessionScope? _active;
     private SessionFault? _lastFault;
     private long _generation;
-    private bool _disposed;
+    private Task<SessionShutdownResult>? _shutdown;
 
     public SessionClient() : this(cookies => new HttpClientHandler
     {
@@ -30,10 +34,12 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
     {
     }
 
-    internal SessionClient(Func<CookieContainer, HttpMessageHandler> createHandler, TimeSpan? requestTimeout = null)
+    internal SessionClient(Func<CookieContainer, HttpMessageHandler> createHandler, TimeSpan? requestTimeout = null,
+        TimeSpan? shutdownTimeout = null)
     {
         _createHandler = createHandler;
         _requestTimeout = requestTimeout ?? TimeSpan.FromSeconds(20);
+        _shutdownTimeout = shutdownTimeout ?? TimeSpan.FromSeconds(5);
     }
 
     public event Action? Changed;
@@ -55,24 +61,17 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
         cancellationToken.ThrowIfCancellationRequested();
 
         SessionScope scope;
-        SessionScope? previous;
         lock (_gate)
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            previous = _active;
+            ObjectDisposedException.ThrowIf(_shutdown is not null, this);
             scope = new(profile, ++_generation, new HttpClient(_createHandler(new CookieContainer()))
             {
                 Timeout = Timeout.InfiniteTimeSpan,
                 MaxResponseContentBufferSize = 16 * 1024 * 1024
             }, _requestTimeout);
+            DetachAndRetireLocked();
             _active = scope;
-            _lastFault = null;
-            if (previous is not null)
-                previous.Lease = null;
         }
-
-        if (previous is not null)
-            _ = RetireAsync(previous, reportFailure: false);
         Changed?.Invoke();
 
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(scope.Stale, cancellationToken);
@@ -102,12 +101,16 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
 
     public async Task LogoutAsync(CancellationToken cancellationToken)
     {
-        SessionScope? scope = Detach();
-        if (scope is null)
+        Task<ClientApiException?>? logout;
+        lock (_gate)
+            logout = DetachAndRetireLocked();
+
+        if (logout is null)
             return;
-        var logout = RetireAsync(scope, reportFailure: true);
+
         Changed?.Invoke();
-        await logout.WaitAsync(cancellationToken).ConfigureAwait(false);
+        if (await logout.WaitAsync(cancellationToken).ConfigureAwait(false) is { } error)
+            throw error;
     }
 
     internal async Task<T> GetAsync<T>(string path, Func<JsonElement, T> decode,
@@ -190,17 +193,20 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
         }
         catch (Exception error)
         {
-            if (Detach(scope, failure: (error as ClientApiException)?.Failure) is not null)
+            lock (_gate)
             {
+                if (!ReferenceEquals(_active, scope))
+                {
+                    pending.TrySetCanceled();
+                    return;
+                }
+
                 pending.TrySetException(error);
                 _ = pending.Task.Exception; // A canceled waiter can leave the shared operation unobserved.
-                _ = RetireAsync(scope, reportFailure: false);
-                Changed?.Invoke();
+                DetachAndRetireLocked((error as ClientApiException)?.Failure);
             }
-            else
-            {
-                pending.TrySetCanceled();
-            }
+
+            Changed?.Invoke();
         }
         finally
         {
@@ -225,7 +231,8 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
                 capabilities.Add(feature, await SendAsync(scope, HttpMethod.Get, Auth + "capabilities?feature=" + feature,
                     AuthCodec.Capabilities, cancellationToken, authenticated.AccessToken).ConfigureAwait(false));
             }
-            catch (ClientApiException error) when (error.HttpStatus is 403 or 404 or 501)
+            catch (ClientApiException error) when (error.Failure == ApiFailure.Forbidden
+                || (error.Failure == ApiFailure.Application && error.HttpStatus is 404 or 501))
             {
                 // Absence in the snapshot means the server did not grant capability evidence.
             }
@@ -259,29 +266,33 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
 
     private void Invalidate(SessionScope scope, Lease? expectedLease = null, ApiFailure? failure = null)
     {
-        if (Detach(scope, expectedLease, failure) is null)
-            return;
-        _ = RetireAsync(scope, reportFailure: false);
+        lock (_gate)
+        {
+            if (!ReferenceEquals(_active, scope)
+                || (expectedLease is not null && !ReferenceEquals(scope.Lease, expectedLease)))
+                return;
+
+            DetachAndRetireLocked(failure);
+        }
+
         Changed?.Invoke();
     }
 
-    private SessionScope? Detach(SessionScope? expected = null, Lease? expectedLease = null,
-        ApiFailure? failure = null, bool disposing = false)
+    // Detach and register while holding the same lock used to snapshot shutdown work.
+    private Task<ClientApiException?>? DetachAndRetireLocked(ApiFailure? failure = null)
     {
-        lock (_gate)
-        {
-            if (disposing)
-                _disposed = true;
-            if ((expected is not null && !ReferenceEquals(_active, expected))
-                || (expectedLease is not null && !ReferenceEquals(_active?.Lease, expectedLease)))
-                return null;
-            var scope = _active;
-            _active = null;
-            _lastFault = scope is not null && failure is { } reason ? new(scope.Generation, reason) : null;
-            if (scope is not null)
-                scope.Lease = null;
-            return scope;
-        }
+        var scope = _active;
+        _active = null;
+        _lastFault = scope is not null && failure is { } reason ? new(scope.Generation, reason) : null;
+        if (scope is null)
+            return null;
+
+        scope.Lease = null;
+        var cancellation = scope.CancelAsync();
+        scope.Refresh?.TrySetCanceled(scope.Stale);
+        var retirement = Task.Run(() => RetireAsync(scope, cancellation));
+        _retirements.Add(scope, retirement);
+        return retirement;
     }
 
     private static async Task<T> PostAuthAsync<T>(SessionScope scope, string action, HttpContent? content,
@@ -307,22 +318,29 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
         }
     }
 
-    private static async Task RetireAsync(SessionScope scope, bool reportFailure)
+    private async Task<ClientApiException?> RetireAsync(SessionScope scope, Task cancellation)
     {
-        scope.Cancel();
-        scope.Refresh?.TrySetCanceled(scope.Stale);
         try
         {
+            await cancellation.ConfigureAwait(false);
             await PostAuthAsync(scope, "logout", null, AuthCodec.Logout,
                 CancellationToken.None).ConfigureAwait(false);
+            return null;
         }
-        catch (ClientApiException) when (!reportFailure)
+        catch (ClientApiException error)
         {
-            // The local session is already closed. The server cookie may already be expired.
+            return error;
+        }
+        catch (Exception)
+        {
+            // Report an unconfirmed logout without putting transport internals into diagnostics.
+            return new ClientApiException(ApiFailure.Network);
         }
         finally
         {
             scope.Dispose();
+            lock (_gate)
+                _retirements.Remove(scope);
         }
     }
 
@@ -390,30 +408,74 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
             _ => ApiFailure.InvalidResponse
         };
 
-        string? code = null;
+        ClientApiError? error = null;
         if (failure != ApiFailure.InvalidResponse)
         {
             try
             {
                 using var body = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
                 using var json = await JsonDocument.ParseAsync(body, cancellationToken: token).ConfigureAwait(false);
-                code = AuthCodec.ErrorCode(json.RootElement);
+                error = AuthCodec.Error(json.RootElement);
             }
-            catch (JsonException)
+            catch (Exception malformed) when (malformed is JsonException or InvalidOperationException)
             {
-                // Authentication and authorization remain identifiable by HTTP status alone.
+                // HTTP authentication and authorization status remains meaningful without an envelope.
+                if (failure is not (ApiFailure.Unauthorized or ApiFailure.Forbidden))
+                    failure = ApiFailure.InvalidResponse;
             }
         }
 
-        return new ClientApiException(failure, code, (int)response.StatusCode);
+        return new ClientApiException(failure, httpStatus: (int)response.StatusCode, error: error);
     }
 
-    public void Dispose()
+    public Task<SessionShutdownResult> ShutdownAsync()
     {
-        var scope = Detach(disposing: true);
-        if (scope is not null)
-            _ = RetireAsync(scope, reportFailure: false);
+        Task<SessionShutdownResult> shutdown;
+        bool detached;
+        lock (_gate)
+        {
+            if (_shutdown is not null)
+                return _shutdown;
+
+            detached = DetachAndRetireLocked() is not null;
+            shutdown = _shutdown = DrainAsync(_retirements.ToArray());
+        }
+
+        if (detached)
+            Changed?.Invoke();
+
+        return shutdown;
     }
+
+    private async Task<SessionShutdownResult> DrainAsync(
+        KeyValuePair<SessionScope, Task<ClientApiException?>>[] retirements)
+    {
+        if (retirements.Length == 0)
+            return SessionShutdownResult.NoSessions;
+
+        try
+        {
+            var errors = await Task.WhenAll(retirements.Select(retirement => retirement.Value))
+                .WaitAsync(_shutdownTimeout).ConfigureAwait(false);
+            if (errors.Any(error => error?.Failure == ApiFailure.Timeout))
+                return SessionShutdownResult.TimedOut;
+
+            return errors.Any(error => error is not null)
+                ? SessionShutdownResult.Unconfirmed
+                : SessionShutdownResult.Acknowledged;
+        }
+        catch (TimeoutException)
+        {
+            // Cancellation callbacks inside HttpClient disposal must not extend the exit deadline.
+            foreach (var (scope, retirement) in retirements)
+                if (!retirement.IsCompleted)
+                    _ = Task.Run(scope.Http.Dispose);
+
+            return SessionShutdownResult.TimedOut;
+        }
+    }
+
+    public void Dispose() => _ = ShutdownAsync();
 
     private sealed class Lease(string token, SessionSnapshot snapshot)
     {
@@ -443,7 +505,7 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
         public Lease? Lease { get; set; }
         public TaskCompletionSource<Lease>? Refresh { get; set; }
 
-        public void Cancel() => _stale.Cancel();
+        public Task CancelAsync() => _stale.CancelAsync();
 
         public void Dispose()
         {

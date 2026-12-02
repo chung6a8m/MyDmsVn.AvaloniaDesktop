@@ -35,6 +35,20 @@ internal sealed class RuntimeComposition : IDisposable
 
     public SafeDiagnostics Diagnostics => _provider.GetRequiredService<SafeDiagnostics>();
 
+    public async Task ShutdownSessionsAsync()
+    {
+        var result = await _provider.GetRequiredService<SessionClient>().ShutdownAsync().ConfigureAwait(false);
+        DiagnosticEvent? diagnostic = result switch
+        {
+            SessionShutdownResult.Acknowledged => DiagnosticEvent.SessionLogoutAcknowledged,
+            SessionShutdownResult.Unconfirmed => DiagnosticEvent.SessionRevocationUnconfirmed,
+            SessionShutdownResult.TimedOut => DiagnosticEvent.SessionRevocationTimedOut,
+            _ => null,
+        };
+        if (diagnostic is { } eventCode)
+            Diagnostics.Record(eventCode);
+    }
+
     public ShellScope OpenShell()
     {
         var scope = _provider.CreateScope();

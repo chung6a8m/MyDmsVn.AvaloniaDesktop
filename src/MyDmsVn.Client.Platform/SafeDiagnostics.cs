@@ -8,7 +8,10 @@ public enum DiagnosticEvent
     Startup,
     Shutdown,
     StartupFailed,
-    UnhandledError
+    UnhandledError,
+    SessionLogoutAcknowledged,
+    SessionRevocationUnconfirmed,
+    SessionRevocationTimedOut
 }
 
 public sealed class SafeDiagnostics(AppPaths paths)
@@ -24,6 +27,9 @@ public sealed class SafeDiagnostics(AppPaths paths)
             DiagnosticEvent.Shutdown => "shutdown",
             DiagnosticEvent.StartupFailed => "startup-failed",
             DiagnosticEvent.UnhandledError => "unhandled-error",
+            DiagnosticEvent.SessionLogoutAcknowledged => "session-logout-acknowledged",
+            DiagnosticEvent.SessionRevocationUnconfirmed => "session-revocation-unconfirmed",
+            DiagnosticEvent.SessionRevocationTimedOut => "session-revocation-timed-out",
             _ => null
         };
         if (code is null)

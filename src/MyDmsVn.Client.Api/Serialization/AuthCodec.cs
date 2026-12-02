@@ -14,31 +14,45 @@ internal static class AuthCodec
         return Required(envelope, "data");
     }
 
-    internal static string ErrorCode(JsonElement envelope)
+    internal static ClientApiError Error(JsonElement envelope)
     {
         Object(envelope, "error");
         var error = Required(envelope, "error");
         Object(error, "code", "message", "details", "correlationId");
-        var code = String(error, "code");
-        _ = String(error, "message");
-        _ = OptionalString(error, "correlationId");
-        if (error.TryGetProperty("details", out var details) && details.ValueKind != JsonValueKind.Null)
-        {
-            if (details.ValueKind != JsonValueKind.Array)
-                throw new JsonException("Expected error details array.");
-            foreach (var detail in details.EnumerateArray())
-            {
-                Object(detail, "code", "message", "field");
-                _ = String(detail, "code");
-                _ = String(detail, "message");
-                _ = OptionalString(detail, "field");
-            }
-        }
 
+        var code = String(error, "code");
         if (code.Length is 0 or > 128 ||
             !code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
             throw new JsonException("Invalid error code.");
-        return code;
+
+        var message = ErrorText(error, "message");
+        var correlationId = OptionalNonNullString(error, "correlationId");
+        if (correlationId is not null &&
+            (correlationId.Length is 0 or > 128 ||
+            !correlationId.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')))
+            throw new JsonException("Invalid correlation ID.");
+
+        var details = Required(error, "details");
+        if (details.ValueKind != JsonValueKind.Array)
+            throw new JsonException("Expected error details array.");
+
+        var parsedDetails = new List<ClientApiErrorDetail>(details.GetArrayLength());
+        foreach (var detail in details.EnumerateArray())
+        {
+            Object(detail, "code", "message", "field");
+            parsedDetails.Add(new ClientApiErrorDetail(ErrorText(detail, "code"), ErrorText(detail, "message"),
+                OptionalNonNullString(detail, "field")));
+        }
+
+        return new ClientApiError(code, message, parsedDetails, correlationId);
+    }
+
+    private static string ErrorText(JsonElement error, string property)
+    {
+        var value = String(error, property);
+        if (string.IsNullOrWhiteSpace(value))
+            throw new JsonException("Expected nonblank error text.");
+        return value;
     }
 
     internal static AuthenticatedSession Authentication(JsonElement data)

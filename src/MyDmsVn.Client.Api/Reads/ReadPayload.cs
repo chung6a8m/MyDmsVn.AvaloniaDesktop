@@ -39,6 +39,8 @@ internal static class ReadPayload
     internal static SalesPage Sales(JsonElement data, SalesQuery query) => Object(data, fields =>
     {
         var items = Array(fields.Required("items"), SaleSummary);
+        if (items.Count > query.PageSize)
+            throw new JsonException("Sales page exceeds the requested keyset page size.");
         string? nextCursor = fields.Cursor("nextCursor");
         string? previousCursor = fields.Cursor("previousCursor");
         return new SalesPage(items, nextCursor is null ? null : query with { Cursor = nextCursor },

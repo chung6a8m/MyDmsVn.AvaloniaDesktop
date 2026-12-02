@@ -42,6 +42,9 @@ internal static class StrictJson
     internal static string? OptionalString(JsonElement value, string name) =>
         value.TryGetProperty(name, out var item) && item.ValueKind != JsonValueKind.Null ? String(item) : null;
 
+    internal static string? OptionalNonNullString(JsonElement value, string name) =>
+        value.TryGetProperty(name, out var item) ? String(item) : null;
+
     internal static int PositiveInt32(JsonElement value, string name)
     {
         var item = Required(value, name);

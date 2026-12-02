@@ -211,6 +211,53 @@ public sealed class SessionClientTests
         Assert.DoesNotContain(requests, x => x.Path == Auth + "refresh");
     }
 
+    [Theory]
+    [InlineData(400, ApiFailure.InvalidResponse)]
+    [InlineData(401, ApiFailure.Unauthorized)]
+    [InlineData(403, ApiFailure.Forbidden)]
+    public async Task MalformedErrorCannotSupplyASemanticCode(int status, ApiFailure expected)
+    {
+        var requests = new ConcurrentQueue<ObservedRequest>();
+        var token = TestContext.Current.CancellationToken;
+        using var client = new SessionClient(_ => new Script((_, path) => Task.FromResult(
+            path == "/read" ? Json("""{"error":{"code":"Operation.Unavailable","message":"private"}}""",
+                (HttpStatusCode)status) : Default(path)), requests));
+        var session = await client.LoginAsync(Profile, "alice", "secret", token);
+
+        var error = await Assert.ThrowsAsync<ClientApiException>(() =>
+            client.GetAsync("/read", data => data.GetInt32(), token, expectedSnapshot: session));
+        Assert.Equal(expected, error.Failure);
+        Assert.Equal(status, error.HttpStatus);
+        Assert.Null(error.Error);
+        Assert.Null(error.Code);
+        Assert.DoesNotContain("private", error.ToString());
+    }
+
+    [Fact]
+    public async Task ApplicationErrorKeepsOrderedIssuesAndCorrelationWithoutLoggingErrorText()
+    {
+        var requests = new ConcurrentQueue<ObservedRequest>();
+        var token = TestContext.Current.CancellationToken;
+        using var client = new SessionClient(_ => new Script((_, path) => Task.FromResult(path == "/read"
+            ? Json("""
+                {"error":{"code":"ValidationError","message":"private outer","correlationId":"case_02-report",
+                  "details":[{"code":"General","message":"private detail"},{"code":"Invalid","message":"bad value","field":"search"}]}}
+                """, HttpStatusCode.BadRequest)
+            : Default(path)), requests));
+        await client.LoginAsync(Profile, "alice", "secret", token);
+
+        var error = await Assert.ThrowsAsync<ClientApiException>(() => Read(client, token));
+        Assert.Equal(ApiFailure.Application, error.Failure);
+        var envelope = Assert.IsType<ClientApiError>(error.Error);
+        Assert.Equal("ValidationError", envelope.Code);
+        Assert.Equal("private outer", envelope.Message);
+        Assert.Equal("case_02-report", envelope.CorrelationId);
+        Assert.Collection(envelope.Details,
+            issue => { Assert.Equal("General", issue.Code); Assert.Null(issue.Field); },
+            issue => { Assert.Equal("Invalid", issue.Code); Assert.Equal("search", issue.Field); });
+        Assert.DoesNotContain("private", error.ToString());
+    }
+
     [Fact]
     public async Task InvalidSuccessAndCrossOriginRequestsFailClosed()
     {
@@ -284,7 +331,8 @@ public sealed class SessionClientTests
         var token = TestContext.Current.CancellationToken;
         using var client = new SessionClient(_ => new Script((_, path) => Task.FromResult(
             path == Auth + "capabilities?feature=sales"
-                ? new HttpResponseMessage(HttpStatusCode.NotFound) : Default(path)), requests));
+                ? Json("""{"error":{"code":"NotFound","message":"Unavailable","details":[]}}""", HttpStatusCode.NotFound)
+                : Default(path)), requests));
 
         var snapshot = await client.LoginAsync(Profile, "alice", "secret", token);
         Assert.False(snapshot.Capabilities.ContainsKey("sales"));
@@ -346,6 +394,127 @@ public sealed class SessionClientTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await login);
         await logout.WaitAsync(TestTimeout, token);
         Assert.Null(client.LastFault);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ShutdownFencesInFlightCookieIssuanceAndWaitsForRevocation(bool refresh)
+    {
+        var issued = NewSignal();
+        var finishIssuance = NewSignal();
+        var revoking = NewSignal();
+        var finishRevoke = NewSignal();
+        var token = TestContext.Current.CancellationToken;
+        using var client = new SessionClient(jar => new Script(async (request, path) =>
+        {
+            if (path == Auth + (refresh ? "refresh" : "login"))
+            {
+                issued.SetResult();
+                await finishIssuance.Task.WaitAsync(TestTimeout, token);
+                jar.Add(request.RequestUri!, new Cookie(RefreshCookie, "late-cookie", "/") { Secure = true });
+            }
+
+            if (path == "/read")
+                return new(HttpStatusCode.Unauthorized);
+            if (path == Auth + "logout")
+            {
+                Assert.Equal("late-cookie", jar.GetCookies(request.RequestUri!)[RefreshCookie]?.Value);
+                revoking.SetResult();
+                await finishRevoke.Task.WaitAsync(TestTimeout, token);
+            }
+            return Default(path);
+        }, new()));
+
+        Task inFlight = refresh ? await StartRefreshAsync() : client.LoginAsync(Profile, "alice", "secret", token);
+        await issued.Task.WaitAsync(TestTimeout, token);
+        var shutdown = client.ShutdownAsync();
+
+        Assert.Null(client.Current);
+        Assert.False(shutdown.IsCompleted);
+        Assert.False(revoking.Task.IsCompleted);
+        Assert.Same(shutdown, client.ShutdownAsync());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => client.LoginAsync(Profile, "new", "secret", token));
+        finishIssuance.SetResult();
+        await revoking.Task.WaitAsync(TestTimeout, token);
+        Assert.False(shutdown.IsCompleted);
+        finishRevoke.SetResult();
+
+        Assert.Equal(SessionShutdownResult.Acknowledged, await shutdown.WaitAsync(TestTimeout, token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => inFlight);
+
+        async Task<Task> StartRefreshAsync()
+        {
+            await client.LoginAsync(Profile, "alice", "secret", token);
+            return Read(client, token);
+        }
+    }
+
+    [Fact]
+    public async Task ShutdownWaitsForRetirementStartedByAccountSwitch()
+    {
+        var oldLogout = NewSignal();
+        var finishOld = NewSignal();
+        var currentLogout = NewSignal();
+        var token = TestContext.Current.CancellationToken;
+        int scopes = 0;
+        using var client = new SessionClient(_ =>
+        {
+            var scopeNumber = ++scopes;
+            return new Script(async (_, path) =>
+            {
+                if (path == Auth + "logout")
+                {
+                    if (scopeNumber == 1)
+                    {
+                        oldLogout.SetResult();
+                        await finishOld.Task.WaitAsync(TestTimeout, token);
+                    }
+                    else
+                    {
+                        currentLogout.SetResult();
+                    }
+                }
+                return Default(path);
+            }, new());
+        });
+
+        await client.LoginAsync(Profile, "alice", "secret", token);
+        await client.LoginAsync(Profile, "alias", "secret", token);
+        await oldLogout.Task.WaitAsync(TestTimeout, token);
+        var shutdown = client.ShutdownAsync();
+        await currentLogout.Task.WaitAsync(TestTimeout, token);
+
+        Assert.False(shutdown.IsCompleted);
+        finishOld.SetResult();
+        Assert.Equal(SessionShutdownResult.Acknowledged, await shutdown.WaitAsync(TestTimeout, token));
+    }
+
+    [Theory]
+    [InlineData(false, SessionShutdownResult.Unconfirmed)]
+    [InlineData(true, SessionShutdownResult.TimedOut)]
+    public async Task ShutdownDistinguishesUnconfirmedRevocationAndDeadline(bool block, SessionShutdownResult expected)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var release = NewSignal();
+        using var client = new SessionClient(_ => new Script(async (_, path) =>
+        {
+            if (path != Auth + "logout")
+                return Default(path);
+            if (block)
+                await release.Task.WaitAsync(TestTimeout, token);
+            return new(HttpStatusCode.ServiceUnavailable);
+        }, new()), shutdownTimeout: TimeSpan.FromMilliseconds(250));
+        await client.LoginAsync(Profile, "alice", "secret", token);
+        try
+        {
+            Assert.Equal(expected, await client.ShutdownAsync().WaitAsync(TestTimeout, token));
+            Assert.Null(client.Current);
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
     }
 
     private sealed class FailureTransport(bool waitForDeadline) : HttpMessageHandler
