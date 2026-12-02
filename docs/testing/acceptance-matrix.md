@@ -95,9 +95,11 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-03A-01 | C/H/I | Read/search/edit Product đúng DTO, validation và capability; response cũ không thay editor mới | NOT_STARTED |
-| G-AD-03A-02 | C/I/H | Hai editor dùng rowversion khác nhau tạo conflict rõ; giữ local edits để người dùng xử lý, không refresh token rồi ghi đè | NOT_STARTED |
-| G-AD-03A-03 | U/C/I | Master-write kind/supportedKinds/catalogConcurrency và exact recovery áp dụng cho intent catalog; lỗi map về submitted snapshot | NOT_STARTED |
+| G-AD-03A-01 | C/H/I | Read/search/edit Product đúng DTO, validation và capability; response cũ không thay editor mới | PASS C/H với wire, validation và session fencing. PASS I với list/search/detail, create và thu hồi quyền. |
+| G-AD-03A-02 | C/I/H | Hai editor dùng rowversion khác nhau tạo conflict rõ; giữ local edits để người dùng xử lý, không refresh token rồi ghi đè | PASS C/H với original rowversion và đối chiếu. PASS I với stale preflight và stale race HTTP 409. |
+| G-AD-03A-03 | U/C/I | Master-write kind/supportedKinds/catalogConcurrency và exact recovery áp dụng cho intent catalog; lỗi map về submitted snapshot | PASS U/C với matched operation, capability và lỗi theo snapshot. PASS I với NOT_EXECUTED, lost ACK, actor fence và exact COMMITTED/readback. |
+
+[Hồ sơ AD-03A](../evidence/ad-03a/README.md) ghi commit, môi trường và phạm vi đã chạy.
 
 ## AD-03B — Customer, Warehouse, Employee
 

@@ -12,6 +12,40 @@ Baseline client `7096a9c9ca6d13949e35b5c55879c14048563ae3`. Backend pin `4dc014e
 | HTTPS và SQL | Probe trên Host pin với TLS localhost, fixture tổng hợp và oracle đọc từ SQL. |
 | Native package | Startup/shutdown ngoài checkout, kiểm hash của artifact theo RID thực tế. |
 
+## Gate local trên Windows
+
+Implementation commit `ab769f65a53d9a9de4273e96dd37eaa10ae1598a`. Windows 11 x64 build 26300, Python 3.14.1, SDK 10.0.404, runtime .NET 10.0.15.
+
+| Gate | Kết quả |
+| --- | --- |
+| Repository validator, `git show --format= --check HEAD`, `git diff --check`, `git diff --cached --check` | PASS |
+| AD-00A tooling, importer offline, route inventory | 45/45, 187 blobs đúng hash và 57 cặp method/path |
+| AD-00A locked restore và xUnit contract | 75/75 |
+| Runtime boundaries, locked solution restore và Release build | 5 project, 7 cạnh dependency, 0 cảnh báo và 0 lỗi build |
+| AD-02A và AD-03A API | 199/199 |
+| AD-02B Core và Platform | 16/16 và 25/25 |
+| Avalonia Headless | 61/61 |
+
+Tổng 421 test local đã chạy, 0 lỗi và 0 bỏ qua. Chạy report XML của mỗi suite xUnit qua `verify-test-results.py --require-nonzero --allow-skipped 0`. [Các lệnh tái lập](../../development/build-and-release.md).
+
+Package self-contained `win-x64` chạy startup/shutdown ngoài checkout, mã thoát 0, notices của 37 package. SHA-256 archive `343e502663b8dca0280e8036c77258e18b9b39bcc60d127567b7be16d97bc445`. SHA-256 lockfile ứng dụng `4580ef2ccd1c17638cbbce16083ed9781b7847eaff8727be11aac22015350da2`. Phần tương tác Product trong lượt này chạy Avalonia Headless.
+
+## HTTPS và SQL
+
+9/9 ca trên client implementation commit và backend pin, 0 lỗi và 0 bỏ qua. Oracle xác nhận đúng một Product mới, bốn write journal, một terminal conflict và zero stock ledger. Lần phục hồi sau mất ACK và ca thu hồi quyền giữ nguyên số đếm. [Hồ sơ HTTPS/SQL và receipt](HTTPS-SQL.md).
+
+## CI
+
+Implementation commit đạt 10/10 jobs. Mỗi job runtime chạy API 199/199, Core 16/16, Platform 25/25 và Headless 61/61, rồi startup/shutdown ngoài checkout. [Foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46851322264) · [Contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46851322245) · [Nested editor](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46851322344) · [Runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46851322292).
+
+| RID / runner | Artifact ID | SHA-256 ZIP từ upload log |
+| --- | ---: | --- |
+| `win-x64` / `windows-2025` | 15590375562 | `66f2c54da883e3c58c825a3c079e522f1101250082163512ae1204bb4ec750f4` |
+| `linux-x64` / Ubuntu 24.04 X11/Xvfb | 15589116430 | `b51798ba94e956dde8b48744b5594e75dfa9fded0de816836807cf3eeb438c48` |
+| `osx-arm64` / macOS 15 Apple Silicon | 15590200328 | `79bf4114b0cd6f237bbffb1ef2969eac36e137ca3859c71e00fb690a1e352828` |
+
+Kết quả CI của HEAD PR hiện tại nằm tại [PR #10 checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10/checks).
+
 ## Review
 
 - Liên kết kết quả COMMITTED với operation ID của editor. Một thao tác khác giữ fence không thay nội dung editor hiện tại. Nếu chưa có kết quả exact cho yêu cầu đã giữ journal, editor tiếp tục giữ trạng thái cần đối soát.

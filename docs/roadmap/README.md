@@ -15,7 +15,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | AD-01B | Document workspace và vòng đời editor | AD-01A | IN_PROGRESS | [PR #7](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/7) · [Hồ sơ AD-01B](../evidence/ad-01b/README.md). Kiểm chứng mixed DPI và đổi màn hình vật lý còn mở. |
 | AD-02A | Session, capability và API đọc | AD-01A | DONE | [PR #8](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8) · [Hồ sơ](../evidence/ad-02a/README.md). |
 | AD-02B | Nháp bền vững và write/recovery coordinator | AD-01B, AD-02A | DONE | [PR #9 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/9) · [Closeout](../evidence/ad-02b/README.md#closeout-2026-12-02) · [Main runtime CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46843477210). Foundation A; HTTPS/SQL theo SHA đã chạy, native smoke startup/shutdown. |
-| AD-03A | Product Catalog hoàn chỉnh | AD-02B | IN_PROGRESS | [Kế hoạch](../superpowers/plans/2026-12-02-ad-03a-product-catalog.md) |
+| AD-03A | Product Catalog hoàn chỉnh | AD-02B | IN_PROGRESS | [PR #10](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10) · [Hồ sơ kiểm chứng](../evidence/ad-03a/README.md). Chờ tích hợp vào main. |
 | AD-03B | Customer, Warehouse, Employee | AD-03A | NOT_STARTED | — |
 | AD-04A | Sales editor và server draft | AD-03A, AD-03B | NOT_STARTED | — |
 | AD-04B | Sales posting và phục hồi mất ACK | AD-04A | NOT_STARTED | — |

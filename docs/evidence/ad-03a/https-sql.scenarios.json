@@ -1,0 +1,11 @@
+[
+  "PASS create-product-with-master-write-and-read-exact-detail",
+  "PASS search-page-and-lookup-agree-on-created-product",
+  "PASS update-with-original-rowversion-and-refuse-second-editor-stale-before-dispatch",
+  "PASS concurrent-remote-editor-wins-after-local-admission-before-http-mutation",
+  "PASS set-active-commits-but-lost-ack-retains-one-durable-intent",
+  "PASS other-actor-holds-origin-fence-without-resolution-or-dispatch",
+  "PASS original-actor-reopens-and-resolves-exact-commit-with-authorized-readback-and-zero-resend",
+  "PASS read-authorized-actor-without-write-is-refused-before-dispatch",
+  "PASS revoked-write-permission-refused-under-original-session-without-dispatch"
+]
