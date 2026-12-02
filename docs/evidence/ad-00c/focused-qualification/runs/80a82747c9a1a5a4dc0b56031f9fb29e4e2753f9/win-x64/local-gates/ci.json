@@ -1,0 +1,566 @@
+{
+  "head": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+  "observedUtc": "2026-12-02T00:46:32.301950+00:00",
+  "runs": [
+    {
+      "name": "Repository foundation",
+      "id": 46780823989,
+      "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823989",
+      "head_sha": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "jobs": [
+        {
+          "id": 143118259854,
+          "name": "Verify documentation and Git foundation",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823989/job/143118259854",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T00:40:10Z",
+          "completed_at": "2026-12-02T00:40:22Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check out repository",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository foundation",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check commit and working-tree whitespace",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Check out repository",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [],
+          "launchResults": []
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "name": "AD-00A contracts",
+      "id": 46780823969,
+      "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969",
+      "head_sha": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "jobs": [
+        {
+          "id": 143118260242,
+          "name": "Contracts on ubuntu-24.04",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969/job/143118260242",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T00:40:10Z",
+          "completed_at": "2026-12-02T00:40:59Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record tested source and toolchain",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run tooling tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify frozen blobs offline",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify pinned routes and capture status",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore locked packages and execute contract tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reproduce pinned Kestrel HTTPS capture",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload contract evidence",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [
+            "Ran 45 tests in 1.696s",
+            "Total: 75, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+            "total=75 passed=75 failed=0 skipped=0"
+          ],
+          "launchResults": []
+        },
+        {
+          "id": 143118260543,
+          "name": "Contracts on macos-15",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969/job/143118260543",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T00:40:10Z",
+          "completed_at": "2026-12-02T00:40:48Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record tested source and toolchain",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run tooling tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify frozen blobs offline",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify pinned routes and capture status",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore locked packages and execute contract tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reproduce pinned Kestrel HTTPS capture",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Upload contract evidence",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [
+            "Ran 45 tests in 7.557s",
+            "Total: 75, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+            "total=75 passed=75 failed=0 skipped=0"
+          ],
+          "launchResults": []
+        },
+        {
+          "id": 143118260705,
+          "name": "Contracts on windows-2025",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969/job/143118260705",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T00:40:10Z",
+          "completed_at": "2026-12-02T00:41:04Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record tested source and toolchain",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run tooling tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify frozen blobs offline",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify pinned routes and capture status",
+              "conclusion": "success"
+            },
+            {
+              "name": "Restore locked packages and execute contract tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reproduce pinned Kestrel HTTPS capture",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Upload contract evidence",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [
+            "Ran 45 tests in 10.840s",
+            "Total: 75, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+            "total=75 passed=75 failed=0 skipped=0"
+          ],
+          "launchResults": []
+        }
+      ],
+      "artifacts": [
+        {
+          "name": "ad-00a-ubuntu-24.04-80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+          "id": 15557765791,
+          "digest": "sha256:fd77f18424d8e4465e494c7bbc939b7c3bc4b66bf8c9e5ed9c8f186cf218ada8",
+          "size_in_bytes": 19804,
+          "expires_at": "2027-03-02T00:40:07Z",
+          "expired": false,
+          "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969/artifacts/15557765791"
+        },
+        {
+          "name": "ad-00a-windows-2025-80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+          "id": 15556991296,
+          "digest": "sha256:ad44f5014d25a35fbb0d5e90e7126e36a266babee817482335296510353fd734",
+          "size_in_bytes": 8892,
+          "expires_at": "2027-03-02T00:40:07Z",
+          "expired": false,
+          "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969/artifacts/15556991296"
+        },
+        {
+          "name": "ad-00a-macos-15-80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+          "id": 15556922722,
+          "digest": "sha256:4615cbd6370879183936ed2f9c0a7699ff7005af963b9ee4915398c6fc7aff75",
+          "size_in_bytes": 8449,
+          "expires_at": "2027-03-02T00:40:07Z",
+          "expired": false,
+          "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823969/artifacts/15556922722"
+        }
+      ]
+    },
+    {
+      "name": "AD-00B spike",
+      "id": 46780823962,
+      "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962",
+      "head_sha": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "jobs": [
+        {
+          "id": 143118259814,
+          "name": "Headless and native launch (linux-x64)",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962/job/143118259814",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T00:40:10Z",
+          "completed_at": "2026-12-02T00:42:34Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record source and SDK",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run headless and edit tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Publish locked self-contained executable and hash archive",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify the published native window in both rendering modes",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise clipboard, undo and lookup on X11",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload package and qualification evidence",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [
+            "Total: 140, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+            "total=140 passed=140 failed=0 skipped=0"
+          ],
+          "launchResults": [
+            "PASS linux-x64 virtualized vi-VN",
+            "PASS linux-x64 nested vi-VN"
+          ]
+        },
+        {
+          "id": 143118260199,
+          "name": "Headless and native launch (win-x64)",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962/job/143118260199",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-12-02T00:40:10Z",
+          "completed_at": "2026-12-02T00:41:48Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record source and SDK",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run headless and edit tests",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Publish locked self-contained executable and hash archive",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Qualify the published native window in both rendering modes",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Exercise clipboard, undo and lookup on X11",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Upload package and qualification evidence",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [
+            "Total: 140, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0"
+          ],
+          "launchResults": []
+        },
+        {
+          "id": 143118260568,
+          "name": "Headless and native launch (osx-arm64)",
+          "html_url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962/job/143118260568",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-02T00:40:11Z",
+          "completed_at": "2026-12-02T00:44:09Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record source and SDK",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run headless and edit tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Publish locked self-contained executable and hash archive",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify the published native window in both rendering modes",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise clipboard, undo and lookup on X11",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Upload package and qualification evidence",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ],
+          "actualCounts": [
+            "Total: 140, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+            "total=140 passed=140 failed=0 skipped=0"
+          ],
+          "launchResults": [
+            "PASS osx-arm64 virtualized vi-VN",
+            "PASS osx-arm64 nested vi-VN"
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "name": "spike-osx-arm64-80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+          "id": 15557231710,
+          "digest": "sha256:3af971ecc90727366a32eb7292144f19b659be20273387e772a80d00bb061b09",
+          "size_in_bytes": 46200156,
+          "expires_at": "2026-12-16T00:43:09Z",
+          "expired": false,
+          "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962/artifacts/15557231710"
+        },
+        {
+          "name": "spike-win-x64-80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+          "id": 15556853065,
+          "digest": "sha256:0ab393e082fa5bd46f90dcbce70dfd985f181bf53d99bd10f38164048a7fc8ed",
+          "size_in_bytes": 29646,
+          "expires_at": "2026-12-16T00:41:45Z",
+          "expired": false,
+          "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962/artifacts/15556853065"
+        },
+        {
+          "name": "spike-linux-x64-80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+          "id": 15556477284,
+          "digest": "sha256:27c9416e9548c4117af2af729dc474b75744af9d4d44f47c62d1676b6da7e724",
+          "size_in_bytes": 46532655,
+          "expires_at": "2026-12-16T00:42:21Z",
+          "expired": false,
+          "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46780823962/artifacts/15556477284"
+        }
+      ]
+    }
+  ]
+}

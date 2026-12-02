@@ -1,5 +1,7 @@
 ﻿# AD-00C — Chứng cứ qualification của grid
 
+Các số đo dưới đây thuộc đợt đầu. [Đợt qualification tập trung](focused-qualification/README.md) lưu baseline laptop, các ca tái hiện lại và so sánh hai renderer trên cột Sales.
+
 Phạm vi là spike synthetic, dữ liệu 10.000 dòng × 40 cột. [Quyết định và phần cần Owner chốt](../../decisions/ad-00c-grid-qualification.md) · [Prompt kiểm tra Windows](../../development/prompts/ad-00c-laptop-verification.vi.md) · [Lệnh build và launch](../../../spikes/ad-00b/README.md).
 
 ## Đối chứng và kết quả headless

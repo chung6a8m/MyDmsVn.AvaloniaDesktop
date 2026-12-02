@@ -1,0 +1,2924 @@
+[
+  {
+    "caseId": "synthetic-copy-paste-undo",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 9136,
+    "hwnd": 7668740,
+    "documentId": "aea4c85a-2aaf-4d7b-91f7-91900604ee9c",
+    "lineId": "299a062f-ff25-4f9b-9c32-d77596225227",
+    "expected": "new synthetic payload copied, selected 9 replaced, undo restores 9",
+    "observed": {
+      "proof": {
+        "expected": "109136",
+        "matched": true,
+        "sequenceBefore": 82,
+        "sequenceAfter": 89,
+        "clipboardOwnerPid": 9136,
+        "utc": "2026-12-02T00:44:31.717575+00:00"
+      },
+      "states": [
+        {
+          "column": 2,
+          "lineId": "299a062f-ff25-4f9b-9c32-d77596225227",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "109136",
+            "caret": 6,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "109136",
+            "caretIndex": 6,
+            "selectionStart": 0,
+            "selectionEnd": 6
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        },
+        {
+          "column": 2,
+          "lineId": "299a062f-ff25-4f9b-9c32-d77596225227",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "9",
+            "caret": 1,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "9",
+            "caretIndex": 1,
+            "selectionStart": 0,
+            "selectionEnd": 1
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        },
+        {
+          "column": 2,
+          "lineId": "299a062f-ff25-4f9b-9c32-d77596225227",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "109136",
+            "caret": 6,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "109136",
+            "caretIndex": 6,
+            "selectionStart": 6,
+            "selectionEnd": 6
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        },
+        {
+          "column": 2,
+          "lineId": "299a062f-ff25-4f9b-9c32-d77596225227",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "9",
+            "caret": 1,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "9",
+            "caretIndex": 1,
+            "selectionStart": 1,
+            "selectionEnd": 1
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/clipboard-nested-pinned/session.json",
+        "sha256": "606c578211816904aa096383605d53649a1e0e7bb725905ede5b66c099e6c8f4"
+      },
+      {
+        "path": "parent/clipboard-nested-pinned/actions.json",
+        "sha256": "da6957984f3707201bf9242adf47b827bf4f4599f25b4ca6b7e9e77c843144a2"
+      },
+      {
+        "path": "parent/clipboard-nested-pinned/04-before-copy.json",
+        "sha256": "3e7dc6ce08cf1098108d70f785ba5f92f565cae65512e3149bd53fcb970307f9"
+      },
+      {
+        "path": "parent/clipboard-nested-pinned/05-replacement.json",
+        "sha256": "8f8e4fcf7d48093b52c6e0b9d95ba7d786bc4a8f4633b4bb94815609ac2d6083"
+      },
+      {
+        "path": "parent/clipboard-nested-pinned/06-pasted.json",
+        "sha256": "37c4785d9a525b3018d8ae9eadcb99a77fa366c2ef8e381898d8fd8c17df01c4"
+      },
+      {
+        "path": "parent/clipboard-nested-pinned/07-undo.json",
+        "sha256": "0a906174dabf5b1cdf2efbc7cf92bc93875bd629af54bb8ffdd1ec453e7ff9d2"
+      },
+      {
+        "path": "parent/clipboard-nested-pinned/synthetic-copy.json",
+        "sha256": "e8d78e7aabae756e4a7467e6ac17e117d9ce23e623f27473537d4fded5fa8ad3"
+      }
+    ]
+  },
+  {
+    "caseId": "synthetic-copy-paste-undo",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 30228,
+    "hwnd": 985054,
+    "documentId": "c801c699-5112-42a5-9d40-9b9d884ef647",
+    "lineId": "4f1237f8-b220-408e-9c0d-005d0b8b04c0",
+    "expected": "new synthetic payload copied, selected 9 replaced, undo restores 9",
+    "observed": {
+      "proof": {
+        "expected": "130228",
+        "matched": true,
+        "sequenceBefore": 89,
+        "sequenceAfter": 96,
+        "clipboardOwnerPid": 30228,
+        "utc": "2026-12-02T00:44:34.963324+00:00"
+      },
+      "states": [
+        {
+          "column": 2,
+          "lineId": "4f1237f8-b220-408e-9c0d-005d0b8b04c0",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "130228",
+            "caret": 6,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "130228",
+            "caretIndex": 6,
+            "selectionStart": 0,
+            "selectionEnd": 6
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        },
+        {
+          "column": 2,
+          "lineId": "4f1237f8-b220-408e-9c0d-005d0b8b04c0",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "9",
+            "caret": 1,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "9",
+            "caretIndex": 1,
+            "selectionStart": 0,
+            "selectionEnd": 1
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        },
+        {
+          "column": 2,
+          "lineId": "4f1237f8-b220-408e-9c0d-005d0b8b04c0",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "130228",
+            "caret": 6,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "130228",
+            "caretIndex": 6,
+            "selectionStart": 6,
+            "selectionEnd": 6
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        },
+        {
+          "column": 2,
+          "lineId": "4f1237f8-b220-408e-9c0d-005d0b8b04c0",
+          "gift": false,
+          "qty": {
+            "value": 1,
+            "rawText": "9",
+            "caret": 1,
+            "isEditing": true,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "price": {
+            "value": 12500,
+            "rawText": "12500",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "editor": {
+            "objectId": 1,
+            "type": "TextBox",
+            "focused": true,
+            "text": "9",
+            "caretIndex": 1,
+            "selectionStart": 1,
+            "selectionEnd": 1
+          },
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "length": 0,
+            "squaredLength": 0
+          },
+          "slots": [
+            0,
+            18
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/clipboard-virtualized-pinned/session.json",
+        "sha256": "c79544661a5d95806c4049c7a71f64e61db6ac6d6fa5dcd2a5c9b5d3100a2ed3"
+      },
+      {
+        "path": "parent/clipboard-virtualized-pinned/actions.json",
+        "sha256": "0be92635a69c8a10fb18e01700e1f5ec1c7cdbfa65ae7237f8cb3f42c398cd3c"
+      },
+      {
+        "path": "parent/clipboard-virtualized-pinned/04-before-copy.json",
+        "sha256": "9a9061905bbffeeff0dabb100a8e197c7b914939a85a28ad578fb1aeb03853a7"
+      },
+      {
+        "path": "parent/clipboard-virtualized-pinned/05-replacement.json",
+        "sha256": "9e57f410299a3917a5ec957036e57faafb1f47bf37f9573df8044a9576e1c0b8"
+      },
+      {
+        "path": "parent/clipboard-virtualized-pinned/06-pasted.json",
+        "sha256": "2d28e9d306e075ef2d11db39b99b03d45ad63f2ac02b61425dcf9ed093605326"
+      },
+      {
+        "path": "parent/clipboard-virtualized-pinned/07-undo.json",
+        "sha256": "661d40fc1112b601f9ba88c4c88422739b8641c6a79e5d89afdaf52e6eb2eb70"
+      },
+      {
+        "path": "parent/clipboard-virtualized-pinned/synthetic-copy.json",
+        "sha256": "fbfb92f395e81c7597afc84d22cf606c8d019d91214088151ab408ddc8b411ca"
+      }
+    ]
+  },
+  {
+    "caseId": "combined-return-and-type",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 30424,
+    "hwnd": 4261574,
+    "documentId": "30405e43-4e9c-4baf-bc1d-1ed5e15b709a",
+    "lineId": "fa075714-cbd5-49b1-8056-0545daf6dc2f",
+    "expected": "same line and Qty value/Gift, zero commits, focused editor receives 7 immediately, raw -7 caret 2",
+    "observed": {
+      "before": {
+        "column": 2,
+        "lineId": "fa075714-cbd5-49b1-8056-0545daf6dc2f",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "away": {
+        "column": 2,
+        "lineId": "fa075714-cbd5-49b1-8056-0545daf6dc2f",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 576,
+          "y": 1152,
+          "length": 1287.975155039879,
+          "squaredLength": 1658880
+        },
+        "slots": [
+          36,
+          54
+        ]
+      },
+      "after": {
+        "column": 2,
+        "lineId": "fa075714-cbd5-49b1-8056-0545daf6dc2f",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      }
+    },
+    "raw": [
+      {
+        "path": "parent/combined-nested-vi-run2/session.json",
+        "sha256": "be7dea9944d3de276c4c978d7779496da11c21e82dd28fe0be5e75385d658a39"
+      },
+      {
+        "path": "parent/combined-nested-vi-run2/actions.json",
+        "sha256": "61f3df9208740508bc88e0e9beae77321610df682ffab9a0ab48191e8f524f18"
+      },
+      {
+        "path": "parent/combined-nested-vi-run2/04-qty-minus.json",
+        "sha256": "7a5b785cf816c3fb25f440a6de649e66a97d20e2448a8ef645b9e625f696043e"
+      },
+      {
+        "path": "parent/combined-nested-vi-run2/05-away.json",
+        "sha256": "c5055a01a6baebdaeb37b9ea884e75f5c3ebfa56d9571c4f5add7033305ed3fa"
+      },
+      {
+        "path": "parent/combined-nested-vi-run2/06-return-and-type.json",
+        "sha256": "8591bd7e7debd96d2a26358590eeba6c6330defefc03d166d617cd02d3842487"
+      }
+    ]
+  },
+  {
+    "caseId": "combined-return-and-type",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 10768,
+    "hwnd": 2492096,
+    "documentId": "97790276-d396-4284-b933-8fa1fd59e4d0",
+    "lineId": "c5b9097a-84f0-4cd8-a9a1-b24035316258",
+    "expected": "same line and Qty value/Gift, zero commits, focused editor receives 7 immediately, raw -7 caret 2",
+    "observed": {
+      "before": {
+        "column": 2,
+        "lineId": "c5b9097a-84f0-4cd8-a9a1-b24035316258",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "away": {
+        "column": 2,
+        "lineId": "c5b9097a-84f0-4cd8-a9a1-b24035316258",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": null,
+          "caretIndex": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0
+        },
+        "offset": {
+          "x": 576,
+          "y": 1152,
+          "length": 1287.975155039879,
+          "squaredLength": 1658880
+        },
+        "slots": [
+          36,
+          54
+        ]
+      },
+      "after": {
+        "column": 2,
+        "lineId": "c5b9097a-84f0-4cd8-a9a1-b24035316258",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      }
+    },
+    "raw": [
+      {
+        "path": "parent/combined-virtualized-vi-run2/session.json",
+        "sha256": "407c0a0b95b6c43d83b1052b2691e8b66cd36aff8319b6185657aab437b5a320"
+      },
+      {
+        "path": "parent/combined-virtualized-vi-run2/actions.json",
+        "sha256": "c3ea860efe933429fdc451fe37437bf29e075f17bbe1d3a76481a671f85d5f06"
+      },
+      {
+        "path": "parent/combined-virtualized-vi-run2/04-qty-minus.json",
+        "sha256": "2bcd5d80c89613a2b397ca08575efa0721821a2e2b883cae036ea66e405f196d"
+      },
+      {
+        "path": "parent/combined-virtualized-vi-run2/05-away.json",
+        "sha256": "1677e6461ec6142e3b063b05fcfc017c782327ad38588d7a75f119b5bf634af1"
+      },
+      {
+        "path": "parent/combined-virtualized-vi-run2/06-return-and-type.json",
+        "sha256": "a2f282ad7e832eab6725ef67447293bedb3b9abe98c264d7d35ec6510682cdcf"
+      }
+    ]
+  },
+  {
+    "caseId": "cached-Price-Gift-Space-ShiftTab-7",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "en-US",
+    "pid": 17068,
+    "hwnd": 1180684,
+    "documentId": "bfb3b90d-4184-428c-bf1c-44a62129bfc9",
+    "lineId": "68a80b33-17ba-4bad-bb36-6d823541cd02",
+    "expected": "fresh edit selects all, immediate 7 replaces 42; same line and Gift true; exactly one preceding Price commit",
+    "observed": {
+      "before": {
+        "column": 3,
+        "lineId": "68a80b33-17ba-4bad-bb36-6d823541cd02",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 5,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "12500",
+          "caretIndex": 5,
+          "selectionStart": 5,
+          "selectionEnd": 5
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "after": {
+        "column": 3,
+        "lineId": "68a80b33-17ba-4bad-bb36-6d823541cd02",
+        "gift": true,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 42,
+          "rawText": "7",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 1
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "7",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "sameProcessEditorReused": true
+    },
+    "raw": [
+      {
+        "path": "parent/gift-nested-en/session.json",
+        "sha256": "69e5a84c358b7c75c186ea0e71abf55c8bd9fe994495e4aed11c385a76a49c60"
+      },
+      {
+        "path": "parent/gift-nested-en/actions.json",
+        "sha256": "427899fc408bae988ba4b80f0fef3dfe4939ba959275402d92534b8f8c343671"
+      },
+      {
+        "path": "parent/gift-nested-en/03-price-open.json",
+        "sha256": "aa64b6fe7eb7653002551a4174204a6cd5d160f49caff49fa7006f21f993f09c"
+      },
+      {
+        "path": "parent/gift-nested-en/04-price-edited.json",
+        "sha256": "faf56ae9ac34dfe6e278a832cf080610e64ff4c83b795a6ae8c0a697a452c42e"
+      },
+      {
+        "path": "parent/gift-nested-en/05-gift-edit.json",
+        "sha256": "94e9903e6cc9bb577bd8f57079927e1f847ae49d0540589d13d90e042eefa1c6"
+      },
+      {
+        "path": "parent/gift-nested-en/06-gift-toggle.json",
+        "sha256": "b7000731d75e5f6319b84303a2d8d4ffcbb4c0fae0ef98122f87b7b15a297a5c"
+      },
+      {
+        "path": "parent/gift-nested-en/07-return-and-type.json",
+        "sha256": "0399d0e40e8189b145a8974ca8254f6bf10c4ef8a37a66eca4bb487ef4ba0740"
+      }
+    ]
+  },
+  {
+    "caseId": "cached-Price-Gift-Space-ShiftTab-7",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 23176,
+    "hwnd": 3737178,
+    "documentId": "803725db-43a8-4e5a-baa9-23508967830f",
+    "lineId": "1afad06e-74f6-4894-ad96-b546a640ef41",
+    "expected": "fresh edit selects all, immediate 7 replaces 42; same line and Gift true; exactly one preceding Price commit",
+    "observed": {
+      "before": {
+        "column": 3,
+        "lineId": "1afad06e-74f6-4894-ad96-b546a640ef41",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 5,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "12500",
+          "caretIndex": 5,
+          "selectionStart": 5,
+          "selectionEnd": 5
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "after": {
+        "column": 3,
+        "lineId": "1afad06e-74f6-4894-ad96-b546a640ef41",
+        "gift": true,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 42,
+          "rawText": "7",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 1
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "7",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "sameProcessEditorReused": true
+    },
+    "raw": [
+      {
+        "path": "parent/gift-nested-vi-run2/session.json",
+        "sha256": "73e94b3db0696c1bba944ef09c0d575807a1823283fd5b83b83330329ea255c1"
+      },
+      {
+        "path": "parent/gift-nested-vi-run2/actions.json",
+        "sha256": "c46021d75d6bf9a2bb8ee4cd666af7eb96946f9839d7dad50c469bcc3c7942a1"
+      },
+      {
+        "path": "parent/gift-nested-vi-run2/03-price-open.json",
+        "sha256": "d2eba6acdb28a118ea26c4b4557693a0eed09464b1e93add2bb038f8466ad676"
+      },
+      {
+        "path": "parent/gift-nested-vi-run2/04-price-edited.json",
+        "sha256": "47a06cf43295a5d97681343ea4741d535238d29622597ca8793b7504093037f9"
+      },
+      {
+        "path": "parent/gift-nested-vi-run2/05-gift-edit.json",
+        "sha256": "f258e74d30bc6a23a16fe80d09ead7f295ee2b0c3ca52987967460b8e66e704e"
+      },
+      {
+        "path": "parent/gift-nested-vi-run2/06-gift-toggle.json",
+        "sha256": "f404bdfdc77c65d916ae558dfa19a346d77a5655d3b9a484dfaf99bafb643c00"
+      },
+      {
+        "path": "parent/gift-nested-vi-run2/07-return-and-type.json",
+        "sha256": "6791a7652391da39da584d6e23af60d485fefa96149947edd3de988b97efa874"
+      }
+    ]
+  },
+  {
+    "caseId": "cached-Price-Gift-Space-ShiftTab-7",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "en-US",
+    "pid": 25948,
+    "hwnd": 3606132,
+    "documentId": "bf72e235-980b-46d5-ac70-fffea4b79c7c",
+    "lineId": "db255a93-241f-485d-a6d4-9c5fdfc3890c",
+    "expected": "fresh edit selects all, immediate 7 replaces 42; same line and Gift true; exactly one preceding Price commit",
+    "observed": {
+      "before": {
+        "column": 3,
+        "lineId": "db255a93-241f-485d-a6d4-9c5fdfc3890c",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 5,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "12500",
+          "caretIndex": 5,
+          "selectionStart": 5,
+          "selectionEnd": 5
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "after": {
+        "column": 3,
+        "lineId": "db255a93-241f-485d-a6d4-9c5fdfc3890c",
+        "gift": true,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 42,
+          "rawText": "42",
+          "caret": 0,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 1
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "42",
+          "caretIndex": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "sameProcessEditorReused": true
+    },
+    "raw": [
+      {
+        "path": "parent/gift-virtualized-en/session.json",
+        "sha256": "c3e323ec7e3be69bacaeb647bacf0296ebca65a331c6d68fe8accb236477bc6e"
+      },
+      {
+        "path": "parent/gift-virtualized-en/actions.json",
+        "sha256": "63197ae7a56ecb0ae6ddb5cecf2347f1d43ce5e2aff013d37f287dc0cee68a31"
+      },
+      {
+        "path": "parent/gift-virtualized-en/03-price-open.json",
+        "sha256": "5595fa0dfa44bc1d828f3972e870e40c8bb19111e947ec61b11c36f4fe62410d"
+      },
+      {
+        "path": "parent/gift-virtualized-en/04-price-edited.json",
+        "sha256": "ddd4985953ae80ca020c0ca8d967aa48ce0f54c456e29a07f30befe3c97c4d1a"
+      },
+      {
+        "path": "parent/gift-virtualized-en/05-gift-edit.json",
+        "sha256": "6d43cb17d1f38a47c36489e90a66787c777d6465ca77754cafd9c2a1db87f55b"
+      },
+      {
+        "path": "parent/gift-virtualized-en/06-gift-toggle.json",
+        "sha256": "6d7db704d102fc94ed97253ac4845dc4ca1afed809db7f6d0dcb2f3b3aada3e6"
+      },
+      {
+        "path": "parent/gift-virtualized-en/07-return-and-type.json",
+        "sha256": "562eb3e49b157089756d797bc79439c3ec421b69b7e58c5d3693f77b729ca67d"
+      }
+    ]
+  },
+  {
+    "caseId": "cached-Price-Gift-Space-ShiftTab-7",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 7272,
+    "hwnd": 1049488,
+    "documentId": "faa051b6-c9a7-4e84-bcec-1f2aaa175069",
+    "lineId": "1ab75626-4d70-4169-b41f-eb786074d7d4",
+    "expected": "fresh edit selects all, immediate 7 replaces 42; same line and Gift true; exactly one preceding Price commit",
+    "observed": {
+      "before": {
+        "column": 3,
+        "lineId": "1ab75626-4d70-4169-b41f-eb786074d7d4",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 5,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "12500",
+          "caretIndex": 5,
+          "selectionStart": 5,
+          "selectionEnd": 5
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "after": {
+        "column": 3,
+        "lineId": "1ab75626-4d70-4169-b41f-eb786074d7d4",
+        "gift": true,
+        "qty": {
+          "value": 1,
+          "rawText": "1",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 42,
+          "rawText": "42",
+          "caret": 0,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 1
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "42",
+          "caretIndex": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "sameProcessEditorReused": true
+    },
+    "raw": [
+      {
+        "path": "parent/gift-virtualized-vi-run2/session.json",
+        "sha256": "ea9a884bd9fbb642be2e62408b0ad0f06c6b906ce04c2a1bf5e47929470666d0"
+      },
+      {
+        "path": "parent/gift-virtualized-vi-run2/actions.json",
+        "sha256": "4e9384cb907831e7aefb4cde32e2ed627061ab40593b33795ac05d624f54a397"
+      },
+      {
+        "path": "parent/gift-virtualized-vi-run2/03-price-open.json",
+        "sha256": "5210c2b56ef30de849ba607f46b5e6fd128323fe2c834f1b1191925c364db19e"
+      },
+      {
+        "path": "parent/gift-virtualized-vi-run2/04-price-edited.json",
+        "sha256": "f61479efdb54edc9a0c24df9480126e7be41f41dd7781356fee1c087e7573b74"
+      },
+      {
+        "path": "parent/gift-virtualized-vi-run2/05-gift-edit.json",
+        "sha256": "98a66b694389ad0fbe0fc5e293b8226da9faad3a1d8af68fe77c4a706a8c3406"
+      },
+      {
+        "path": "parent/gift-virtualized-vi-run2/06-gift-toggle.json",
+        "sha256": "9bcc5d22f0e8ca023b4b7b519daff21da72c88459e17815a06eeff6bf2cb5353"
+      },
+      {
+        "path": "parent/gift-virtualized-vi-run2/07-return-and-type.json",
+        "sha256": "0df7be75508e76acdc4fe4d4750061818ce86056b1ab7bf843ad6f8a89021d69"
+      }
+    ]
+  },
+  {
+    "caseId": "plain-lookup-point",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 31284,
+    "hwnd": 853974,
+    "documentId": null,
+    "lineId": null,
+    "expected": "PID-checked point returns the synthetic lookup Edit and Value 42; Ctrl+A selects entire text",
+    "observed": {
+      "popupHwnd": 7145280,
+      "element": {
+        "id": "ProductFilter",
+        "name": "Tìm sản phẩm",
+        "role": "ControlType.Edit",
+        "runtimeId": [
+          42,
+          7145280,
+          4,
+          7994313
+        ],
+        "focused": true,
+        "help": "Tìm theo mã, tên hoặc đơn vị",
+        "value": "42",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "id": "ProductFilter",
+        "name": "Tìm sản phẩm",
+        "role": "ControlType.Edit",
+        "runtimeId": [
+          42,
+          7145280,
+          4,
+          7994313
+        ],
+        "focused": true,
+        "help": "Tìm theo mã, tên hoặc đơn vị",
+        "value": "42",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "focus": {
+        "id": "",
+        "name": "AD-00B · Nhập thử chứng từ bán hàng",
+        "role": "ControlType.Window",
+        "runtimeId": [
+          42,
+          853974
+        ],
+        "focused": false,
+        "help": "",
+        "value": null,
+        "selectedText": null,
+        "patterns": [
+          "WindowPatternIdentifiers.Pattern",
+          "TransformPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "screenPoint": [
+        147,
+        218.5
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/plain-pinned/session.json",
+        "sha256": "96a7eccab84b7091aa3d1dfd337589c3ab71f25fecc72b97e3427970ce48bb51"
+      },
+      {
+        "path": "parent/plain-pinned/actions.json",
+        "sha256": "c05347346849b90e0f1488e048f12f85ba21a4958f892ce19db0d7d677e13767"
+      },
+      {
+        "path": "parent/plain-pinned/03-lookup-open.json",
+        "sha256": "8e71020ad4eb61974500f8d15c9e490c3ecb2599569d72091e30c490c1b1487b"
+      },
+      {
+        "path": "parent/plain-pinned/lookup.provider.json",
+        "sha256": "71dda8962e3c3efd069c9a671c505e74a0c93eb257d57f485f87c4d78af79176"
+      }
+    ]
+  },
+  {
+    "caseId": "plain-lookup-TextPattern",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 31284,
+    "hwnd": 853974,
+    "documentId": null,
+    "lineId": null,
+    "expected": "selected text 42 from TextPattern",
+    "observed": null,
+    "raw": [
+      {
+        "path": "parent/plain-pinned/session.json",
+        "sha256": "96a7eccab84b7091aa3d1dfd337589c3ab71f25fecc72b97e3427970ce48bb51"
+      },
+      {
+        "path": "parent/plain-pinned/actions.json",
+        "sha256": "c05347346849b90e0f1488e048f12f85ba21a4958f892ce19db0d7d677e13767"
+      },
+      {
+        "path": "parent/plain-pinned/03-lookup-open.json",
+        "sha256": "8e71020ad4eb61974500f8d15c9e490c3ecb2599569d72091e30c490c1b1487b"
+      },
+      {
+        "path": "parent/plain-pinned/lookup.provider.json",
+        "sha256": "71dda8962e3c3efd069c9a671c505e74a0c93eb257d57f485f87c4d78af79176"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-focus-and-point-10000",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 11056,
+    "hwnd": 3212916,
+    "documentId": "f5a25ad7-8462-42bc-8efa-603f759ef0f1",
+    "lineId": "95b5d062-3552-42b6-8fcd-75fbe8df1b47",
+    "expected": "focus and point return matching Edit/Name/ID/Value/HelpText with active keyboard focus",
+    "observed": {
+      "focusDirect": {
+        "name": "Số lượng · 101",
+        "id": "Sales-95b5d062355242b68fcd75fbe8df1b47-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "name": "Số lượng · 101",
+        "id": "Sales-95b5d062355242b68fcd75fbe8df1b47-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "rawViewFocusAncestry": null
+    },
+    "raw": [
+      {
+        "path": "parent/uia-10000-nested-vi-run2/session.json",
+        "sha256": "b7438adf66697418c5fdae02ecc567eb6658257bdf59aa388e773869caa53be3"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/actions.json",
+        "sha256": "33743e4ebcbd72a4095a538442b0b75ec6b4145ef9a3b1272cdea62671398929"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/04-pre-provider.json",
+        "sha256": "0d52197b110b205cba9b09b0efe7d2ad40cb9f2d18c9e0b2ca31bd3e50b32fce"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/uia-10000.provider.json",
+        "sha256": "3b01104487726f5e1847349e0f5efa140ae56a34e3bf824474f02afe177fc202"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/05-after-provider.json",
+        "sha256": "eac1a4191d2771cf98bb7c8eecd43275eb3b122da333e644c11c16afeb88e9f3"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-selected-text-10000",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 11056,
+    "hwnd": 3212916,
+    "documentId": "f5a25ad7-8462-42bc-8efa-603f759ef0f1",
+    "lineId": "95b5d062-3552-42b6-8fcd-75fbe8df1b47",
+    "expected": "UIA TextPattern returns actual selected text",
+    "observed": {
+      "selectedText": null,
+      "patterns": [
+        "ValuePatternIdentifiers.Pattern",
+        "ScrollItemPatternIdentifiers.Pattern"
+      ],
+      "nativeSelection": [
+        0,
+        1
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-10000-nested-vi-run2/session.json",
+        "sha256": "b7438adf66697418c5fdae02ecc567eb6658257bdf59aa388e773869caa53be3"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/actions.json",
+        "sha256": "33743e4ebcbd72a4095a538442b0b75ec6b4145ef9a3b1272cdea62671398929"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/04-pre-provider.json",
+        "sha256": "0d52197b110b205cba9b09b0efe7d2ad40cb9f2d18c9e0b2ca31bd3e50b32fce"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/uia-10000.provider.json",
+        "sha256": "3b01104487726f5e1847349e0f5efa140ae56a34e3bf824474f02afe177fc202"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-row-provider-consistency-10000",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 11056,
+    "hwnd": 3212916,
+    "documentId": "f5a25ad7-8462-42bc-8efa-603f759ef0f1",
+    "lineId": "95b5d062-3552-42b6-8fcd-75fbe8df1b47",
+    "expected": "Selection.GetSelection results agree across two provider reads; line identity independent of UIA is unverified",
+    "observed": {
+      "grid": {
+        "name": "Dòng bán hàng",
+        "id": "SalesLines",
+        "role": "ControlType.DataGrid",
+        "helpText": "",
+        "focused": false,
+        "patterns": [
+          "SelectionPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ],
+        "liveSetting": "System.ArgumentException: Unsupported Property.",
+        "selectedElements": [
+          {
+            "name": "",
+            "id": "",
+            "role": "ControlType.DataItem",
+            "runtimeId": [
+              42,
+              3212916,
+              4,
+              25086052
+            ]
+          }
+        ],
+        "runtimeId": [
+          42,
+          3212916,
+          4,
+          24345890
+        ]
+      },
+      "selectedRows": [
+        {
+          "name": "",
+          "id": "",
+          "role": "ControlType.DataItem",
+          "helpText": "",
+          "focused": false,
+          "patterns": [
+            "SelectionItemPatternIdentifiers.Pattern",
+            "ScrollItemPatternIdentifiers.Pattern"
+          ],
+          "liveSetting": "System.ArgumentException: Unsupported Property.",
+          "selected": true,
+          "runtimeId": [
+            42,
+            3212916,
+            4,
+            25086052
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-10000-nested-vi-run2/session.json",
+        "sha256": "b7438adf66697418c5fdae02ecc567eb6658257bdf59aa388e773869caa53be3"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/actions.json",
+        "sha256": "33743e4ebcbd72a4095a538442b0b75ec6b4145ef9a3b1272cdea62671398929"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/04-pre-provider.json",
+        "sha256": "0d52197b110b205cba9b09b0efe7d2ad40cb9f2d18c9e0b2ca31bd3e50b32fce"
+      },
+      {
+        "path": "parent/uia-10000-nested-vi-run2/uia-10000.provider.json",
+        "sha256": "3b01104487726f5e1847349e0f5efa140ae56a34e3bf824474f02afe177fc202"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-focus-and-point-10000",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 24136,
+    "hwnd": 1442704,
+    "documentId": "b732ec3b-60a5-434a-84b5-3003a8a55e4d",
+    "lineId": "80be3e98-7c8d-40bd-a3b4-60b3fe3e7589",
+    "expected": "focus and point return matching Edit/Name/ID/Value/HelpText with active keyboard focus",
+    "observed": {
+      "focusDirect": {
+        "name": "Số lượng · 101",
+        "id": "Sales-80be3e987c8d40bda3b460b3fe3e7589-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "name": "Số lượng · 101",
+        "id": "Sales-80be3e987c8d40bda3b460b3fe3e7589-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "rawViewFocusAncestry": null
+    },
+    "raw": [
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/session.json",
+        "sha256": "1b5dd3a11fed1d381c75322bbfd0eeba357123b21ebdabdf338650d9e3e4a5be"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/actions.json",
+        "sha256": "6cb6b8a2fe51ba27918589783b685272e616209ca5c5daf53d98f43f9505bf55"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/04-pre-provider.json",
+        "sha256": "57f6fa5b292411eb4d2d2015beb1fd18ad960646476e8056388521427b7feb8e"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/uia-10000.provider.json",
+        "sha256": "f023259e5c2598a6ce2ceec996b2fb46aa65e25e3c1463b33d3c4fb6533ac155"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/05-after-provider.json",
+        "sha256": "f98282ae1d7da5c6764ecbaf2db68e7708885747b5107fbf881d551c5297a702"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-selected-text-10000",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 24136,
+    "hwnd": 1442704,
+    "documentId": "b732ec3b-60a5-434a-84b5-3003a8a55e4d",
+    "lineId": "80be3e98-7c8d-40bd-a3b4-60b3fe3e7589",
+    "expected": "UIA TextPattern returns actual selected text",
+    "observed": {
+      "selectedText": null,
+      "patterns": [
+        "ValuePatternIdentifiers.Pattern",
+        "ScrollItemPatternIdentifiers.Pattern"
+      ],
+      "nativeSelection": [
+        0,
+        1
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/session.json",
+        "sha256": "1b5dd3a11fed1d381c75322bbfd0eeba357123b21ebdabdf338650d9e3e4a5be"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/actions.json",
+        "sha256": "6cb6b8a2fe51ba27918589783b685272e616209ca5c5daf53d98f43f9505bf55"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/04-pre-provider.json",
+        "sha256": "57f6fa5b292411eb4d2d2015beb1fd18ad960646476e8056388521427b7feb8e"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/uia-10000.provider.json",
+        "sha256": "f023259e5c2598a6ce2ceec996b2fb46aa65e25e3c1463b33d3c4fb6533ac155"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-row-provider-consistency-10000",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 24136,
+    "hwnd": 1442704,
+    "documentId": "b732ec3b-60a5-434a-84b5-3003a8a55e4d",
+    "lineId": "80be3e98-7c8d-40bd-a3b4-60b3fe3e7589",
+    "expected": "Selection.GetSelection results agree across two provider reads; line identity independent of UIA is unverified",
+    "observed": {
+      "grid": {
+        "name": "Dòng bán hàng",
+        "id": "SalesLines",
+        "role": "ControlType.DataGrid",
+        "helpText": "",
+        "focused": false,
+        "patterns": [
+          "SelectionPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ],
+        "liveSetting": "System.ArgumentException: Unsupported Property.",
+        "selectedElements": [
+          {
+            "name": "",
+            "id": "",
+            "role": "ControlType.DataItem",
+            "runtimeId": [
+              42,
+              1442704,
+              4,
+              23972246
+            ]
+          }
+        ],
+        "runtimeId": [
+          42,
+          1442704,
+          4,
+          10270678
+        ]
+      },
+      "selectedRows": [
+        {
+          "name": "",
+          "id": "",
+          "role": "ControlType.DataItem",
+          "helpText": "",
+          "focused": false,
+          "patterns": [
+            "SelectionItemPatternIdentifiers.Pattern",
+            "ScrollItemPatternIdentifiers.Pattern"
+          ],
+          "liveSetting": "System.ArgumentException: Unsupported Property.",
+          "selected": true,
+          "runtimeId": [
+            42,
+            1442704,
+            4,
+            23972246
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/session.json",
+        "sha256": "1b5dd3a11fed1d381c75322bbfd0eeba357123b21ebdabdf338650d9e3e4a5be"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/actions.json",
+        "sha256": "6cb6b8a2fe51ba27918589783b685272e616209ca5c5daf53d98f43f9505bf55"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/04-pre-provider.json",
+        "sha256": "57f6fa5b292411eb4d2d2015beb1fd18ad960646476e8056388521427b7feb8e"
+      },
+      {
+        "path": "parent/uia-10000-virtualized-vi-run2/uia-10000.provider.json",
+        "sha256": "f023259e5c2598a6ce2ceec996b2fb46aa65e25e3c1463b33d3c4fb6533ac155"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-focus-and-point-2",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 31596,
+    "hwnd": 1639312,
+    "documentId": "73e71024-fe40-43ac-839b-aaac05ff9345",
+    "lineId": "7c964680-832c-4090-8642-9be123d166f0",
+    "expected": "focus and point return matching Edit/Name/ID/Value/HelpText with active keyboard focus",
+    "observed": {
+      "focusDirect": {
+        "name": "Số lượng · 101",
+        "id": "Sales-7c964680832c409086429be123d166f0-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "name": "Số lượng · 101",
+        "id": "Sales-7c964680832c409086429be123d166f0-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "rawViewFocusAncestry": null
+    },
+    "raw": [
+      {
+        "path": "parent/uia-2-nested-vi-run2/session.json",
+        "sha256": "a602e0ba75809ea03da5404cf6c60117b8204ec11a11005261efb662c754ff08"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/actions.json",
+        "sha256": "059799e13385cfec64503f383926efa81065a26890d23d08bc3369bf3147456d"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/05-pre-provider.json",
+        "sha256": "54d9ea3e9da559ea3229e1b1d9489f10202e6c4f2ffb7828e96a6b1b10b66c78"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/uia-2.provider.json",
+        "sha256": "8cd7c9aafff22751988b065b6e50407cb7aa4f40a391c3096f1a563bb6e3dc55"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/06-after-provider.json",
+        "sha256": "1b8780e546520eff1ca2ed92b7d3cb613042c155399fd73d447dbc41735b2555"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-selected-text-2",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 31596,
+    "hwnd": 1639312,
+    "documentId": "73e71024-fe40-43ac-839b-aaac05ff9345",
+    "lineId": "7c964680-832c-4090-8642-9be123d166f0",
+    "expected": "UIA TextPattern returns actual selected text",
+    "observed": {
+      "selectedText": null,
+      "patterns": [
+        "ValuePatternIdentifiers.Pattern",
+        "ScrollItemPatternIdentifiers.Pattern"
+      ],
+      "nativeSelection": [
+        0,
+        1
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-2-nested-vi-run2/session.json",
+        "sha256": "a602e0ba75809ea03da5404cf6c60117b8204ec11a11005261efb662c754ff08"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/actions.json",
+        "sha256": "059799e13385cfec64503f383926efa81065a26890d23d08bc3369bf3147456d"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/05-pre-provider.json",
+        "sha256": "54d9ea3e9da559ea3229e1b1d9489f10202e6c4f2ffb7828e96a6b1b10b66c78"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/uia-2.provider.json",
+        "sha256": "8cd7c9aafff22751988b065b6e50407cb7aa4f40a391c3096f1a563bb6e3dc55"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-row-provider-consistency-2",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 31596,
+    "hwnd": 1639312,
+    "documentId": "73e71024-fe40-43ac-839b-aaac05ff9345",
+    "lineId": "7c964680-832c-4090-8642-9be123d166f0",
+    "expected": "Selection.GetSelection results agree across two provider reads; line identity independent of UIA is unverified",
+    "observed": {
+      "grid": {
+        "name": "Dòng bán hàng",
+        "id": "SalesLines",
+        "role": "ControlType.DataGrid",
+        "helpText": "",
+        "focused": false,
+        "patterns": [
+          "SelectionPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ],
+        "liveSetting": "System.ArgumentException: Unsupported Property.",
+        "selectedElements": [
+          {
+            "name": "",
+            "id": "",
+            "role": "ControlType.DataItem",
+            "runtimeId": [
+              42,
+              1639312,
+              4,
+              25086052
+            ]
+          }
+        ],
+        "runtimeId": [
+          42,
+          1639312,
+          4,
+          54738524
+        ]
+      },
+      "selectedRows": [
+        {
+          "name": "",
+          "id": "",
+          "role": "ControlType.DataItem",
+          "helpText": "",
+          "focused": false,
+          "patterns": [
+            "SelectionItemPatternIdentifiers.Pattern",
+            "ScrollItemPatternIdentifiers.Pattern"
+          ],
+          "liveSetting": "System.ArgumentException: Unsupported Property.",
+          "selected": true,
+          "runtimeId": [
+            42,
+            1639312,
+            4,
+            25086052
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-2-nested-vi-run2/session.json",
+        "sha256": "a602e0ba75809ea03da5404cf6c60117b8204ec11a11005261efb662c754ff08"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/actions.json",
+        "sha256": "059799e13385cfec64503f383926efa81065a26890d23d08bc3369bf3147456d"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/05-pre-provider.json",
+        "sha256": "54d9ea3e9da559ea3229e1b1d9489f10202e6c4f2ffb7828e96a6b1b10b66c78"
+      },
+      {
+        "path": "parent/uia-2-nested-vi-run2/uia-2.provider.json",
+        "sha256": "8cd7c9aafff22751988b065b6e50407cb7aa4f40a391c3096f1a563bb6e3dc55"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-focus-and-point-2",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 14624,
+    "hwnd": 4195930,
+    "documentId": "82eb7b33-14fd-4a17-a118-ec8ff1221f92",
+    "lineId": "c67f839e-dbb8-4eec-9245-8988c5077550",
+    "expected": "focus and point return matching Edit/Name/ID/Value/HelpText with active keyboard focus",
+    "observed": {
+      "focusDirect": {
+        "name": "Số lượng · 101",
+        "id": "Sales-c67f839edbb84eec92458988c5077550-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "name": "Số lượng · 101",
+        "id": "Sales-c67f839edbb84eec92458988c5077550-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "rawViewFocusAncestry": null
+    },
+    "raw": [
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/session.json",
+        "sha256": "3318c12d73e9e7db77eeba6cc95e8785567eb6fc0049479b21ba73ad843debe0"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/actions.json",
+        "sha256": "1129dff8012798dbf3756bf13e7dd23e15ad59ebfad277820171eb1c8b175cfc"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/06-pre-provider.json",
+        "sha256": "5d56609342efae4cfa7674621a1d71ff0cfab6e8560137640fbe7eb024b571a9"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/uia-2.provider.json",
+        "sha256": "1019796629d05d9e945b79cbc9d7655fe4c921307b7b347add1e687000d27a57"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/07-after-provider.json",
+        "sha256": "d7fe562233b02955b276eb2d0873248f7bb760f99ca5eafe1d63ac7387836542"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-selected-text-2",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 14624,
+    "hwnd": 4195930,
+    "documentId": "82eb7b33-14fd-4a17-a118-ec8ff1221f92",
+    "lineId": "c67f839e-dbb8-4eec-9245-8988c5077550",
+    "expected": "UIA TextPattern returns actual selected text",
+    "observed": {
+      "selectedText": null,
+      "patterns": [
+        "ValuePatternIdentifiers.Pattern",
+        "ScrollItemPatternIdentifiers.Pattern"
+      ],
+      "nativeSelection": [
+        0,
+        1
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/session.json",
+        "sha256": "3318c12d73e9e7db77eeba6cc95e8785567eb6fc0049479b21ba73ad843debe0"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/actions.json",
+        "sha256": "1129dff8012798dbf3756bf13e7dd23e15ad59ebfad277820171eb1c8b175cfc"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/06-pre-provider.json",
+        "sha256": "5d56609342efae4cfa7674621a1d71ff0cfab6e8560137640fbe7eb024b571a9"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/uia-2.provider.json",
+        "sha256": "1019796629d05d9e945b79cbc9d7655fe4c921307b7b347add1e687000d27a57"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-row-provider-consistency-2",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 14624,
+    "hwnd": 4195930,
+    "documentId": "82eb7b33-14fd-4a17-a118-ec8ff1221f92",
+    "lineId": "c67f839e-dbb8-4eec-9245-8988c5077550",
+    "expected": "Selection.GetSelection results agree across two provider reads; line identity independent of UIA is unverified",
+    "observed": {
+      "grid": {
+        "name": "Dòng bán hàng",
+        "id": "SalesLines",
+        "role": "ControlType.DataGrid",
+        "helpText": "",
+        "focused": false,
+        "patterns": [
+          "SelectionPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ],
+        "liveSetting": "System.ArgumentException: Unsupported Property.",
+        "selectedElements": [
+          {
+            "name": "",
+            "id": "",
+            "role": "ControlType.DataItem",
+            "runtimeId": [
+              42,
+              4195930,
+              4,
+              23972246
+            ]
+          }
+        ],
+        "runtimeId": [
+          42,
+          4195930,
+          4,
+          5740414
+        ]
+      },
+      "selectedRows": [
+        {
+          "name": "",
+          "id": "",
+          "role": "ControlType.DataItem",
+          "helpText": "",
+          "focused": false,
+          "patterns": [
+            "SelectionItemPatternIdentifiers.Pattern",
+            "ScrollItemPatternIdentifiers.Pattern"
+          ],
+          "liveSetting": "System.ArgumentException: Unsupported Property.",
+          "selected": true,
+          "runtimeId": [
+            42,
+            4195930,
+            4,
+            23972246
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/session.json",
+        "sha256": "3318c12d73e9e7db77eeba6cc95e8785567eb6fc0049479b21ba73ad843debe0"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/actions.json",
+        "sha256": "1129dff8012798dbf3756bf13e7dd23e15ad59ebfad277820171eb1c8b175cfc"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/06-pre-provider.json",
+        "sha256": "5d56609342efae4cfa7674621a1d71ff0cfab6e8560137640fbe7eb024b571a9"
+      },
+      {
+        "path": "parent/uia-2-virtualized-vi-run2/uia-2.provider.json",
+        "sha256": "1019796629d05d9e945b79cbc9d7655fe4c921307b7b347add1e687000d27a57"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-focus-and-point-10000",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 30596,
+    "hwnd": 984076,
+    "documentId": "00009df8-8431-4d5a-bdce-f943c7779ffd",
+    "lineId": "3eacaab1-1009-4ce8-ba32-3f344bba6c6e",
+    "expected": "focus and point return matching Edit/Name/ID/Value/HelpText with active keyboard focus",
+    "observed": {
+      "focusDirect": {
+        "name": "Số lượng · 101",
+        "id": "Sales-3eacaab110094ce8ba323f344bba6c6e-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "name": "Số lượng · 101",
+        "id": "Sales-3eacaab110094ce8ba323f344bba6c6e-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "rawViewFocusAncestry": null
+    },
+    "raw": [
+      {
+        "path": "parent/uia-early-10000-virtualized/session.json",
+        "sha256": "f5898596501ca825962dc1bd8f66000dd5003dc5602feff79ae640081e778b30"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/actions.json",
+        "sha256": "2c3366b7aa8b1d8af8949337b7f45c07a0813c9b630dafccfcea44212140984c"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/05-pre-provider.json",
+        "sha256": "ae6c643dcba043e3ff10a65893c04f2e1007303fb98280bbc3431f4d225eaee3"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/uia-early-10000.provider.json",
+        "sha256": "8c769aee77823b664c0739996430aba3e5291d8411b979cc110e31808770f16c"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/06-after-provider.json",
+        "sha256": "5ccba745112ccddf88cf6f5a3280605c3af3630d671191e9e927a72e792cb977"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-selected-text-10000",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 30596,
+    "hwnd": 984076,
+    "documentId": "00009df8-8431-4d5a-bdce-f943c7779ffd",
+    "lineId": "3eacaab1-1009-4ce8-ba32-3f344bba6c6e",
+    "expected": "UIA TextPattern returns actual selected text",
+    "observed": {
+      "selectedText": null,
+      "patterns": [
+        "ValuePatternIdentifiers.Pattern",
+        "ScrollItemPatternIdentifiers.Pattern"
+      ],
+      "nativeSelection": [
+        0,
+        1
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-early-10000-virtualized/session.json",
+        "sha256": "f5898596501ca825962dc1bd8f66000dd5003dc5602feff79ae640081e778b30"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/actions.json",
+        "sha256": "2c3366b7aa8b1d8af8949337b7f45c07a0813c9b630dafccfcea44212140984c"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/05-pre-provider.json",
+        "sha256": "ae6c643dcba043e3ff10a65893c04f2e1007303fb98280bbc3431f4d225eaee3"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/uia-early-10000.provider.json",
+        "sha256": "8c769aee77823b664c0739996430aba3e5291d8411b979cc110e31808770f16c"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-row-provider-consistency-10000",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 30596,
+    "hwnd": 984076,
+    "documentId": "00009df8-8431-4d5a-bdce-f943c7779ffd",
+    "lineId": "3eacaab1-1009-4ce8-ba32-3f344bba6c6e",
+    "expected": "Selection.GetSelection results agree across two provider reads; line identity independent of UIA is unverified",
+    "observed": {
+      "grid": {
+        "name": "Dòng bán hàng",
+        "id": "SalesLines",
+        "role": "ControlType.DataGrid",
+        "helpText": "",
+        "focused": false,
+        "patterns": [
+          "SelectionPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ],
+        "liveSetting": "System.ArgumentException: Unsupported Property.",
+        "selectedElements": [
+          {
+            "name": "",
+            "id": "",
+            "role": "ControlType.DataItem",
+            "runtimeId": [
+              42,
+              984076,
+              4,
+              25369284
+            ]
+          }
+        ],
+        "runtimeId": [
+          42,
+          984076,
+          4,
+          18260883
+        ]
+      },
+      "selectedRows": [
+        {
+          "name": "",
+          "id": "",
+          "role": "ControlType.DataItem",
+          "helpText": "",
+          "focused": false,
+          "patterns": [
+            "SelectionItemPatternIdentifiers.Pattern",
+            "ScrollItemPatternIdentifiers.Pattern"
+          ],
+          "liveSetting": "System.ArgumentException: Unsupported Property.",
+          "selected": true,
+          "runtimeId": [
+            42,
+            984076,
+            4,
+            25369284
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-early-10000-virtualized/session.json",
+        "sha256": "f5898596501ca825962dc1bd8f66000dd5003dc5602feff79ae640081e778b30"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/actions.json",
+        "sha256": "2c3366b7aa8b1d8af8949337b7f45c07a0813c9b630dafccfcea44212140984c"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/05-pre-provider.json",
+        "sha256": "ae6c643dcba043e3ff10a65893c04f2e1007303fb98280bbc3431f4d225eaee3"
+      },
+      {
+        "path": "parent/uia-early-10000-virtualized/uia-early-10000.provider.json",
+        "sha256": "8c769aee77823b664c0739996430aba3e5291d8411b979cc110e31808770f16c"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-focus-and-point-2",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 1572,
+    "hwnd": 1836782,
+    "documentId": "0dfcf038-7e5d-4c3d-be69-cd6e09874a7d",
+    "lineId": "d46bc7ef-2ed7-4da8-8f6a-1e23a106e7f0",
+    "expected": "focus and point return matching Edit/Name/ID/Value/HelpText with active keyboard focus",
+    "observed": {
+      "focusDirect": {
+        "name": "Số lượng · 101",
+        "id": "Sales-d46bc7ef2ed74da88f6a1e23a106e7f0-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "point": {
+        "name": "Số lượng · 101",
+        "id": "Sales-d46bc7ef2ed74da88f6a1e23a106e7f0-2",
+        "role": "ControlType.Edit",
+        "focused": true,
+        "helpText": "Dòng 1 · Số lượng: nhập số lớn hơn 0 và tối đa 99999999999999,9999, tối đa 4 chữ số thập phân.",
+        "value": "-",
+        "selectedText": null,
+        "patterns": [
+          "ValuePatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ]
+      },
+      "rawViewFocusAncestry": null
+    },
+    "raw": [
+      {
+        "path": "parent/uia-early-2-virtualized/session.json",
+        "sha256": "32542c8a3730dd85eaa9d00564c3a356a01176771da1cf46ab4702759b5af72a"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/actions.json",
+        "sha256": "2211db8b7df06c7307e1f8e161b423186f61425b321b1c07c345c19bbfce7590"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/06-pre-provider.json",
+        "sha256": "0d164cbe31bfaeb8fd26a3fffd043acd7fc9d0c9b4532ee7d394f024cbaa0b06"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/uia-early-2.provider.json",
+        "sha256": "d6ab0ac078a77e7f988e381ec9d6b5000e004ad94a5fbc132a77a514b7b3d1ee"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/07-after-provider.json",
+        "sha256": "e814fba24834537c901dbb36fca1ad097abfbf64f4e63b9f5f83de0cc4fea339"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-selected-text-2",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 1572,
+    "hwnd": 1836782,
+    "documentId": "0dfcf038-7e5d-4c3d-be69-cd6e09874a7d",
+    "lineId": "d46bc7ef-2ed7-4da8-8f6a-1e23a106e7f0",
+    "expected": "UIA TextPattern returns actual selected text",
+    "observed": {
+      "selectedText": null,
+      "patterns": [
+        "ValuePatternIdentifiers.Pattern",
+        "ScrollItemPatternIdentifiers.Pattern"
+      ],
+      "nativeSelection": [
+        0,
+        1
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-early-2-virtualized/session.json",
+        "sha256": "32542c8a3730dd85eaa9d00564c3a356a01176771da1cf46ab4702759b5af72a"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/actions.json",
+        "sha256": "2211db8b7df06c7307e1f8e161b423186f61425b321b1c07c345c19bbfce7590"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/06-pre-provider.json",
+        "sha256": "0d164cbe31bfaeb8fd26a3fffd043acd7fc9d0c9b4532ee7d394f024cbaa0b06"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/uia-early-2.provider.json",
+        "sha256": "d6ab0ac078a77e7f988e381ec9d6b5000e004ad94a5fbc132a77a514b7b3d1ee"
+      }
+    ]
+  },
+  {
+    "caseId": "uia-row-provider-consistency-2",
+    "status": "PASS",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 1572,
+    "hwnd": 1836782,
+    "documentId": "0dfcf038-7e5d-4c3d-be69-cd6e09874a7d",
+    "lineId": "d46bc7ef-2ed7-4da8-8f6a-1e23a106e7f0",
+    "expected": "Selection.GetSelection results agree across two provider reads; line identity independent of UIA is unverified",
+    "observed": {
+      "grid": {
+        "name": "Dòng bán hàng",
+        "id": "SalesLines",
+        "role": "ControlType.DataGrid",
+        "helpText": "",
+        "focused": false,
+        "patterns": [
+          "SelectionPatternIdentifiers.Pattern",
+          "ScrollItemPatternIdentifiers.Pattern"
+        ],
+        "liveSetting": "System.ArgumentException: Unsupported Property.",
+        "selectedElements": [
+          {
+            "name": "",
+            "id": "",
+            "role": "ControlType.DataItem",
+            "runtimeId": [
+              42,
+              1836782,
+              4,
+              21216737
+            ]
+          }
+        ],
+        "runtimeId": [
+          42,
+          1836782,
+          4,
+          44438333
+        ]
+      },
+      "selectedRows": [
+        {
+          "name": "",
+          "id": "",
+          "role": "ControlType.DataItem",
+          "helpText": "",
+          "focused": false,
+          "patterns": [
+            "SelectionItemPatternIdentifiers.Pattern",
+            "ScrollItemPatternIdentifiers.Pattern"
+          ],
+          "liveSetting": "System.ArgumentException: Unsupported Property.",
+          "selected": true,
+          "runtimeId": [
+            42,
+            1836782,
+            4,
+            21216737
+          ]
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "parent/uia-early-2-virtualized/session.json",
+        "sha256": "32542c8a3730dd85eaa9d00564c3a356a01176771da1cf46ab4702759b5af72a"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/actions.json",
+        "sha256": "2211db8b7df06c7307e1f8e161b423186f61425b321b1c07c345c19bbfce7590"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/06-pre-provider.json",
+        "sha256": "0d164cbe31bfaeb8fd26a3fffd043acd7fc9d0c9b4532ee7d394f024cbaa0b06"
+      },
+      {
+        "path": "parent/uia-early-2-virtualized/uia-early-2.provider.json",
+        "sha256": "d6ab0ac078a77e7f988e381ec9d6b5000e004ad94a5fbc132a77a514b7b3d1ee"
+      }
+    ]
+  },
+  {
+    "caseId": "vertical-return-and-type",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "nested",
+    "culture": "vi-VN",
+    "pid": 30300,
+    "hwnd": 1246096,
+    "documentId": "e1536053-11e9-4879-ae62-4f41ade74558",
+    "lineId": "63ce5b8b-474e-4233-b41b-cebd8803826a",
+    "expected": "same line and Qty value/Gift, zero commits, focused editor receives 7 immediately, raw -7 caret 2",
+    "observed": {
+      "before": {
+        "column": 2,
+        "lineId": "63ce5b8b-474e-4233-b41b-cebd8803826a",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "away": {
+        "column": 2,
+        "lineId": "63ce5b8b-474e-4233-b41b-cebd8803826a",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 1152,
+          "length": 1152,
+          "squaredLength": 1327104
+        },
+        "slots": [
+          36,
+          54
+        ]
+      },
+      "after": {
+        "column": 2,
+        "lineId": "63ce5b8b-474e-4233-b41b-cebd8803826a",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      }
+    },
+    "raw": [
+      {
+        "path": "parent/vertical-nested-vi-run2/session.json",
+        "sha256": "797b66421bdfbfdfba7cd72d735d78b966f0ecc9cb9015a54f86c9574de6fc88"
+      },
+      {
+        "path": "parent/vertical-nested-vi-run2/actions.json",
+        "sha256": "a6415a30e57306fce1cdb36836c9595338041029d01691c8a7781c0d9ed8f650"
+      },
+      {
+        "path": "parent/vertical-nested-vi-run2/04-qty-minus.json",
+        "sha256": "a51379dee36a4e9a1a1301760163c4e0728bc82172e65a3ec57ddd4cb42d9041"
+      },
+      {
+        "path": "parent/vertical-nested-vi-run2/05-away.json",
+        "sha256": "00c519fcebc589bd02918b16dc36a4ca540061bd09235fcf4a6d2b70fd59d4b9"
+      },
+      {
+        "path": "parent/vertical-nested-vi-run2/06-return-and-type.json",
+        "sha256": "6ee0a191c60e1b00ba36f73ddd633a1141db38d470c669db9916981a6013612f"
+      }
+    ]
+  },
+  {
+    "caseId": "vertical-return-and-type",
+    "status": "FAIL",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "gridDllSha256": "92bd38e0f7ba677495911580940ccf4018e269e7bba456baee28d36ff8505e39",
+    "renderer": "virtualized",
+    "culture": "vi-VN",
+    "pid": 14432,
+    "hwnd": 328710,
+    "documentId": "ba6715d6-027d-4471-b963-0d74863230ae",
+    "lineId": "ab507e40-11dc-42f0-8208-0f9cccbe53cd",
+    "expected": "same line and Qty value/Gift, zero commits, focused editor receives 7 immediately, raw -7 caret 2",
+    "observed": {
+      "before": {
+        "column": 2,
+        "lineId": "ab507e40-11dc-42f0-8208-0f9cccbe53cd",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": true,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      },
+      "away": {
+        "column": 2,
+        "lineId": "ab507e40-11dc-42f0-8208-0f9cccbe53cd",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": null,
+          "caretIndex": 0,
+          "selectionStart": 0,
+          "selectionEnd": 0
+        },
+        "offset": {
+          "x": 0,
+          "y": 1152,
+          "length": 1152,
+          "squaredLength": 1327104
+        },
+        "slots": [
+          36,
+          54
+        ]
+      },
+      "after": {
+        "column": 2,
+        "lineId": "ab507e40-11dc-42f0-8208-0f9cccbe53cd",
+        "gift": false,
+        "qty": {
+          "value": 1,
+          "rawText": "-",
+          "caret": 1,
+          "isEditing": true,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "price": {
+          "value": 12500,
+          "rawText": "12500",
+          "caret": 0,
+          "isEditing": false,
+          "isComposing": false,
+          "hasValidationError": false,
+          "commitCount": 0
+        },
+        "editor": {
+          "objectId": 1,
+          "type": "TextBox",
+          "focused": false,
+          "text": "-",
+          "caretIndex": 1,
+          "selectionStart": 1,
+          "selectionEnd": 1
+        },
+        "offset": {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        "slots": [
+          0,
+          18
+        ]
+      }
+    },
+    "raw": [
+      {
+        "path": "parent/vertical-virtualized-vi-run2/session.json",
+        "sha256": "346236f5d4cf2d93bf0436a73865caf6b0ee79cf708bd5cfad28761d79c98784"
+      },
+      {
+        "path": "parent/vertical-virtualized-vi-run2/actions.json",
+        "sha256": "3b369f193856e79c66d9e018977ad7e3dacf6524432895b6ac629b87a575b6a2"
+      },
+      {
+        "path": "parent/vertical-virtualized-vi-run2/04-qty-minus.json",
+        "sha256": "eda2b0a8d325f9269ed72371d94320e4f9e30eb9a25801213b76f3b3db194d7a"
+      },
+      {
+        "path": "parent/vertical-virtualized-vi-run2/05-away.json",
+        "sha256": "dd681eecb4ebc1f31411f308e50966a96ed3e910736ccb4755fa14d6ec356cd8"
+      },
+      {
+        "path": "parent/vertical-virtualized-vi-run2/06-return-and-type.json",
+        "sha256": "be3405f22f2a629bc35d9a2a4afebcedb2cd7c45b898c0047e2787481f103f17"
+      }
+    ]
+  },
+  {
+    "caseId": "native-active-composition",
+    "status": "NOT_RUN",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "expected": "native-active-composition",
+    "observed": "UniKeyNT 4.6.2.0 only observed. No active native preedit observed during navigation/Dock.",
+    "raw": []
+  },
+  {
+    "caseId": "mixed-DPI",
+    "status": "NOT_RUN",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "expected": "mixed-DPI",
+    "observed": "One display at 96 DPI.",
+    "raw": []
+  },
+  {
+    "caseId": "spoken-validation",
+    "status": "NOT_RUN",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "expected": "spoken-validation",
+    "observed": "No audio observation. No running Narrator, NVDA or JAWS was found during inventory.",
+    "raw": []
+  },
+  {
+    "caseId": "async-lookup-disposal",
+    "status": "NOT_RUN",
+    "source": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+    "expected": "async-lookup-disposal",
+    "observed": "These native receipts do not establish close-while-pending cancellation. Headless and archived historical observations are separate.",
+    "raw": []
+  }
+]

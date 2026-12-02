@@ -6,6 +6,7 @@
     <WrapPanel Margin="8" ItemSpacing="8">
       <Button x:Name="SaveLayout" Content="Ghi nhớ bố cục" />
       <Button x:Name="RestoreLayout" Content="Khôi phục bố cục" IsEnabled="False" />
+      <Button x:Name="ToggleTheme" Content="Đổi sáng/tối" />
       <TextBlock x:Name="LayoutStatus" VerticalAlignment="Center" />
     </WrapPanel>
     <ContentControl Grid.Row="1" x:Name="WorkspaceHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />

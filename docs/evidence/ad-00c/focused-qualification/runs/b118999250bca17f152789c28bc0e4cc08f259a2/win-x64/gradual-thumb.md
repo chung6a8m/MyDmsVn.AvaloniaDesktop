@@ -1,0 +1,7 @@
+﻿# Why a gradual thumb drag needed a second fix
+
+On the first candidate a single outbound movement from row 4 passed 4/4 headless cases. Moving the thumb just enough to keep that row on screen before dragging it out of view failed 4/4 in a separate run. The grid had restored the editor at the first small movement and cleared the saved focus owner too early. On return, the next digit missed the editor. The matching Windows sequences reached offset zero with `-23` still in the original row.
+
+The revised spike keeps the captured selection through DragStarted/DragCompleted of that grid's vertical thumb. The gesture ends before the normal input stream delivers the next character. Switching input owner, window deactivation and teardown release the pending restoration. The test also covers pressing/releasing a stationary thumb and canceling to a lookup. The expanded suite gave 24/30 against the earlier source and 30/30 on the working fix. The later full candidate build reran these cases. [Reviewer comparison including commands and hashes](gradual-thumb-review.zip).
+
+The first candidate also exposed a separate Windows CI measurement failure at split-host creation. Both grids were visible with valid new geometry, but the first surface had not drawn plans for the new viewport. The revised headless measurement waits for current plan coverage and value reads for both grids, then checks both document identities and viewport widths. It leaves measured scroll actions and the assertion threshold intact.

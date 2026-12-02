@@ -21,6 +21,8 @@ public sealed class SalesLineVm : ObservableObject
     public Guid LineId { get; } = Guid.NewGuid();
     public long SaleLineId { get; init; }
     public int ProductId { get; }
+    public string ProductCode { get; init; } = "";
+    public string ProductName { get; init; } = "";
     public string Unit { get; }
     public CultureInfo Culture { get; }
     public EditCellController Qty { get; }

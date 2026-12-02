@@ -10,7 +10,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | --- | --- | --- | --- | --- |
 | AD-00A | Contract corpus và toolchain có thể tái lập | — | DONE | [Corpus](../contracts/import-provenance.md), [capture HTTPS và đối chiếu 57 cặp](../contracts/openapi-capture.md), [review và CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/1/checks). |
 | AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | DONE | [Quyết định](../decisions/ad-00b-grid-lookup-dock.md), [số đo và native](../evidence/ad-00b/README.md), [CI theo HEAD](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/2/checks). ProDataGrid INCONCLUSIVE. |
-| AD-00C | Qualification virtualization và nhập liệu trên grid có patch | AD-00B | IN_PROGRESS | [Branch](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/tree/codex/ad-00c-grid-qualification), [số đo headless](../evidence/ad-00c/README.md). Còn qualification laptop và quyết định editor. |
+| AD-00C | Qualification virtualization và nhập liệu trên grid có patch | AD-00B | IN_PROGRESS | [Branch](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/tree/codex/ad-00c-grid-qualification), [số đo headless](../evidence/ad-00c/README.md). [Đợt qualification tập trung và kết quả Windows](../evidence/ad-00c/focused-qualification/README.md). Còn quyết định editor. |
 | AD-01A | Nền tảng runtime, DI và shell Dock với document trung tính | AD-00A, AD-00B | NOT_STARTED | [Amendment của Owner](../decisions/ad-00c-grid-qualification.md). |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | NOT_STARTED | — |
 | AD-02A | Session, capability và API đọc | AD-01A | NOT_STARTED | — |

@@ -34,8 +34,8 @@ Không dùng bảng này để yêu cầu tất cả scenario chạy lại trong
 | --- | --- | --- | --- |
 | G-AD-00C-01 | D/P | Source/theme đúng pin, patch tái lập, có notices theo RID, DLL thực load đúng identity và hash package | [Source và quy trình kiểm package](../evidence/ad-00c/README.md), kết quả P theo SHA/RID ở PR |
 | G-AD-00C-02 | H | Actual surface, logical rows/columns có thật, zero idle cells; fallback negative, đối chứng Nested, nhiều lượt ngang/dọc/kết hợp | PASS ở fixture headless 10.000 × 40 |
-| G-AD-00C-03 | H/N | Raw/caret/LineId/focus ngang, phím tiếp theo, hai culture, Gift, edit lifecycle và Dock | H ngang PASS; dọc/kết hợp ra ngoài viewport quay lại mất focus. N trên laptop NOT_RUN |
-| G-AD-00C-04 | N | Cả hai renderer, native follow-on typing, active IME, DPI và UIA có quan sát riêng từng môi trường | [Quy trình Windows](../development/prompts/ad-00c-laptop-verification.vi.md), NOT_RUN trên laptop |
+| G-AD-00C-03 | H/N | Raw/caret/LineId/focus ngang, phím tiếp theo, hai culture, Gift, edit lifecycle và Dock | Baseline PR cha mất focus dọc/kết hợp. Xem kết quả H/N theo từng chuỗi ở [hồ sơ focused](../evidence/ad-00c/focused-qualification/README.md) |
+| G-AD-00C-04 | N | Cả hai renderer, native follow-on typing, active IME, DPI và UIA có quan sát riêng từng môi trường | [Quy trình Windows](../development/prompts/ad-00c-laptop-verification.vi.md) và [bằng chứng theo SHA](../evidence/ad-00c/focused-qualification/README.md). Active composition và mixed-DPI còn mở |
 
 ## AD-01A — Runtime Foundations
 

@@ -8,7 +8,7 @@ namespace GridLookupDock.Spike.Views;
 
 internal static class SalesGridRendering
 {
-    public static void Configure(DataGrid grid, DataGridVisualLayoutMode renderer)
+    public static void Configure(DataGrid grid, DataGridVisualLayoutMode renderer, GridFixture fixture)
     {
         if (renderer == DataGridVisualLayoutMode.Virtualized)
         {
@@ -34,8 +34,20 @@ internal static class SalesGridRendering
         Add(new DataGridCheckBoxColumn(), "Quà tặng", 100, nameof(SalesLineVm.Gift),
             new DataGridColumnValueAccessor<SalesLineVm, bool>(row => row.Gift, (row, value) => row.Gift = value),
             editable: true);
-        for (var number = 6; number <= 40; number++)
-            Add(new DataGridTextColumn(), $"Cột thử {number}", 120, nameof(SalesLineVm.ProductId), product);
+        if (fixture == GridFixture.Sales)
+        {
+            Add(new DataGridTextColumn(), "Mã sản phẩm", 140, nameof(SalesLineVm.ProductCode),
+                new DataGridColumnValueAccessor<SalesLineVm, string>(row => row.ProductCode));
+            Add(new DataGridTextColumn(), "Tên sản phẩm", 580, nameof(SalesLineVm.ProductName),
+                new DataGridColumnValueAccessor<SalesLineVm, string>(row => row.ProductName));
+            Add(new DataGridTextColumn(), "ID dòng đã lưu", 180, nameof(SalesLineVm.SaleLineId),
+                new DataGridColumnValueAccessor<SalesLineVm, long>(row => row.SaleLineId));
+        }
+        else
+        {
+            for (var number = 6; number <= 40; number++)
+                Add(new DataGridTextColumn(), $"Cột thử {number}", 120, nameof(SalesLineVm.ProductId), product);
+        }
 
         void Add(DataGridBoundColumn column, string header, int width, string path,
             IDataGridColumnValueAccessor accessor, bool editable = false)

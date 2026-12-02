@@ -1,0 +1,108 @@
+{
+  "testedSourceSha": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+  "parentPR": 3,
+  "parentHead": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+  "backendCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "gridUpstream": "8ea600f0659664a1ec572716a261f6c349a02de4",
+  "patchVersion": "12.2.0-mydmsvn.3",
+  "effectiveSourceSha256": "6329d61472f70699b3466df5152c96dbc82fb049d0a1b866f1f6e6da1ac03726",
+  "inputSha256": {
+    "spikes/ad-00b/GridLookupDock.Spike.Tests/packages.lock.json": "f0a6b1621d6f79d878b20b684904ca5337ec014d4d6048c22efe2ce7c3ff7759",
+    "spikes/ad-00b/GridLookupDock.Spike/packages.lock.json": "2fab67131f6eb814ea1ddb01d6cd0662e4f8dfb6c977a8e89ad7d7b6bda9214f",
+    "spikes/ad-00b/ProDataGrid.Patched/packages.lock.json": "9d58a885fb7dde145f36a311984a6e62c43a00eede4061ef0e156acfbe90b33d",
+    "tests/MyDmsVn.Client.Contracts.Tests/packages.lock.json": "fa1cfaceb70fa1191eed37d6d9e43ce974349c0c5d61ba0a8a318a85decafb6c",
+    "tools/live-openapi/packages.lock.json": "bc6388eee1fde8a94b02e4b503f267fee14e9632ad398c97fe2e78a4601509bd",
+    "NuGet.config": "f545a7e2ea14ac53cdfb91217cae67b8ff14275313f6298f9a3331d205b6c948",
+    "global.json": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380",
+    "spikes/ad-00b/ProDataGrid.Patched/upstream.json": "a4ee63771f1830e3c3b04a0f07cd5dcb309be5c478e29bfca8ad358603347d0b"
+  },
+  "environment": {
+    "singleMonitor": true,
+    "dpi": 96,
+    "remoteDesktopSystemMetric": false,
+    "manufacturer": "Acer",
+    "model": "Nitro AN515-58",
+    "hypervisorPresent": true,
+    "input": "Application-PID/point guarded Windows SendInput. Startup, UIA or UIA-assisted Dock commands and measurement schedules use separate processes.",
+    "uia": "attachedProviderAtStart is the runner schedule only; external Windows clients cannot be excluded. Full raw includes observed rows/cells/surface before and after explicit provider activity.",
+    "keyTiming": "The final wheel return or Shift+Tab and digit share one SendInput call. No snapshot, repair, wait or dispatcher flush in between. Thumb v2 uses last absolute move + release + digit.",
+    "ports": "Native Windows keyboard, mouse and provider only. No Linux/macOS native input conclusions."
+  },
+  "rid": "win-x64",
+  "os": "Windows 11 10.0.26300",
+  "sdk": "10.0.404",
+  "runtime": ".NET 10.0.15",
+  "packageArchive": {
+    "file": "spike-win-x64.tar.gz",
+    "sha256": "ef3b62a0634fd61c34548189fd56e9d8fc5446f604411ee984b76e89639d8400",
+    "bytes": 74809766
+  },
+  "packageGridDll": {
+    "file": "Avalonia.Controls.DataGrid.dll",
+    "sha256": "8c13d44acfdfc45113b863bd953a16d91e17c20d948d3c4c0a0ea03b9a60a1a9",
+    "bytes": 2345984
+  },
+  "startupProcessLoadedAssembly": {
+    "fullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0-mydmsvn.3+80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+    "sha256": "8c13d44acfdfc45113b863bd953a16d91e17c20d948d3c4c0a0ea03b9a60a1a9"
+  },
+  "identityNote": "Each interactive session records the package DLL hash. Runtime-reported loaded assembly is from the separate startup process where available.",
+  "caseCounts": {
+    "PASS": 79,
+    "FAIL": 7,
+    "BLOCKED": 7,
+    "NOT_RUN": 4
+  },
+  "cases": {
+    "file": "cases.json",
+    "sha256": "b3c6c912755e55539cb94a717f31d572eec97f454f509fc942ed930403bad623",
+    "bytes": 296638
+  },
+  "raw": {
+    "file": "selected-evidence.zip",
+    "sha256": "6439728aea0e576ba517f12fe3483170210951d019d5731557f654c4d3148dc0",
+    "bytes": 1135825
+  },
+  "rawFileCount": 653,
+  "excludedUnqualified": [],
+  "diagnosticAttempts": [
+    {
+      "session": "dock-minus-nested-vi-VN-dock",
+      "error": "TypeError: incompatible types, Input instance instead of Input instance",
+      "lastReceipt": "04-qty-open.json"
+    },
+    {
+      "session": "dock-minus-nested-vi-VN-recheck",
+      "error": "Unhandled Exception: System.Runtime.InteropServices.COMException: Error HRESULT E_FAIL has been returned from a call to a COM component.",
+      "lastReceipt": "08-moved.json"
+    },
+    {
+      "session": "dock-minus-virtualized-vi-VN-dock",
+      "error": "TypeError: incompatible types, Input instance instead of Input instance",
+      "lastReceipt": "04-qty-open.json"
+    },
+    {
+      "session": "dock-valid-nested-vi-VN-dock",
+      "error": "TypeError: incompatible types, Input instance instead of Input instance",
+      "lastReceipt": "04-qty-open.json"
+    },
+    {
+      "session": "dock-valid-nested-vi-VN-recheck",
+      "error": "Unhandled Exception: System.Runtime.InteropServices.COMException: Error HRESULT E_FAIL has been returned from a call to a COM component.",
+      "lastReceipt": "08-moved.json"
+    },
+    {
+      "session": "dock-valid-virtualized-vi-VN-dock",
+      "error": "TypeError: incompatible types, Input instance instead of Input instance",
+      "lastReceipt": "04-qty-open.json"
+    },
+    {
+      "session": "thumb-virtualized-vi-VN-dock",
+      "error": "TypeError: incompatible types, Input instance instead of Input instance",
+      "lastReceipt": "03-qty-open.json"
+    }
+  ],
+  "additionalProviderControls": [],
+  "activeEditorAncestry": "The historical observer first reads focus through a RawViewWalker route to the exact root, then independently checks PID and runtime HWND on the focused element and point. A null ancestry result grants no tree traversal claim. Selection.GetSelection consistency is not an independent UIA-to-LineId mapping."
+}

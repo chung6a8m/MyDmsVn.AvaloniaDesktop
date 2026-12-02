@@ -1,0 +1,22 @@
+{
+  "head": "b118999250bca17f152789c28bc0e4cc08f259a2",
+  "artifact": {
+    "name": "spike-win-x64-b118999250bca17f152789c28bc0e4cc08f259a2",
+    "id": 15557407549,
+    "digest": "sha256:4664156203db75a747cd99cb4e8cf078a6afa47d761606e6d60eaa9bb8eaf8c3",
+    "size_in_bytes": 74740747,
+    "expires_at": "2026-12-16T00:50:36Z",
+    "expired": false,
+    "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46781991671/artifacts/15557407549"
+  },
+  "packageTarGz": {
+    "sha256": "c0dc4b666f07f4462ad3446f95f0550f2ae77d55377dc564f619f9360fd319ae",
+    "bytes": 74963225
+  },
+  "gridAssembly": {
+    "fullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0-mydmsvn.3+b118999250bca17f152789c28bc0e4cc08f259a2",
+    "sha256": "1d93239afe88f0e34d79484dc1d5a8e34ba503d0ff33cef2e166f398ad13c991"
+  },
+  "localArchiveIsIdentical": false
+}

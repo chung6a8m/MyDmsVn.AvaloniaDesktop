@@ -12,9 +12,13 @@ public sealed class DocumentSession(Guid documentId, IProductLookup? provider = 
     public LookupController Lookup { get; } = new(provider ?? new SyntheticProductLookup());
     public bool IsDisposed { get; private set; }
 
-    public SalesLineVm AddLine(int productId, string unit, decimal qty = 1m, decimal unitPrice = 0m, bool gift = false)
+    public SalesLineVm AddLine(int productId, string unit, decimal qty = 1m, decimal unitPrice = 0m, bool gift = false,
+        string productCode = "", string productName = "", long saleLineId = 0)
     {
-        var line = new SalesLineVm(productId, unit, qty, unitPrice, gift, editorCulture);
+        var line = new SalesLineVm(productId, unit, qty, unitPrice, gift, editorCulture)
+        {
+            ProductCode = productCode, ProductName = productName, SaleLineId = saleLineId
+        };
         Lines.Add(line);
         return line;
     }

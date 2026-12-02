@@ -11,10 +11,10 @@ public partial class SalesDocumentView : UserControl
     public SalesDocumentView() => InitializeComponent();
 
     public SalesDocumentView(DocumentSession session, Action floatDocument,
-        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized) : this()
+        DataGridVisualLayoutMode renderer = DataGridVisualLayoutMode.Virtualized, GridFixture fixture = GridFixture.Stress) : this()
     {
         FloatDocument.Click += (_, _) => floatDocument();
-        var view = new SalesGridView(session.Lines, renderer);
+        var view = new SalesGridView(session.Lines, renderer, fixture);
         GridHost.Content = view;
         var flyout = (Flyout)FindProduct.Flyout!;
         var lookup = (ProductLookupView)flyout.Content!;
@@ -30,7 +30,7 @@ public partial class SalesDocumentView : UserControl
 
         void ChooseProduct(ProductOption product)
         {
-            var line = session.AddLine(product.ProductId, product.Unit);
+            var line = session.AddLine(product.ProductId, product.Unit, productCode: product.Code, productName: product.Name);
             flyout.Hide();
             var grid = view.Grid;
             grid.SelectedItem = line;

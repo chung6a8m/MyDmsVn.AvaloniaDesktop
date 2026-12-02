@@ -1,0 +1,10 @@
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -class *SalesFixtureTests -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\column-controls.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.SalesVirtualized -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\01-SalesVirtualized.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.SalesNested -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\02-SalesNested.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.StressNested -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\03-StressNested.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.StressVirtualized -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\04-StressVirtualized.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.StressVirtualized -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\05-StressVirtualized.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.StressNested -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\06-StressNested.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.SalesNested -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\07-SalesNested.xml
+dotnet run --no-build --no-restore --project spikes/ad-00b/GridLookupDock.Spike.Tests -c Release -- -method *GridWorkloadTests.SalesVirtualized -xml artifacts\focused\columns\80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9\08-SalesVirtualized.xml
+All commands exited 0. No skipped or not-run cases.

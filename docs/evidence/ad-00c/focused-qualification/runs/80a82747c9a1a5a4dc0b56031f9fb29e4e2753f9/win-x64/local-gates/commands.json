@@ -1,0 +1,308 @@
+[
+  {
+    "command": [
+      "dotnet",
+      "--info"
+    ],
+    "exit": 0,
+    "seconds": 0.91
+  },
+  {
+    "command": [
+      "dotnet",
+      "--version"
+    ],
+    "exit": 0,
+    "seconds": 0.14
+  },
+  {
+    "command": [
+      "python",
+      "tools/verify_repository.py"
+    ],
+    "exit": 0,
+    "seconds": 0.34
+  },
+  {
+    "command": [
+      "python",
+      "tools/verify-prodatagrid-source.py"
+    ],
+    "exit": 0,
+    "seconds": 0.15
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/tooling",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 31.8
+  },
+  {
+    "command": [
+      "python",
+      "tools/import-backend-contract.py",
+      "--verify",
+      "--lock",
+      "backend-contract.lock.json",
+      "--output",
+      "contracts/backend"
+    ],
+    "exit": 0,
+    "seconds": 0.19
+  },
+  {
+    "command": [
+      "python",
+      "tools/verify-route-inventory.py",
+      "--source",
+      "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+      "--expected-count",
+      "57",
+      "--inventory",
+      "contracts/captures/routes/native-route-inventory.json",
+      "--lock",
+      "backend-contract.lock.json"
+    ],
+    "exit": 0,
+    "seconds": 0.13
+  },
+  {
+    "command": [
+      "dotnet",
+      "restore",
+      "tests/MyDmsVn.Client.Contracts.Tests",
+      "--locked-mode",
+      "--configfile",
+      "NuGet.config"
+    ],
+    "exit": 0,
+    "seconds": 0.72
+  },
+  {
+    "command": [
+      "dotnet",
+      "run",
+      "--no-restore",
+      "--project",
+      "tests/MyDmsVn.Client.Contracts.Tests",
+      "-c",
+      "Release",
+      "--",
+      "-xml",
+      "artifacts\\focused\\candidate\\contracts.xml"
+    ],
+    "exit": 0,
+    "seconds": 2.53
+  },
+  {
+    "command": [
+      "python",
+      "tools/verify-test-results.py",
+      "artifacts\\focused\\candidate\\contracts.xml",
+      "--require-nonzero",
+      "--allow-skipped",
+      "0"
+    ],
+    "exit": 0,
+    "seconds": 0.11
+  },
+  {
+    "command": [
+      "dotnet",
+      "restore",
+      "spikes/ad-00b/GridLookupDock.Spike.Tests",
+      "--locked-mode",
+      "--configfile",
+      "NuGet.config"
+    ],
+    "exit": 0,
+    "seconds": 0.81
+  },
+  {
+    "command": [
+      "dotnet",
+      "run",
+      "--no-restore",
+      "--project",
+      "spikes/ad-00b/GridLookupDock.Spike.Tests",
+      "-c",
+      "Release",
+      "--",
+      "-xml",
+      "artifacts\\focused\\candidate\\spike.xml"
+    ],
+    "exit": 0,
+    "seconds": 37.65
+  },
+  {
+    "command": [
+      "python",
+      "tools/verify-test-results.py",
+      "artifacts\\focused\\candidate\\spike.xml",
+      "--require-nonzero",
+      "--allow-skipped",
+      "0"
+    ],
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "seconds": 0.04
+  },
+  {
+    "command": [
+      "git",
+      "show",
+      "--format=",
+      "--check",
+      "HEAD"
+    ],
+    "exit": 0,
+    "seconds": 0.03
+  },
+  {
+    "command": [
+      "dotnet",
+      "restore",
+      "spikes/ad-00b/GridLookupDock.Spike",
+      "--locked-mode",
+      "-p:SelfContained=true",
+      "--configfile",
+      "NuGet.config"
+    ],
+    "exit": 0,
+    "seconds": 0.77
+  },
+  {
+    "command": [
+      "dotnet",
+      "publish",
+      "spikes/ad-00b/GridLookupDock.Spike",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-r",
+      "win-x64",
+      "--self-contained",
+      "true",
+      "-o",
+      "artifacts\\focused\\candidate\\package"
+    ],
+    "exit": 0,
+    "seconds": 7.75
+  },
+  {
+    "command": [
+      "python",
+      "spikes/ad-00b/GridLookupDock.Spike/../package-notices.py",
+      "artifacts\\focused\\candidate\\package"
+    ],
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "command": [
+      "tar",
+      "-czf",
+      "artifacts\\focused\\candidate\\spike-win-x64.tar.gz",
+      "-C",
+      "artifacts\\focused\\candidate\\package",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 16.51
+  },
+  {
+    "command": [
+      "python",
+      "spikes/ad-00b/native-launch.py",
+      "--package",
+      "artifacts\\focused\\candidate\\package",
+      "--archive",
+      "artifacts\\focused\\candidate\\spike-win-x64.tar.gz",
+      "--rid",
+      "win-x64",
+      "--renderer",
+      "virtualized",
+      "--editor-culture",
+      "vi-VN",
+      "--report",
+      "artifacts\\focused\\candidate\\launch-virtualized-vi-VN.json"
+    ],
+    "exit": 0,
+    "seconds": 3.65
+  },
+  {
+    "command": [
+      "python",
+      "spikes/ad-00b/native-launch.py",
+      "--package",
+      "artifacts\\focused\\candidate\\package",
+      "--archive",
+      "artifacts\\focused\\candidate\\spike-win-x64.tar.gz",
+      "--rid",
+      "win-x64",
+      "--renderer",
+      "virtualized",
+      "--editor-culture",
+      "en-US",
+      "--report",
+      "artifacts\\focused\\candidate\\launch-virtualized-en-US.json"
+    ],
+    "exit": 0,
+    "seconds": 3.71
+  },
+  {
+    "command": [
+      "python",
+      "spikes/ad-00b/native-launch.py",
+      "--package",
+      "artifacts\\focused\\candidate\\package",
+      "--archive",
+      "artifacts\\focused\\candidate\\spike-win-x64.tar.gz",
+      "--rid",
+      "win-x64",
+      "--renderer",
+      "nested",
+      "--editor-culture",
+      "vi-VN",
+      "--report",
+      "artifacts\\focused\\candidate\\launch-nested-vi-VN.json"
+    ],
+    "exit": 0,
+    "seconds": 4.4
+  },
+  {
+    "command": [
+      "python",
+      "spikes/ad-00b/native-launch.py",
+      "--package",
+      "artifacts\\focused\\candidate\\package",
+      "--archive",
+      "artifacts\\focused\\candidate\\spike-win-x64.tar.gz",
+      "--rid",
+      "win-x64",
+      "--renderer",
+      "nested",
+      "--editor-culture",
+      "en-US",
+      "--report",
+      "artifacts\\focused\\candidate\\launch-nested-en-US.json"
+    ],
+    "exit": 0,
+    "seconds": 4.03
+  }
+]

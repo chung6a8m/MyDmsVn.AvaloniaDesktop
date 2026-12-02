@@ -3,7 +3,9 @@ using Avalonia.Controls;
 
 namespace GridLookupDock.Spike;
 
-public sealed record LaunchOptions(DataGridVisualLayoutMode Renderer, CultureInfo EditorCulture, string? Report)
+public enum GridFixture { Stress, Sales }
+
+public sealed record LaunchOptions(DataGridVisualLayoutMode Renderer, CultureInfo EditorCulture, string? Report, GridFixture Fixture = GridFixture.Stress)
 {
     public static LaunchOptions Default { get; } =
         new(DataGridVisualLayoutMode.Virtualized, CultureInfo.GetCultureInfo("vi-VN"), null);
@@ -15,7 +17,7 @@ public sealed record LaunchOptions(DataGridVisualLayoutMode Renderer, CultureInf
         for (int i = 0; i < args.Length; i++)
         {
             var key = args[i];
-            if (key is not ("--renderer" or "--editor-culture" or "--native-probe"))
+            if (key is not ("--renderer" or "--editor-culture" or "--native-probe" or "--fixture"))
                 throw new ArgumentException($"Unknown option: {key}");
             if (!seen.Add(key))
                 throw new ArgumentException($"Duplicate option: {key}");
@@ -24,6 +26,12 @@ public sealed record LaunchOptions(DataGridVisualLayoutMode Renderer, CultureInf
             var value = args[i];
             options = key switch
             {
+                "--fixture" => options with { Fixture = value switch
+                {
+                    "stress" => GridFixture.Stress,
+                    "sales" => GridFixture.Sales,
+                    _ => throw new ArgumentException("--fixture requires stress or sales")
+                } },
                 "--renderer" => options with { Renderer = value switch
                 {
                     "nested" => DataGridVisualLayoutMode.Nested,
