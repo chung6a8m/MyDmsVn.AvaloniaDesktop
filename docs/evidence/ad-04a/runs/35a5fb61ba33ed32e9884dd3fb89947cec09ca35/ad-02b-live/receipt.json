@@ -1,0 +1,138 @@
+{
+  "client_sha": "35a5fb61ba33ed32e9884dd3fb89947cec09ca35",
+  "backend_sha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backend_dll_sha256": "559fcb6c7a302ccb7fd889af40d7a10be662cf8c0751d9bb33dc3f47555aa2f9",
+  "backend_archive_sha256": "cdd9b9708a4974009eee8dfa9c107a4653fb4097595a0a3839e039cdc8da2269",
+  "schema_fingerprint": "5f3d0b4a2cd9b904b8a48a1f6c3f2bbaefc2918d4e0af7d4b679e9716568451c",
+  "dotnet_sdk": "10.0.404",
+  "runtime": "10.0.15",
+  "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1",
+  "environment": "Windows 11 x64 build 26300, trusted TLS localhost Development, dedicated isolated schema18 fixture",
+  "started_at_utc": "2026-12-02T14:24:50.6288529Z",
+  "finished_at_utc": "2026-12-02T14:25:00.8023748Z",
+  "fixture_id": "AD02B-4F94BBFF91",
+  "probe_dll_sha256": "1606d35aef7b9d805a206a74dc4f4de61f73aa6b4d6b5793463078227a37d587",
+  "probe_lock_sha256": "0e2965690c5c7ea17dc8e70e19860f1120a054e8c683a3915dd2a1c4f46a0ab6",
+  "commands": [
+    "dotnet restore tools/ad-02b-live --locked-mode --configfile NuGet.config --artifacts-path <isolated-output>",
+    "dotnet build tools/ad-02b-live -c Release --no-restore --artifacts-path <isolated-output>",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad02b.Live.dll blocked",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad02b.Live.dll dispatch",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad02b.Live.dll recover",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad02b.Live.dll abort",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad02b.Live.dll recover"
+  ],
+  "passed_markers": 10,
+  "failed": 0,
+  "skipped": 0,
+  "attachments": [
+    {
+      "name": "abort.txt",
+      "source_capture_sha256": "3d96495c439fdc61d27dd444ca0c17dd4c8234802914d554d64dd03dbb057303",
+      "normalized_utf8_lf_sha256": "525177ca8cec2f7d1c4719a96b9ef23fbd4c24389b9dd0e6157202eb014acbb8"
+    },
+    {
+      "name": "blocked.txt",
+      "source_capture_sha256": "97fe6a17622799329266a62c992afc8b84ea9748f494e6df285ca7e78863b57c",
+      "normalized_utf8_lf_sha256": "b73e7686537f1ad605cc47466950be4b4671d3d78a2824cd2fd0b0d654756f09"
+    },
+    {
+      "name": "dispatch.txt",
+      "source_capture_sha256": "7c9a7bc436a5d7c9cd55a94b0864cb769e757a4929710612f5dcaf92513c4a1d",
+      "normalized_utf8_lf_sha256": "527dc312662284cba5e78a5857baf37300c5fc9261de1294097c7a312e951b28"
+    },
+    {
+      "name": "oracle-abort.txt",
+      "source_capture_sha256": "a0ee471d7096bd6b2e533f685fad00b4be5f58e341cc838b11b729a311e9c754",
+      "normalized_utf8_lf_sha256": "1bb009bc06c392911a41ea50126f93c505d1874a17200a1aa3a26f4a44bb121d"
+    },
+    {
+      "name": "oracle-before.txt",
+      "source_capture_sha256": "43f7fb96cff060712990df0cc2b18c631870ba785ac66b087104ef54dc01b79f",
+      "normalized_utf8_lf_sha256": "d7b69546235ef6d80cfc3b77b4f0414c49d9be378e3e4d8e56fda9a1fa2939da"
+    },
+    {
+      "name": "oracle-blocked.txt",
+      "source_capture_sha256": "43f7fb96cff060712990df0cc2b18c631870ba785ac66b087104ef54dc01b79f",
+      "normalized_utf8_lf_sha256": "d7b69546235ef6d80cfc3b77b4f0414c49d9be378e3e4d8e56fda9a1fa2939da"
+    },
+    {
+      "name": "oracle-dispatch.txt",
+      "source_capture_sha256": "b9c9e273adec93a1550d1e088844685cee581d583199afcf3a5c70ec5d90614b",
+      "normalized_utf8_lf_sha256": "faa3abc0678fbfc6b37c74fe0babc5b3ec398fb1c64f316227d0c823e52dbb25"
+    },
+    {
+      "name": "oracle-finish.txt",
+      "source_capture_sha256": "a0ee471d7096bd6b2e533f685fad00b4be5f58e341cc838b11b729a311e9c754",
+      "normalized_utf8_lf_sha256": "1bb009bc06c392911a41ea50126f93c505d1874a17200a1aa3a26f4a44bb121d"
+    },
+    {
+      "name": "oracle-recover.txt",
+      "source_capture_sha256": "b9c9e273adec93a1550d1e088844685cee581d583199afcf3a5c70ec5d90614b",
+      "normalized_utf8_lf_sha256": "faa3abc0678fbfc6b37c74fe0babc5b3ec398fb1c64f316227d0c823e52dbb25"
+    },
+    {
+      "name": "recover-after-abort.txt",
+      "source_capture_sha256": "0a4df171fb902f1687aa88b6fea35f7175491a4e4bb3a963820fe7cec5cb6558",
+      "normalized_utf8_lf_sha256": "e044d5f1bc97edf0c911a04c2d32a6916a08126f07112017c3a2e5e61d32ab91"
+    },
+    {
+      "name": "recover-after-lost-ack.txt",
+      "source_capture_sha256": "0a4df171fb902f1687aa88b6fea35f7175491a4e4bb3a963820fe7cec5cb6558",
+      "normalized_utf8_lf_sha256": "e044d5f1bc97edf0c911a04c2d32a6916a08126f07112017c3a2e5e61d32ab91"
+    }
+  ],
+  "oracle_command": "sqlcmd -S <isolated-instance> -d <fixture-db> -U <read-only-oracle> -C -b -h -1 -W -f 65001 -Q <exact SQL in oracle-query.sql>",
+  "phase_exit_codes": [
+    0,
+    0,
+    0,
+    42,
+    0
+  ],
+  "counts_order": [
+    "sales_drafts",
+    "sales_lines",
+    "committed_creates",
+    "stock_ledger"
+  ],
+  "counts": {
+    "before": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "blocked": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "dispatch": [
+      1,
+      2,
+      1,
+      0
+    ],
+    "recover": [
+      1,
+      2,
+      1,
+      0
+    ],
+    "abort": [
+      2,
+      4,
+      2,
+      0
+    ],
+    "finish": [
+      2,
+      4,
+      2,
+      0
+    ]
+  },
+  "oracle_query_sha256": "19439210924363d45336d91060e04a59aa3f7da7d639b38f2a22d63bd744b613"
+}

@@ -176,6 +176,22 @@ public sealed class SalesDraftTests
     }
 
     [Fact]
+    public async Task LegacyWeb4SaleRemainsRecoverableWithoutAnAd04aDraft()
+    {
+        var hub = new WriteHub();
+        var ct = TestContext.Current.CancellationToken;
+        var legacy = new PendingOperation("https://example.test", "web4-v1", hub.Epoch, hub.Session.Identity.UserId,
+            Guid.NewGuid(), new string('a', 64), "Sales.Create", "POST", "/api/v1/sales-receipts", null);
+        Assert.True(await hub.TryReserveAsync(legacy, ct));
+        var sale = Server();
+        hub.Outcome = new(legacy, OperationOutcomeState.Committed, sale.SaleId) { Sale = sale };
+
+        Assert.Equal(RecoveryStatus.Committed, (await hub.Coordinator.CheckAsync(hub.Session, ct)).Status);
+        Assert.Null(hub.Pending);
+        Assert.Equal(0, hub.DispatchCount);
+    }
+
+    [Fact]
     public async Task StaleOriginalVersionAndLocalStorageFailureNeverReserveOrDispatch()
     {
         var hub = new WriteHub { Baseline = Server() };
@@ -337,7 +353,7 @@ public sealed class SalesDraftTests
     private static SalesRawLine Line(string quantity, string price) =>
         new(Guid.NewGuid(), null, 104, "SP104", "Sản phẩm", "cái", quantity, price, false);
 
-    private static DocumentReference Ref(int id) => new(id, null, true);
+    private static DocumentReference Ref(int id) => new(id, $"Fixture {id}", true);
 
     private static SaleLine ResultLine(long id, int number, decimal qty, decimal price, bool gift = false) =>
         new(id, number, 104, "cái", qty, price, gift, gift ? 0m : decimal.Round(qty * price, 4), null, null, "SP104", true);

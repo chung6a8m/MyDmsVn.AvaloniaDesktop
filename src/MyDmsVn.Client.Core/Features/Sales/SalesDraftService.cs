@@ -103,7 +103,7 @@ public sealed class SalesDraftService(ISalesWriteApi api, WriteRecoveryCoordinat
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
 
     private static bool Includes(PendingOperation pending) =>
-        pending.Protocol == "web5-resolution-v1" && pending.RequiresSalesSnapshot;
+        pending.RequiresSalesSnapshot;
 
     private static bool MatchesResult(SalesSubmission submission, OperationEvidence evidence) =>
         evidence.Sale is { } sale && sale.SaleId == evidence.ResultId && submission.MatchesResult(sale);
