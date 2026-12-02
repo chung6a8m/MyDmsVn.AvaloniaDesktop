@@ -309,24 +309,29 @@ public sealed class SalesDraftTests
         Assert.Equal(hub.Pending, pending);
         Assert.Null(reopened.PendingSubmission);
         var service = hub.NewPostService();
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await service.CheckAsync(hub.Session, pending, token)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await service.CheckAsync(hub.Session, pending, Server().Version, token)).Status);
         Assert.Equal(RecoveryStatus.PendingUnknown,
             (await service.SubmitAsync(hub.Session, 97, Server().Version, token)).Recovery.Status);
 
         var receipt = new SalesPostReceipt(97, DateTimeOffset.UnixEpoch.AddDays(20_000), "AAAAAAAAAAI=");
         hub.Outcome = new(pending, OperationOutcomeState.Committed, 97) { SalesPost = receipt with { SaleId = 98 } };
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await service.CheckAsync(hub.Session, pending, token)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await service.CheckAsync(hub.Session, pending, Server().Version, token)).Status);
         hub.Outcome = new(pending with { DeploymentEpoch = Guid.NewGuid() }, OperationOutcomeState.Committed, 97)
             { SalesPost = receipt };
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await service.CheckAsync(hub.Session, pending, token)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await service.CheckAsync(hub.Session, pending, Server().Version, token)).Status);
         Assert.Equal(pending, hub.Pending);
 
         hub.Outcome = hub.Outcome with { Identity = pending };
-        var settled = await service.CheckAsync(hub.Session, pending, token);
+        var reads = hub.OutcomeReads;
+        Assert.Equal(RecoveryStatus.Incompatible,
+            (await service.CheckAsync(hub.Session, pending, "AAAAAAAAAAQ=", token)).Status);
+        Assert.Equal(reads, hub.OutcomeReads);
+        Assert.Equal(pending, hub.Pending);
+        var settled = await service.CheckAsync(hub.Session, pending, Server().Version, token);
         Assert.Equal(RecoveryStatus.Committed, settled.Status);
         Assert.Equal(receipt, settled.SalesPost);
         Assert.Null(hub.Pending);
-        Assert.Equal(receipt, (await hub.NewPostService().CheckAsync(hub.Session, pending, token)).SalesPost);
+        Assert.Equal(receipt, (await hub.NewPostService().CheckAsync(hub.Session, pending, Server().Version, token)).SalesPost);
         Assert.Equal(1, hub.DispatchCount);
     }
 
@@ -340,19 +345,25 @@ public sealed class SalesDraftTests
         var pending = Assert.IsType<PendingOperation>(hub.Pending);
         hub.Outcome = new(pending, OperationOutcomeState.CertifiedNotExecuted,
             Certificate: new(Guid.NewGuid().ToString("D"), "case_ad04b", "2026-12-02T01:00:00.0000000Z"));
-        var reviewed = await post.CheckAsync(hub.Session, pending, token);
+        var reviewed = await post.CheckAsync(hub.Session, pending, Server().Version, token);
         Assert.Equal(RecoveryStatus.CertifiedNotExecuted, reviewed.Status);
+        Assert.Equal(pending, hub.Pending);
+
+        var reads = hub.OutcomeReads;
+        Assert.Equal(RecoveryStatus.PendingUnknown,
+            (await post.ConfirmNotExecutedAsync(hub.Session, pending, "AAAAAAAAAAQ=", reviewed, token)).Status);
+        Assert.Equal(reads, hub.OutcomeReads);
         Assert.Equal(pending, hub.Pending);
 
         hub.CanPost = false;
         Assert.Equal(RecoveryStatus.PendingUnknown,
-            (await post.ConfirmNotExecutedAsync(hub.Session, pending, reviewed, token)).Status);
+            (await post.ConfirmNotExecutedAsync(hub.Session, pending, Server().Version, reviewed, token)).Status);
         Assert.Equal(pending, hub.Pending);
 
         hub.CanPost = true;
         hub.Baseline = Server() with { Version = "AAAAAAAAAAI=" };
         Assert.Equal(RecoveryStatus.ClearedForNewIntent,
-            (await post.ConfirmNotExecutedAsync(hub.Session, pending, reviewed, token)).Status);
+            (await post.ConfirmNotExecutedAsync(hub.Session, pending, Server().Version, reviewed, token)).Status);
         Assert.Null(hub.Pending);
         Assert.Equal(1, hub.DispatchCount);
         Assert.Equal("SalesReceipt.ConcurrencyConflict",
@@ -376,8 +387,8 @@ public sealed class SalesDraftTests
         var token = TestContext.Current.CancellationToken;
         var reopened = hub.NewPostService();
         Assert.Equal(RecoveryStatus.DifferentActor,
-            (await reopened.CheckAsync(hub.Session, pending with { ActorUserId = 8 }, token)).Status);
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await reopened.CheckAsync(hub.Session, pending, token)).Status);
+            (await reopened.CheckAsync(hub.Session, pending with { ActorUserId = 8 }, Server().Version, token)).Status);
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await reopened.CheckAsync(hub.Session, pending, Server().Version, token)).Status);
         Assert.Equal(RecoveryStatus.PendingUnknown,
             (await reopened.SubmitAsync(hub.Session, 97, Server().Version, token)).Recovery.Status);
         Assert.Equal(pending, hub.Pending);
@@ -402,6 +413,30 @@ public sealed class SalesDraftTests
         Assert.Equal(["ValidationError", "SalesReceipt.InsufficientStock"], result.Errors.Select(error => error.Code));
         Assert.NotNull(hub.Pending);
         Assert.Equal(1, hub.DispatchCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PostJournalFailureOnlyAllowsDiscardWhenTheExactReservationIsAbsent(bool persisted)
+    {
+        var hub = new WriteHub
+        {
+            Baseline = Server(), CanPost = true,
+            ReservationFailure = !persisted,
+            OnReserve = persisted ? () => throw new IOException("Synthetic failure after commit.") : null,
+        };
+        var token = TestContext.Current.CancellationToken;
+        var reservation = new WriteReservation();
+        var result = await hub.NewPostService().SubmitAsync(hub.Session, 97, Server().Version, token, reservation,
+            persistSubmission: (_, _) => Task.CompletedTask);
+
+        Assert.Equal(RecoveryStatus.StorageUnavailable, result.Recovery.Status);
+        Assert.NotNull(reservation.PreparedOperationId);
+        Assert.Null(reservation.ReservedOperationId);
+        Assert.Equal(!persisted, reservation.ConfirmedAbsentAfterStorageFailure);
+        Assert.Equal(persisted, hub.Pending is not null);
+        Assert.Equal(0, hub.DispatchCount);
     }
 
     private static SaleDetail Server() => new(97, "SA0000000097", new DateOnly(2024, 2, 29),
@@ -435,10 +470,12 @@ public sealed class SalesDraftTests
         public OperationEvidence? Outcome { get; set; }
         public OperationEvidence? Ack { get; set; }
         public ClientApiException? DispatchError { get; init; }
+        public bool ReservationFailure { get; init; }
         public Action? OnReserve { get; init; }
         public bool CanPost { get; set; }
         public bool CanDispatch { get; set; }
         public int DispatchCount { get; private set; }
+        public int OutcomeReads { get; private set; }
 
         public SessionSnapshot Session { get; } = new(1, ConnectionProfile.Create("fixture", "https://example.test"),
             new(7, "actor", "Actor"), new Dictionary<string, SessionCapabilities>());
@@ -469,22 +506,30 @@ public sealed class SalesDraftTests
         public Task<SalesWriteBaseline> ReadSalesPostBaselineAsync(SessionSnapshot session, long id, CancellationToken ct) =>
             Task.FromResult(new SalesWriteBaseline(CanPost, Baseline));
 
+        public string FingerprintSalesPost(long saleId, string originalVersion) =>
+            new(originalVersion == Server().Version ? 'c' : 'd', 64);
+
         public WriteIntent PrepareSalesPost(SessionSnapshot session, Guid epoch, long saleId, string originalVersion) =>
-            new("https://example.test", "web5-resolution-v1", epoch, session.Identity.UserId, new('c', 64),
+            new("https://example.test", "web5-resolution-v1", epoch, session.Identity.UserId, FingerprintSalesPost(saleId, originalVersion),
                 "Sales.Post", "POST", "/api/v1/sales-receipts/{saleId}/post", saleId, "{}"u8, originalVersion);
 
         public Task<PendingOperation?> ReadAsync(string origin, CancellationToken ct) => Task.FromResult(Pending);
         public Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken ct)
         {
             Assert.Null(Pending);
+            if (ReservationFailure)
+                throw new IOException("Synthetic failure before commit.");
             Pending = pending;
             OnReserve?.Invoke();
             return Task.FromResult(true);
         }
         public Task<bool> TrySettleAsync(PendingOperation pending, Func<Action, bool> authorize, CancellationToken ct) =>
             Task.FromResult(Pending == pending && authorize(() => Pending = null));
-        public Task<OperationEvidence?> ReadOutcomeAsync(SessionSnapshot session, PendingOperation pending, CancellationToken ct) =>
-            Task.FromResult(Outcome);
+        public Task<OperationEvidence?> ReadOutcomeAsync(SessionSnapshot session, PendingOperation pending, CancellationToken ct)
+        {
+            OutcomeReads++;
+            return Task.FromResult(Outcome);
+        }
         public Task<OperationEvidence?> DispatchOnceAsync(SessionSnapshot session, PendingOperation pending,
             ReadOnlyMemory<byte> requestBody, string? originalRowVersion, CancellationToken ct)
         {

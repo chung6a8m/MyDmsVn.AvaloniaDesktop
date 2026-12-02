@@ -105,6 +105,19 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         }
     }
 
+    internal async Task<bool> IsReservationAbsentAsync(PendingOperation candidate, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var stored = await journal.ReadAsync(candidate.Origin, cancellationToken).ConfigureAwait(false);
+            return stored?.OperationId != candidate.OperationId;
+        }
+        catch (Exception error) when (IsStoreError(error) || error is OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
     public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
         CheckCoreAsync(session, null, cancellationToken, null, null);
 

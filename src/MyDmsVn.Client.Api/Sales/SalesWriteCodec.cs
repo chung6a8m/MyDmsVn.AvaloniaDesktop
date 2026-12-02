@@ -37,7 +37,11 @@ internal static class SalesWriteCodec
     internal static WriteIntent PreparePost(SessionSnapshot session, Guid deploymentEpoch, long saleId, string originalVersion) =>
         Prepare(session, deploymentEpoch, PostKind, "POST", Post, saleId, originalVersion, EncodePost(saleId, originalVersion));
 
-    internal static (byte[] Request, string Fingerprint) EncodePost(long saleId, string originalVersion)
+    internal static string FingerprintPost(long saleId, string originalVersion) =>
+        EncodePost(saleId, originalVersion, includeRequest: false).Fingerprint;
+
+    internal static (byte[] Request, string Fingerprint) EncodePost(long saleId, string originalVersion,
+        bool includeRequest = true)
     {
         if (saleId <= 0)
             throw new ArgumentOutOfRangeException(nameof(saleId));
@@ -51,7 +55,8 @@ internal static class SalesWriteCodec
         }
 
         var body = new { expectedVersion = originalVersion };
-        return (JsonSerializer.SerializeToUtf8Bytes(body, WireJson), Fingerprint(body, PostKind, "POST", Post, saleId));
+        return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [],
+            Fingerprint(body, PostKind, "POST", Post, saleId));
     }
 
     private static WriteIntent Prepare(SessionSnapshot session, Guid deploymentEpoch, string kind, string method,

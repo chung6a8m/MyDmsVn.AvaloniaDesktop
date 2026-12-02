@@ -137,5 +137,6 @@ public interface ISalesPostApi
 {
     Task<SalesWriteContext> ReadSalesPostContextAsync(SessionSnapshot session, CancellationToken cancellationToken);
     Task<SalesWriteBaseline> ReadSalesPostBaselineAsync(SessionSnapshot session, long saleId, CancellationToken cancellationToken);
+    string FingerprintSalesPost(long saleId, string originalVersion);
     WriteIntent PrepareSalesPost(SessionSnapshot session, Guid deploymentEpoch, long saleId, string originalVersion);
 }

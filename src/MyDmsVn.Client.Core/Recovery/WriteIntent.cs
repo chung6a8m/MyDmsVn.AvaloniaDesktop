@@ -7,13 +7,17 @@ public sealed class WriteReservation
 {
     private PendingOperation? _prepared;
     private PendingOperation? _reserved;
+    private bool _confirmedAbsentAfterStorageFailure;
 
     public Guid? PreparedOperationId => Volatile.Read(ref _prepared)?.OperationId;
     public Guid? ReservedOperationId => Volatile.Read(ref _reserved)?.OperationId;
+    public bool ConfirmedAbsentAfterStorageFailure => Volatile.Read(ref _confirmedAbsentAfterStorageFailure);
 
     internal void RecordPrepared(PendingOperation pending) => Volatile.Write(ref _prepared, pending);
 
     internal void RecordReserved(PendingOperation pending) => Volatile.Write(ref _reserved, pending);
+
+    internal void RecordConfirmedAbsence() => Volatile.Write(ref _confirmedAbsentAfterStorageFailure, true);
 }
 
 public sealed class WriteIntent

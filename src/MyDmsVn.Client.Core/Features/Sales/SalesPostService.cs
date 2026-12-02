@@ -37,6 +37,13 @@ public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator
         var admission = new PostAdmission(api);
         var result = await coordinator.SubmitAsync(session, intent, admission, cancellationToken,
             reservation, settlement, persistSubmission).ConfigureAwait(false);
+        // A store error may have happened after commit. Only fresh read-back can
+        // establish that the staged draft reference has no durable reservation.
+        if (result.Status == RecoveryStatus.StorageUnavailable &&
+            reservation is { ReservedOperationId: null } && reservation.PreparedOperationId == intent.Identity.OperationId &&
+            await coordinator.IsReservationAbsentAsync(intent.Identity, cancellationToken).ConfigureAwait(false))
+            reservation.RecordConfirmedAbsence();
+
         if (result.Status == RecoveryStatus.AdmissionRejected)
         {
             if (admission.ErrorCode is { } error)
@@ -48,17 +55,22 @@ public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator
     }
 
     public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, PendingOperation identity,
-        CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
-        Includes(identity)
+        string originalVersion, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
+        MatchesIntent(identity, originalVersion)
             ? coordinator.CheckKnownAsync(session, identity, cancellationToken, settlement)
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.Incompatible));
 
     public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, PendingOperation identity,
-        RecoveryCheck reviewed, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
-        Includes(identity) && reviewed.Certification?.Identity == identity
+        string originalVersion, RecoveryCheck reviewed, CancellationToken cancellationToken,
+        WriteSettlementHandoff? settlement = null) =>
+        MatchesIntent(identity, originalVersion) && reviewed.Certification?.Identity == identity
             ? coordinator.ConfirmKnownNotExecutedAsync(session, reviewed, new PostAdmission(api, confirming: true),
                 cancellationToken, settlement)
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
+
+    private bool MatchesIntent(PendingOperation identity, string originalVersion) =>
+        Includes(identity) && identity.TargetId is > 0 and long saleId && WriteIntent.IsRowVersion(originalVersion)
+        && api.FingerprintSalesPost(saleId, originalVersion) == identity.Fingerprint;
 
     private static bool Includes(PendingOperation identity) =>
         identity.Protocol == "web5-resolution-v1" && identity.Kind == "Sales.Post";

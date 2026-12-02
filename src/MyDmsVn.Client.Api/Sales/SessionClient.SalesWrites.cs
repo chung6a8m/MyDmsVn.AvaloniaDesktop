@@ -77,6 +77,9 @@ public sealed partial class SessionClient : ISalesWriteApi, ISalesPostApi
     WriteIntent ISalesWriteApi.PrepareSalesWrite(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission) =>
         Sales.SalesWriteCodec.Prepare(session, deploymentEpoch, submission);
 
+    string ISalesPostApi.FingerprintSalesPost(long saleId, string originalVersion) =>
+        Sales.SalesWriteCodec.FingerprintPost(saleId, originalVersion);
+
     WriteIntent ISalesPostApi.PrepareSalesPost(SessionSnapshot session, Guid deploymentEpoch, long saleId,
         string originalVersion) =>
         Sales.SalesWriteCodec.PreparePost(session, deploymentEpoch, saleId, originalVersion);
