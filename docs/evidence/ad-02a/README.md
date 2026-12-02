@@ -55,4 +55,10 @@ Lượt chạy trên Windows 11 build 26300 x64 đạt repository validator, whi
 
 Chạy lại probe HTTPS/SQL trên adapter sau sửa, backend pin và fixture LocalDB schema13 mới. Đạt 11/11 ca, 0 lỗi, 0 bỏ qua. Backend trả 503 `Operation.Unavailable` khi thiếu Master Write và client giữ kết quả chưa xác nhận capability. Hai GET sau khi bearer hết hạn làm SQL ghi nhận đúng một refresh token đã dùng. Cả hai phiên thử đã được thu hồi. Probe gọi logout qua CLI. [Receipt sau review](https-sql.review.receipt.json) · [Các ca thực tế](https-sql.review.scenarios.txt).
 
+### F8-04 — Giữ kết quả logout đã thất bại
+
+Shutdown tổng hợp cả kết quả logout thất bại đã hoàn tất trong tiến trình và các tác vụ còn đang chờ. Client giữ một trạng thái tổng hợp trong RAM, ưu tiên timeout khi có. Mã chẩn đoán có sẵn phản ánh kết quả này. Không lưu cookie, token, chi tiết lỗi hoặc lịch sử phiên cho mục đích chẩn đoán.
+
+Ba ca hồi quy kiểm tra logout cũ trả 503 còn được báo khi không còn phiên, khi phiên mới logout thành công và khi logout cũ do đổi tài khoản hoàn tất trong lúc shutdown đang chờ. Hai ca đầu tái hiện kết quả `NoSessions` và `Acknowledged` trước khi sửa. Session/API đạt 147/147, 0 lỗi và 0 bỏ qua. Các lượt HTTPS/SQL ở trên giữ SHA và phạm vi kiểm chứng riêng. [Finding F8-04](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8#discussion_r4765906679) · [CI theo HEAD](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8/checks).
+
 B — NOT REQUESTED.

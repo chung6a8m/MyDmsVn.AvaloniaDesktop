@@ -467,8 +467,10 @@ public sealed class SessionClientTests
         }
     }
 
-    [Fact]
-    public async Task ShutdownWaitsForRetirementStartedByAccountSwitch()
+    [Theory]
+    [InlineData(false, SessionShutdownResult.Acknowledged)]
+    [InlineData(true, SessionShutdownResult.Unconfirmed)]
+    public async Task ShutdownWaitsForRetirementStartedByAccountSwitch(bool oldLogoutFails, SessionShutdownResult expected)
     {
         var oldLogout = NewSignal();
         var finishOld = NewSignal();
@@ -486,6 +488,9 @@ public sealed class SessionClientTests
                     {
                         oldLogout.SetResult();
                         await finishOld.Task.WaitAsync(TestTimeout, token);
+                        if (oldLogoutFails)
+                            return Json("""{"error":{"code":"Operation.Unavailable","message":"Unavailable","details":[]}}""",
+                                HttpStatusCode.ServiceUnavailable);
                     }
                     else
                     {
@@ -504,7 +509,34 @@ public sealed class SessionClientTests
 
         Assert.False(shutdown.IsCompleted);
         finishOld.SetResult();
-        Assert.Equal(SessionShutdownResult.Acknowledged, await shutdown.WaitAsync(TestTimeout, token));
+        Assert.Equal(expected, await shutdown.WaitAsync(TestTimeout, token));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ShutdownKeepsLogoutFailureThatFinishedEarlier(bool signInAgain)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var requests = new ConcurrentQueue<ObservedRequest>();
+        int scopes = 0;
+        using var client = new SessionClient(_ =>
+        {
+            int scopeNumber = ++scopes;
+            return new Script((_, path) => Task.FromResult(scopeNumber == 1 && path == Auth + "logout"
+                ? Json("""{"error":{"code":"Operation.Unavailable","message":"Unavailable","details":[]}}""",
+                    HttpStatusCode.ServiceUnavailable)
+                : Default(path)), requests);
+        });
+
+        await client.LoginAsync(Profile, "alice", "secret", token);
+        var error = await Assert.ThrowsAsync<ClientApiException>(() => client.LogoutAsync(token));
+        Assert.Equal((int)HttpStatusCode.ServiceUnavailable, error.HttpStatus);
+        if (signInAgain)
+            await client.LoginAsync(Profile, "alias", "secret", token);
+
+        Assert.Equal(SessionShutdownResult.Unconfirmed, await client.ShutdownAsync().WaitAsync(TestTimeout, token));
+        Assert.Equal(signInAgain ? 2 : 1, requests.Count(request => request.Path == Auth + "logout"));
     }
 
     [Theory]

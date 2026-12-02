@@ -20,6 +20,7 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
     private readonly TimeSpan _requestTimeout;
     private readonly TimeSpan _shutdownTimeout;
     private readonly Dictionary<SessionScope, Task<ClientApiException?>> _retirements = new();
+    private SessionShutdownResult? _completedRetirementFailure;
     private SessionScope? _active;
     private SessionFault? _lastFault;
     private long _generation;
@@ -320,28 +321,38 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
 
     private async Task<ClientApiException?> RetireAsync(SessionScope scope, Task cancellation)
     {
+        ClientApiException? failure = null;
         try
         {
             await cancellation.ConfigureAwait(false);
             await PostAuthAsync(scope, "logout", null, AuthCodec.Logout,
                 CancellationToken.None).ConfigureAwait(false);
-            return null;
         }
         catch (ClientApiException error)
         {
-            return error;
+            failure = error;
         }
         catch (Exception)
         {
             // Report an unconfirmed logout without putting transport internals into diagnostics.
-            return new ClientApiException(ApiFailure.Network);
+            failure = new ClientApiException(ApiFailure.Network);
         }
         finally
         {
             scope.Dispose();
             lock (_gate)
+            {
+                // Preserve only the outcome before removing the task. Shutdown sees one or the other.
+                if (failure is not null && _completedRetirementFailure != SessionShutdownResult.TimedOut)
+                    _completedRetirementFailure = failure.Failure == ApiFailure.Timeout
+                        ? SessionShutdownResult.TimedOut
+                        : SessionShutdownResult.Unconfirmed;
+
                 _retirements.Remove(scope);
+            }
         }
+
+        return failure;
     }
 
     private static async Task<T> SendAsync<T>(SessionScope scope, HttpMethod method, string path,
@@ -438,7 +449,7 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
                 return _shutdown;
 
             detached = DetachAndRetireLocked() is not null;
-            shutdown = _shutdown = DrainAsync(_retirements.ToArray());
+            shutdown = _shutdown = DrainAsync(_retirements.ToArray(), _completedRetirementFailure);
         }
 
         if (detached)
@@ -448,21 +459,21 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
     }
 
     private async Task<SessionShutdownResult> DrainAsync(
-        KeyValuePair<SessionScope, Task<ClientApiException?>>[] retirements)
+        KeyValuePair<SessionScope, Task<ClientApiException?>>[] retirements, SessionShutdownResult? earlierFailure)
     {
         if (retirements.Length == 0)
-            return SessionShutdownResult.NoSessions;
+            return earlierFailure ?? SessionShutdownResult.NoSessions;
 
         try
         {
             var errors = await Task.WhenAll(retirements.Select(retirement => retirement.Value))
                 .WaitAsync(_shutdownTimeout).ConfigureAwait(false);
-            if (errors.Any(error => error?.Failure == ApiFailure.Timeout))
+            if (earlierFailure == SessionShutdownResult.TimedOut || errors.Any(error => error?.Failure == ApiFailure.Timeout))
                 return SessionShutdownResult.TimedOut;
 
-            return errors.Any(error => error is not null)
+            return earlierFailure ?? (errors.Any(error => error is not null)
                 ? SessionShutdownResult.Unconfirmed
-                : SessionShutdownResult.Acknowledged;
+                : SessionShutdownResult.Acknowledged);
         }
         catch (TimeoutException)
         {
