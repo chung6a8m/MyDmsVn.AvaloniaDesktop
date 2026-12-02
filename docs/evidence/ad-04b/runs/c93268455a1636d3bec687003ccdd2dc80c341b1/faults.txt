@@ -1,0 +1,7 @@
+PASS persistence-failure-stops-dispatch
+BEFORE_WIRE 743c4fb4-8e1c-4cab-96b3-921affd6982d b9ac975dde7f356dd2d8412c01fdfe1c32a83c287f398950fe46b01052c05eb4 8
+PASS no-network-dispatch-missing-resolution-retains-pending
+INSUFFICIENT 084f19ea-3fce-4a3e-b25d-38de46515d9a d7bd6aaa406cee87be655545ba2d0ade9850f4bb14845a6393acf8aaf9681d8c 9
+PASS server-stock-rule-rejection-retains-exact-pending
+UNAUTHORIZED ffccbb44-5dd9-4bcc-a076-23c58c2ff28d b984a72ddce413ec672fc9d126ea72c91c1ce9a02d1c86f70d167df0dd5bfae3 10
+PASS unauthorized-post-is-never-replayed-after-recovery-refresh
