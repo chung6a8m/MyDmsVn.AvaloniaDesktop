@@ -55,8 +55,8 @@
   },
   "cases": {
     "file": "cases.json",
-    "sha256": "796eea419d236d82411ebea0f3d03a8c165e9752e0d5601a4c43a57b8b8ac9be",
-    "bytes": 143201
+    "sha256": "4c88f731c3dae7749f386cb3e00a16d1665a12b7aa7ca4af3dd9daa7740a4670",
+    "bytes": 144379
   },
   "raw": {
     "file": "selected-evidence.zip",

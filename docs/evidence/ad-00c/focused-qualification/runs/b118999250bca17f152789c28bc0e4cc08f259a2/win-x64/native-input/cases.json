@@ -10,7 +10,7 @@
     "hwnd": 15664832,
     "documentId": "5bbd6913-29be-4b41-b9ea-d46b484e6a01",
     "lineId": null,
-    "expected": "observed loading, close/dispose, late result ignored and sibling responds",
+    "expected": "loading observed before close, disposed document retains zero results beyond the provider delay, sibling responds; delivery of a stale result is unobserved",
     "observed": {
       "before": {
         "isLoading": true,
@@ -66,7 +66,7 @@
     "hwnd": 8521694,
     "documentId": "7235e968-006f-492f-ac59-28ddbe52c1a1",
     "lineId": null,
-    "expected": "observed loading, close/dispose, late result ignored and sibling responds",
+    "expected": "loading observed before close, disposed document retains zero results beyond the provider delay, sibling responds; delivery of a stale result is unobserved",
     "observed": {
       "before": {
         "isLoading": true,
@@ -1068,7 +1068,7 @@
     ]
   },
   {
-    "caseId": "voluntary-lookup-focus",
+    "caseId": "popup-consumes-wheel-input",
     "status": "PASS",
     "source": "b118999250bca17f152789c28bc0e4cc08f259a2",
     "gridDllSha256": "1dff43a73fd30742995b758ddacf270500d4358fc5fa9b5546bf0b203d041ac7",
@@ -1078,7 +1078,7 @@
     "hwnd": 13174584,
     "documentId": "e98d3fd4-6002-41fa-8d0b-c96ed7315b36",
     "lineId": "bea73398-df96-4a93-8520-2ad88eb61720",
-    "expected": "lookup 4 receives 2 after scroll return; original raw minus and commit count preserved",
+    "expected": "lookup receives 42, original grid offsets remain zero throughout both attempted wheel directions, original draft retains minus",
     "observed": {
       "lookup": {
         "isLoading": true,
@@ -1110,7 +1110,33 @@
           "hasValidationError": false,
           "commitCount": 0
         }
-      }
+      },
+      "offsets": [
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        }
+      ]
     },
     "raw": [
       {
@@ -1140,7 +1166,7 @@
     ]
   },
   {
-    "caseId": "voluntary-lookup-focus",
+    "caseId": "popup-consumes-wheel-input",
     "status": "PASS",
     "source": "b118999250bca17f152789c28bc0e4cc08f259a2",
     "gridDllSha256": "1dff43a73fd30742995b758ddacf270500d4358fc5fa9b5546bf0b203d041ac7",
@@ -1150,7 +1176,7 @@
     "hwnd": 8652766,
     "documentId": "852f4149-6781-4d30-aa2a-fd99e56b1c25",
     "lineId": "22ae5e1d-4fce-42bb-ba26-80b063fe1dc2",
-    "expected": "lookup 4 receives 2 after scroll return; original raw minus and commit count preserved",
+    "expected": "lookup receives 42, original grid offsets remain zero throughout both attempted wheel directions, original draft retains minus",
     "observed": {
       "lookup": {
         "isLoading": true,
@@ -1182,7 +1208,33 @@
           "hasValidationError": false,
           "commitCount": 0
         }
-      }
+      },
+      "offsets": [
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "length": 0,
+          "squaredLength": 0
+        }
+      ]
     },
     "raw": [
       {
