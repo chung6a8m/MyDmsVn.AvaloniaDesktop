@@ -1,0 +1,13 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj" />
+    <Project Path="src/MyDmsVn.Client.Api/MyDmsVn.Client.Api.csproj" />
+    <Project Path="src/MyDmsVn.Client.Core/MyDmsVn.Client.Core.csproj" />
+    <Project Path="src/MyDmsVn.Client.LocalStorage/MyDmsVn.Client.LocalStorage.csproj" />
+    <Project Path="src/MyDmsVn.Client.Platform/MyDmsVn.Client.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MyDmsVn.AvaloniaDesktop.Tests/MyDmsVn.AvaloniaDesktop.Tests.csproj" />
+    <Project Path="tests/MyDmsVn.Client.Platform.Tests/MyDmsVn.Client.Platform.Tests.csproj" />
+  </Folder>
+</Solution>

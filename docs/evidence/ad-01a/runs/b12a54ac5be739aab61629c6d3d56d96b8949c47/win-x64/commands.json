@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "testedSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+  "cwd": "repository root",
+  "commands": [
+    {
+      "id": "validator",
+      "argv": [
+        "python",
+        "tools/verify_repository.py"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:42.0461413+00:00",
+      "elapsedSeconds": 0.2622219,
+      "exitCode": 0
+    },
+    {
+      "id": "sdk",
+      "argv": [
+        "dotnet",
+        "--version"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:42.0463478+00:00",
+      "elapsedSeconds": 0.1440882,
+      "exitCode": 0
+    },
+    {
+      "id": "architecture",
+      "argv": [
+        "python",
+        "tools/verify-runtime-boundaries.py"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:42.2139844+00:00",
+      "elapsedSeconds": 2.4570341,
+      "exitCode": 0
+    },
+    {
+      "id": "whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "origin/main...HEAD"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:42.3309632+00:00",
+      "elapsedSeconds": 0.0354811,
+      "exitCode": 0
+    },
+    {
+      "id": "tooling",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/tooling",
+        "-v"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:42.3688000+00:00",
+      "elapsedSeconds": 8.6638773,
+      "exitCode": 0,
+      "report": "tooling.txt",
+      "counts": {
+        "total": 45,
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "not-run": 0
+      }
+    },
+    {
+      "id": "restore",
+      "argv": [
+        "dotnet",
+        "restore",
+        "MyDmsVn.AvaloniaDesktop.slnx",
+        "--locked-mode",
+        "--configfile",
+        "NuGet.config"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:44.6745583+00:00",
+      "elapsedSeconds": 0.869955,
+      "exitCode": 0
+    },
+    {
+      "id": "build",
+      "argv": [
+        "dotnet",
+        "build",
+        "MyDmsVn.AvaloniaDesktop.slnx",
+        "-c",
+        "Release",
+        "--no-restore"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:45.5488380+00:00",
+      "elapsedSeconds": 1.9579513,
+      "exitCode": 0
+    },
+    {
+      "id": "platform",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tests/MyDmsVn.Client.Platform.Tests",
+        "-c",
+        "Release",
+        "--no-build",
+        "--no-restore",
+        "--",
+        "-xml",
+        "artifacts/ad-01a/final/platform.xml"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:47.5101626+00:00",
+      "elapsedSeconds": 1.1381227,
+      "exitCode": 0,
+      "report": "platform.xml",
+      "counts": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "not-run": 0
+      }
+    },
+    {
+      "id": "platform-counts",
+      "argv": [
+        "python",
+        "tools/verify-test-results.py",
+        "artifacts/ad-01a/final/platform.xml",
+        "--require-nonzero",
+        "--allow-skipped",
+        "0"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:48.6510983+00:00",
+      "elapsedSeconds": 0.1303985,
+      "exitCode": 0,
+      "report": "platform.xml"
+    },
+    {
+      "id": "shell",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tests/MyDmsVn.AvaloniaDesktop.Tests",
+        "-c",
+        "Release",
+        "--no-build",
+        "--no-restore",
+        "--",
+        "-xml",
+        "artifacts/ad-01a/final/shell.xml"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:48.7835916+00:00",
+      "elapsedSeconds": 2.1674975,
+      "exitCode": 0,
+      "report": "shell.xml",
+      "counts": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "not-run": 0
+      }
+    },
+    {
+      "id": "shell-counts",
+      "argv": [
+        "python",
+        "tools/verify-test-results.py",
+        "artifacts/ad-01a/final/shell.xml",
+        "--require-nonzero",
+        "--allow-skipped",
+        "0"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:50.9536528+00:00",
+      "elapsedSeconds": 0.0960459,
+      "exitCode": 0,
+      "report": "shell.xml"
+    },
+    {
+      "id": "corpus",
+      "argv": [
+        "python",
+        "tools/import-backend-contract.py",
+        "--verify",
+        "--lock",
+        "backend-contract.lock.json",
+        "--output",
+        "contracts/backend"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:51.0362502+00:00",
+      "elapsedSeconds": 0.2230728,
+      "exitCode": 0
+    },
+    {
+      "id": "package-restore",
+      "argv": [
+        "dotnet",
+        "restore",
+        "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+        "--locked-mode",
+        "-p:SelfContained=true",
+        "--configfile",
+        "NuGet.config"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:51.0602485+00:00",
+      "elapsedSeconds": 0.8875786,
+      "exitCode": 0
+    },
+    {
+      "id": "routes",
+      "argv": [
+        "python",
+        "tools/verify-route-inventory.py",
+        "--source",
+        "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+        "--expected-count",
+        "57",
+        "--inventory",
+        "contracts/captures/routes/native-route-inventory.json",
+        "--lock",
+        "backend-contract.lock.json"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:51.2621392+00:00",
+      "elapsedSeconds": 0.1185505,
+      "exitCode": 0
+    },
+    {
+      "id": "contract-restore",
+      "argv": [
+        "dotnet",
+        "restore",
+        "tests/MyDmsVn.Client.Contracts.Tests",
+        "--locked-mode",
+        "--configfile",
+        "NuGet.config"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:51.3828181+00:00",
+      "elapsedSeconds": 1.0388747,
+      "exitCode": 0
+    },
+    {
+      "id": "publish",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+        "-c",
+        "Release",
+        "--runtime",
+        "win-x64",
+        "--self-contained",
+        "true",
+        "--no-restore",
+        "-p:PublishTrimmed=false",
+        "-p:PublishAot=false",
+        "-o",
+        "artifacts/ad-01a/final/package"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:51.9499167+00:00",
+      "elapsedSeconds": 1.9634789,
+      "exitCode": 0
+    },
+    {
+      "id": "contracts",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tests/MyDmsVn.Client.Contracts.Tests",
+        "-c",
+        "Release",
+        "--no-restore",
+        "--",
+        "-xml",
+        "artifacts/ad-01a/final/contracts.xml"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:52.4243370+00:00",
+      "elapsedSeconds": 2.1032135,
+      "exitCode": 0,
+      "report": "contracts.xml",
+      "counts": {
+        "total": 75,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "not-run": 0
+      }
+    },
+    {
+      "id": "notices",
+      "argv": [
+        "python",
+        "spikes/ad-00b/package-notices.py",
+        "artifacts/ad-01a/final/package",
+        "--project",
+        "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:53.9159307+00:00",
+      "elapsedSeconds": 0.1772449,
+      "exitCode": 0,
+      "report": "notices-index.txt"
+    },
+    {
+      "id": "native",
+      "argv": [
+        "python",
+        "tools/verify-runtime-smoke.py",
+        "--package",
+        "artifacts/ad-01a/final/package",
+        "--archive",
+        "artifacts/ad-01a/final/runtime-win-x64.tar.gz",
+        "--report",
+        "artifacts/ad-01a/final/native-smoke.json",
+        "--rid",
+        "win-x64",
+        "--commit",
+        "b12a54ac5be739aab61629c6d3d56d96b8949c47"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:54.0950853+00:00",
+      "elapsedSeconds": 14.7716385,
+      "exitCode": 0,
+      "report": "native-smoke.json"
+    },
+    {
+      "id": "contract-counts",
+      "argv": [
+        "python",
+        "tools/verify-test-results.py",
+        "artifacts/ad-01a/final/contracts.xml",
+        "--require-nonzero",
+        "--allow-skipped",
+        "0"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:54.5304865+00:00",
+      "elapsedSeconds": 0.1201349,
+      "exitCode": 0,
+      "report": "contracts.xml"
+    },
+    {
+      "id": "spike-restore",
+      "argv": [
+        "dotnet",
+        "restore",
+        "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+        "--locked-mode",
+        "--configfile",
+        "NuGet.config"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:54.6532271+00:00",
+      "elapsedSeconds": 1.128779,
+      "exitCode": 0
+    },
+    {
+      "id": "spike",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+        "-c",
+        "Release",
+        "--no-restore",
+        "--",
+        "-xml",
+        "artifacts/ad-01a/final/spike.xml"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:45:55.7839480+00:00",
+      "elapsedSeconds": 35.2982627,
+      "exitCode": 0,
+      "report": "spike.xml",
+      "counts": {
+        "total": 142,
+        "passed": 142,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "not-run": 0
+      }
+    },
+    {
+      "id": "spike-counts",
+      "argv": [
+        "python",
+        "tools/verify-test-results.py",
+        "artifacts/ad-01a/final/spike.xml",
+        "--require-nonzero",
+        "--allow-skipped",
+        "0"
+      ],
+      "sourceSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+      "startedUtc": "2026-12-02T04:46:31.0846423+00:00",
+      "elapsedSeconds": 0.1052586,
+      "exitCode": 0,
+      "report": "spike.xml"
+    }
+  ]
+}

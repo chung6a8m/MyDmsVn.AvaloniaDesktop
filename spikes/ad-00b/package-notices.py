@@ -1,4 +1,4 @@
-"""Collect licenses for the published RID from the restore used by the spike."""
+"""Collect licenses for the published RID from the restore used to publish the application."""
 
 import argparse
 import json
@@ -17,15 +17,16 @@ SOURCE_NOTICES = {
 }
 
 
-def collect(publish: Path) -> None:
-    deps = json.loads((publish / "GridLookupDock.Spike.deps.json").read_bytes())
-    assets = json.loads((SPIKE / "GridLookupDock.Spike/obj/project.assets.json").read_bytes())
+def collect(publish: Path, project: Path) -> None:
+    deps = json.loads((publish / f"{project.stem}.deps.json").read_bytes())
+    assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     target = deps["runtimeTarget"]["name"]
     notices = publish / "third-party-notices"
     notices.mkdir(exist_ok=True)
     index = []
     runtime_packs = []
-    for key, files in sorted(deps["targets"][target].items()):
+    target_libraries = deps["targets"][target]
+    for key, files in sorted(target_libraries.items()):
         kind = deps["libraries"][key]["type"]
         if kind == "project" or not any(files.get(section) for section in ("native", "runtime", "resources")):
             continue
@@ -54,7 +55,9 @@ def collect(publish: Path) -> None:
         for filename in source_files:
             shutil.copyfile(SPIKE / "notices" / filename, notices / filename)
             copied.append(filename)
-        index.append(f"{name} {version}\n  " + "\n  ".join(copied))
+        license_element = metadata.find("{*}license")
+        declared_license = license_element.text if license_element is not None else "See notices"
+        index.append(f"{name} {version} ({declared_license})\n  " + "\n  ".join(copied))
     if not runtime_packs:
         raise ValueError("The publish folder must contain a self-contained runtime")
     (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + "\n", encoding="utf-8", newline="\n")
@@ -64,4 +67,6 @@ def collect(publish: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("publish", type=Path)
-    collect(parser.parse_args().publish)
+    parser.add_argument("--project", type=Path, default=SPIKE / "GridLookupDock.Spike/GridLookupDock.Spike.csproj")
+    options = parser.parse_args()
+    collect(options.publish, options.project)

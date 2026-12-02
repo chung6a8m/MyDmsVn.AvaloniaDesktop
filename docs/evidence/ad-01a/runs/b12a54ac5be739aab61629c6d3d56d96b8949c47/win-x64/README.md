@@ -1,0 +1,9 @@
+﻿# Lượt kiểm chứng AD-01A trên laptop Windows
+
+- Source `b12a54ac5be739aab61629c6d3d56d96b8949c47`, base `99f361a4fa6fdca96c097808f7b45759dafdd47e`. Backend pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Bắt đầu lúc 2026-12-02T04:45:42.0461413+00:00.
+- Windows 11 Home Single Language 26H2 build 26300.9974, laptop x64, desktop console tương tác. SDK 10.0.404, runtime .NET 10.0.15, Python 3.14.1. [Lệnh, thời gian và exit code](commands.json).
+- Release architecture gate qua với 5 project, 7 cạnh phụ thuộc. Validator và whitespace qua. Locked restore và Release build qua, 0 warning, 0 error.
+- **45/45 tooling**, **75/75 contract**, **142/142 spike AD-00D**, **6/6 Platform**, **3/3 shell Headless**. Không có test lỗi, fail, skip hoặc not-run. Test snapshot AD-00D cố ý chặn ghi file để kiểm đường phục hồi, runner ghi thông báo I/O tương ứng. [Tooling](tooling.txt) · [Contract](contracts.xml) · [Spike](spike.xml) · [Platform](platform.xml) · [Headless](shell.xml).
+- **1/1 packaged smoke** `win-x64`. Bản self-contained mở cửa sổ với nội dung Dock, đóng đúng vòng đời và xác nhận cancellation. Verifier chạy từ thư mục tạm ngoài checkout, kiểm exit code, revision, runtime, RID và SHA-256 DLL thực. [Kết quả kiểm gói và SHA-256](native-smoke.json) · [Receipt](native-smoke.receipt.json) · [Index notices](notices-index.txt).
+- SHA-256 archive local `ddfda442462a6e238eaa7e8ab608b369648bf068886fa014a996ce75b2d1008f`. Phiên bản package và hash từng file nằm trong reports. Bản receipt đính kèm thêm LF cuối file theo Git policy. Report giữ hash của cả hai bản. Artifact CI lưu theo từng RID.
+- Thao tác keyboard và theme được kiểm ở Headless. Packaged smoke local kiểm startup/shutdown trên Windows. Linux và macOS theo check CI. Backend HTTPS, keyring, installer/signing và Product Trial B nằm ngoài lượt này.

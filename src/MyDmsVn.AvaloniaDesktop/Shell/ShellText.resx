@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+    <resheader name="version"><value>2.0</value></resheader>
+    <data name="AppTitle" xml:space="preserve"><value>MyDmsVn</value></data>
+    <data name="Workspace" xml:space="preserve"><value>Không gian làm việc</value></data>
+    <data name="Settings" xml:space="preserve"><value>Cài đặt</value></data>
+    <data name="WorkspaceBody" xml:space="preserve"><value>Không gian dành cho các màn hình MyDmsVn.</value></data>
+    <data name="SettingsBody" xml:space="preserve"><value>Dùng menu giao diện trên thanh công cụ để chọn chế độ hiển thị.</value></data>
+    <data name="Theme" xml:space="preserve"><value>Giao diện</value></data>
+    <data name="System" xml:space="preserve"><value>Theo hệ thống</value></data>
+    <data name="Light" xml:space="preserve"><value>Sáng</value></data>
+    <data name="Dark" xml:space="preserve"><value>Tối</value></data>
+    <data name="Starting" xml:space="preserve"><value>Đang khởi động…</value></data>
+    <data name="Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+    <data name="DiagnosticsUnavailable" xml:space="preserve"><value>Không thể ghi nhật ký chẩn đoán.</value></data>
+</root>

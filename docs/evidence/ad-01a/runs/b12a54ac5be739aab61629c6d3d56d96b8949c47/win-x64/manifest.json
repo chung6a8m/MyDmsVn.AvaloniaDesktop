@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "testedSha": "b12a54ac5be739aab61629c6d3d56d96b8949c47",
+  "baseSha": "99f361a4fa6fdca96c097808f7b45759dafdd47e",
+  "backendCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "counts": {
+    "platform": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not-run": 0
+    },
+    "shell": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not-run": 0
+    },
+    "contracts": {
+      "total": 75,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not-run": 0
+    },
+    "spike": {
+      "total": 142,
+      "passed": 142,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not-run": 0
+    },
+    "tooling": {
+      "total": 45,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "not-run": 0
+    }
+  },
+  "licenseSource": "NuGet nuspecs and bundled or pinned notice files",
+  "gitArtifacts": {
+    "commands.json": {
+      "sha256": "50aba37a4790e1fa7523e8277d90ea4ea95493eee6b3c28ac9f9c1582ea672d3",
+      "bytes": 11130
+    },
+    "contracts.xml": {
+      "sha256": "66099a37ad220172e7cb6d2e330a8e183b1fa128deb08862353df28d0aee3a0f",
+      "bytes": 42662
+    },
+    "native-smoke.json": {
+      "sha256": "ac9087bb24cf5bb10d3ab1191c39d810d1f856c6c03a6d90b8855c144ff6515e",
+      "bytes": 28833
+    },
+    "native-smoke.receipt.json": {
+      "sha256": "205b460174ba059268dc6f0655698b1dd0df64c457e28439155268dcf4f226ac",
+      "bytes": 261
+    },
+    "notices-index.txt": {
+      "sha256": "2e05fd7a231d4420ef30d43014c56a586fe4ed6f75be1c8e12fdd7a949a87297",
+      "bytes": 2726
+    },
+    "platform.xml": {
+      "sha256": "5b66c1cf24cec76cc72198d3cf3b15db81183f3676ce9c6a7ece669b66d5bf86",
+      "bytes": 4496
+    },
+    "README.md": {
+      "sha256": "6c0ff0486f503743851ec6bccd678efd4c5ac87067803c6397fc8adb7314a711",
+      "bytes": 1985
+    },
+    "shell.xml": {
+      "sha256": "6b4bb492906ca4a1e2193014413d7b370bb033d244021c0d807d5868cfc88921",
+      "bytes": 2577
+    },
+    "spike.xml": {
+      "sha256": "dabf7e3bb79c3ca8daa87ba196adfeb7ad4d3faa87cf61d8914a37988c8bb713",
+      "bytes": 77188
+    },
+    "tooling.txt": {
+      "sha256": "fdb7c55b3f71a4809e9238f57b2e23251c5d305ce90476187d43a65b5ee71089",
+      "bytes": 6951
+    }
+  }
+}
