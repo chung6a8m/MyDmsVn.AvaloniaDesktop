@@ -22,6 +22,7 @@ public partial class SalesGridView : UserControl
     private EditCellController? _endingCell;
     private ScrollViewer? _selectionScroll;
     private Window? _selectionWindow;
+    private Thumb? _verticalThumb;
     private (int Start, int End, int Caret) _scrollSelection;
     public DataGrid Grid => SalesGrid;
 
@@ -38,6 +39,8 @@ public partial class SalesGridView : UserControl
         SalesGrid.CellEditEnded += EndEdit;
         // Dock can detach this view before a recycled TextBox resets to its old display binding.
         DetachedFromVisualTree += (_, _) => DisconnectEditor();
+        AddHandler(Thumb.DragStartedEvent, OnThumbDragStarted, handledEventsToo: true);
+        AddHandler(Thumb.DragCompletedEvent, OnThumbDragCompleted, handledEventsToo: true);
         AddHandler(PointerWheelChangedEvent, OnGridWheel, RoutingStrategies.Tunnel);
         AddHandler(PointerWheelChangedEvent, OnGridWheelCompleted, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnEditorKey, RoutingStrategies.Tunnel);
@@ -89,7 +92,25 @@ public partial class SalesGridView : UserControl
         }
         // The vertical thumb takes focus before it scrolls. The grid can subsequently hide
         // or detach the TextBox. Remember its selection before TextBox processes LostFocus.
-        RememberScrollSelection(scroll);
+        if (_selectionScroll != scroll) RememberScrollSelection(scroll);
+    }
+
+    private void OnThumbDragStarted(object? sender, VectorEventArgs e)
+    {
+        if (e.Source is not Thumb thumb || thumb.FindAncestorOfType<ScrollBar>() is not
+            { Orientation: Orientation.Vertical, TemplatedParent: ScrollViewer scroll } || scroll.TemplatedParent != SalesGrid)
+            return;
+        if (_selectionScroll is null && _editor?.IsFocused == true) RememberScrollSelection(scroll);
+        if (_selectionScroll == scroll) _verticalThumb = thumb;
+    }
+
+    private void OnThumbDragCompleted(object? sender, VectorEventArgs e)
+    {
+        if (_verticalThumb is null || e.Source != _verticalThumb) return;
+        _verticalThumb = null;
+        // Released thumbs also complete without an offset change (or on capture loss).
+        SalesGrid.UpdateLayout();
+        RestoreScrollFocus();
     }
 
     private void OnGridWheel(object? sender, PointerWheelEventArgs e)
@@ -139,7 +160,7 @@ public partial class SalesGridView : UserControl
     {
         if (_editor?.IsFocused == true)
         {
-            ClearScrollFocus();
+            if (_verticalThumb is null) ClearScrollFocus();
             return;
         }
         if (_editor is not { } editor || _selectionWindow is not { IsActive: true } window)
@@ -151,7 +172,9 @@ public partial class SalesGridView : UserControl
             if (window.FocusManager?.GetFocusedElement() is null) SalesGrid.Focus();
             return;
         }
-        if (!SalesGrid.IsFocused || editor.DataContext != _row) return;
+        // A thumb can move in several increments while the editing row is still visible.
+        // Keep ownership until pointer release, or until an intentional focus transfer.
+        if (_verticalThumb is not null || !SalesGrid.IsFocused || editor.DataContext != _row) return;
         var selection = _scrollSelection;
         ClearScrollFocus();
         if (editor.Focus())
@@ -170,6 +193,7 @@ public partial class SalesGridView : UserControl
         _selectionWindow!.Deactivated -= OnWindowDeactivated;
         _selectionScroll = null;
         _selectionWindow = null;
+        _verticalThumb = null;
     }
 
     private void ObservePresenter(TextBox editor)

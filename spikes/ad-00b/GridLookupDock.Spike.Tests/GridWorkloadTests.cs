@@ -26,12 +26,12 @@ public sealed class GridWorkloadTests(ITestOutputHelper output)
     private static readonly JsonSerializerOptions Json = new() { Converters = { new JsonStringEnumConverter() } };
 
     // Named entry points allow one process per fixture/renderer in the comparison.
-    [AvaloniaFact] public void SalesVirtualized() => Run("sales", "virtualized");
-    [AvaloniaFact] public void SalesNested() => Run("sales", "nested");
-    [AvaloniaFact] public void StressVirtualized() => Run("stress", "virtualized");
-    [AvaloniaFact] public void StressNested() => Run("stress", "nested");
+    [AvaloniaFact] public Task SalesVirtualized() => Run("sales", "virtualized");
+    [AvaloniaFact] public Task SalesNested() => Run("sales", "nested");
+    [AvaloniaFact] public Task StressVirtualized() => Run("stress", "virtualized");
+    [AvaloniaFact] public Task StressNested() => Run("stress", "nested");
 
-    private void Run(string fixture, string renderer)
+    private async Task Run(string fixture, string renderer)
     {
         var options = LaunchOptions.Parse(["--fixture", fixture, "--renderer", renderer, "--editor-culture", "vi-VN"]);
         var window = new MainWindow(options);
@@ -53,16 +53,7 @@ public sealed class GridWorkloadTests(ITestOutputHelper output)
             Assert.Equal(10_000, lines.Count);
             Assert.Equal(fixture == "sales" ? 10_000 : 2, second.Session.Lines.Count);
             var probe = new GridProbe(grid, lines);
-            // A shown Dock window can already have measured rows and a surface before its
-            // first draw. Establish a populated display for either mode before sampling idle.
-            Assert.True(SpinWait.SpinUntil(() =>
-            {
-                Pump();
-                var display = probe.Snapshot();
-                return options.Renderer == DataGridVisualLayoutMode.Virtualized
-                    ? display.ValueCacheMisses > 0 && display.RenderPlanCount > 0
-                    : display.PopulatedCells > 0;
-            }, TimeSpan.FromSeconds(5)), "The initial Dock grid did not produce display values.");
+            await WaitForDraw("initial", probe);
             var assembly = typeof(DataGrid).Assembly;
             using (var stream = File.OpenRead(assembly.Location))
             {
@@ -143,9 +134,15 @@ public sealed class GridWorkloadTests(ITestOutputHelper output)
             Pump();
             var split = window.GetVisualDescendants().OfType<SalesGridView>().Where(v => v.IsEffectivelyVisible).ToArray();
             Assert.Equal(2, split.Length);
-            Sample("split-first");
+            Assert.Contains(split, view => ReferenceEquals(view.Grid, grid));
             var secondGrid = Assert.Single(split, view => ReferenceEquals(view.Grid.ItemsSource, second.Session.Lines)).Grid;
-            Sample("split-second", second.Session, new GridProbe(secondGrid, second.Session.Lines));
+            var secondProbe = new GridProbe(secondGrid, second.Session.Lines);
+            await WaitForDraw("split", probe, secondProbe);
+            var firstSplit = Sample("split-first");
+            var secondSplit = Sample("split-second", second.Session, secondProbe);
+            Assert.True(firstSplit.Viewport.Width < idle.Viewport.Width && secondSplit.Viewport.Width < idle.Viewport.Width);
+            Assert.Equal(first.Session.Lines[0].LineId, firstSplit.FirstLineId);
+            Assert.Equal(second.Session.Lines[0].LineId, secondSplit.FirstLineId);
 
             void Open(int column)
             {
@@ -215,6 +212,28 @@ public sealed class GridWorkloadTests(ITestOutputHelper output)
             }
         }
         finally { window.Close(); }
+
+        // A newly hosted surface can have real row/header geometry before its first draw.
+        // Wait outside all timed actions and require both current split surfaces in one frame.
+        async Task WaitForDraw(string phase, params GridProbe[] grids)
+        {
+            var deadline = Stopwatch.StartNew();
+            while (true)
+            {
+                Pump();
+                var current = grids.Select(g => g.Snapshot()).ToArray();
+                if (current.All(m => !m.Fallback && m.LogicalRows > 0 && m.VisibleColumns.Count > 0 &&
+                    (options.Renderer == DataGridVisualLayoutMode.Virtualized
+                        ? m.EffectiveBackend == GridBackend.VirtualSurface && m.SurfaceCount == 1 &&
+                            m.ValueCacheMisses > 0 && m.RenderPlanCount >= m.VisibleColumns.Count &&
+                            m.RenderPlanCount <= m.VisibleColumns.Count + 1
+                        : m.EffectiveBackend == GridBackend.Nested && m.PopulatedCells > 0)))
+                    return;
+                if (deadline.Elapsed >= TimeSpan.FromSeconds(5))
+                    Assert.Fail($"{phase} did not render its current display: {JsonSerializer.Serialize(current, Json)}");
+                await Task.Delay(16);
+            }
+        }
 
         void Pump()
         {

@@ -63,15 +63,21 @@ public sealed class EditorFocusContinuityTests(ITestOutputHelper output)
     }
 
     [AvaloniaTheory]
-    [InlineData(DataGridVisualLayoutMode.Virtualized, false)]
-    [InlineData(DataGridVisualLayoutMode.Virtualized, true)]
-    [InlineData(DataGridVisualLayoutMode.Nested, false)]
-    [InlineData(DataGridVisualLayoutMode.Nested, true)]
-    public void ReturningVerticalThumbThenImmediateDigitReplacesActiveSelection(DataGridVisualLayoutMode mode, bool combined)
+    [InlineData(DataGridVisualLayoutMode.Virtualized, false, false)]
+    [InlineData(DataGridVisualLayoutMode.Virtualized, true, false)]
+    [InlineData(DataGridVisualLayoutMode.Nested, false, false)]
+    [InlineData(DataGridVisualLayoutMode.Nested, true, false)]
+    [InlineData(DataGridVisualLayoutMode.Virtualized, false, true)]
+    [InlineData(DataGridVisualLayoutMode.Virtualized, true, true)]
+    [InlineData(DataGridVisualLayoutMode.Nested, false, true)]
+    [InlineData(DataGridVisualLayoutMode.Nested, true, true)]
+    public void ReturningVerticalThumbThenImmediateDigitReplacesActiveSelection(DataGridVisualLayoutMode mode,
+        bool combined, bool gradual)
     {
         using var screen = new Screen(mode, "vi-VN", 500);
-        var line = screen.Lines[0];
-        screen.Open(0, 2);
+        var rowIndex = gradual ? 4 : 0;
+        var line = screen.Lines[rowIndex];
+        screen.Open(rowIndex, 2);
         var before = screen.Editor;
         before.SelectAll();
         screen.Window.KeyTextInput("-23");
@@ -86,10 +92,10 @@ public sealed class EditorFocusContinuityTests(ITestOutputHelper output)
         }
         var heldX = scroll.Offset.X;
         Assert.Equal(combined, heldX > 0);
-        screen.Drag(Orientation.Vertical, 100);
+        screen.Drag(Orientation.Vertical, 100, gradual);
         screen.Pump();
         var away = new GridProbe(screen.Grid, screen.Lines).Snapshot();
-        Assert.True(away.FirstSlot > 0);
+        Assert.True(away.FirstSlot > rowIndex);
         Assert.Equal(heldX, scroll.Offset.X, 3);
         output.WriteLine($"away first={away.FirstSlot} focus={screen.Focus?.GetType().Name} offset={scroll.Offset} attached={TopLevel.GetTopLevel(before) is not null} visible={before.IsEffectivelyVisible}");
         if (combined)
@@ -113,6 +119,50 @@ public sealed class EditorFocusContinuityTests(ITestOutputHelper output)
         Assert.Equal(("-7", "-7", 2, 2, 2, 2), (editor.Text, line.QtyText, editor.CaretIndex, line.Qty.Caret, editor.SelectionStart, editor.SelectionEnd));
         Assert.Equal((1m, 0, false, 0), (line.Qty.Value, line.Qty.CommitCount, line.Gift, line.UnitPrice.CommitCount));
         Assert.Equal((true, 0, 0), (screen.Lines[1].Gift, screen.Lines[1].Qty.CommitCount, screen.Lines[1].UnitPrice.CommitCount));
+    }
+
+
+    [AvaloniaTheory]
+    [InlineData(DataGridVisualLayoutMode.Virtualized, false)]
+    [InlineData(DataGridVisualLayoutMode.Nested, false)]
+    [InlineData(DataGridVisualLayoutMode.Virtualized, true)]
+    [InlineData(DataGridVisualLayoutMode.Nested, true)]
+    public void VerticalThumbWithoutMovementRespectsInputOwner(DataGridVisualLayoutMode mode, bool cancelToLookup)
+    {
+        using var screen = new Screen(mode, "vi-VN", 500);
+        screen.Open(4, 2);
+        var editor = screen.Editor;
+        editor.SelectAll();
+        screen.Window.KeyTextInput("-23");
+        editor.SelectionStart = 1;
+        editor.SelectionEnd = 3;
+        var start = screen.ThumbCenter(Orientation.Vertical);
+        IPointer? pointer = null;
+        screen.Window.AddHandler(InputElement.PointerPressedEvent, (_, e) => pointer = e.Pointer,
+            Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        screen.Window.MouseMove(start);
+        screen.Window.MouseDown(start, MouseButton.Left);
+        if (cancelToLookup)
+        {
+            Assert.True(screen.Lookup.Focus());
+            Assert.NotNull(pointer?.Captured);
+            pointer.Capture(null);
+        }
+        screen.Window.MouseUp(start, MouseButton.Left);
+        screen.Window.KeyTextInput("7");
+        Assert.Equal(0, screen.Scroll.Offset.Y);
+        Assert.Equal(0, screen.Lines[4].Qty.CommitCount);
+        if (cancelToLookup)
+        {
+            Assert.Same(screen.Lookup, screen.Focus);
+            Assert.Equal("7", screen.Lookup.Text);
+            Assert.Equal("-23", screen.Lines[4].QtyText);
+        }
+        else
+        {
+            Assert.Same(editor, screen.Focus);
+            Assert.Equal(("-7", 2), (editor.Text, editor.CaretIndex));
+        }
     }
 
     [AvaloniaTheory]
@@ -284,6 +334,7 @@ public sealed class EditorFocusContinuityTests(ITestOutputHelper output)
         public ObservableCollection<SalesLineVm> Lines { get; }
         public DataGrid Grid { get; }
         public Window Window { get; }
+        public TextBox Lookup { get; } = new() { Name = "Lookup" };
         public IInputElement? Focus => Window.FocusManager!.GetFocusedElement();
         public TextBox Editor => Grid.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsEffectivelyVisible);
         public ScrollViewer Scroll => Grid.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.TemplatedParent == Grid);
@@ -295,9 +346,8 @@ public sealed class EditorFocusContinuityTests(ITestOutputHelper output)
             var view = new SalesGridView(Lines, mode);
             Grid = view.Grid;
             var panel = new DockPanel();
-            var lookup = new TextBox { Name = "Lookup" };
-            DockPanel.SetDock(lookup, Avalonia.Controls.Dock.Top);
-            panel.Children.Add(lookup);
+            DockPanel.SetDock(Lookup, Avalonia.Controls.Dock.Top);
+            panel.Children.Add(Lookup);
             panel.Children.Add(view);
             Window = new Window { Width = 850, Height = 400, Content = panel };
             Window.Show();
@@ -325,15 +375,27 @@ public sealed class EditorFocusContinuityTests(ITestOutputHelper output)
             Window.MouseWheel(point, delta);
         }
 
-        public void Drag(Orientation orientation, double distance)
+        public Point ThumbCenter(Orientation orientation)
         {
             var bar = Scroll.GetVisualDescendants().OfType<ScrollBar>()
                 .Single(b => b.Orientation == orientation && b.TemplatedParent == Scroll);
             var thumb = bar.GetVisualDescendants().OfType<Thumb>().Single();
-            var start = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), Window)!.Value;
+            return thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), Window)!.Value;
+        }
+
+        public void Drag(Orientation orientation, double distance, bool gradual = false)
+        {
+            var start = ThumbCenter(orientation);
             var end = start + (orientation == Orientation.Vertical ? new Vector(0, distance) : new Vector(distance, 0));
             Window.MouseMove(start);
             Window.MouseDown(start, MouseButton.Left);
+            if (gradual)
+            {
+                Window.MouseMove(start + new Vector(0, 1));
+                Pump();
+                var early = new GridProbe(Grid, Lines).Snapshot();
+                Assert.InRange(early.FirstSlot, 1, 4);
+            }
             Window.MouseMove(end);
             Window.MouseUp(end, MouseButton.Left);
         }
