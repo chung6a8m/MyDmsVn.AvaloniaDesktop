@@ -108,7 +108,7 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 | G-AD-03B-01 | C/H/I | Từng feature có DTO, quyền, validation và concurrency riêng; PR có evidence của feature thực sự triển khai | PASS C/H/I cho cả ba danh mục trên commit triển khai. |
 | G-AD-03B-02 | U/H/I | Lookup giữa các feature giữ identity; đổi catalog/quyền khi editor mở không tạo reference hoặc intent trái capability | PASS U/H/I với đúng ID, inactive/missing, đổi actor và thu hồi quyền. |
 
-[Hồ sơ AD-03B](../evidence/ad-03b/README.md) ghi commit, môi trường và các ca đã chạy.
+[Hồ sơ AD-03B](../evidence/ad-03b/README.md) · [Closeout](../evidence/ad-03b/README.md#closeout-2026-12-02): A DONE, PR #11 đã merge; main `6defb9997d261d8f999b2893ddd85db61a01483c` 10/10 jobs, runtime 358/358 mỗi RID (79 Headless). F11-01/F11-02 resolved. I: AD-03B 33/33 + Product 9/9 trên integration SHA `02095265` với backend pin; API/Core/SQLite/probe unchanged, UI review fixes có Headless regressions. SQL oracle 5/5 attachment hashes, 4 entity, 16 commit + 4 terminal rows, zero StockLedger. N/P: package startup/shutdown trên ba RID; không claim Catalog native interactive. B NOT_REQUESTED.
 
 ## AD-04A — Sales Draft
 
