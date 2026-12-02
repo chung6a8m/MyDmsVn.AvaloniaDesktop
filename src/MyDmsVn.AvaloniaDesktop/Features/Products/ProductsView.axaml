@@ -20,7 +20,7 @@
                     <TextBlock Text="{Binding RecoveryDecision}" TextWrapping="Wrap" />
                     <Button Content="Xác nhận đã xem quyết định" Command="{Binding ConfirmRecoveryCommand}" />
                 </StackPanel>
-                <Button IsVisible="{Binding CanRetryRecoveredReadback}" Content="Đọc lại kết quả đối soát"
+                <Button x:Name="RetryRecoveryReadbackButton" IsVisible="{Binding CanRetryRecoveredReadback}" Content="Đọc lại kết quả đối soát"
                         Command="{Binding RetryRecoveryReadbackCommand}" />
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="22">

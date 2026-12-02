@@ -16,6 +16,7 @@ internal sealed partial class ProductsViewModel
     private bool _needsReview;
     private int? _readbackId;
     private Guid? _submittedOperationId;
+    private WriteReservation? _submissionReservation;
     private bool _submissionAwaitingResult;
     private bool _unidentifiedSubmission;
 
@@ -111,8 +112,18 @@ internal sealed partial class ProductsViewModel
     private bool CanChangeActive() => HasEditor && CanMutate() && !_needsReview && !HasUnsavedChanges
         && _original?.RowVersion is not null && _availability.SetActive == WriteCapabilityAssessment.Supported;
 
+    private Guid? ReservedOperationId => _submittedOperationId ?? _submissionReservation?.ReservedOperationId;
+    private bool HasUnresolvedSubmission => ReservedOperationId.HasValue || _unidentifiedSubmission;
+
+    private void ClearSubmissionCorrelation()
+    {
+        _submittedOperationId = null;
+        _submissionReservation = null;
+        _unidentifiedSubmission = false;
+    }
+
     private bool CanMutate() => CanRead() && !EditorBusy && !_holdForRecovery && _readbackId is null
-        && !_submittedOperationId.HasValue && !_unidentifiedSubmission;
+        && !HasUnresolvedSubmission;
 
     private Task SubmitAsync(ProductWriteAction action, bool active) => RunEditorAsync(async (session, request) =>
     {
@@ -123,10 +134,12 @@ internal sealed partial class ProductsViewModel
         EditorMessage = "Đang gửi yêu cầu…";
 
         ProductWriteResult result;
+        var reservation = new WriteReservation();
+        _submissionReservation = reservation;
         _submissionAwaitingResult = true;
         try
         {
-            result = await _catalog.SubmitAsync(session, edit, request.Token);
+            result = await _catalog.SubmitAsync(session, edit, request.Token, reservation);
         }
         finally
         {
@@ -156,7 +169,8 @@ internal sealed partial class ProductsViewModel
             return;
         }
 
-        _submittedOperationId = result.Recovery.OperationId;
+        _submittedOperationId = reservation.ReservedOperationId ?? result.Recovery.OperationId;
+        _submissionReservation = null;
         if (result.Recovery.Status != RecoveryStatus.AdmissionRejected)
             ApplyRecovery(result.Recovery);
         NotifyEditorState();
@@ -204,8 +218,7 @@ internal sealed partial class ProductsViewModel
     private Task ReadBackSubmissionAsync(int id, RecoveryCheck outcome, SessionSnapshot session,
         CancellationTokenSource request)
     {
-        _submittedOperationId = null;
-        _unidentifiedSubmission = false;
+        ClearSubmissionCorrelation();
         _holdForRecovery = false;
         _reviewed = null;
         _readbackId = id;
@@ -306,9 +319,8 @@ internal sealed partial class ProductsViewModel
         _reviewTargetId = null;
         _needsReview = false;
         _readbackId = null;
-        _submittedOperationId = null;
+        ClearSubmissionCorrelation();
         _submissionAwaitingResult = false;
-        _unidentifiedSubmission = false;
         Code = "";
         Name = "";
         Unit = "";

@@ -52,9 +52,9 @@ internal sealed partial class ProductsViewModel
                 await ReadBackSubmissionAsync((int)result.ResultId.Value, result, session, request);
                 return;
             }
-            RecoveredProduct = null;
-            _recoveredId = (int)result.ResultId.Value;
-            await ReadRecoveredProductAsync(_recoveredId.Value, session, request);
+            int id = (int)result.ResultId.Value;
+            SetPendingRecoveredReadback(id);
+            await ReadRecoveredProductAsync(id, session, request);
         }
     }) : Task.CompletedTask;
 
@@ -69,9 +69,11 @@ internal sealed partial class ProductsViewModel
                 return;
             if (result.Status == RecoveryStatus.ClearedForNewIntent)
             {
-                if (OwnsSubmission(reviewed))
-                    _submittedOperationId = null;
-                PrepareReviewedBaseline(reviewed);
+                if (!HasUnresolvedSubmission || OwnsSubmission(reviewed))
+                {
+                    ClearSubmissionCorrelation();
+                    PrepareReviewedBaseline(reviewed);
+                }
             }
             ApplyRecovery(result);
         })
@@ -110,16 +112,20 @@ internal sealed partial class ProductsViewModel
         _holdForRecovery = result.Status is RecoveryStatus.PendingUnknown or RecoveryStatus.DifferentActor
             or RecoveryStatus.Incompatible or RecoveryStatus.StorageUnavailable or RecoveryStatus.CertifiedNotExecuted
             or RecoveryStatus.OutsideFeature;
-        if (_reviewed?.RejectionCode == "Catalog.ConcurrencyConflict")
+        if (_reviewed?.RejectionCode == "Catalog.ConcurrencyConflict" &&
+            (!HasUnresolvedSubmission || OwnsSubmission(result)))
             PrepareReviewedBaseline(result);
 
-        RecoveryMessage = result.Status == RecoveryStatus.Clear && (_submittedOperationId.HasValue || _unidentifiedSubmission)
+        RecoveryMessage = result.Status == RecoveryStatus.Clear && HasUnresolvedSubmission
             ? "Nhật ký hiện không còn mục đang chờ. Chưa xác nhận được kết quả của yêu cầu vừa gửi trong editor."
             : DescribeRecovery(result);
         NotifyRecoveryState();
     }
 
-    private bool OwnsSubmission(RecoveryCheck result) => _submittedOperationId is { } operationId
+    // Exact terminal evidence from the journal also proves reservation if the store's
+    // commit became visible before the original caller resumed from TryReserveAsync.
+    private bool OwnsSubmission(RecoveryCheck result) =>
+        (ReservedOperationId ?? _submissionReservation?.PreparedOperationId) is { } operationId
         && result.OperationId == operationId;
 
     private void PrepareReviewedBaseline(RecoveryCheck reviewed)
@@ -129,6 +135,13 @@ internal sealed partial class ProductsViewModel
         _reviewTargetId = (int)reviewed.TargetId.Value;
         _needsReview = true;
         ConflictProduct = null;
+    }
+
+    private void SetPendingRecoveredReadback(int id)
+    {
+        RecoveredProduct = null;
+        _recoveredId = id;
+        NotifyRecoveryState();
     }
 
     private void ResetRecovery()

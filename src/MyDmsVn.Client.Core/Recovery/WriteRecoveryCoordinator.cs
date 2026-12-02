@@ -26,7 +26,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     IOperationRecoveryApi recovery, IOperationMutationApi mutation, IOperationAdmissionPolicy policy)
 {
     public async Task<RecoveryCheck> SubmitAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, WriteReservation? reservation = null)
     {
         var pending = intent.Identity;
         var body = intent.TakeBody();
@@ -44,9 +44,11 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                 confirming: false, cancellationToken).ConfigureAwait(false);
             if (admitted is null) return new(RecoveryStatus.AdmissionRejected);
 
+            reservation?.RecordPrepared(pending);
             if (!await journal.TryReserveAsync(pending, cancellationToken).ConfigureAwait(false))
                 return new(RecoveryStatus.PendingUnknown);
             reserved = true;
+            reservation?.RecordReserved(pending);
 
             // The durable record owns the ambiguity even if cancellation wins before HTTP starts.
             try

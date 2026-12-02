@@ -1,4 +1,5 @@
 ﻿using MyDmsVn.Client.Core.Features.Products;
+using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.AvaloniaDesktop.Features.Products;
@@ -7,6 +8,7 @@ internal sealed partial class ProductsViewModel
 {
     private EditorScope? _editorScope;
     private readonly Dictionary<EditorScope, RetainedEditor> _retainedEditors = [];
+    private readonly Dictionary<EditorScope, int> _retainedReadbacks = [];
 
     public bool HasRetainedUnsavedChanges => _retainedEditors.Count != 0;
 
@@ -19,19 +21,33 @@ internal sealed partial class ProductsViewModel
             _retainedEditors.Remove(scope);
     }
 
+    private void RetainRecoveryReadback()
+    {
+        if (_editorScope is { } scope && CanRetryRecoveredReadback && _recoveredId is { } id)
+            _retainedReadbacks[scope] = id;
+    }
+
+    private void RestoreRecoveryReadback()
+    {
+        if (_editorScope is not { } scope || !_retainedReadbacks.Remove(scope, out int id))
+            return;
+        RecoveryMessage = $"Đã xác nhận thao tác cho sản phẩm số {id}. Chọn đọc lại để xem dữ liệu máy chủ.";
+        SetPendingRecoveredReadback(id);
+    }
+
     private void RetainEditor()
     {
         if (_editorScope is not { } scope || _generation is not { } generation || !HasEditor)
             return;
 
         bool unidentified = _unidentifiedSubmission || _submissionAwaitingResult;
-        if (!HasUnsavedChanges && _submittedOperationId is null && !unidentified && _readbackId is null)
+        if (!HasUnsavedChanges && ReservedOperationId is null && !unidentified && _readbackId is null)
             return;
 
         var edit = new ProductEdit(_original is null ? ProductWriteAction.Create : ProductWriteAction.Update,
             _original, Code ?? "", Name ?? "", Unit ?? "", IsActive);
         _retainedEditors[scope] = new RetainedEditor(generation, edit, Submitted, _errors, _needsReview,
-            _submittedOperationId, unidentified, _readbackId);
+            _submittedOperationId, _submissionReservation, unidentified, _readbackId);
     }
 
     private void RestoreEditor()
@@ -42,6 +58,7 @@ internal sealed partial class ProductsViewModel
         _original = retained.Edit.Original;
         _needsReview = retained.NeedsReview;
         _submittedOperationId = retained.SubmittedOperationId;
+        _submissionReservation = retained.SubmissionReservation;
         _unidentifiedSubmission = retained.UnidentifiedSubmission;
         _readbackId = retained.ReadbackId;
         Code = retained.Edit.Code;
@@ -51,7 +68,7 @@ internal sealed partial class ProductsViewModel
         Submitted = retained.Submitted;
         SetErrors(retained.Errors);
         HasEditor = true;
-        EditorMessage = _submittedOperationId.HasValue || _unidentifiedSubmission
+        EditorMessage = HasUnresolvedSubmission
             ? "Đã mở lại nội dung của tài khoản này. Kiểm tra thao tác chờ đối soát trước khi ghi tiếp."
             : "Đã mở lại nội dung của tài khoản này. Kiểm tra quyền ghi trước khi tiếp tục.";
     }
@@ -64,5 +81,5 @@ internal sealed partial class ProductsViewModel
 
     private sealed record RetainedEditor(long Generation, ProductEdit Edit, ProductEdit? Submitted,
         IReadOnlyList<ProductFieldError> Errors, bool NeedsReview, Guid? SubmittedOperationId,
-        bool UnidentifiedSubmission, int? ReadbackId);
+        WriteReservation? SubmissionReservation, bool UnidentifiedSubmission, int? ReadbackId);
 }

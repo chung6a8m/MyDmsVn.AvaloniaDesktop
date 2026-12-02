@@ -375,7 +375,8 @@ public sealed partial class ProductCatalogTests
         public Task<ProductWriteAvailability> GetWriteAvailabilityAsync(SessionSnapshot session, CancellationToken ct) =>
             Task.FromResult(Availability);
 
-        public Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit intent, CancellationToken ct)
+        public Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit intent, CancellationToken ct,
+            WriteReservation? reservation = null)
         {
             Intents.Add(intent);
             return SubmitHandler?.Invoke(intent) ?? Submit ?? throw new NotSupportedException();

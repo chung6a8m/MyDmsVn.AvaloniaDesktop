@@ -19,7 +19,8 @@ public sealed record ProductWriteResult(RecoveryCheck Recovery, IReadOnlyList<Pr
 public interface IProductCatalog
 {
     Task<ProductWriteAvailability> GetWriteAvailabilityAsync(SessionSnapshot session, CancellationToken cancellationToken);
-    Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit edit, CancellationToken cancellationToken);
+    Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit edit, CancellationToken cancellationToken,
+        WriteReservation? reservation = null);
     Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken);
     Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed, CancellationToken cancellationToken);
 }

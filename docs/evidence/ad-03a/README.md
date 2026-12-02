@@ -52,4 +52,11 @@ Kết quả CI của HEAD PR hiện tại nằm tại [PR #10 checks](https://gi
 - Giữ phần nhập chưa lưu khi phiên bị gián đoạn trong cùng tiến trình. Nội dung tách theo hồ sơ kết nối, origin và actor.
 - Route đối soát Product vào màn hình **Sản phẩm**. Kiểm tra chung trong **Kết nối** giữ journal Product nguyên để editor đọc lại đúng kết quả.
 
+### Findings trên PR #10
+
+- **F10-01.** Editor giữ tương quan của đúng thao tác qua lần đăng nhập lại. Core ghi nhận mã đã chuẩn bị trước khi gọi journal và đánh dấu đã giữ chỗ sau khi journal xác nhận. Nếu journal đã commit nhưng lời gọi cũ chưa tiếp tục, chỉ kết quả cuối được đối soát từ đúng bản ghi mới có thể khớp mã đã chuẩn bị. Các ca Headless bao gồm Create COMMITTED sau đăng nhập lại, Update NOT_EXECUTED, xác nhận trong khoảng giữa commit journal và lúc bên gọi tiếp tục, và giữ khóa khi Clear không có chứng cứ.
+- **F10-02.** Sau COMMITTED, nút đọc lại hiện ngay khi có ID đã xác nhận. Ca Headless dùng giao diện thật, cho lần đọc đầu bị từ chối hoặc phiên hết hạn rồi đọc lại cùng ID bằng đúng tài khoản. Chỉ có một lần kiểm journal và không có mutation mới.
+
+Kết quả của commit sửa review nằm trong [PR #10](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/10). Hồ sơ HTTPS/SQL ở trên vẫn ghi riêng đúng SHA đã chạy trên backend.
+
 B là **NOT REQUESTED**.

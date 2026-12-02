@@ -320,10 +320,12 @@ internal sealed partial class ProductsViewModel : ObservableObject, IDisposable
         if (_disposed || current?.Generation == _generation)
             return;
         RetainEditor();
+        RetainRecoveryReadback();
         _generation = current?.Generation;
         _editorScope = EditorScope.For(current);
         ClearSession();
         RestoreEditor();
+        RestoreRecoveryReadback();
         OnPropertyChanged(nameof(IsConnected));
     }
 
@@ -354,6 +356,7 @@ internal sealed partial class ProductsViewModel : ObservableObject, IDisposable
         _generation = null;
         _editorScope = null;
         _retainedEditors.Clear();
+        _retainedReadbacks.Clear();
         ClearSession();
     }
 }

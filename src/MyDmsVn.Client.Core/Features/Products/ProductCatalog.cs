@@ -21,7 +21,8 @@ public sealed class ProductCatalog(IProductWriteApi api, WriteRecoveryCoordinato
             Evaluate(session, context, ProductWriteAction.SetActive));
     }
 
-    public async Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit edit, CancellationToken cancellationToken)
+    public async Task<ProductWriteResult> SubmitAsync(SessionSnapshot session, ProductEdit edit, CancellationToken cancellationToken,
+        WriteReservation? reservation = null)
     {
         var errors = Validate(edit);
         if (errors.Count != 0)
@@ -42,7 +43,7 @@ public sealed class ProductCatalog(IProductWriteApi api, WriteRecoveryCoordinato
             return Rejected(assessment.ToString());
         var intent = api.PrepareProductWrite(session, context.Operation!.DeploymentEpoch, edit);
         var admission = new ProductAdmission(api);
-        var outcome = await coordinator.SubmitAsync(session, intent, admission, cancellationToken).ConfigureAwait(false);
+        var outcome = await coordinator.SubmitAsync(session, intent, admission, cancellationToken, reservation).ConfigureAwait(false);
         if (outcome.Status == RecoveryStatus.AdmissionRejected)
         {
             if (admission.ErrorCode is { } admissionError)
