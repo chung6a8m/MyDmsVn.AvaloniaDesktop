@@ -105,8 +105,10 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-03B-01 | C/H/I | Từng feature có DTO, quyền, validation và concurrency riêng; PR có evidence của feature thực sự triển khai | NOT_STARTED |
-| G-AD-03B-02 | U/H/I | Lookup giữa các feature giữ identity; đổi catalog/quyền khi editor mở không tạo reference hoặc intent trái capability | NOT_STARTED |
+| G-AD-03B-01 | C/H/I | Từng feature có DTO, quyền, validation và concurrency riêng; PR có evidence của feature thực sự triển khai | PASS C/H/I cho cả ba danh mục trên commit triển khai. |
+| G-AD-03B-02 | U/H/I | Lookup giữa các feature giữ identity; đổi catalog/quyền khi editor mở không tạo reference hoặc intent trái capability | PASS U/H/I với đúng ID, inactive/missing, đổi actor và thu hồi quyền. |
+
+[Hồ sơ AD-03B](../evidence/ad-03b/README.md) ghi commit, môi trường và các ca đã chạy.
 
 ## AD-04A — Sales Draft
 
