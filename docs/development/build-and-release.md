@@ -2,7 +2,7 @@
 
 ## Baseline hiện tại
 
-AD-00A có corpus và harness contract độc lập. AD-00B có [spike](../../spikes/ad-00b/README.md) và các phép đo ban đầu. AD-00D dùng spike đó để kiểm chứng editor chứng từ Nested. Các lệnh build và phát hành ứng dụng sản phẩm thuộc các increment sau.
+AD-00A có corpus và harness contract độc lập. AD-00B có [spike](../../spikes/ad-00b/README.md) và các phép đo ban đầu. AD-00D dùng spike đó để kiểm chứng editor chứng từ Nested. AD-01A bổ sung shell sản phẩm và package smoke cho ba RID. Release ứng dụng thuộc increment sau.
 
 Workflow `AD-00A contracts` chạy từ repository root. Cần Python 3.11+, Git và .NET SDK 10.0.404. Tạo thư mục `artifacts/tests` trước khi chạy xUnit.
 
@@ -87,6 +87,35 @@ dotnet publish $app --configuration Release --runtime win-x64 --self-contained t
 ```
 
 Chạy executable từ thư mục publish hoặc artifact theo đúng SHA của PR. Với output self-contained, tính SHA-256 của `GridLookupDock.Spike.exe` và `Avalonia.Controls.DataGrid.dll` bằng `Get-FileHash -Algorithm SHA256`. Kiểm tra bản ghi của `G-AD-00D-01` theo [ca kiểm chứng](../evidence/ad-00d/cases.json). Cần snapshot thấy row/cell đã dựng, `surfaceCount=0`, `rowless=false`, `fallback=false` và hash DLL đang load khớp gói chính thức, hoặc `*.result.json` có `outcome=PASS` từ packaged native probe với `provenance.clientCommit` đúng SHA. Đối chiếu RID, package và hash của raw receipt đi kèm. Ghi identity package và artifact, môi trường và kết quả từng lớp. [Prompt kiểm chứng laptop Windows](prompts/ad-00d-laptop-verification.vi.md) hướng dẫn chọn source, chạy UI native và gắn evidence vào PR.
+
+## AD-01A — Runtime shell
+
+Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.
+
+```powershell
+$app = 'src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj'
+$e = 'artifacts/ad-01a'
+New-Item -ItemType Directory -Force $e | Out-Null
+python tools/verify-runtime-boundaries.py
+dotnet restore MyDmsVn.AvaloniaDesktop.slnx --locked-mode --configfile NuGet.config
+dotnet build MyDmsVn.AvaloniaDesktop.slnx -c Release --no-restore
+dotnet run --project tests/MyDmsVn.Client.Platform.Tests -c Release --no-build --no-restore -- -xml "$e/platform.xml"
+dotnet run --project tests/MyDmsVn.AvaloniaDesktop.Tests -c Release --no-build --no-restore -- -xml "$e/shell.xml"
+python tools/verify-test-results.py "$e/platform.xml" --require-nonzero --allow-skipped 0
+python tools/verify-test-results.py "$e/shell.xml" --require-nonzero --allow-skipped 0
+dotnet run --project $app -c Release --no-build --no-restore
+```
+
+Dùng checkout sạch và desktop session tương tác cho packaged smoke. Ví dụ Windows x64 dưới đây publish runtime self-contained rồi chạy bản sao ngoài checkout. Verifier dùng vùng dữ liệu tạm, đợi ứng dụng đóng và đối chiếu revision, RID, runtime và SHA-256 DLL đang load.
+
+```powershell
+dotnet restore $app --locked-mode -p:SelfContained=true --configfile NuGet.config
+dotnet publish $app -c Release --runtime win-x64 --self-contained true --no-restore -o "$e/package"
+python spikes/ad-00b/package-notices.py "$e/package" --project $app
+python tools/verify-runtime-smoke.py --package "$e/package" --archive "$e/runtime-win-x64.tar.gz" --report "$e/native-smoke.json" --rid win-x64 --commit (git rev-parse HEAD)
+```
+
+CI chạy thêm Linux x64 với X11/Xvfb và macOS arm64. Artifact smoke phân biệt publish và chạy startup/shutdown, có hash và receipt. [Workflow AD-01A](../../.github/workflows/ad-01a-runtime.yml) · [Hồ sơ AD-01A](../evidence/ad-01a/README.md).
 
 ## Toolchain được duyệt
 

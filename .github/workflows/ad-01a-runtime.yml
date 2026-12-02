@@ -1,0 +1,132 @@
+name: AD-01A runtime foundation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ad-01a-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualify:
+    name: Runtime build, Headless and native smoke (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      RID: ${{ matrix.rid }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      AVALONIA_TELEMETRY_OPTOUT: '1'
+      APP: src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj
+      SOLUTION: MyDmsVn.AvaloniaDesktop.slnx
+      EVIDENCE: artifacts/ad-01a/evidence
+      PACKAGE: artifacts/ad-01a/package
+      RAW_XUNIT: artifacts/ad-01a/raw-xunit
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            src/**/packages.lock.json
+            tests/MyDmsVn.AvaloniaDesktop.Tests/packages.lock.json
+            tests/MyDmsVn.Client.Platform.Tests/packages.lock.json
+      - name: Verify source, SDK and runtime architecture boundaries
+        run: |
+          mkdir -p "$EVIDENCE"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          python -c "import json,subprocess; assert subprocess.check_output(['dotnet','--version'], text=True).strip() == json.load(open('global.json'))['sdk']['version']"
+          {
+            git rev-parse HEAD
+            dotnet --version
+            python -c "import json,platform; print(platform.platform(), platform.machine(), platform.python_version()); print(json.load(open('backend-contract.lock.json'))['source']['commit'])"
+          } | tee "$EVIDENCE/source.txt"
+          python tools/verify-runtime-boundaries.py | tee "$EVIDENCE/boundaries.txt"
+      - name: Locked restore and Release build
+        run: |
+          dotnet restore "$SOLUTION" --locked-mode --configfile NuGet.config
+          dotnet build "$SOLUTION" -c Release --no-restore
+      - name: Run platform unit and Avalonia Headless tests
+        run: |
+          mkdir -p "$RAW_XUNIT"
+          dotnet run --project tests/MyDmsVn.Client.Platform.Tests -c Release --no-build --no-restore -- -xml "$RAW_XUNIT/platform.xml"
+          dotnet run --project tests/MyDmsVn.AvaloniaDesktop.Tests -c Release --no-build --no-restore -- -xml "$RAW_XUNIT/headless.xml"
+          python tools/verify-test-results.py "$RAW_XUNIT/platform.xml" --require-nonzero --allow-skipped 0 | tee "$EVIDENCE/platform-counts.txt"
+          python tools/verify-test-results.py "$RAW_XUNIT/headless.xml" --require-nonzero --allow-skipped 0 | tee "$EVIDENCE/headless-counts.txt"
+      - name: Prepare reviewable xUnit reports
+        if: always()
+        run: |
+          python - "$RAW_XUNIT" "$EVIDENCE" <<'PY'
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+
+          source, destination = map(Path, sys.argv[1:])
+          destination.mkdir(parents=True, exist_ok=True)
+          checkout = Path.cwd()
+          for report in sorted(source.glob("*.xml")):
+              tree = ET.parse(report)
+              root = tree.getroot()
+              for name in ("computer", "user"):
+                  root.attrib.pop(name, None)
+              for element in root.iter():
+                  for name in ("name", "source-file"):
+                      value = Path(element.get(name, ""))
+                      if value.is_absolute():
+                          element.set(name, (value.relative_to(checkout) if value.is_relative_to(checkout) else Path(value.name)).as_posix())
+                  for child in tuple(element):
+                      if child.tag in ("output", "message", "stack-trace"):
+                          element.remove(child)
+              tree.write(destination / report.name, encoding="utf-8", xml_declaration=True)
+          PY
+      - name: Publish locked self-contained build
+        run: |
+          dotnet restore "$APP" --locked-mode -p:SelfContained=true --configfile NuGet.config
+          dotnet publish "$APP" -c Release --runtime "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -o "$PACKAGE"
+          python spikes/ad-00b/package-notices.py "$PACKAGE" --project "$APP"
+      - name: Install Linux smoke display dependencies
+        if: matrix.rid == 'linux-x64'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth
+      - name: Run packaged native startup and shutdown outside checkout
+        run: |
+          args=(tools/verify-runtime-smoke.py --package "$PACKAGE" --archive "artifacts/ad-01a/runtime-$RID.tar.gz" --report "$EVIDENCE/native-smoke.json" --rid "$RID" --commit "$SOURCE_SHA")
+          if [[ "$RID" == linux-x64 ]]; then
+            xvfb-run -a -s '-screen 0 1366x768x24' python "${args[@]}"
+          else
+            python "${args[@]}"
+          fi
+      - name: Upload process evidence and smoke archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b5886f43607fa02
+        with:
+          name: ad-01a-${{ matrix.rid }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            artifacts/ad-01a/evidence/
+            artifacts/ad-01a/*.tar.gz
+          retention-days: 14
+          if-no-files-found: error
