@@ -42,7 +42,7 @@ public sealed class SalesDrafts(IConditionalLocalDraftStore store)
         store.TrySaveAsync(ToLocalDraft(scope, key, edit),
             expected is null ? null : ToLocalDraft(scope, key, expected), cancellationToken);
 
-    private static LocalDraft ToLocalDraft(DraftScope scope, string key, SalesEdit edit)
+    internal static LocalDraft ToLocalDraft(DraftScope scope, string key, SalesEdit edit)
     {
         ValidateFormat(edit, scope);
         var raw = JsonSerializer.Serialize(new Payload(FormatVersion, edit), Format);

@@ -85,7 +85,7 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
     public string Title => _baseline.SaleNumber ?? "Phiếu bán mới";
     public bool HasChanges => _revision != _savedRevision;
     public bool CanEdit => !ReadOnly && !_posting && !HasPendingPost;
-    public bool IsPosted => _baseline.IsPosted || _committedPost is not null;
+    public bool IsPosted => _baseline.IsPosted;
     public bool IsOnline => _generation.HasValue && _session.Current?.Generation == _generation;
     public bool HasPending => _baseline.PendingIdentity is not null;
     public string LocalState => HasChanges ? "Có thay đổi chưa lưu cục bộ" : "Không có thay đổi cục bộ chưa lưu";
@@ -121,7 +121,6 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
             return;
         _generation = generation;
         _reviewed = null;
-        _committedPost = null;
         ResetProductLookup?.Invoke();
         Customers.Clear();
         Warehouses.Clear();
@@ -281,11 +280,7 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
             return;
         if (HasPendingPost)
         {
-            if (_baseline.OriginalVersion is not { } originalVersion)
-                return;
-            var post = _committedPost ?? await _posts.CheckAsync(session, identity, originalVersion, cancellation, _settlement);
-            if (StillOnline(session))
-                await ApplyPostRecoveryAsync(session, post, cancellation);
+            await RecoverPostAsync(session, identity, cancellation);
             return;
         }
         if (_baseline.PendingSubmission is not { } submission)
@@ -302,11 +297,7 @@ internal sealed partial class SalesEditorViewModel : ObservableObject, IDisposab
             return;
         if (HasPendingPost)
         {
-            if (_baseline.OriginalVersion is not { } originalVersion)
-                return;
-            var post = await _posts.ConfirmNotExecutedAsync(session, identity, originalVersion, reviewed, cancellation, _settlement);
-            if (StillOnline(session))
-                await ApplyPostRecoveryAsync(session, post, cancellation);
+            await RecoverPostAsync(session, identity, cancellation, reviewed);
             return;
         }
         var result = await _writes.ConfirmNotExecutedAsync(session, identity, reviewed, cancellation, _settlement);

@@ -60,7 +60,7 @@ public sealed partial class PendingStoreTests
     private Task<string?> WorkerLine(Process process) =>
         process.StandardOutput.ReadLineAsync(Cancel).AsTask().WaitAsync(TimeSpan.FromSeconds(15), Cancel);
 
-    private static Process StartWorker(string directory, int actor)
+    private static Process StartWorker(string directory, int actor, string workerMode = "--pending-worker")
     {
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
         {
@@ -69,7 +69,7 @@ public sealed partial class PendingStoreTests
             UseShellExecute = false
         };
         start.ArgumentList.Add(typeof(PendingStoreTests).Assembly.Location);
-        start.ArgumentList.Add("--pending-worker");
+        start.ArgumentList.Add(workerMode);
         start.ArgumentList.Add(directory);
         start.ArgumentList.Add(actor.ToString(CultureInfo.InvariantCulture));
         return Process.Start(start) ?? throw new InvalidOperationException("Unable to start storage worker.");

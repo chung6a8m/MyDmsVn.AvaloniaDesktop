@@ -10,7 +10,6 @@ namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
 internal sealed partial class SalesEditorViewModel
 {
     private bool _posting;
-    private RecoveryCheck? _committedPost;
     public bool HasPendingPost => _baseline.PendingIdentity?.Kind == "Sales.Post";
     public string PostOperation => HasPendingPost ? $"Mã yêu cầu ghi sổ {_baseline.PendingOperationId:D}" : "";
 
@@ -72,34 +71,16 @@ internal sealed partial class SalesEditorViewModel
                 return;
 
             ValidationMessage = "";
-            SalesEdit? staged = null;
-            var expected = _lastSaved;
-            var reservation = new WriteReservation();
+            var draft = new SalesPostDraft(Scope, Key, snapshot, _lastSaved);
             SalesWriteResult result;
             try
             {
-                result = await _posts.SubmitAsync(session, id, version, cancellation, reservation, _settlement,
-                    async (identity, token) =>
-                    {
-                        var candidate = snapshot with { PendingIdentity = identity };
-                        if (!await _drafts.TrySaveAsync(Scope, Key, expected, candidate, token).ConfigureAwait(false))
-                            throw new IOException("The local Sales draft changed in another process.");
-                        staged = candidate;
-                    });
+                result = await _posts.SubmitAsync(session, id, version, cancellation, settlement: _settlement, draft: draft);
             }
             finally
             {
-                if (staged is not null)
-                {
-                    _lastSaved = staged;
-                    _baseline = _baseline with { PendingIdentity = staged.PendingIdentity };
-                }
+                AdoptPostDraft(draft.Saved);
             }
-            if (staged is not null && reservation.ReservedOperationId is null &&
-                (result.Recovery.Status is RecoveryStatus.AdmissionRejected or RecoveryStatus.PendingUnknown ||
-                    reservation.ConfirmedAbsentAfterStorageFailure) &&
-                !await PersistPostStateAsync(Snapshot() with { PendingIdentity = null }))
-                return;
 
             if (!StillOnline(session))
                 return;
@@ -125,30 +106,46 @@ internal sealed partial class SalesEditorViewModel
         }
     }
 
-    private async Task ApplyPostRecoveryAsync(SessionSnapshot session, RecoveryCheck result, CancellationToken cancellation)
+    private async Task RecoverPostAsync(SessionSnapshot session, PendingOperation identity,
+        CancellationToken cancellation, RecoveryCheck? reviewed = null)
+    {
+        if (_baseline.OriginalVersion is not { } originalVersion)
+            return;
+        var draft = new SalesPostDraft(Scope, Key, Snapshot(), _lastSaved);
+        RecoveryCheck result;
+        try
+        {
+            result = reviewed is null
+                ? await _posts.CheckAsync(session, identity, originalVersion, cancellation, _settlement, draft)
+                : await _posts.ConfirmNotExecutedAsync(session, identity, originalVersion, reviewed, cancellation, _settlement, draft);
+        }
+        finally
+        {
+            AdoptPostDraft(draft.Saved);
+        }
+        if (StillOnline(session))
+            await ApplyPostRecoveryAsync(session, result, cancellation, allowLegacyTerminal: draft.Saved is null);
+    }
+
+    private async Task ApplyPostRecoveryAsync(SessionSnapshot session, RecoveryCheck result, CancellationToken cancellation,
+        bool allowLegacyTerminal = false)
     {
         _reviewed = result.Status == RecoveryStatus.CertifiedNotExecuted ? result : null;
-        bool ownsResult = _baseline.PendingIdentity is { } identity && identity.OperationId == result.OperationId;
-        if (ownsResult && result.Status == RecoveryStatus.Committed && result.SalesPost is { } posted && posted.SaleId == ServerId)
+        // Only a protected, exact terminal read can repair a draft written by the
+        // previous client when its separate journal settlement already completed.
+        bool legacyTerminal = allowLegacyTerminal && _baseline.PendingIdentity is { } identity &&
+            identity.OperationId == result.OperationId;
+        if (result.Status == RecoveryStatus.Committed && result.SalesPost is { } posted && posted.SaleId == ServerId &&
+            (_baseline.IsPosted && _baseline.OriginalVersion == posted.Version || legacyTerminal))
         {
-            if (_committedPost is null)
-            {
-                _committedPost = result;
-                ReadOnly = true;
-                ServerTotal = ServerCost = ServerGrossProfit = null;
-            }
-
-            // The exact receipt is sufficient to durably mark the local copy Posted.
-            // An unrelated detail read failure must not leave it dependent on WEB5 retention.
-            var receiptBaseline = Snapshot() with
-            {
-                IsPosted = true,
-                OriginalVersion = posted.Version,
-                PendingIdentity = null,
-            };
-            if (!await PersistPostStateAsync(receiptBaseline))
+            if (legacyTerminal && !await PersistPostStateAsync(Snapshot() with
+                {
+                    IsPosted = true,
+                    OriginalVersion = posted.Version,
+                    PendingIdentity = null,
+                }))
                 return;
-            _committedPost = null;
+
             _settlement.Acknowledge(session, result);
 
             if (!StillOnline(session))
@@ -191,14 +188,13 @@ internal sealed partial class SalesEditorViewModel
                 Message = $"Đã ghi sổ phiếu {detail.SaleNumber}.";
             }
         }
-        else if (ownsResult && result.Status == RecoveryStatus.ClearedForNewIntent)
+        else if (result.Status == RecoveryStatus.ClearedForNewIntent && (!HasPendingPost || legacyTerminal))
         {
-            _needsReload = true;
-            if (await PersistPostStateAsync(Snapshot() with { PendingIdentity = null }))
-            {
-                _settlement.Acknowledge(session, result);
-                Message = "Đã xác nhận yêu cầu ghi sổ cũ chưa thực hiện. Mở lại bản máy chủ trước khi ghi sổ lần mới.";
-            }
+            if (legacyTerminal && !await PersistPostStateAsync(Snapshot() with { PendingIdentity = null }))
+                return;
+
+            _settlement.Acknowledge(session, result);
+            Message = "Đã xác nhận yêu cầu ghi sổ cũ chưa thực hiện. Mở lại bản máy chủ trước khi ghi sổ lần mới.";
         }
         else
         {
@@ -226,8 +222,7 @@ internal sealed partial class SalesEditorViewModel
                 return false;
             }
 
-            _lastSaved = _baseline = candidate;
-            _savedRevision = _revision;
+            AdoptPostDraft(candidate);
             return true;
         }
         catch (Exception error) when (IsStorageFailure(error) || error is OperationCanceledException or ArgumentException)
@@ -235,6 +230,25 @@ internal sealed partial class SalesEditorViewModel
             Message = "Không lưu được trạng thái ghi sổ vào kho nháp. Hãy thử đối soát lại.";
             return false;
         }
+    }
+
+    private void AdoptPostDraft(SalesEdit? saved)
+    {
+        if (saved is null)
+            return;
+
+        bool becamePosted = !_baseline.IsPosted && saved.IsPosted;
+        if (HasPendingPost && saved.PendingIdentity is null && !saved.IsPosted)
+            _needsReload = true;
+
+        _lastSaved = _baseline = saved;
+        _savedRevision = _revision;
+        if (becamePosted)
+        {
+            ReadOnly = true;
+            ServerTotal = ServerCost = ServerGrossProfit = null;
+        }
+        NotifyState();
     }
 
     private void ShowPostRejection(string code)

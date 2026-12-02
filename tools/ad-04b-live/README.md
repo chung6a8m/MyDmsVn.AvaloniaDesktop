@@ -23,9 +23,9 @@ dotnet run --project tools/ad-04b-live -c Release --no-build --no-restore -- rec
 dotnet run --project tools/ad-04b-live -c Release --no-build --no-restore -- faults
 ```
 
-- `dispatch` từ chối rowversion cũ, kiểm local draft correlation và journal trước HTTP, bỏ một ACK sau khi HTTPS trả 2xx và kiểm origin fence chặn lần gửi tiếp.
-- `recover` dùng tiến trình mới. Actor khác không đọc được kết quả hoặc post, epoch sai nhận HTTP 409, actor và epoch đúng đọc COMMITTED. Probe xác nhận Sales detail có trạng thái Posted, rowversion và giá vốn từ server. Đọc lại từ correlation cũ chỉ chạy recovery.
-- `faults` kiểm lỗi persistence trước dispatch và ngắt trước khi chuyển request ra HTTPS. Ca thiếu tồn kho nhận 400 `ValidationError` / `SalesReceipt.InsufficientStock`. Ca cố ý bỏ bearer trên dây nhận 401, chỉ GET recovery được refresh, journal giữ đúng các yêu cầu chưa có kết quả terminal.
+- `dispatch` từ chối rowversion cũ, kiểm giao dịch SQLite đã giữ chỗ journal và lưu liên kết trong nháp trước HTTP, bỏ một ACK sau khi HTTPS trả 2xx và kiểm origin fence chặn lần gửi tiếp.
+- `recover` dùng tiến trình mới. Actor khác không đọc được kết quả hoặc post, epoch sai nhận HTTP 409, actor và epoch đúng đọc COMMITTED. Probe kiểm tra cùng giao dịch lưu trạng thái Posted và rowversion vào nháp, xóa liên kết pending và giải phóng journal. Sales detail xác nhận giá vốn từ server. Đọc lại bằng exact identity cũ chỉ chạy GET recovery.
+- `faults` dùng trigger SQLite trên fixture để gây lỗi khi ghi nháp. Probe xác nhận giao dịch rollback cả hai thay đổi trước dispatch, rồi kiểm ngắt trước khi chuyển request ra HTTPS. Ca thiếu tồn kho nhận 400 `ValidationError` / `SalesReceipt.InsufficientStock`. Ca cố ý bỏ bearer trên dây nhận 401, chỉ GET recovery được refresh, journal giữ đúng các yêu cầu chưa có kết quả terminal.
 
 ## Deadline trong lúc request chạy
 

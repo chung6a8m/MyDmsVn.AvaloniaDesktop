@@ -5,13 +5,17 @@ using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Core.Features.Sales;
 
-public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator coordinator)
+public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator coordinator,
+    ISalesPostDraftStore draftStore)
 {
     public async Task<SalesWriteResult> SubmitAsync(SessionSnapshot session, long saleId, string originalVersion,
         CancellationToken cancellationToken, WriteReservation? reservation = null, WriteSettlementHandoff? settlement = null,
-        Func<PendingOperation, CancellationToken, Task>? persistSubmission = null)
+        SalesPostDraft? draft = null)
     {
-        if (saleId <= 0 || !WriteIntent.IsRowVersion(originalVersion))
+        if (draft is null || !MatchesScope(session, draft))
+            return Rejected("Sales.PostDraftUnavailable");
+        if (saleId <= 0 || !WriteIntent.IsRowVersion(originalVersion) ||
+            draft.Snapshot.SaleId != saleId || draft.Snapshot.OriginalVersion != originalVersion)
             return Rejected("Sales.InvalidRowVersion");
 
         SalesWriteContext context;
@@ -35,15 +39,8 @@ public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator
 
         var intent = api.PrepareSalesPost(session, context.Operation!.DeploymentEpoch, saleId, originalVersion);
         var admission = new PostAdmission(api);
-        var result = await coordinator.SubmitAsync(session, intent, admission, cancellationToken,
-            reservation, settlement, persistSubmission).ConfigureAwait(false);
-        // A store error may have happened after commit. Only fresh read-back can
-        // establish that the staged draft reference has no durable reservation.
-        if (result.Status == RecoveryStatus.StorageUnavailable &&
-            reservation is { ReservedOperationId: null } && reservation.PreparedOperationId == intent.Identity.OperationId &&
-            await coordinator.IsReservationAbsentAsync(intent.Identity, cancellationToken).ConfigureAwait(false))
-            reservation.RecordConfirmedAbsence();
-
+        var result = await coordinator.SubmitPairedAsync(session, intent, admission, cancellationToken,
+            reservation, settlement, new SalesPostPersistence(draftStore, draft)).ConfigureAwait(false);
         if (result.Status == RecoveryStatus.AdmissionRejected)
         {
             if (admission.ErrorCode is { } error)
@@ -55,22 +52,35 @@ public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator
     }
 
     public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, PendingOperation identity,
-        string originalVersion, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
-        MatchesIntent(identity, originalVersion)
-            ? coordinator.CheckKnownAsync(session, identity, cancellationToken, settlement)
+        string originalVersion, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null,
+        SalesPostDraft? draft = null)
+    {
+        if (identity.ActorUserId != session.Identity.UserId ||
+            identity.Origin != PendingOperation.CanonicalOrigin(session.Profile.Origin))
+            return Task.FromResult(new RecoveryCheck(RecoveryStatus.DifferentActor));
+        return draft is not null && MatchesScope(session, draft) && MatchesIntent(identity, originalVersion, draft)
+            ? coordinator.CheckKnownAsync(session, identity, cancellationToken, settlement, paired: new SalesPostPersistence(draftStore, draft))
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.Incompatible));
+    }
 
     public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, PendingOperation identity,
         string originalVersion, RecoveryCheck reviewed, CancellationToken cancellationToken,
-        WriteSettlementHandoff? settlement = null) =>
-        MatchesIntent(identity, originalVersion) && reviewed.Certification?.Identity == identity
+        WriteSettlementHandoff? settlement = null, SalesPostDraft? draft = null) =>
+        draft is not null && MatchesScope(session, draft) && MatchesIntent(identity, originalVersion, draft) && reviewed.Certification?.Identity == identity
             ? coordinator.ConfirmKnownNotExecutedAsync(session, reviewed, new PostAdmission(api, confirming: true),
-                cancellationToken, settlement)
+                cancellationToken, settlement, new SalesPostPersistence(draftStore, draft))
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
 
-    private bool MatchesIntent(PendingOperation identity, string originalVersion) =>
+    private bool MatchesIntent(PendingOperation identity, string originalVersion, SalesPostDraft draft) =>
         Includes(identity) && identity.TargetId is > 0 and long saleId && WriteIntent.IsRowVersion(originalVersion)
+        && draft.Snapshot.PendingIdentity == identity && draft.Snapshot.OriginalVersion == originalVersion
+        && draft.Expected?.PendingIdentity == identity && draft.Expected.OriginalVersion == originalVersion
         && api.FingerprintSalesPost(saleId, originalVersion) == identity.Fingerprint;
+
+    private static bool MatchesScope(SessionSnapshot session, SalesPostDraft draft) =>
+        draft.Saved is null && draft.Scope.Profile == session.Profile.Name
+        && draft.Scope.ActorUserId == session.Identity.UserId
+        && draft.Scope.Origin == PendingOperation.CanonicalOrigin(session.Profile.Origin);
 
     private static bool Includes(PendingOperation identity) =>
         identity.Protocol == "web5-resolution-v1" && identity.Kind == "Sales.Post";

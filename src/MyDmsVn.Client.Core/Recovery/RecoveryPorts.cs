@@ -14,6 +14,13 @@ public interface IPendingOperationStore
         CancellationToken cancellationToken);
 }
 
+internal interface IPairedWritePersistence
+{
+    Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken cancellationToken);
+    Task<bool> TrySettleAsync(OperationEvidence evidence, Func<Action, bool> commitIfAuthorized,
+        CancellationToken cancellationToken);
+}
+
 public sealed record RecoveryCertificate(string DecisionId, string CaseId, string DecidedAtUtc,
     string? RejectionCode = null);
 

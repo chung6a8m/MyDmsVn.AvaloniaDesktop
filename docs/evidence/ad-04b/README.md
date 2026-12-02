@@ -25,4 +25,7 @@
 1. Chọn một phiếu Posted từ danh sách vẫn đọc được bản Posted có thẩm quyền khi đã mở một tab nháp cũ. Nháp có yêu cầu chờ được mở theo đúng khóa lưu cục bộ.
 2. Khi nhận COMMITTED, editor lập tức lưu trạng thái Posted và rowversion từ receipt trước khi đọc chi tiết. Nếu GET bị chặn, mở lại bản máy chủ khi quyền được khôi phục sẽ tải chi tiết.
 3. Trước khi dùng kết quả hoặc chứng nhận, client tính lại fingerprint từ ID phiếu và rowversion gốc rồi so với yêu cầu đã lưu.
-4. Sau lỗi ghi journal trước dispatch, client chỉ dọn liên kết nháp của lần hiện tại khi đọc lại journal thành công và xác nhận UUID chưa được giữ. Journal không đọc được vẫn chặn ghi.
+4. F13-01 ghép CAS nháp và giữ đúng slot origin trong một giao dịch SQLite. Nếu giao dịch bị hủy hoặc rollback, không có liên kết mồ côi và không gửi POST. Lượt tranh slot giữ nguyên yêu cầu thắng. [Finding F13-01](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/13#discussion_r4772612711).
+5. F13-02 ghép CAS trạng thái Posted từ exact receipt và xóa bản ghi journal tương ứng trong cùng giao dịch dưới session guard. Khi mở lại sau commit, nháp đã giữ rowversion từ receipt ngay cả khi WEB5 không còn trả kết quả. [Finding F13-02](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/13#discussion_r4772612728).
+
+Hai kho vẫn dùng tệp SQLite riêng. Giao dịch ghép dùng tệp journal làm cơ sở dữ liệu chính, chỉ lưu metadata thao tác ở journal và yêu cầu cả hai kho dùng rollback journal bền vững. Đường khôi phục cho bản ghi được tạo bởi triển khai trước review vẫn đòi bằng chứng WEB5 khớp. Journal vắng mặt hoặc kết quả hết hạn vẫn giữ nháp chưa xác định. [SQLite ATTACH](https://www.sqlite.org/lang_attach.html).

@@ -152,6 +152,8 @@ Chạy validator, whitespace và các gate AD-00A, AD-01A, AD-02A, AD-02B. Sales
 
 Chạy validator, whitespace (working tree, index và diff từ base), các gate AD-00A, AD-01A, AD-02A, AD-02B và Headless hồi quy Nested AD-00D. Chạy bộ test Core, API, Platform và Desktop ở cấu hình Release từ solution đã locked restore. Xác nhận báo cáo xUnit có test thực thi và zero skip theo lệnh trong từng gate. Dùng packaged startup/shutdown để kiểm bản publish trên RID thực tế.
 
+Kiểm thử Platform dừng tiến trình quanh commit giao dịch ghép của nháp và journal, rồi mở lại cả hai tệp. Headless kiểm zero POST khi hủy và mở lại bản Posted đã lưu khi WEB5 không còn trả receipt.
+
 Chạy [probe AD-04B](../../tools/ad-04b-live/README.md) trên HTTPS Development từ backend pin, SQL fixture tổng hợp riêng và oracle SQL chỉ đọc. Giữ cùng journal giữa các tiến trình kiểm mất ACK và phục hồi. So sánh journal, trạng thái phiếu và tác động stock/valuation trước và sau đối soát. Ghi độc lập các ca chặn trước dispatch, timeout/cancel, quyền, concurrency và kết quả hết hạn theo lớp bằng chứng thực tế. [Hồ sơ AD-04B](../evidence/ad-04b/README.md).
 
 ### Ghi sổ và đối soát phiếu bán

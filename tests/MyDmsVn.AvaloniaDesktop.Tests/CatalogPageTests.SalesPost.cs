@@ -41,7 +41,7 @@ public sealed partial class CatalogPageTests
         };
         var transport = new PostTransport(draft);
         var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
-        var posts = new SalesPostService(transport, coordinator);
+        var posts = new SalesPostService(transport, coordinator, new SqliteSalesPostDraftStore(journal, local));
         var writes = new SalesDraftService(null!, null!);
         var reads = new CatalogReads
         {
@@ -87,13 +87,20 @@ public sealed partial class CatalogPageTests
                 SalesPost = new(posted.SaleId, DateTimeOffset.Parse(posted.PostedAtUtc!, CultureInfo.InvariantCulture), PostedVersion)
             };
 
+            var detailStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var detailResponse = new TaskCompletionSource<SaleDetail>(TaskCreationOptions.RunContinuationsAsynchronously);
             SaleDetail? reloadDetail = null;
             var reopenedReads = new CatalogReads
             {
                 ReadSales = _ => Task.FromResult(new SalesPage(
                     [Summary(posted.SaleId) with { Status = listedStatus }], null, null)),
-                ReadSale = _ => reloadDetail is { } detail ? Task.FromResult(detail)
-                    : Task.FromException<SaleDetail>(new ClientApiException(ApiFailure.Forbidden, "Auth.Forbidden", 403)),
+                ReadSale = _ =>
+                {
+                    if (reloadDetail is { } detail)
+                        return Task.FromResult(detail);
+                    detailStarted.TrySetResult();
+                    return detailResponse.Task;
+                },
             };
             Assert.True(await drafts.TrySaveAsync(scope, "sales/earlier-key", null,
                 SalesEdit.FromServer(draft, CultureInfo.InvariantCulture), default));
@@ -124,26 +131,34 @@ public sealed partial class CatalogPageTests
             Assert.Equal(key, opened!.Key);
             opened.Dispose();
 
-            await reopened.CheckCommand.ExecuteAsync(null);
+            var recovering = reopened.CheckCommand.ExecuteAsync(null);
+            await detailStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.False(reopened.HasPending);
             Assert.True(reopened.ReadOnly);
-            Assert.True(reopened.CanReload);
             Assert.Null(reopened.ServerCost);
-            Assert.Contains("đã xác nhận ghi sổ", reopened.Message, StringComparison.Ordinal);
-            var receiptBaseline = Assert.IsType<SalesEdit>(await drafts.ReadAsync(scope, key, default));
+
+            // Hold the old editor at its first optional GET. Reopen using fresh
+            // stores and services after the journal clears and WEB5 stops resolving.
+            transport.Outcome = null;
+            var restartLocal = new SqliteLocalDraftStore(folder.Paths.DraftDirectory);
+            var restartDrafts = new SalesDrafts(restartLocal);
+            var restartJournal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+            var receiptBaseline = Assert.IsType<SalesEdit>(await restartDrafts.ReadAsync(scope, key, default));
             Assert.True(receiptBaseline.IsPosted);
             Assert.Equal(PostedVersion, receiptBaseline.OriginalVersion);
             Assert.Null(receiptBaseline.PendingIdentity);
-            Assert.Null(await journal.ReadAsync(scope.Origin, default));
-
-            // Reopen after WEB5 no longer provides a result. An ordinary detail read
-            // can fill in the server amounts because the receipt transition is durable.
-            reopened.Dispose();
-            transport.Outcome = null;
+            Assert.Null(await restartJournal.ReadAsync(scope.Origin, default));
+            var restartCoordinator = new WriteRecoveryCoordinator(session, restartJournal, transport, transport, transport);
+            var restartPosts = new SalesPostService(transport, restartCoordinator,
+                new SqliteSalesPostDraftStore(restartJournal, restartLocal));
+            using var restartWorkspace = new SalesWorkspaceViewModel(session, reopenedReads, restartDrafts, restartLocal, writes, restartPosts);
+            restartWorkspace.SetScope(scope, current.Generation);
+            restartWorkspace.ActivateExisting = workspace.ActivateExisting;
             opened = null;
-            await workspace.RefreshDraftsCommand.ExecuteAsync(null);
-            workspace.SelectedDraft = Assert.Single(workspace.SavedDrafts, item => item.Key == key);
-            await workspace.OpenDraftCommand.ExecuteAsync(null);
+            restartWorkspace.OpenRequested += vm => opened = vm;
+            await restartWorkspace.RefreshDraftsCommand.ExecuteAsync(null);
+            restartWorkspace.SelectedDraft = Assert.Single(restartWorkspace.SavedDrafts, item => item.Key == key);
+            await restartWorkspace.OpenDraftCommand.ExecuteAsync(null);
             Assert.Null(attemptedActivation);
             using var restored = Assert.IsType<SalesEditorViewModel>(opened);
             Assert.Equal(key, restored.Key);
@@ -173,6 +188,11 @@ public sealed partial class CatalogPageTests
             Assert.Equal(posted.TotalCost, restored.ServerCost);
             Assert.Equal(1, transport.RecoveryReads);
             Assert.Equal(1, transport.Writes);
+
+            detailResponse.SetException(new ClientApiException(ApiFailure.Forbidden, "Auth.Forbidden", 403));
+            await recovering;
+            Assert.True(reopened.CanReload);
+            Assert.Contains("đã xác nhận ghi sổ", reopened.Message, StringComparison.Ordinal);
         }
         finally
         {
@@ -209,7 +229,7 @@ public sealed partial class CatalogPageTests
         var original = SalesEdit.FromServer(draft, CultureInfo.InvariantCulture);
         const string key = "sales/locally-edited";
         using (var editor = new SalesEditorViewModel(session, reads, null!,
-            new SalesPostService(transport, coordinator), drafts, scope, key, original,
+            new SalesPostService(transport, coordinator, new SqliteSalesPostDraftStore(journal, local)), drafts, scope, key, original,
             readOnly: false, isNew: false, hasExistingDraft: false, serverTotal: draft.TotalAmount))
         {
             editor.SetOnline(current.Generation);
@@ -220,7 +240,7 @@ public sealed partial class CatalogPageTests
 
         var saved = Assert.IsType<SalesEdit>(await drafts.ReadAsync(scope, key, default));
         using var reopened = new SalesEditorViewModel(session, reads, null!,
-            new SalesPostService(transport, coordinator), drafts, scope, key, saved,
+            new SalesPostService(transport, coordinator, new SqliteSalesPostDraftStore(journal, local)), drafts, scope, key, saved,
             readOnly: false, isNew: false, hasExistingDraft: true, serverTotal: null);
         reopened.SetOnline(current.Generation);
         reopened.ConfirmPostIntent = () => throw new InvalidOperationException("An unsaved server draft must not reach confirmation.");
@@ -284,7 +304,7 @@ public sealed partial class CatalogPageTests
         var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
         var reads = new CatalogReads { ReadSale = _ => Task.FromResult(draft) };
         using var editor = new SalesEditorViewModel(session, reads, null!,
-            new SalesPostService(transport, coordinator), drafts, scope, "sales/stock-error",
+            new SalesPostService(transport, coordinator, new SqliteSalesPostDraftStore(journal, local)), drafts, scope, "sales/stock-error",
             SalesEdit.FromServer(draft, CultureInfo.InvariantCulture), readOnly: false, isNew: false,
             hasExistingDraft: false, serverTotal: draft.TotalAmount);
         editor.SetOnline(current.Generation);
@@ -303,56 +323,124 @@ public sealed partial class CatalogPageTests
     }
 
     [AvaloniaTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task SalesPostClearsTheStagedDraftAfterReserveFailureOnlyWhenTheJournalProvesItAbsent(bool readable)
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task SalesPostCancellationPreservesBothOrNeitherSideOfTheReservation(bool cancelAfterCommit, bool rivalReserves)
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-sales-post-reserve-"));
         var session = new CatalogSession();
         var current = session.Current!;
         var scope = new DraftScope(PendingOperation.CanonicalOrigin(current.Profile.Origin), current.Profile.Name,
             current.Identity.UserId);
-        var drafts = new SalesDrafts(new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
-        var journal = new FailingPostReservation(readable);
-        var draft = PostableSale();
-        var transport = new PostTransport(draft);
+        var local = new SqliteLocalDraftStore(folder.Paths.DraftDirectory);
+        var drafts = new SalesDrafts(local);
+        var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+        var paired = new PausedPostReservation(new SqliteSalesPostDraftStore(journal, local), cancelAfterCommit);
+        var server = PostableSale();
+        var edit = SalesEdit.FromServer(server, CultureInfo.InvariantCulture);
+        var transport = new PostTransport(server);
         var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
-        var reads = new CatalogReads { ReadSale = _ => Task.FromResult(draft) };
-        const string key = "sales/reserve-error";
-        using var editor = new SalesEditorViewModel(session, reads, null!,
-            new SalesPostService(transport, coordinator), drafts, scope, key,
-            SalesEdit.FromServer(draft, CultureInfo.InvariantCulture), readOnly: false, isNew: false,
-            hasExistingDraft: false, serverTotal: draft.TotalAmount);
+        var reads = new CatalogReads { ReadSale = _ => Task.FromResult(server) };
+        const string key = "sales/cancelled-reserve";
+        Assert.True(await drafts.TrySaveAsync(scope, key, null, edit, default));
+        var posts = new SalesPostService(transport, coordinator, paired);
+        using var editor = new SalesEditorViewModel(session, reads, null!, posts, drafts, scope, key, edit,
+            readOnly: false, isNew: false, hasExistingDraft: true, serverTotal: server.TotalAmount);
         editor.SetOnline(current.Generation);
         editor.ConfirmPostIntent = () => Task.FromResult(true);
 
-        await editor.PostCommand.ExecuteAsync(null);
-
-        var stored = Assert.IsType<SalesEdit>(await drafts.ReadAsync(scope, key, default));
-        Assert.Equal(!readable, editor.HasPending);
-        Assert.Equal(!readable, stored.PendingIdentity is not null);
-        Assert.Equal(readable, editor.PostCommand.CanExecute(null));
-        Assert.Equal(0, transport.Writes);
-        Assert.Contains("nhật ký ghi sổ", editor.Message, StringComparison.Ordinal);
-    }
-
-    private sealed class FailingPostReservation(bool readable) : IPendingOperationStore
-    {
-        private bool _attempted;
-
-        public Task<PendingOperation?> ReadAsync(string origin, CancellationToken cancellationToken) =>
-            _attempted && !readable
-                ? Task.FromException<PendingOperation?>(new IOException("Journal read failed."))
-                : Task.FromResult<PendingOperation?>(null);
-
-        public Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken cancellationToken)
+        var pending = editor.PostCommand.ExecuteAsync(null);
+        var identity = await paired.Reached.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        PendingOperation? rival = null;
+        if (rivalReserves)
         {
-            _attempted = true;
-            return Task.FromException<bool>(new IOException("Journal reserve failed."));
+            rival = identity with { OperationId = Guid.NewGuid(), ActorUserId = identity.ActorUserId + 1 };
+            var rivalJournal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+            Assert.True(await rivalJournal.TryReserveAsync(rival, default));
         }
 
-        public Task<bool> TrySettleAsync(PendingOperation expected, Func<Action, bool> commitIfAuthorized,
-            CancellationToken cancellationToken) => throw new InvalidOperationException("Nothing can be settled.");
+        editor.Dispose();
+        paired.Resume.SetResult();
+        await pending;
+
+        var reopenedDrafts = new SalesDrafts(new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        var reopenedJournal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+        var stored = Assert.IsType<SalesEdit>(await reopenedDrafts.ReadAsync(scope, key, default));
+        var expected = cancelAfterCommit ? identity : null;
+        Assert.Equal(expected, stored.PendingIdentity);
+        Assert.Equal(expected ?? rival, await reopenedJournal.ReadAsync(scope.Origin, default));
+        Assert.Equal(edit.Note, stored.Note);
+        Assert.Equal(0, transport.Writes);
+        using var reopened = new SalesEditorViewModel(session, reads, null!, posts, reopenedDrafts, scope, key, stored,
+            readOnly: false, isNew: false, hasExistingDraft: true, serverTotal: null);
+        reopened.SetOnline(current.Generation);
+        Assert.Equal(cancelAfterCommit, reopened.HasPending);
+        Assert.Equal(!cancelAfterCommit, reopened.PostCommand.CanExecute(null));
+    }
+
+    [AvaloniaFact]
+    public async Task SalesPostLegacyDraftNeedsProtectedTerminalEvidenceWhenItsJournalIsAlreadyClear()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-sales-post-legacy-"));
+        var session = new CatalogSession();
+        var current = session.Current!;
+        var scope = new DraftScope(PendingOperation.CanonicalOrigin(current.Profile.Origin), current.Profile.Name,
+            current.Identity.UserId);
+        var local = new SqliteLocalDraftStore(folder.Paths.DraftDirectory);
+        var drafts = new SalesDrafts(local);
+        var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+        var server = PostableSale();
+        var transport = new PostTransport(server);
+        var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
+        var posts = new SalesPostService(transport, coordinator, new SqliteSalesPostDraftStore(journal, local));
+        var identity = transport.PrepareSalesPost(current, Guid.NewGuid(), server.SaleId, Version).Identity;
+        var legacyEdit = SalesEdit.FromServer(server, CultureInfo.InvariantCulture) with { PendingIdentity = identity };
+        var reads = new CatalogReads
+        {
+            ReadSale = _ => Task.FromException<SaleDetail>(new ClientApiException(ApiFailure.Forbidden, "Auth.Forbidden", 403)),
+        };
+        const string key = "sales/legacy-post";
+        Assert.True(await drafts.TrySaveAsync(scope, key, null, legacyEdit, default));
+        using var editor = new SalesEditorViewModel(session, reads, null!, posts, drafts, scope, key, legacyEdit,
+            readOnly: false, isNew: false, hasExistingDraft: true, serverTotal: null);
+        editor.SetOnline(current.Generation);
+
+        await editor.CheckCommand.ExecuteAsync(null);
+        Assert.True(editor.HasPending);
+        Assert.Equal(identity, (await drafts.ReadAsync(scope, key, default))!.PendingIdentity);
+        Assert.False(editor.PostCommand.CanExecute(null));
+
+        transport.Outcome = new OperationEvidence(identity, OperationOutcomeState.Committed, server.SaleId)
+        {
+            SalesPost = new(server.SaleId, new DateTimeOffset(2026, 12, 2, 3, 0, 0, TimeSpan.Zero), PostedVersion)
+        };
+        await editor.CheckCommand.ExecuteAsync(null);
+
+        Assert.True(editor.IsPosted);
+        Assert.False(editor.HasPending);
+        Assert.Equal(PostedVersion, (await drafts.ReadAsync(scope, key, default))!.OriginalVersion);
+        Assert.Null(await journal.ReadAsync(scope.Origin, default));
+        Assert.Equal(0, transport.Writes);
+    }
+
+    private sealed class PausedPostReservation(ISalesPostDraftStore inner, bool afterCommit) : ISalesPostDraftStore
+    {
+        public TaskCompletionSource<PendingOperation> Reached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Resume { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<bool> TryReserveAsync(PendingOperation pending, LocalDraft staged, LocalDraft? expected,
+            CancellationToken cancellationToken)
+        {
+            bool reserved = afterCommit && await inner.TryReserveAsync(pending, staged, expected, cancellationToken);
+            Reached.TrySetResult(pending);
+            await Resume.Task;
+            return afterCommit ? reserved : await inner.TryReserveAsync(pending, staged, expected, cancellationToken);
+        }
+
+        public Task<bool> TrySettleAsync(PendingOperation expected, LocalDraft settled, LocalDraft previous,
+            Func<Action, bool> commitIfAuthorized, CancellationToken cancellationToken) =>
+            inner.TrySettleAsync(expected, settled, previous, commitIfAuthorized, cancellationToken);
     }
 
     private static SaleDetail PostableSale() => new(42, "SA0000000042", new(2026, 12, 2), new(1, "Khách", true),
