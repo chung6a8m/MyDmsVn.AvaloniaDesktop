@@ -122,11 +122,11 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-04B-01 | U/H/I | Double click, command binding và dock restore chỉ tạo một intent được fence; post đúng capability/rowversion | U/H kiểm xác nhận, chặn thao tác lặp và mở lại nháp đúng yêu cầu. I kiểm stale preflight, journal trước dispatch và origin fence. |
-| G-AD-04B-02 | C/I | Post commit rồi mất response được settle qua exact recovery; không có write thứ hai, kể cả qua refresh hoặc reopen | C kiểm fingerprint, identity và terminal evidence. I kiểm mất ACK sau commit, restart, epoch/actor mismatch, 401/GET refresh, timeout có SQL waiter và không có POST phát lại. |
-| G-AD-04B-03 | C/H/I | Quyền hết hạn/conflict/stock rule từ server được trình bày chính xác; tồn kho/moving-average/cost không lấy preview làm authoritative | C/H kiểm mã lỗi và dữ liệu chi tiết Posted. I kiểm thiếu quyền, rowversion cũ và thiếu tồn kho. Oracle đối chiếu stock và valuation của dòng bán và Gift. |
+| G-AD-04B-01 | U/H/I | Double click, command binding và dock restore chỉ tạo một intent được fence; post đúng capability/rowversion | U/H kiểm xác nhận, chặn thao tác lặp và mở lại nháp đúng yêu cầu. I kiểm stale preflight, journal trước dispatch và origin fence. **PASS (A)** theo SHA/lớp bằng chứng đã ghi. |
+| G-AD-04B-02 | C/I | Post commit rồi mất response được settle qua exact recovery; không có write thứ hai, kể cả qua refresh hoặc reopen | C kiểm fingerprint, identity và terminal evidence. I kiểm mất ACK sau commit, restart, epoch/actor mismatch, 401/GET refresh, timeout có SQL waiter và không có POST phát lại. **PASS (A)** theo SHA/lớp bằng chứng đã ghi. |
+| G-AD-04B-03 | C/H/I | Quyền hết hạn/conflict/stock rule từ server được trình bày chính xác; tồn kho/moving-average/cost không lấy preview làm authoritative | C/H kiểm mã lỗi và dữ liệu chi tiết Posted. I kiểm thiếu quyền, rowversion cũ và thiếu tồn kho. Oracle đối chiếu stock và valuation của dòng bán và Gift. **PASS (A)** theo SHA/lớp bằng chứng đã ghi. |
 
-[Hồ sơ AD-04B](../evidence/ad-04b/README.md) ghi phạm vi và kết quả theo SHA. Expired và certified NOT_EXECUTED dùng ca contract/Core. Native Sales interaction và IME cần bằng chứng riêng.
+[Closeout AD-04B](../evidence/ad-04b/README.md#closeout-2026-12-03): DONE phạm vi A; main 10/10 jobs tại `c57b2a6eb707fd178076b65ad8a7cbb3001f4b62`, 11/11 HTTPS/SQL trên source `3470d208c34ca2886350adc46588d09a4778d993` và 11/11 raw log hashes khớp receipt. F13-01/F13-02 đã có SQLite process-crash và Headless regressions. Expired và certified NOT_EXECUTED dùng ca contract/Core/API, không phải SQL live. Native Sales interaction và IME NOT_RUN; B NOT_REQUESTED.
 
 ## AD-05A — Goods Receipt
 
