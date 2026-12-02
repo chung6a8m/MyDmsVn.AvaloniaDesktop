@@ -1,0 +1,38 @@
+{
+  "clientCommit": "0209526543c64ce0030265d202f492be7d386a57",
+  "querySha256": "a4f3957d81e499057a655c970d1f85f91ec47f39191e8cd98d9eee5eefc931f9",
+  "attachments": [
+    {
+      "originalProbeStdout": {
+        "path": "https-sql.probe.stdout.txt",
+        "originalArtifact": "artifacts\\ad-03b\\live\\live-10e16c02f88f4de9952f9f453a484454\\https-sql.scenarios.txt",
+        "originalLastWriteUtc": "2026-12-02T11:58:42.3861419Z",
+        "originalSha256": "452ac5f4b113315175f953323a5467f95538615d621427e157f5d6d29035af1d",
+        "sha256": "6caa17804ead54702f5fa9136e365ca31f30c3aa761f6103a6ee4bb9133ebb10",
+        "lineCount": 33
+      },
+      "followupReadOnlyOracle": {
+        "path": "https-sql.oracle-followup.txt",
+        "originalSha256": "afe5c55a20085f344e035db5df35e29575e07c81a373634458cdd98d88e3ee10",
+        "sha256": "61a17a360c66b65530f7c12c433ce7998bda9bc62facaaee1f45fa9cb4525698",
+        "capturedUtc": "2026-12-02T12:16:43.1495769Z"
+      }
+    },
+    {
+      "originalProbeStdout": {
+        "path": "product-regression.probe.stdout.txt",
+        "originalArtifact": "artifacts\\ad-03b\\product-regression\\live-fb47524130fb442ab29d9167bf03dd98\\https-sql.scenarios.txt",
+        "originalLastWriteUtc": "2026-12-02T11:58:28.6742359Z",
+        "originalSha256": "08a02eb46a968ed44825ff4a1c867d7a8228ecf1d7ca68dc65dd5aed18c39063",
+        "sha256": "2000556fd899bb93b2cb282ee27aae0a53ef02201887dc94db4d961f2a26bf63",
+        "lineCount": 9
+      },
+      "followupReadOnlyOracle": {
+        "path": "product-regression.oracle-followup.txt",
+        "originalSha256": "da31a0f6ea4ef55ac0d9fc0932025b4c91e7adc628125b4eab79a7e9bf1de9fb",
+        "sha256": "5f4c309d5e0a408e50abd7af387d8c4bbaf60144471c8240333d97510c910cd0",
+        "capturedUtc": "2026-12-02T12:16:54.0005411Z"
+      }
+    }
+  ]
+}

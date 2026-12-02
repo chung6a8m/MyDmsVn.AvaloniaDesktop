@@ -32,3 +32,13 @@ Archive Windows SHA-256 `2dc54593b017260016950498ddd23636be6c00cc57b717608daa10a
 Review độc lập phát hiện dialog đổi tài khoản có thể xóa snapshot của editor sạch đang chờ đối soát ở danh mục khác. Shell giờ chỉ bỏ nội dung của editor đã xác nhận có thay đổi. Ca Headless chứng minh editor chờ đối soát trở lại đúng tài khoản và chỉ khép lại khi operation ID khớp.
 
 CI theo branch chạy kiểm tra repository, contract, spike AD-00D, runtime Headless và package smoke trên ba RID. PR ghi trạng thái theo HEAD. [CI nhánh AD-03B](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions?query=branch%3Acodex%2Fad-03b-catalog).
+
+### Findings trên PR #11
+
+- Kết quả đã xác nhận COMMITTED được giữ trong tiến trình ứng dụng theo hồ sơ kết nối, tài khoản và danh mục cho đến khi đọc chi tiết thành công. Lần ghi mới vẫn có thể thực hiện khi ID cũ còn chờ đọc. Một lần đọc lại thất bại chuyển ID đó xuống cuối danh sách để người dùng vẫn có thể thử các ID khác. Nút đọc lại hiển thị ID sẽ được đọc.
+- Hai ca hồi quy Headless tái hiện lỗi trước bản sửa. Một ca giữ ID A sau khi B ghi và đọc thành công, rồi đọc lại A khi quay về đúng tài khoản. Ca còn lại xác nhận một ID tiếp tục lỗi không chặn việc đọc ID sau. Các lần đọc lại không phát sinh mutation.
+- Hồ sơ HTTPS/SQL lưu stdout gốc và kết quả truy vấn chỉ đọc bổ sung trên hai fixture gốc, gồm ID, kind, target, result và lý do của terminal audit. [Hồ sơ và hash](HTTPS-SQL.md).
+
+Sau review, validator, whitespace, corpus và route inventory đạt. Tooling 45/45, contract 75/75, API 218/218, Core 36/36 và Platform 25/25 ở lượt kiểm tra trước thay đổi cuối chỉ chạm khả năng đọc lại trong UI. Avalonia Headless trên source cuối `9b8725c0b86293660b376cba797a7d887f9bf37e` đạt 79/79. Không lỗi hoặc bỏ qua. Windows 11 x64 build 26300 startup/shutdown ngoài checkout đạt trên chính source này. Archive SHA-256 `f0a541ff680c8b769113a6ce101b6f622cbb8a87bd9a3368dd864bfaefb4dbe8`, raw receipt SHA-256 `5a1e471e36e695be93483d221cc903490928668e5006970e36a353b6cdc043bb`.
+
+[CI trên HEAD PR #11](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/11/checks).

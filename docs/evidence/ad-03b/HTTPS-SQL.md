@@ -26,3 +26,29 @@ Lookup theo ID đã lưu giữ loại và ID khi active, inactive hoặc thiếu
 ## Hồi quy Product Catalog
 
 **9/9 ca** trên cùng client SHA và một fixture sạch riêng, 0 lỗi và 0 bỏ qua. Ba kind Product thực thi qua HTTPS sau thay đổi phần codec và preflight dùng chung. Oracle xác nhận delta dispatch `(+1, +4, +1, 0)` theo thứ tự Products, MasterWriteJournal, MasterWriteTerminalAudit và StockLedger. Số đếm sau dispatch `(2, 4, 1, 0)` giữ nguyên qua recover và thu hồi quyền. [Receipt Product](runs/0209526543c64ce0030265d202f492be7d386a57/product-regression.receipt.json) · [Danh sách ca Product](runs/0209526543c64ce0030265d202f492be7d386a57/product-regression.scenarios.json).
+
+## Đối chiếu trực tiếp theo mã thử và operation ID
+
+Lượt chạy ngày 02/12/2026 để lại stdout và kết quả oracle dạng số đếm cùng cờ đối chiếu từng target. Sau review, oracle chỉ đọc được chạy lại lúc `12:16:43.1495769Z` trên fixture AD-03B gốc và `12:16:54.0005411Z` trên fixture Product gốc. Host đã dừng trong lần đọc bổ sung. Hai tệp kết quả dưới đây giữ kết quả SQL thực sự trả về ở lần đọc đó. Tệp stdout giữ các dòng `PASS` của probe lúc chạy HTTPS lúc 11:58 UTC. Các tệp đính kèm chuẩn hóa xuống dòng LF và manifest lưu SHA-256 trước và sau chuẩn hóa. [Manifest](runs/0209526543c64ce0030265d202f492be7d386a57/oracle-attachments.json).
+
+| Fixture | Stdout probe gốc | Kết quả SQL đọc bổ sung |
+| --- | --- | --- |
+| AD-03B | [33 dòng](runs/0209526543c64ce0030265d202f492be7d386a57/https-sql.probe.stdout.txt) | [Mã thử, entity và operation rows](runs/0209526543c64ce0030265d202f492be7d386a57/https-sql.oracle-followup.txt) |
+| Product regression | [9 dòng](runs/0209526543c64ce0030265d202f492be7d386a57/product-regression.probe.stdout.txt) | [Mã thử, entity và operation rows](runs/0209526543c64ce0030265d202f492be7d386a57/product-regression.oracle-followup.txt) |
+
+| Danh mục | Mã thử tổng hợp | ID |
+| --- | --- | ---: |
+| Customer | `AD03B-CEE867B407` | 2 |
+| Warehouse | `AD03B-8653E7DB05` | 4 |
+| Employee | `AD03B-9916C8E12F` | 2 |
+| Product | `AD03A-0695A3509C` | 2 |
+
+Hàng `ENTITY` ghi loại, ID, mã, tên, cờ active, rowversion hex, số byte và cờ trường riêng khớp. Hàng `COMMITTED` ghi kind, operation ID, deployment epoch, actor ID tổng hợp, request target, result ID và expiry UTC. Hàng `TERMINAL` ghi kind, operation ID, epoch, actor, request target, reason code, decision ID và thời điểm quyết định UTC. Hàng `COUNTS` ghi số đếm Customers, Warehouses, Employees, Products, MasterWriteJournal, MasterWriteTerminalAudit và StockLedger.
+
+Đối chiếu toàn bộ journal và terminal rows của hai fixture cho thấy mỗi loại có đúng một Create với request target null, hai Update và một SetActive cùng request target và result ID. Mỗi loại có một Update terminal riêng với reason `CatalogConcurrencyConflict` trên cùng target. Bốn entity đều inactive, rowversion dài 8 byte và cờ trường riêng khớp. Mốc hết hạn journal trừ 7 ngày theo [SQL của backend pin](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.DbMigrator/Scripts/016_MasterWriteTerminal.sql#L29-L30) cùng các mốc quyết định terminal đều khớp khoảng chạy probe gốc. Phần API, Core, SQLite và hai probe giữ nguyên từ SHA đã chạy qua các commit sửa UI `cbd3205` và `9b8725c`.
+
+Lệnh đọc chạy riêng trên hai LocalDB fixture gốc. `<isolated-instance>` và `<fixture-db>` trỏ về đúng fixture cần đọc. Nạp credential của principal oracle qua môi trường được bảo vệ. [Truy vấn chỉ đọc](runs/0209526543c64ce0030265d202f492be7d386a57/oracle-followup.sql).
+
+```powershell
+sqlcmd -S "(localdb)\<isolated-instance>" -d "<fixture-db>" -U vps04a_ci_oracle -C -b -h -1 -W -w 1200 -f 65001 -i oracle-followup.sql -o oracle-followup.txt
+```
