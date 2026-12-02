@@ -3,13 +3,21 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
+using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Capabilities;
+using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Reads;
+using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 using MyDmsVn.Client.LocalStorage;
+using MyDmsVn.Client.LocalStorage.Drafts;
+using MyDmsVn.Client.LocalStorage.PendingOperations;
 using MyDmsVn.Client.Platform;
 
 namespace MyDmsVn.AvaloniaDesktop.Tests;
@@ -24,7 +32,7 @@ public sealed class ConnectionTests
         var session = new TestSession();
         using var connection = new ConnectionViewModel(session, new TestReader());
         using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
-            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection);
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
         window.Show();
         var sample = window.Documents.OpenSample("sample-a");
         sample.Editor.Text = "đang nhập";
@@ -101,9 +109,10 @@ public sealed class ConnectionTests
         };
         using var connection = new ConnectionViewModel(session, read);
         using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
-            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection);
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
         window.Show();
         var sample = window.Documents.OpenSample("sample-a");
+        await sample.DraftReady;
         sample.Editor.Text = "nháp giữ nguyên";
         PressShortcut(window, Key.D5, PhysicalKey.Digit5, "5");
 
@@ -121,8 +130,10 @@ public sealed class ConnectionTests
         await connection.SignOutCommand.ExecuteAsync(null);
         Assert.True(secondToken.IsCancellationRequested);
         Assert.False(connection.IsConnected);
+        Assert.Empty(sample.Editor.Text);
 
         session.Connect();
+        await sample.DraftReady;
         firstResponse.SetResult(new ReadPage<Product>([TestProduct], 1, 25, 1));
         secondResponse.SetResult(new ReadPage<Product>([TestProduct], 1, 25, 1));
         await Task.WhenAll(cancelled, onLogout);
@@ -133,10 +144,265 @@ public sealed class ConnectionTests
 
         PressShortcut(window, Key.D3, PhysicalKey.Digit3, "3");
         Assert.Same(sample, window.Documents.Home.ActiveDockable);
+        Assert.Empty(sample.Editor.Text);
+        var restore = Assert.Single(sample.ContentPanel.GetVisualDescendants().OfType<Button>(), b => b.Name == "RestoreDraft");
+        restore.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal("nháp giữ nguyên", sample.Editor.Text);
-        sample.Editor.Text = "";
         window.Close();
         await window.Startup;
+    }
+
+    [AvaloniaFact]
+    public async Task NetworkFaultKeepsDraftEditableUntilLockedAndNewActorCannotOpenIt()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-connection-"));
+        using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
+        var session = new TestSession();
+        session.Connect();
+        using var connection = new ConnectionViewModel(session, new TestReader());
+        using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        window.Show();
+        var sample = window.Documents.OpenSample("sample-a");
+        await sample.DraftReady;
+
+        session.FailWith(ApiFailure.Network);
+        Assert.False(connection.IsConnected);
+        Assert.True(connection.HasOfflineDraftScope);
+        Dispatcher.UIThread.RunJobs();
+        sample.Input.Focus();
+        Assert.Same(sample.Input, window.FocusManager!.GetFocusedElement());
+        window.KeyTextInput("  nội dung nhập khi mất mạng  ");
+        Assert.True(sample.Input.CanUndo);
+        await connection.LockLocalDraftsCommand.ExecuteAsync(null);
+        Assert.False(sample.Input.CanUndo);
+        Assert.False(connection.HasOfflineDraftScope);
+        Assert.Empty(sample.Editor.Text);
+
+        session.Connect(actor: 2);
+        await sample.DraftReady;
+        Assert.False(sample.Editor.HasSavedDraft);
+        Assert.Empty(sample.Editor.Text);
+
+        session.Connect(actor: 1);
+        await sample.DraftReady;
+        Assert.True(sample.Editor.HasSavedDraft);
+        Assert.Empty(sample.Editor.Text);
+        await sample.Editor.RestoreAsync();
+        Assert.Equal("  nội dung nhập khi mất mạng  ", sample.Editor.Text);
+        window.Close();
+        await window.Startup;
+    }
+
+    [AvaloniaFact]
+    public async Task InvalidationRetainsFailedDraftAcrossAnotherActorsTabClose()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-connection-"));
+        using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
+        var session = new TestSession();
+        session.Connect();
+        using var connection = new ConnectionViewModel(session, new TestReader());
+        var store = new FailingSaveStore(new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, store);
+        window.Show();
+        var sample = window.Documents.OpenSample("sample-a");
+        await sample.DraftReady;
+        const string raw = "  nháp chưa lưu \r\n   ";
+        sample.Editor.Text = raw;
+        Assert.False(await sample.Editor.SaveAsync());
+
+        session.FailWith(ApiFailure.Unauthorized);
+        Assert.Empty(sample.Editor.Text);
+        Assert.True(window.NeedsCloseGuard);
+        session.Connect(actor: 2);
+        await sample.DraftReady;
+        Assert.Empty(sample.Editor.Text);
+        window.Documents.Factory.CloseDockable(sample);
+        Assert.True(sample.Editor.IsDisposed);
+
+        var reopened = window.Documents.OpenSample("sample-a");
+        await reopened.DraftReady;
+        Assert.Empty(reopened.Editor.Text);
+        Assert.False(reopened.Editor.HasSavedDraft);
+        session.Connect(actor: 1);
+        await reopened.DraftReady;
+        Assert.Equal(raw, reopened.Editor.Text);
+        Assert.True(reopened.Editor.IsDirty);
+
+        store.FailSave = false;
+        Assert.True(await reopened.Editor.SaveAsync());
+        Assert.False(window.NeedsCloseGuard);
+        window.Close();
+        await window.Startup;
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReopeningSignedOutTabRecoversScratchPastActorDrafts(bool resumeAnotherActor)
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-scratch-"));
+        using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
+        var session = new TestSession();
+        session.Connect(actor: 2);
+        using var connection = new ConnectionViewModel(session, new TestReader());
+        using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection,
+            new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        window.Show();
+
+        const string firstDraft = "  nháp tài khoản A  ";
+        const string secondDraft = "  nháp tài khoản B  ";
+        const string scratch = "  scratch S1 \r\n ";
+        var sample = window.Documents.OpenSample("sample-a");
+        await sample.DraftReady;
+        sample.Editor.Text = secondDraft;
+        session.FailWith(ApiFailure.Unauthorized);
+        session.Connect(actor: 1);
+        await sample.DraftReady;
+        sample.Editor.Text = firstDraft;
+        session.FailWith(ApiFailure.Unauthorized);
+        sample.Editor.Text = scratch;
+
+        session.Connect(actor: 1);
+        await sample.DraftReady;
+        Assert.Equal(firstDraft, sample.Editor.Text);
+        Assert.True(await sample.Editor.SaveAsync());
+        window.Documents.Factory.CloseDockable(sample);
+        Assert.True(sample.Editor.IsDisposed);
+        session.Disconnect();
+
+        var reopened = window.Documents.OpenSample("sample-a");
+        await reopened.DraftReady;
+        Assert.Equal(scratch, reopened.Input.Text);
+        Assert.True(reopened.Editor.IsDirty);
+        Assert.True(window.NeedsCloseGuard);
+
+        string expectedScratch = scratch;
+        if (resumeAnotherActor)
+        {
+            expectedScratch += " S2 (sửa tiếp S1) ";
+            reopened.Editor.Text = expectedScratch;
+            session.Connect(actor: 2);
+            await reopened.DraftReady;
+            Assert.Equal(secondDraft, reopened.Input.Text);
+            Assert.True(await reopened.Editor.SaveAsync());
+
+            window.Documents.Factory.CloseDockable(reopened);
+            Assert.True(reopened.Editor.IsDisposed);
+            session.Disconnect();
+            reopened = window.Documents.OpenSample("sample-a");
+            await reopened.DraftReady;
+            Assert.Equal(expectedScratch, reopened.Input.Text);
+            Assert.True(reopened.Editor.IsDirty);
+        }
+        else
+        {
+            // Actor B still has unsaved work in the workspace. Save it before closing.
+            session.Connect(actor: 2);
+            await reopened.DraftReady;
+            Assert.Equal(secondDraft, reopened.Editor.Text);
+            Assert.True(await reopened.Editor.SaveAsync());
+            session.Disconnect();
+            await reopened.DraftReady;
+        }
+
+        session.Connect(actor: 3);
+        await reopened.DraftReady;
+        Assert.Equal(expectedScratch, reopened.Editor.Text);
+        Assert.True(await reopened.Editor.SaveAsync());
+        Assert.False(window.NeedsCloseGuard);
+        window.Close();
+        await window.Startup;
+    }
+
+    [AvaloniaFact]
+    public async Task RecoveryActionFencesOldActorAndOnlyReadsOrSettles()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
+        using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
+        var session = new TestSession();
+        session.Connect(actor: 2);
+        var origin = "https://example.test";
+        var identity = new PendingOperation(origin, "web5-resolution-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
+            new string('a', 64), "Sales.Create", "POST", "/api/v1/sales-receipts", null);
+        var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+        Assert.True(await journal.TryReserveAsync(identity, default));
+        var transport = new RecoveryTransport();
+        var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
+        using var recovery = new RecoveryViewModel(session, coordinator);
+        using var connection = new ConnectionViewModel(session, new TestReader(), recovery);
+        using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        window.Show();
+        PressShortcut(window, Key.D5, PhysicalKey.Digit5, "5");
+        var panel = window.FindControl<ConnectionView>("ConnectionHost")!;
+        var check = panel.FindControl<Button>("CheckRecoveryButton")!;
+        var status = panel.FindControl<TextBlock>("RecoveryStatusText")!;
+
+        var command = Assert.IsAssignableFrom<IAsyncRelayCommand>(check.Command);
+        await command.ExecuteAsync(null);
+        Assert.Equal(ShellText.Get("RecoveryDifferentActor"), status.Text);
+        Assert.Equal(0, transport.Reads);
+
+        session.Connect(actor: 1);
+        var committing = new TaskCompletionSource<OperationEvidence?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        transport.Response = committing.Task;
+        var oldCheck = command.ExecuteAsync(null);
+        await transport.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        session.Connect(actor: 2);
+        var outcome = new OperationEvidence(identity, OperationOutcomeState.Committed, 42);
+        committing.SetResult(outcome);
+        await oldCheck;
+        Assert.Equal(ShellText.Get("RecoveryReady"), status.Text);
+        Assert.Equal(identity, await journal.ReadAsync(origin, default));
+
+        session.Connect(actor: 1);
+        await command.ExecuteAsync(null);
+        Assert.Equal(string.Format(ShellText.Get("RecoveryCommittedWithResult"), 42), status.Text);
+        Assert.Null(await journal.ReadAsync(origin, default));
+        Assert.Equal(2, transport.Reads);
+        window.Close();
+        await window.Startup;
+    }
+
+    private sealed class FailingSaveStore(ILocalDraftStore inner) : ILocalDraftStore
+    {
+        public bool FailSave { get; set; } = true;
+
+        public Task<LocalDraft?> ReadAsync(DraftScope scope, string key, CancellationToken token) =>
+            inner.ReadAsync(scope, key, token);
+
+        public Task SaveAsync(LocalDraft draft, CancellationToken token) => FailSave
+            ? Task.FromException(new IOException())
+            : inner.SaveAsync(draft, token);
+
+        public Task DeleteAsync(DraftScope scope, string key, CancellationToken token) =>
+            inner.DeleteAsync(scope, key, token);
+    }
+
+    private sealed class RecoveryTransport : IOperationRecoveryApi, IOperationMutationApi, IOperationAdmissionPolicy
+    {
+        public int Reads { get; private set; }
+        public TaskCompletionSource ReadStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<OperationEvidence?> Response { get; set; } = Task.FromResult<OperationEvidence?>(null);
+
+        public Task<OperationEvidence?> ReadOutcomeAsync(SessionSnapshot session, PendingOperation pending,
+            CancellationToken cancellationToken)
+        {
+            Reads++;
+            ReadStarted.TrySetResult();
+            return Response;
+        }
+
+        public Task<OperationEvidence?> DispatchOnceAsync(SessionSnapshot session, PendingOperation pending,
+            ReadOnlyMemory<byte> body, string? rowVersion, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Recovery must not dispatch.");
+
+        public Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending,
+            bool masterFeatureWriteGranted, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Recovery check must not admit a write.");
     }
 
     private static Product TestProduct { get; } = new(1, "P-01", "Cà phê", true, "kg", null);
@@ -177,6 +443,15 @@ public sealed class ConnectionTests
         public string? Username { get; private set; }
         public bool ReceivedPassword { get; private set; }
 
+        public bool TryRunIfCurrent(SessionSnapshot expected, Action action)
+        {
+            if (Current is not { } current || current.Generation != expected.Generation ||
+                current.Profile != expected.Profile || current.Identity.UserId != expected.Identity.UserId)
+                return false;
+            action();
+            return true;
+        }
+
         public Task<SessionSnapshot> LoginAsync(ConnectionProfile profile, string username, string password,
             CancellationToken cancellationToken)
         {
@@ -193,10 +468,10 @@ public sealed class ConnectionTests
             return Task.CompletedTask;
         }
 
-        public void Connect()
+        public void Connect(int actor = 1)
         {
             Current = new SessionSnapshot(++_generation, ConnectionProfile.Create("Hồ sơ", "https://example.test"),
-                new SessionIdentity(1, "operator", "Operator"),
+                new SessionIdentity(actor, "operator", "Operator"),
                 new Dictionary<string, SessionCapabilities> { ["sales"] = new(true, false, false) });
             Changed?.Invoke();
         }

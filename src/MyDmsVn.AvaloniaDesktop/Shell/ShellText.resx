@@ -17,14 +17,44 @@
     <data name="DiagnosticsUnavailable" xml:space="preserve"><value>Không thể ghi nhật ký chẩn đoán.</value></data>
     <data name="SampleA" xml:space="preserve"><value>Chứng từ mẫu A</value></data>
     <data name="SampleB" xml:space="preserve"><value>Chứng từ mẫu B</value></data>
-    <data name="SampleDescription" xml:space="preserve"><value>Nội dung mẫu chỉ được giữ trong tab đang mở.</value></data>
+    <data name="SampleDescription" xml:space="preserve"><value>Nhập thử và lưu nháp trên thiết bị. Bản nháp thuộc hồ sơ kết nối và tài khoản đã đăng nhập.</value></data>
     <data name="SampleInput" xml:space="preserve"><value>Nhập ghi chú mẫu</value></data>
-    <data name="Unsaved" xml:space="preserve"><value>Có nội dung đang nhập</value></data>
+    <data name="Unsaved" xml:space="preserve"><value>Có thay đổi chưa lưu.</value></data>
     <data name="Float" xml:space="preserve"><value>Tách cửa sổ</value></data>
     <data name="Redock" xml:space="preserve"><value>Đưa về thanh tab</value></data>
     <data name="ConfirmClose" xml:space="preserve"><value>Xác nhận đóng</value></data>
     <data name="KeepEditing" xml:space="preserve"><value>Tiếp tục nhập</value></data>
     <data name="DiscardEdits" xml:space="preserve"><value>Bỏ nội dung</value></data>
     <data name="DiscardTabQuestion" xml:space="preserve"><value>Đóng tab và bỏ nội dung đang nhập trong chứng từ mẫu này?</value></data>
-    <data name="DiscardAppQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung đang nhập trong các chứng từ mẫu đang mở?</value></data>
+    <data name="DiscardAppQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung chưa lưu, kể cả bản nháp đang khóa theo tài khoản?</value></data>
+    <data name="DraftSignIn" xml:space="preserve"><value>Đăng nhập để lưu và mở bản nháp trên thiết bị.</value></data>
+    <data name="DraftReading" xml:space="preserve"><value>Đang kiểm tra bản nháp cục bộ…</value></data>
+    <data name="DraftReady" xml:space="preserve"><value>Chưa có bản nháp cục bộ cho chứng từ này.</value></data>
+    <data name="DraftReadyToRestore" xml:space="preserve"><value>Có bản nháp cục bộ. Mở bản nháp để tiếp tục nhập.</value></data>
+    <data name="DraftResumedUnsaved" xml:space="preserve"><value>Đã khôi phục nội dung chưa lưu trong phiên này. Chọn Lưu nháp để lưu trên thiết bị.</value></data>
+    <data name="DraftChooseExisting" xml:space="preserve"><value>Tab có nội dung mới và thiết bị có bản nháp đã lưu. Chọn bản muốn giữ.</value></data>
+    <data name="DraftSaving" xml:space="preserve"><value>Đang lưu bản nháp cục bộ…</value></data>
+    <data name="DraftSaved" xml:space="preserve"><value>Đã lưu nháp trên thiết bị.</value></data>
+    <data name="DraftSaveFailed" xml:space="preserve"><value>Không thể lưu bản nháp. Nội dung hiện vẫn ở trong tab này.</value></data>
+    <data name="DraftReadFailed" xml:space="preserve"><value>Không thể đọc kho nháp. Chọn Mở nháp để kiểm tra lại.</value></data>
+    <data name="DraftDeleted" xml:space="preserve"><value>Đã xóa bản nháp trên thiết bị.</value></data>
+    <data name="DraftDeleteFailed" xml:space="preserve"><value>Không thể xóa bản nháp trên thiết bị.</value></data>
+    <data name="DraftFinishBeforeActorChange" xml:space="preserve"><value>Hãy lưu hoặc bỏ thay đổi trong các tab đang mở trước khi đổi phiên.</value></data>
+    <data name="DraftOfflineLocked" xml:space="preserve"><value>Đã khóa bản nháp cục bộ. Đăng nhập đúng tài khoản để mở lại.</value></data>
+    <data name="SaveDraft" xml:space="preserve"><value>Lưu nháp</value></data>
+    <data name="RestoreDraft" xml:space="preserve"><value>Mở nháp</value></data>
+    <data name="DeleteDraft" xml:space="preserve"><value>Xóa nháp</value></data>
+    <data name="ReplaceDraftQuestion" xml:space="preserve"><value>Thay thế bản nháp đã lưu bằng nội dung đang nhập trong tab này?</value></data>
+    <data name="RestoreDraftQuestion" xml:space="preserve"><value>Mở bản nháp đã lưu và thay thế nội dung chưa lưu trong tab này?</value></data>
+    <data name="DeleteDraftQuestion" xml:space="preserve"><value>Xóa bản nháp trên thiết bị và dọn nội dung trong tab này?</value></data>
+    <data name="RecoveryReady" xml:space="preserve"><value>Kiểm tra kết quả ghi với tài khoản hiện tại.</value></data>
+    <data name="RecoveryChecking" xml:space="preserve"><value>Đang kiểm tra thao tác chờ đối soát…</value></data>
+    <data name="RecoveryClear" xml:space="preserve"><value>Thiết bị không có thao tác chờ đối soát cho địa chỉ này.</value></data>
+    <data name="RecoveryDifferentActor" xml:space="preserve"><value>Địa chỉ này có thao tác chờ đối soát. Hãy đăng nhập bằng tài khoản đã gửi.</value></data>
+    <data name="RecoveryIncompatible" xml:space="preserve"><value>Phiên bản hiện tại không thể đối soát thao tác đã lưu. Bản ghi vẫn được giữ.</value></data>
+    <data name="RecoveryStorageUnavailable" xml:space="preserve"><value>Không thể mở kho đối soát. Việc ghi lên máy chủ vẫn bị khóa.</value></data>
+    <data name="RecoveryCommitted" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác.</value></data>
+    <data name="RecoveryCommittedWithResult" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác. Mã kết quả {0}.</value></data>
+    <data name="RecoveryCertifiedNotExecuted" xml:space="preserve"><value>Máy chủ xác nhận thao tác chưa được thực hiện. Bản ghi vẫn được giữ và đang chặn thao tác ghi mới.</value></data>
+    <data name="RecoveryUnknown" xml:space="preserve"><value>Chưa xác định được kết quả. Bản ghi vẫn chờ đối soát.</value></data>
 </root>

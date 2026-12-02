@@ -37,6 +37,7 @@ def verify():
             "The solution must include the five runtime projects")
     require(set((ROOT / "src").rglob("*.csproj")) == runtime_projects,
             "The src project inventory differs from the runtime architecture")
+    expected_packages = {DESKTOP: DESKTOP_PACKAGES, "MyDmsVn.Client.LocalStorage": {"Microsoft.Data.Sqlite"}}
     for name, allowed in GRAPH.items():
         format_items = "ProjectReference,PackageReference,FrameworkReference,Reference"
         output = subprocess.check_output(
@@ -50,7 +51,7 @@ def verify():
         require(actual == {project(ref).resolve() for ref in allowed}, f"{name}: incorrect project edges")
         require(evaluation["Properties"]["TargetFramework"] == "net10.0", f"{name}: expected net10.0")
         packages = {i["Identity"] for i in items["PackageReference"]}
-        require(packages == (DESKTOP_PACKAGES if name == DESKTOP else set()),
+        require(packages == expected_packages.get(name, set()),
                 f"{name}: undeclared runtime package boundary")
         require(not items["Reference"], f"{name}: explicit assembly references are prohibited")
         require({i["Identity"] for i in items["FrameworkReference"]} == {"Microsoft.NETCore.App"},

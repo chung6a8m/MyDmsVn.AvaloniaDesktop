@@ -43,6 +43,8 @@ internal sealed partial class ReadFields
     internal IReadOnlyList<T> OptionalArray<T>(string name, Func<JsonElement, T> read) =>
         TryReadNonNull(name, out var value) ? Array(value, read) : [];
 
+    internal JsonElement Optional(string name) => _remaining.Remove(name, out var value) ? value : default;
+
     internal string Text(string name) => Text(Required(name), name);
 
     internal string? OptionalText(string name) =>
@@ -167,7 +169,7 @@ internal sealed partial class ReadFields
         UtcPattern().IsMatch(token) && DateTime.TryParseExact(token, "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'",
             CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? token : throw Invalid(name);
 
-    private static string ValidateVersion(string token, string name)
+    internal static string ValidateVersion(string token, string name)
     {
         Span<byte> bytes = stackalloc byte[8];
         if (token.Length != 12 || !Convert.TryFromBase64String(token, bytes, out int size)

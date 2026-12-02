@@ -31,7 +31,12 @@
                 <Expander Header="Quyền đọc do máy chủ cung cấp">
                     <ItemsControl ItemsSource="{Binding ReadPermissions}" />
                 </Expander>
+                <Button x:Name="CheckRecoveryButton" Content="Kiểm tra thao tác chờ đối soát"
+                        Command="{Binding Recovery.CheckCommand}" />
+                <TextBlock x:Name="RecoveryStatusText" Text="{Binding Recovery.Message}" TextWrapping="Wrap" />
             </StackPanel>
+            <Button Content="Khóa nháp cục bộ" IsVisible="{Binding HasOfflineDraftScope}" IsEnabled="{Binding !Authenticating}"
+                    Command="{Binding LockLocalDraftsCommand}" />
             <TextBlock Text="{Binding ConnectionMessage}" TextWrapping="Wrap" />
 
             <StackPanel IsVisible="{Binding IsConnected}" IsEnabled="{Binding !Authenticating}" Spacing="8">

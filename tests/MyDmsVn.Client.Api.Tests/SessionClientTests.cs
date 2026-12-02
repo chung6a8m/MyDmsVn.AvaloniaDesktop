@@ -76,6 +76,24 @@ public sealed class SessionClientTests
     }
 
     [Fact]
+    public async Task CommitGuardAllowsTheActiveGenerationAndRejectsRetiredGenerations()
+    {
+        using var client = new SessionClient(_ => new Script((_, path) => Task.FromResult(Default(path)), new()));
+        var token = TestContext.Current.CancellationToken;
+        var first = await client.LoginAsync(Profile, "alice", "secret", token);
+        int commits = 0;
+        Assert.True(client.TryRunIfCurrent(first, () => commits++));
+
+        await client.LogoutAsync(token);
+        Assert.False(client.TryRunIfCurrent(first, () => commits++));
+        var second = await client.LoginAsync(Profile, "alice", "secret", token);
+        Assert.False(client.TryRunIfCurrent(first, () => commits++));
+        Assert.False(client.TryRunIfCurrent(second with { Identity = new(99, "other", "Other") }, () => commits++));
+        Assert.True(client.TryRunIfCurrent(second, () => commits++));
+        Assert.Equal(2, commits);
+    }
+
+    [Fact]
     public async Task Concurrent401sShareRefreshAndWaitingCallerCanCancel()
     {
         var entered = NewSignal();

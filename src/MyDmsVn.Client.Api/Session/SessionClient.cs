@@ -55,6 +55,19 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
         get { lock (_gate) return _lastFault; }
     }
 
+    public bool TryRunIfCurrent(SessionSnapshot expected, Action commit)
+    {
+        lock (_gate)
+        {
+            if (_active?.Lease?.Snapshot is not { } current || current.Generation != expected.Generation
+                || current.Profile != expected.Profile || current.Identity.UserId != expected.Identity.UserId)
+                return false;
+
+            commit();
+            return true;
+        }
+    }
+
     public async Task<SessionSnapshot> LoginAsync(ConnectionProfile profile, string username, string password,
         CancellationToken cancellationToken)
     {
@@ -357,7 +370,8 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
 
     private static async Task<T> SendAsync<T>(SessionScope scope, HttpMethod method, string path,
         Func<JsonElement, T> decode, CancellationToken cancellationToken, string? bearer = null,
-        HttpContent? content = null, KeyValuePair<string, string>? header = null)
+        HttpContent? content = null, KeyValuePair<string, string>? header = null,
+        IReadOnlyList<KeyValuePair<string, string>>? additionalHeaders = null, bool singleAttempt = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         string authority = scope.Profile.Origin.GetLeftPart(UriPartial.Authority);
@@ -376,11 +390,22 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
             if (header is { } extra)
                 request.Headers.Add(extra.Key, extra.Value);
-            if (method == HttpMethod.Post)
+            if (additionalHeaders is not null)
+                foreach (var extraHeader in additionalHeaders)
+                    request.Headers.Add(extraHeader.Key, extraHeader.Value);
+            if (singleAttempt)
             {
-                request.Headers.Add("Origin", authority);
-                request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+                // Body-bearing HTTP/1.1 without Expect protects against transport retry
+                // after an ACK is lost. Redirect and application-level retry are disabled.
+                request.Headers.ExpectContinue = false;
+                request.Version = HttpVersion.Version11;
+                request.VersionPolicy = HttpVersionPolicy.RequestVersionExact;
+                request.Headers.ConnectionClose = true;
             }
+            if (method == HttpMethod.Post || method == HttpMethod.Put)
+                request.Headers.Add("Origin", authority);
+            if (method == HttpMethod.Post && path.StartsWith(Auth, StringComparison.Ordinal))
+                request.Headers.Add("X-Requested-With", "XMLHttpRequest");
 
             using var response = await scope.Http.SendAsync(request, deadline.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)

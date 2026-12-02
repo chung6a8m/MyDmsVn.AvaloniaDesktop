@@ -105,6 +105,19 @@ python tools/verify-test-results.py "$e/session-api.xml" --require-nonzero --all
 
 Test transport dùng handler kiểm soát được để ép race và lỗi, đồng thời dùng fixtures nguyên bản để đối chiếu JSON. Với gate HTTPS/SQL, dùng artifact backend đúng pin, TLS tin cậy và database thử riêng đã provision dữ liệu tổng hợp. Ghi chính xác thao tác đã chạy, hash artifact, schema và kết quả trong [hồ sơ AD-02A](../evidence/ad-02a/README.md).
 
+## AD-02B — Durable draft và recovery
+
+Chạy baseline AD-00A, Runtime AD-01A và Session AD-02A. Locked restore/build dùng chung solution. Chạy thêm Core recovery; các ca SQLite fault, migration và process fence nằm trong suite Platform. Runtime CI lưu xUnit counts và package smoke cho win-x64, linux-x64 và osx-arm64.
+
+```powershell
+$e = 'artifacts/ad-02b'
+New-Item -ItemType Directory -Force $e | Out-Null
+dotnet run --project tests/MyDmsVn.Client.Core.Tests -c Release --no-build --no-restore -- -xml "$e/recovery.xml"
+python tools/verify-test-results.py "$e/recovery.xml" --require-nonzero --allow-skipped 0
+```
+
+Với HTTPS/SQL, dùng hai tiến trình probe khi có Host Development đúng pin và fixture SQL tổng hợp. Đối chiếu số write và stock ledger bằng oracle riêng. [Probe](../../tools/ad-02b-live/README.md) · [Hồ sơ](../evidence/ad-02b/README.md).
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

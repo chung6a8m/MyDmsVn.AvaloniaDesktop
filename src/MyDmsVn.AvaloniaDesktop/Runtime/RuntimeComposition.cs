@@ -1,12 +1,17 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
+using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Api.Session;
 using MyDmsVn.Client.Core.Capabilities;
 using MyDmsVn.Client.Core.Documents;
+using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Reads;
+using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 using MyDmsVn.Client.LocalStorage;
+using MyDmsVn.Client.LocalStorage.Drafts;
+using MyDmsVn.Client.LocalStorage.PendingOperations;
 using MyDmsVn.Client.Platform;
 
 namespace MyDmsVn.AvaloniaDesktop.Runtime;
@@ -20,13 +25,20 @@ internal sealed class RuntimeComposition : IDisposable
         _provider = new ServiceCollection()
             .AddSingleton(paths)
             .AddSingleton<IWorkspaceLayoutStore>(_ => new WorkspaceLayoutStore(paths.SettingsDirectory))
+            .AddSingleton<ILocalDraftStore>(_ => new SqliteLocalDraftStore(paths.DraftDirectory))
+            .AddSingleton<IPendingOperationStore>(_ => new SqlitePendingOperationStore(paths.PendingOperationsDirectory))
             .AddSingleton<SafeDiagnostics>()
             .AddSingleton<SessionClient>()
             .AddSingleton<ISessionClient>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<IReadApi>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<IProductReader>(services => services.GetRequiredService<IReadApi>())
             .AddSingleton<IWriteCapabilityProbe>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IOperationRecoveryApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IOperationMutationApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IOperationAdmissionPolicy>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<WriteRecoveryCoordinator>()
             .AddScoped<ShellLifetime>()
+            .AddScoped<RecoveryViewModel>()
             .AddScoped<ShellViewModel>()
             .AddScoped<ConnectionViewModel>()
             .AddScoped<ShellWindow>()
