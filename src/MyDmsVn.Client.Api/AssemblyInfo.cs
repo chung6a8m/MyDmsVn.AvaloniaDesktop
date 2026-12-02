@@ -4,3 +4,4 @@
 [assembly: InternalsVisibleTo("MyDmsVn.Ad02b.Live")]
 [assembly: InternalsVisibleTo("MyDmsVn.Ad03a.Live")]
 [assembly: InternalsVisibleTo("MyDmsVn.Ad03b.Live")]
+[assembly: InternalsVisibleTo("MyDmsVn.Ad04a.Live")]

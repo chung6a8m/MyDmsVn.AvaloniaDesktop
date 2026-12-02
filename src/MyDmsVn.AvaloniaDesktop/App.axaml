@@ -5,6 +5,7 @@
              x:Class="MyDmsVn.AvaloniaDesktop.App">
     <Application.Styles>
         <FluentTheme DensityStyle="Compact" />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
         <dock:DockFluentTheme />
         <Style Selector="dockControls|DocumentTabStripItem">
             <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />

@@ -1,0 +1,112 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sales="using:MyDmsVn.AvaloniaDesktop.Features.Sales"
+             xmlns:reads="using:MyDmsVn.Client.Core.Reads"
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Sales.SalesEditorView"
+             x:DataType="sales:SalesEditorViewModel" x:CompileBindings="True">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12" RowSpacing="7">
+        <Expander Header="Thông tin phiếu" IsExpanded="True">
+            <StackPanel Spacing="6" MaxHeight="216">
+                <WrapPanel ItemSpacing="12" LineSpacing="6">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Ngày bán" />
+                        <DatePicker SelectedDate="{Binding SaleDate, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                    AutomationProperties.Name="Ngày bán" />
+                    </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Khách hàng" />
+                <TextBlock Text="{Binding CustomerLabel}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <TextBox Text="{Binding CustomerSearch, Mode=TwoWay}" MaxLength="100"
+                             AutomationProperties.Name="Tìm khách hàng" IsEnabled="{Binding IsOnline}" />
+                    <Button Grid.Column="1" Content="Tìm" Command="{Binding LookupCustomersCommand}" />
+                </Grid>
+                <ComboBox ItemsSource="{Binding Customers}" SelectedItem="{Binding CustomerChoice, Mode=TwoWay}"
+                          IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" AutomationProperties.Name="Khách hàng">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="reads:CatalogLookup">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Code}" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Kho" />
+                <TextBlock Text="{Binding WarehouseLabel}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <TextBox Text="{Binding WarehouseSearch, Mode=TwoWay}" MaxLength="100"
+                             AutomationProperties.Name="Tìm kho" IsEnabled="{Binding IsOnline}" />
+                    <Button Grid.Column="1" Content="Tìm" Command="{Binding LookupWarehousesCommand}" />
+                </Grid>
+                <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding WarehouseChoice, Mode=TwoWay}"
+                          IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" AutomationProperties.Name="Kho">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="reads:CatalogLookup">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Code}" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Nhân viên" />
+                <TextBlock Text="{Binding EmployeeLabel}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <TextBox Text="{Binding EmployeeSearch, Mode=TwoWay}" MaxLength="100"
+                             AutomationProperties.Name="Tìm nhân viên" IsEnabled="{Binding IsOnline}" />
+                    <Button Grid.Column="1" Content="Tìm" Command="{Binding LookupEmployeesCommand}" />
+                </Grid>
+                <ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding EmployeeChoice, Mode=TwoWay}"
+                          IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" AutomationProperties.Name="Nhân viên">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="reads:CatalogLookup">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Code}" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+                </WrapPanel>
+                <TextBox Text="{Binding Note, Mode=TwoWay}" MaxLength="1000" IsReadOnly="{Binding ReadOnly}"
+                         PlaceholderText="Ghi chú" AutomationProperties.Name="Ghi chú phiếu bán" />
+            </StackPanel>
+        </Expander>
+        <WrapPanel Grid.Row="1" ItemSpacing="6" LineSpacing="5" IsEnabled="{Binding CanEdit}">
+            <Button Click="AddLine" Content="Thêm dòng" />
+            <Button Click="RemoveLine" Content="Xóa dòng" />
+            <Button Click="MoveLineUp" Content="Đưa lên" />
+            <Button Click="MoveLineDown" Content="Đưa xuống" />
+        </WrapPanel>
+        <ContentControl x:Name="LinesHost" Grid.Row="2" IsEnabled="{Binding CanEdit}" />
+        <StackPanel Grid.Row="3" Spacing="4">
+            <WrapPanel ItemSpacing="12" LineSpacing="4">
+                <TextBlock Text="{Binding PreviewTotal, StringFormat='Dự tính {0:N4}', TargetNullValue='Dự tính chưa có'}" />
+                <TextBlock Text="{Binding ServerTotal, StringFormat='Tổng máy chủ {0:N4}', TargetNullValue='Tổng máy chủ chưa tải'}" />
+                <TextBlock Text="{Binding LocalState}" />
+                <TextBlock Text="{Binding ServerState}" />
+            </WrapPanel>
+            <WrapPanel ItemSpacing="6" LineSpacing="4">
+                <Button Content="Lưu nháp cục bộ" Command="{Binding SaveDraftCommand}" />
+                <Button Content="Lưu nháp máy chủ" Command="{Binding SubmitCommand}" />
+                <Button Content="Đối soát yêu cầu" Command="{Binding CheckCommand}" IsVisible="{Binding HasPending}" />
+                <Button Content="Xác nhận đã xem quyết định" Command="{Binding ConfirmCommand}" IsVisible="{Binding HasPending}" />
+                <Button Content="Mở lại bản máy chủ" IsEnabled="{Binding CanReload}" Click="ReloadServer" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Decision}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+            <ScrollViewer MaxHeight="72" HorizontalScrollBarVisibility="Disabled">
+                <TextBlock Text="{Binding ValidationMessage}" TextWrapping="Wrap" />
+            </ScrollViewer>
+        </StackPanel>
+    </Grid>
+</UserControl>

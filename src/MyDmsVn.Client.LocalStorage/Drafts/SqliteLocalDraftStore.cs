@@ -5,46 +5,78 @@ using MyDmsVn.Client.LocalStorage.Migrations;
 
 namespace MyDmsVn.Client.LocalStorage.Drafts;
 
-public sealed class SqliteLocalDraftStore(string directory) : ILocalDraftStore
+public sealed class SqliteLocalDraftStore(string directory) : IConditionalLocalDraftStore, ILocalDraftIndex
 {
     private const int MaxContentBytes = 4 * 1024 * 1024;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     private readonly SqliteDatabase _database = new(directory, "drafts.sqlite3", 0x4d594452, 1, Migrate);
 
-    public Task<LocalDraft?> ReadAsync(DraftScope scope, string documentKey, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<string>> ListKeysAsync(DraftScope scope, string prefix, CancellationToken cancellationToken)
     {
-        ValidateKey(scope, documentKey);
-        return _database.RunAsync<LocalDraft?>(connection =>
+        ValidateKey(scope, prefix);
+        return _database.RunAsync<IReadOnlyList<string>>(connection =>
         {
-            using var select = KeyCommand(connection, null, scope, documentKey, """
-                SELECT raw_content, server_id, server_version FROM local_drafts
-                WHERE origin = $origin AND profile = $profile AND actor_user_id = $actor AND document_key = $key
+            using var select = KeyCommand(connection, null, scope, prefix, """
+                SELECT document_key FROM local_drafts
+                WHERE origin = $origin AND profile = $profile AND actor_user_id = $actor
+                    AND substr(document_key, 1, length($key)) = $key
+                ORDER BY document_key
                 """);
-            using var row = select.ExecuteReader();
-            if (!row.Read())
-                return null;
-
-            try
+            using var rows = select.ExecuteReader();
+            var keys = new List<string>();
+            while (rows.Read())
             {
-                var raw = (byte[])row.GetValue(0);
-                if (raw.Length > MaxContentBytes)
-                    throw new IOException("The local draft exceeds its storage limit.");
-                return new LocalDraft(scope, documentKey, Utf8.GetString(raw),
-                    row.IsDBNull(1) ? null : row.GetString(1), row.IsDBNull(2) ? null : row.GetString(2));
+                cancellationToken.ThrowIfCancellationRequested();
+                keys.Add(rows.GetString(0));
             }
-            catch (Exception exception) when (exception is InvalidCastException or DecoderFallbackException)
-            {
-                throw new IOException("The local draft cannot be decoded.", exception);
-            }
+            return keys;
         }, cancellationToken);
     }
 
-    public Task SaveAsync(LocalDraft draft, CancellationToken cancellationToken)
+    public Task<LocalDraft?> ReadAsync(DraftScope scope, string documentKey, CancellationToken cancellationToken)
+    {
+        ValidateKey(scope, documentKey);
+        return _database.RunAsync(connection => Read(connection, null, scope, documentKey), cancellationToken);
+    }
+
+    private static LocalDraft? Read(SqliteConnection connection, SqliteTransaction? transaction, DraftScope scope, string documentKey)
+    {
+        using var select = KeyCommand(connection, transaction, scope, documentKey, """
+            SELECT raw_content, server_id, server_version FROM local_drafts
+            WHERE origin = $origin AND profile = $profile AND actor_user_id = $actor AND document_key = $key
+            """);
+        using var row = select.ExecuteReader();
+        if (!row.Read())
+            return null;
+
+        try
+        {
+            var raw = (byte[])row.GetValue(0);
+            if (raw.Length > MaxContentBytes)
+                throw new IOException("The local draft exceeds its storage limit.");
+            return new LocalDraft(scope, documentKey, Utf8.GetString(raw),
+                row.IsDBNull(1) ? null : row.GetString(1), row.IsDBNull(2) ? null : row.GetString(2));
+        }
+        catch (Exception exception) when (exception is InvalidCastException or DecoderFallbackException)
+        {
+            throw new IOException("The local draft cannot be decoded.", exception);
+        }
+    }
+
+    public Task SaveAsync(LocalDraft draft, CancellationToken cancellationToken) =>
+        SaveCoreAsync(draft, null, conditional: false, cancellationToken);
+
+    public Task<bool> TrySaveAsync(LocalDraft draft, LocalDraft? expected, CancellationToken cancellationToken) =>
+        SaveCoreAsync(draft, expected, conditional: true, cancellationToken);
+
+    private Task<bool> SaveCoreAsync(LocalDraft draft, LocalDraft? expected, bool conditional, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(draft);
         ValidateKey(draft.Scope, draft.DocumentKey);
         ArgumentNullException.ThrowIfNull(draft.RawContent);
+        if (expected is not null && (expected.Scope != draft.Scope || expected.DocumentKey != draft.DocumentKey))
+            throw new ArgumentException("The expected draft must belong to the same key.", nameof(expected));
         if (Utf8.GetByteCount(draft.RawContent) > MaxContentBytes ||
             !IsBaselineToken(draft.ServerId) || !IsBaselineToken(draft.ServerVersion))
             throw new ArgumentException("The local draft exceeds its storage limits or has an invalid baseline.", nameof(draft));
@@ -53,6 +85,8 @@ public sealed class SqliteLocalDraftStore(string directory) : ILocalDraftStore
         return _database.RunAsync(connection =>
         {
             using var transaction = connection.BeginTransaction(deferred: false);
+            if (conditional && Read(connection, transaction, draft.Scope, draft.DocumentKey) != expected)
+                return false;
             using var save = KeyCommand(connection, transaction, draft.Scope, draft.DocumentKey, """
                 INSERT INTO local_drafts (origin, profile, actor_user_id, document_key, raw_content, server_id, server_version)
                 VALUES ($origin, $profile, $actor, $key, $raw, $server, $version)
@@ -62,10 +96,10 @@ public sealed class SqliteLocalDraftStore(string directory) : ILocalDraftStore
             save.Parameters.Add("$raw", SqliteType.Blob).Value = rawContent;
             save.Parameters.AddWithValue("$server", (object?)draft.ServerId ?? DBNull.Value);
             save.Parameters.AddWithValue("$version", (object?)draft.ServerVersion ?? DBNull.Value);
-            int count = save.ExecuteNonQuery();
+            bool saved = save.ExecuteNonQuery() == 1;
             cancellationToken.ThrowIfCancellationRequested();
             transaction.Commit();
-            return count;
+            return saved;
         }, cancellationToken);
     }
 

@@ -25,6 +25,8 @@ internal class WorkspaceTab : Document, IRecyclingDataTemplate
         View = new ScrollViewer { Content = ContentPanel };
     }
 
+    public WorkspaceTab(string id, string title, Control view) : this(id, title) => View = view;
+
     public Control View { get; }
     public StackPanel ContentPanel { get; }
     public Control Build(object? data) => View;

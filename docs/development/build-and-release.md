@@ -138,6 +138,16 @@ Chạy validator và các gate AD-00A, AD-01A, AD-02A, AD-02B. Chạy [probe AD-
 3. Khi có xung đột, xem yêu cầu vừa gửi cùng mục **Dữ liệu máy chủ**. Chọn **Bắt đầu sửa từ dữ liệu máy chủ** và nhập thay đổi muốn lưu. Khi cần tra tham chiếu trong bản nháp, dùng **Tra ID đã lưu** để xác định ID còn hoạt động, inactive, không tồn tại hoặc chưa đọc được.
 4. Khi thiếu xác nhận, quay lại đúng tài khoản và danh mục để **Kiểm tra thao tác chờ đối soát**. Với xác nhận chưa thực hiện, xem quyết định và chọn **Xác nhận đã xem quyết định**. Trước lần ghi mới, kiểm tra lại dữ liệu hiện tại. Nhật ký chặn các lần ghi mới trên cùng HTTPS origin khi còn thao tác chưa giải quyết.
 
+## AD-04A — Sales draft
+
+Chạy validator, whitespace và các gate AD-00A, AD-01A, AD-02A, AD-02B. Sales Core/API và Headless nằm trong suite runtime. Chạy [probe AD-04A](../../tools/ad-04a-live/README.md) với Host Development đúng pin, HTTPS tin cậy, journal thử và oracle SQL riêng. Ghi kết quả từng lớp bằng chứng trong [hồ sơ AD-04A](../evidence/ad-04a/README.md).
+
+1. Đăng nhập trong **Kết nối**, mở **Bán hàng**, tìm và chuyển trang theo danh sách máy chủ. Chọn **Lập phiếu bán** hoặc mở phiếu có sẵn. Phiếu đã ghi sổ mở chỉ đọc.
+2. Chọn ngày, tìm khách hàng/kho/nhân viên và chọn kết quả. Thêm dòng rồi gõ mã hoặc tên trong ô sản phẩm. Dùng phím mũi tên và Enter/Tab hoặc bấm kết quả để chọn. Dùng Escape để hủy lượt chọn. Có thể nhập nhiều dòng cùng sản phẩm, đánh dấu Gift hoặc đổi thứ tự. Tổng dự tính lấy từ nội dung đang nhập; tổng máy chủ lấy từ kết quả máy chủ.
+3. **Lưu nháp cục bộ** giữ nội dung và số đang nhập trên máy này. Khi đóng tab, ứng dụng lưu nháp chưa lưu hoặc đề nghị xác nhận bỏ nội dung nếu lưu thất bại. Chọn **Tải nháp cục bộ** rồi **Mở nháp cục bộ**. Khi mất mạng trong phiên đã được xác nhận, có thể tiếp tục lưu và mở nháp. Sau khi khởi động lại, dùng đúng hồ sơ và tài khoản để truy cập nháp.
+4. **Lưu nháp máy chủ** gửi một yêu cầu có chủ đích. Nếu phiên bản gốc đã cũ, chọn **Mở lại bản máy chủ**, đọc cảnh báo về nội dung trong tab và bắt đầu sửa từ phiên bản vừa đọc. Nếu yêu cầu đang chờ, dùng **Đối soát yêu cầu** trong nháp tương ứng. Với quyết định xác nhận chưa thực hiện, đọc quyết định rồi chọn **Xác nhận đã xem quyết định**. Với phiếu có ID máy chủ, mở lại bản máy chủ trước lần lưu mới.
+5. Với native package, kiểm tra keyboard và chuột trong grid, nhập decimal theo culture, caret và IME trên môi trường thực sự chạy. Ghi riêng với smoke startup/shutdown và Headless.
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

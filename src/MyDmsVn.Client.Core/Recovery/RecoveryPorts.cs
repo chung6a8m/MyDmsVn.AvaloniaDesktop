@@ -1,4 +1,5 @@
-﻿using MyDmsVn.Client.Core.Session;
+﻿using MyDmsVn.Client.Core.Reads;
+using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Core.Recovery;
 
@@ -19,7 +20,10 @@ public sealed record RecoveryCertificate(string DecisionId, string CaseId, strin
 public enum OperationOutcomeState { Unknown, Committed, CertifiedNotExecuted }
 
 public sealed record OperationEvidence(PendingOperation Identity, OperationOutcomeState State,
-    long? ResultId = null, RecoveryCertificate? Certificate = null);
+    long? ResultId = null, RecoveryCertificate? Certificate = null)
+{
+    public SaleDetail? Sale { get; init; }
+}
 
 public interface IOperationRecoveryApi
 {

@@ -9,6 +9,7 @@ using Dock.Model.Core;
 using Dock.Model.Mvvm;
 using Dock.Model.Mvvm.Controls;
 using MyDmsVn.AvaloniaDesktop.Features.Shared;
+using MyDmsVn.AvaloniaDesktop.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Documents;
 using MyDmsVn.Client.Core.Drafts;
@@ -17,7 +18,7 @@ using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.AvaloniaDesktop.Workspace;
 
-internal sealed class DocumentWorkspace : IDisposable
+internal sealed partial class DocumentWorkspace : IDisposable
 {
     private readonly ShellWindow _window;
     private readonly Dictionary<string, WorkspaceTab> _tabs = new(StringComparer.Ordinal);
@@ -32,12 +33,14 @@ internal sealed class DocumentWorkspace : IDisposable
     private bool _confirming;
     private bool _disposed;
 
-    public DocumentWorkspace(ShellWindow window, WorkspaceLayout? layout, ISessionClient session, ILocalDraftStore draftStore)
+    public DocumentWorkspace(ShellWindow window, WorkspaceLayout? layout, ISessionClient session, ILocalDraftStore draftStore,
+        SalesWorkspaceViewModel? sales = null)
     {
         _window = window;
         _session = session;
         _draftStore = draftStore;
-        ReadSession();
+        _sales = sales;
+
         _factory = new WorkspaceFactory(this);
         _factory.DefaultHostWindowLocator = CreateHost;
         var homePage = AddPage("workspace", "Workspace", "WorkspaceBody");
@@ -76,6 +79,7 @@ internal sealed class DocumentWorkspace : IDisposable
         _factory.InitLayout(Root);
         Home.PropertyChanged += OnHomeChanged;
         _session.Changed += OnSessionChanged;
+        ReadSession();
     }
 
     public IRootDock Root { get; }
@@ -85,7 +89,8 @@ internal sealed class DocumentWorkspace : IDisposable
     public bool HasOfflineDraftScope { get; private set; }
 
     public event Action<bool>? OfflineDraftScopeChanged;
-    public bool HasDirtyDocuments => HasOpenDirtyDrafts || _unsavedDrafts.HasDrafts;
+    public bool HasDirtyDocuments => HasOpenDirtyDrafts || _unsavedDrafts.HasDrafts ||
+        _salesTabs.Any(tab => tab.Editor.HasChanges || tab.Editor.Busy);
     private bool HasOpenDirtyDrafts => _tabs.Values.OfType<SampleDocument>().Any(tab => tab.Editor.IsDirty);
 
     private static bool IsSample(string id) => id is "sample-a" or "sample-b";
@@ -135,6 +140,7 @@ internal sealed class DocumentWorkspace : IDisposable
         {
             SetDraftScope(null);
         }
+        UpdateSalesScope();
     }
 
     private void SetOfflineDraftScope(bool enabled)
@@ -160,6 +166,7 @@ internal sealed class DocumentWorkspace : IDisposable
             return false;
         SetOfflineDraftScope(false);
         SetDraftScope(null);
+        UpdateSalesScope();
         return true;
     }
 
@@ -167,7 +174,8 @@ internal sealed class DocumentWorkspace : IDisposable
         _draftScope is null ? Task.FromResult(true) : SaveAllOpenDraftsAsync();
 
     private async Task<bool> SaveAllOpenDraftsAsync() =>
-        await SaveOpenDraftsAsync(_tabs.Values.OfType<SampleDocument>().ToArray()) && !HasOpenDirtyDrafts;
+        await SaveOpenDraftsAsync(_tabs.Values.OfType<SampleDocument>().ToArray()) &&
+        await SaveSalesTabsAsync() && !HasOpenDirtyDrafts;
 
     private async Task<bool> SaveOpenDraftsAsync(IReadOnlyList<SampleDocument> samples)
     {
@@ -224,10 +232,10 @@ internal sealed class DocumentWorkspace : IDisposable
 
     public WorkspaceLayout Capture(WorkspaceBounds? bounds)
     {
-        var homeIds = Home.VisibleDockables!.Select(tab => tab.Id!).ToArray();
+        var homeIds = Home.VisibleDockables!.Select(tab => tab.Id!).Where(id => id != "sales" && !id.StartsWith("sale-", StringComparison.Ordinal)).ToArray();
         var floating = _tabs.Values.OfType<SampleDocument>().Where(tab => tab.Owner != Home)
             .Select(tab => tab.Id!).ToArray();
-        return new WorkspaceLayout([.. homeIds, .. floating], Home.ActiveDockable?.Id ?? "workspace", bounds, floating);
+        return new WorkspaceLayout([.. homeIds, .. floating], Home.ActiveDockable?.Id is { } active && homeIds.Contains(active) ? active : "workspace", bounds, floating);
     }
 
     public void ToggleFloating(SampleDocument sample)
@@ -314,6 +322,9 @@ internal sealed class DocumentWorkspace : IDisposable
             case Key.Tab when floating is null:
                 var tabs = Home.VisibleDockables!;
                 Activate((WorkspaceTab)tabs[(tabs.IndexOf(Home.ActiveDockable!) + 1) % tabs.Count]);
+                return true;
+            case Key.W when floating is null && Home.ActiveDockable is SalesDocument sale:
+                _factory.CloseDockable(sale);
                 return true;
             case Key.W when (floating ?? Home.ActiveDockable as SampleDocument) is { } sample:
                 _factory.CloseDockable(sample);
@@ -415,6 +426,7 @@ internal sealed class DocumentWorkspace : IDisposable
         Home.PropertyChanged -= OnHomeChanged;
         foreach (var sample in _tabs.Values.OfType<SampleDocument>())
             sample.Editor.Dispose();
+        DisposeSales();
         Root.ExitWindows.Execute(null);
         _tabs.Clear();
         _unsavedDrafts.Clear();
@@ -431,6 +443,8 @@ internal sealed class DocumentWorkspace : IDisposable
 
         public override bool OnDockableClosing(IDockable? dockable)
         {
+            if (dockable is SalesDocument sale)
+                return workspace.CanCloseSales(sale) && base.OnDockableClosing(sale);
             if (dockable is not SampleDocument sample)
                 return base.OnDockableClosing(dockable);
             if (workspace._disposed || !workspace.IsOpen(sample))
@@ -452,6 +466,8 @@ internal sealed class DocumentWorkspace : IDisposable
                 workspace._tabs.Remove(sample.Id!);
                 sample.Editor.Dispose();
             }
+            if (dockable is SalesDocument sale)
+                workspace.RemoveSalesTab(sale);
             base.OnDockableClosed(dockable);
         }
 

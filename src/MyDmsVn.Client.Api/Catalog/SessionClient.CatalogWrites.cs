@@ -56,7 +56,7 @@ public sealed partial class SessionClient : ICatalogWriteApi
 
     private Task<(OperationCapabilityContext? Operation, bool CanRead, bool CanWrite)> ReadCatalogContextAsync(
         SessionSnapshot session, string permission, CancellationToken cancellationToken) =>
-        ReadForCatalogAsync(session, async (scope, lease, token) =>
+        ReadBoundOperationAsync(session, async (scope, lease, token) =>
         {
             var (canRead, canWrite) = await ReadCatalogGrantsAsync(scope, lease, permission, token).ConfigureAwait(false);
             OperationCapabilityContext? operation;
@@ -76,7 +76,7 @@ public sealed partial class SessionClient : ICatalogWriteApi
     private Task<(bool Authorized, T? Current)> ReadCatalogBaselineAsync<T>(SessionSnapshot session, string permission,
         string family, int? id, Func<JsonElement, T> decode, Func<T, int> identity, CancellationToken cancellationToken)
         where T : class =>
-        ReadForCatalogAsync<(bool, T?)>(session, async (scope, lease, token) =>
+        ReadBoundOperationAsync<(bool, T?)>(session, async (scope, lease, token) =>
         {
             var (canRead, canWrite) = await ReadCatalogGrantsAsync(scope, lease, permission, token).ConfigureAwait(false);
             if (!canRead || !canWrite)
@@ -108,28 +108,5 @@ public sealed partial class SessionClient : ICatalogWriteApi
                     throw new JsonException("Catalog permission response does not match the requested key.");
                 return Boolean(data, "isAllowed");
             }, token, lease.Token);
-    }
-
-    private async Task<T> ReadForCatalogAsync<T>(SessionSnapshot session,
-        Func<SessionScope, Lease, CancellationToken, Task<T>> read, CancellationToken cancellationToken)
-    {
-        var (scope, lease) = OperationLease(session, requireExactSnapshot: false);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(scope.Stale, cancellationToken);
-        try
-        {
-            try
-            {
-                return await read(scope, lease, linked.Token).ConfigureAwait(false);
-            }
-            catch (ClientApiException error) when (error.Failure == ApiFailure.Unauthorized)
-            {
-                lease = await RefreshAsync(scope, lease).WaitAsync(linked.Token).ConfigureAwait(false);
-                return await read(scope, lease, linked.Token).ConfigureAwait(false);
-            }
-        }
-        finally
-        {
-            EnsureOperationLease(scope, lease, linked.Token);
-        }
     }
 }

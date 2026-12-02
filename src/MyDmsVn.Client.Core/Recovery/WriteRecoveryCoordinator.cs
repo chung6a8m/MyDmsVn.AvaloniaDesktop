@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Security.Cryptography;
+using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Core.Recovery;
@@ -13,6 +14,7 @@ public enum RecoveryStatus
 public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
 {
     public Guid? OperationId { get; init; }
+    public SaleDetail? Sale { get; internal init; }
     public string? Kind { get; internal init; }
     public long? TargetId { get; internal init; }
     public RecoveryCertificate? Certificate => Certification?.Certificate;
@@ -27,7 +29,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 {
     public async Task<RecoveryCheck> SubmitAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
         CancellationToken cancellationToken, WriteReservation? reservation = null,
-        WriteSettlementHandoff? settlement = null)
+        WriteSettlementHandoff? settlement = null,
+        Func<PendingOperation, CancellationToken, Task>? persistSubmission = null)
     {
         var pending = intent.Identity;
         var body = intent.TakeBody();
@@ -46,6 +49,10 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (admitted is null) return new(RecoveryStatus.AdmissionRejected);
 
             reservation?.RecordPrepared(pending);
+            if (persistSubmission is not null)
+                await persistSubmission(pending, cancellationToken).ConfigureAwait(false);
+            if (!IsActive(session))
+                return new(RecoveryStatus.AdmissionRejected);
             if (!await journal.TryReserveAsync(pending, cancellationToken).ConfigureAwait(false))
                 return new(RecoveryStatus.PendingUnknown);
             reserved = true;
@@ -126,8 +133,16 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         }
     }
 
-    public async Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed,
-        IWriteAdmission admission, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null)
+    public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed,
+        IWriteAdmission admission, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
+        ConfirmNotExecutedCoreAsync(session, reviewed, admission, cancellationToken, settlement, allowAlreadySettled: false);
+
+    internal Task<RecoveryCheck> ConfirmKnownNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed,
+        IWriteAdmission admission, CancellationToken cancellationToken, WriteSettlementHandoff? settlement) =>
+        ConfirmNotExecutedCoreAsync(session, reviewed, admission, cancellationToken, settlement, allowAlreadySettled: true);
+
+    private async Task<RecoveryCheck> ConfirmNotExecutedCoreAsync(SessionSnapshot session, RecoveryCheck reviewed,
+        IWriteAdmission admission, CancellationToken cancellationToken, WriteSettlementHandoff? settlement, bool allowAlreadySettled)
     {
         if (reviewed.Status != RecoveryStatus.CertifiedNotExecuted || reviewed.Certification is not { } certified
             || reviewed.SessionGeneration != session.Generation || !IsActive(session) || !Owns(session, certified.Identity))
@@ -136,7 +151,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         var pending = certified.Identity;
         try
         {
-            if (await journal.ReadAsync(pending.Origin, cancellationToken).ConfigureAwait(false) != pending)
+            var stored = await journal.ReadAsync(pending.Origin, cancellationToken).ConfigureAwait(false);
+            if (stored != pending && (!allowAlreadySettled || stored?.OperationId == pending.OperationId))
                 return new(RecoveryStatus.PendingUnknown);
 
             var admitted = await AdmitAsync(session, pending, admission, originalVersion: null,
@@ -148,7 +164,9 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (observed != certified || !IsActive(session))
                 return new(RecoveryStatus.PendingUnknown);
 
-            return await SettleIfCurrentAsync(session, certified, settlement, cancellationToken).ConfigureAwait(false)
+            // A feature may retain a full exact identity in its own draft after the journal was settled.
+            // A different journal entry is left alone, and the protected read still had to certify this identity.
+            return (stored != pending || await SettleIfCurrentAsync(session, certified, settlement, cancellationToken).ConfigureAwait(false))
                     && IsActive(session)
                 ? Identify(new(RecoveryStatus.ClearedForNewIntent), pending)
                 : new(RecoveryStatus.PendingUnknown);
@@ -186,9 +204,9 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                     continue;
 
                 var observed = await recovery.ReadOutcomeAsync(admitted, pending, cancellationToken).ConfigureAwait(false);
-                if (observed == expected && IsActive(admitted))
+                if (observed is not null && SameEvidence(observed, expected) && IsActive(admitted))
                     return Identify(expected.State == OperationOutcomeState.Committed
-                        ? new(RecoveryStatus.Committed, expected.ResultId)
+                        ? new(RecoveryStatus.Committed, expected.ResultId) { Sale = expected.Sale }
                         : new(RecoveryStatus.ClearedForNewIntent), pending);
             }
             catch (ClientApiException)
@@ -200,6 +218,59 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         // These entries were published after journal settlement. Missing readback
         // cannot resolve the original intent or imply a new durable pending entry.
         return found ? new(RecoveryStatus.SettledResultUnavailable) : null;
+    }
+
+    internal async Task<RecoveryCheck> CheckKnownAsync(SessionSnapshot session, PendingOperation expected,
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement)
+    {
+        if (!IsActive(session) || !Owns(session, expected))
+            return new(RecoveryStatus.DifferentActor);
+        try
+        {
+            expected.ValidateForRecovery();
+        }
+        catch (ArgumentException)
+        {
+            return new(RecoveryStatus.Incompatible);
+        }
+
+        var pending = await CheckMatchingAsync(session, candidate => candidate == expected, cancellationToken, settlement)
+            .ConfigureAwait(false);
+        if (pending.Status is not (RecoveryStatus.Clear or RecoveryStatus.OutsideFeature) || pending.OperationId == expected.OperationId)
+            return pending;
+
+        // The draft still owns this exact reference after a crash between a journal
+        // commit and the editor saving its new baseline. This path is read-only.
+        try
+        {
+            var observed = await recovery.ReadOutcomeAsync(session, expected, cancellationToken).ConfigureAwait(false);
+            if (observed is null || observed.Identity != expected || !IsActive(session))
+                return new(RecoveryStatus.SettledResultUnavailable);
+            if (observed is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
+                && (!expected.TargetId.HasValue || expected.TargetId == observed.ResultId))
+                return Identify(new(RecoveryStatus.Committed, observed.ResultId) { Sale = observed.Sale }, expected);
+            if (observed is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
+                && IsCertificate(expected, certificate))
+                return Identify(new(RecoveryStatus.CertifiedNotExecuted)
+                {
+                    Certification = observed, SessionGeneration = session.Generation
+                }, expected);
+        }
+        catch (ClientApiException)
+        {
+            // Failure to read exact evidence leaves the draft unresolved.
+        }
+        return new(RecoveryStatus.SettledResultUnavailable);
+    }
+
+    private static bool SameEvidence(OperationEvidence observed, OperationEvidence expected)
+    {
+        if (observed with { Sale = null } != expected with { Sale = null })
+            return false;
+        if (observed.Sale is not { } observedSale || expected.Sale is not { } expectedSale)
+            return observed.Sale is null && expected.Sale is null;
+        return observedSale with { Lines = Array.Empty<SaleLine>() } == expectedSale with { Lines = Array.Empty<SaleLine>() }
+            && observedSale.Lines.SequenceEqual(expectedSale.Lines);
     }
 
     private async Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending,
@@ -242,7 +313,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
             && await SettleIfCurrentAsync(session, outcome, settlement, cancellationToken).ConfigureAwait(false)
             && IsActive(session))
-            return Identify(new(RecoveryStatus.Committed, outcome.ResultId), pending);
+            return Identify(new(RecoveryStatus.Committed, outcome.ResultId) { Sale = outcome.Sale }, pending);
 
         if (outcome is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
             && IsCertificate(pending, certificate))
