@@ -11,7 +11,7 @@ Baseline dưới đây là quyết định cho các increment tiếp theo theo [
 | MVVM | `CommunityToolkit.Mvvm` `8.4.2` | Observable state/commands; business logic và write state machine vẫn ở Core. |
 | Theme | Official Fluent, density Compact | Theme baseline. Fluent 2 có ở dòng 12.2 nhưng chưa được chọn. |
 | Dock | Dòng `12.2.0`, MVVM | Workspace/document lifecycle; AD-00B khóa danh sách package cụ thể và thử restore/dispose. |
-| Grid | `ProDataGrid` `12.2.0`, ứng viên dẫn đầu | Chỉ chốt sau AD-00B; chưa coi là production dependency được qualification. |
+| Grid | `ProDataGrid [12.2.0]` chính thức, renderer Nested | Dùng cho editor chứng từ theo [OWN-AD-02](../decisions/OWN-AD-02.md). Các claim nền tảng dùng evidence riêng. |
 | JSON / HTTP | `System.Text.Json`, `HttpClient` | DTO/codec theo field, session isolation và write policy chuyên biệt. |
 | Local storage | `Microsoft.Data.Sqlite` | Draft/pending metadata có schema version và migrations; version chính xác chốt ở AD-00A. |
 | Unit/headless tests | xUnit v3; `Avalonia.Headless.XUnit` `12.2.0` | Package headless yêu cầu xUnit v3 từ `3.2.2`; pin phiên bản đã thử tương thích trong AD-00A. |
@@ -21,7 +21,7 @@ Nguồn phiên bản: [Avalonia 12 breaking changes](https://docs.avaloniaui.net
 
 ## 2. Grid và lookup: quyết định bằng spike
 
-AD-00B dùng một prototype giới hạn, có thể bỏ đi, để chứng minh editor phù hợp nghiệp vụ. [ProDataGrid](https://www.nuget.org/packages/ProDataGrid/) là ứng viên, không phải lời hứa đã giải quyết IME, virtualization hoặc accessibility. Đọc [release tương ứng](https://github.com/wieslawsoltes/ProDataGrid/releases) và [editing interaction model](https://wieslawsoltes.github.io/ProDataGrid/articles/editing-interaction-model.html) trước khi đóng quyết định.
+AD-00B đo hành vi trên prototype giới hạn. OWN-AD-02 chốt renderer Nested với gói chính thức. AD-00D dùng package đúng pin và kiểm chứng editor inline trên dữ liệu tổng hợp. [Thiết kế lookup](inline-product-lookup.md) · [Gói ProDataGrid 12.2.0](https://www.nuget.org/packages/ProDataGrid/12.2.0) · [Editing interaction model](https://wieslawsoltes.github.io/ProDataGrid/articles/editing-interaction-model.html).
 
 Spike cần ghi phiên bản package, OS, input method, dữ liệu giả lập, kết quả đo và hạn chế thực tế cho các tình huống:
 
@@ -33,7 +33,7 @@ Spike cần ghi phiên bản package, OS, input method, dữ liệu giả lập,
 - Sales có dòng sản phẩm trùng và `Gift`; GoodsReceipt chặn sản phẩm trùng mà không ép chung DTO.
 - Dock/undock, đóng/mở lại document, dispose ViewModel, restore layout và DPI/multi-monitor theo khả năng OS được thử.
 
-Kết quả là record pass/fail theo tiêu chí trong [kế hoạch AD-00](../superpowers/plans/2026-12-01-ad-00-foundation.md), cùng quyết định chọn/không chọn và các workaround có giới hạn. Không chữa một spike thất bại bằng việc giấu lỗi trong business code hoặc tuyên bố native support từ headless test.
+Ghi kết quả theo ca, package, dataset và lớp kiểm chứng trong [hồ sơ AD-00B](../evidence/ad-00b/README.md) và [hồ sơ AD-00D](../evidence/ad-00d/README.md).
 
 Vendor TreeDataGrid là phương án dự phòng thương mại, chỉ được chọn sau quyết định license và chi phí. Không có yêu cầu bắt buộc mua control để tiếp tục bootstrap/spike. [Official DataGrid](https://docs.avaloniaui.net/controls/data-display/structured-data/datagrid/) đã deprecated/bugfix-only; TableView chủ yếu phục vụ read-only nên không là mặc định cho editor chứng từ. [TreeDataGrid](https://docs.avaloniaui.net/controls/data-display/structured-data/treedatagrid) cũng cần đánh giá đúng phiên bản/license, không suy từ package cùng tên cũ.
 

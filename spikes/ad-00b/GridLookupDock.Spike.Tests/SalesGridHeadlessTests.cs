@@ -41,7 +41,7 @@ public sealed class SalesGridHeadlessTests
     }
 
     [AvaloniaFact]
-    public void TabTraversesGiftAndContinuesToNextRow()
+    public void TabTraversesGiftAndContinuesToProductOnNextRow()
     {
         using var screen = new GridScreen();
         var grid = screen.View.Grid;
@@ -54,7 +54,7 @@ public sealed class SalesGridHeadlessTests
         screen.Press(Key.Tab);
 
         Assert.Same(screen.Second, grid.SelectedItem);
-        Assert.Same(grid.Columns[2], grid.CurrentColumn);
+        Assert.Same(grid.Columns[0], grid.CurrentColumn);
         Assert.True(screen.Editor.IsFocused);
         Assert.True(screen.First.Gift);
         Assert.True(screen.Second.Gift);
@@ -63,7 +63,7 @@ public sealed class SalesGridHeadlessTests
     }
 
     [AvaloniaFact]
-    public void ShiftTabTraversesGiftAndContinuesToPrice()
+    public void ShiftTabTraversesProductAndGiftBeforePriceOnPreviousRow()
     {
         using var screen = new GridScreen();
         var grid = screen.View.Grid;
@@ -71,6 +71,10 @@ public sealed class SalesGridHeadlessTests
         grid.CurrentColumn = grid.Columns[2];
         grid.Focus();
         screen.Press(Key.F2);
+        screen.Press(Key.Tab, RawInputModifiers.Shift);
+        Assert.Same(screen.Second, grid.SelectedItem);
+        Assert.Same(grid.Columns[0], grid.CurrentColumn);
+        Assert.True(screen.Editor.IsFocused);
         screen.Press(Key.Tab, RawInputModifiers.Shift);
         Assert.Same(screen.First, grid.SelectedItem);
         Assert.Same(grid.Columns[4], grid.CurrentColumn);
@@ -81,6 +85,23 @@ public sealed class SalesGridHeadlessTests
         Assert.True(screen.Editor.IsFocused);
         Assert.False(screen.First.Gift);
         Assert.True(screen.Second.Gift);
+    }
+
+    [AvaloniaFact]
+    public void F2ReopensCachedQuantityEditorOnTheNextDuplicateProductLine()
+    {
+        using var screen = new GridScreen();
+        var grid = screen.View.Grid;
+        screen.EditQuantity().Text = "2";
+        screen.Press(Key.Enter);
+        Assert.Same(screen.Second, grid.SelectedItem);
+        screen.Press(Key.F2);
+        Assert.Same(screen.Second, screen.Editor.DataContext);
+        Assert.True(screen.Editor.IsFocused);
+        screen.Editor.SelectAll();
+        screen.Type("3");
+        Assert.Equal(("2", 1, "3", 0), (screen.First.QtyText, screen.First.Qty.CommitCount,
+            screen.Second.QtyText, screen.Second.Qty.CommitCount));
     }
 
     [AvaloniaFact]

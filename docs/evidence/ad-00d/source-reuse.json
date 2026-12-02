@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "baseMainCommit": "67a1fd6f07914829e5640ad792877e090ed402f9",
+  "reuseSourceCommit": "5abca92cf2929891b2248bd4f5fd7631c00424ab",
+  "reusePullRequest": 4,
+  "method": "Selective source port from PR4 onto main; not a merge or dependent PR. Runtime package projects, both package locks, standard Fluent theme and package notices remain from main.",
+  "files": [
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/App.axaml.cs",
+      "sourceBlob": "98f3e59218ecbd77bbe2be1ae7c811f293d157c8",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Diagnostics/GridProbe.cs",
+      "sourceBlob": "efe247c2f7c8d2f872dff440ba8d03ff3b43f21a",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Diagnostics/InteractiveSnapshots.cs",
+      "sourceBlob": "d553b7ec87f9768586d44b4e746f9f3bcfc8d40b",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Diagnostics/NativeLaunch.cs",
+      "sourceBlob": "cbb20eff546529edbcb6a488d370b63f6292bd68",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Diagnostics/PinnedGridDiagnostics.cs",
+      "sourceBlob": "98964ea5b18125a1ae5096fc1b0b9b1d7e301515",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Editing/SalesLineVm.cs",
+      "sourceBlob": "ed3a8c98e265b79e3960814d4a97f37107ff72c9",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/LaunchOptions.cs",
+      "sourceBlob": "96c9ea686b98316809a53e4e6a0a85685bfff0d4",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/MainWindow.axaml",
+      "sourceBlob": "4dfbe670f406b09efbd310a4803cdcc3724f4c8f",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/MainWindow.axaml.cs",
+      "sourceBlob": "f0dd6d74aa228125a62e6cc0b57c1572fcebea84",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Program.cs",
+      "sourceBlob": "7589532f3557f5511968f7cb3798986d9a680630",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Views/SalesDocumentView.axaml.cs",
+      "sourceBlob": "71e56d0b1a49d5c75ac7aa902006d14edc2de711",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Views/SalesGridRendering.cs",
+      "sourceBlob": "bf868c23d9b1daa48679fa0bdf11b31186414f46",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Views/SalesGridView.axaml",
+      "sourceBlob": "e36938c4d3395bd19fe13049df894e236875b918",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Views/SalesGridView.axaml.cs",
+      "sourceBlob": "5d804a5611f65db0c73df4a4022dfab2a55dd315",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike/Workspace/DocumentSession.cs",
+      "sourceBlob": "69f849e8d075facfd0ca6012907bbe70087b97e7",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/EditorFocusContinuityTests.cs",
+      "sourceBlob": "7b359d6b4445a5d3d40443eaa2822857cb7ec33e",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/GridThemeContrastTests.cs",
+      "sourceBlob": "3368ef6ae38e61ef31adefc0b32a016e79ae4acb",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/GridWorkloadTests.cs",
+      "sourceBlob": "afbc2c75ed645948267727ae99846f62cca50a64",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/HeadlessAppBuilder.cs",
+      "sourceBlob": "4913836fa6d9154526d4fc8a4225f6a34131ad37",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/HoveredEditorLifecycleTests.cs",
+      "sourceBlob": "0109dbda4ed681a3018fbd54ce3bbdcfbb1966e4",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/InteractiveSnapshotTests.cs",
+      "sourceBlob": "ca61dc715c297773c66f6b295ff6a790ced44120",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/LaunchOptionsTests.cs",
+      "sourceBlob": "97f4e765a93acaeda7ac03aa3039552c97c788da",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/SalesFixtureTests.cs",
+      "sourceBlob": "7a421de044f463cd6f503fdd165b9555141edbbe",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/SalesGridHeadlessTests.cs",
+      "sourceBlob": "b3d2525aee6d07f51faa2a0ab98920714cdd3c03",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/GridLookupDock.Spike.Tests/VirtualizationHeadlessTests.cs",
+      "sourceBlob": "175206ba220870b80fdcbe10d3bb2a508681c776",
+      "role": "selected behavioral regression, adapted to Nested"
+    },
+    {
+      "path": "spikes/ad-00b/native-launch.py",
+      "sourceBlob": "e47ca030d645a95841f6bcc728c0ea8cbc657a9b",
+      "role": "application/tooling reused and adapted to official Nested"
+    },
+    {
+      "path": "tests/tooling/test_native_launch.py",
+      "sourceBlob": "1a7833ea49de67d93fe4ca06af4335d0219af8c4",
+      "role": "selected behavioral regression, adapted to Nested"
+    }
+  ],
+  "excluded": [
+    "spikes/ad-00b/ProDataGrid.Patched/**",
+    "Virtualized-only runtime/patch acceptance claims",
+    "source-fork verification tooling"
+  ],
+  "historicalWindowsEvidence": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/tree/5abca92cf2929891b2248bd4f5fd7631c00424ab/docs/evidence/ad-00c/focused-qualification",
+  "feasibilityArchive": "historical/pr4/PR4_InlineLookup_Evidence_2026-12-02.zip"
+}

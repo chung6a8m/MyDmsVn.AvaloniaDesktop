@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "classification": "HISTORICAL_FEASIBILITY",
+  "sourceRepository": "chung6a8m/MyDmsVn.AvaloniaDesktop",
+  "sourcePullRequest": 4,
+  "sourceCommit": "5abca92cf2929891b2248bd4f5fd7631c00424ab",
+  "archive": "PR4_InlineLookup_Evidence_2026-12-02.zip",
+  "sha256": "5b5acac7802c0e26e899792f51015b583a9e66fb5ff6386cf972770b760bcb8b",
+  "bytes": 36359,
+  "results": {
+    "officialNestedExistingCases": {
+      "passed": 22,
+      "failed": 0
+    },
+    "officialNestedInlineProbes": {
+      "passed": 3,
+      "failed": 0
+    },
+    "patchedVirtualizedInlineAndEligibilityProbes": {
+      "passed": 7,
+      "failed": 0
+    },
+    "officialVirtualizedHorizontalRegression": {
+      "passed": 0,
+      "failed": 1
+    },
+    "patchedVirtualizedHorizontalRegression": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "scope": "Linux headless feasibility at source PR4, not native Windows or AD-00D implementation acceptance. AutoComplete selection and grid commits were programmatic; provider returned Task.FromResult.",
+  "officialGridPackage": {
+    "id": "ProDataGrid",
+    "version": "12.2.0",
+    "upstreamCommit": "8ea600f0659664a1ec572716a261f6c349a02de4",
+    "assemblyInformationalVersion": "12.2.0+8ea600f0659664a1ec572716a261f6c349a02de4",
+    "assemblySha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab"
+  }
+}

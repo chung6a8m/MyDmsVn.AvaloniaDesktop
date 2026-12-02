@@ -1,6 +1,6 @@
 ﻿# Roadmap và trạng thái thực thi
 
-Đây là **nguồn duy nhất của trạng thái thực thi hiện hành**. [OWN-AD-01](../decisions/OWN-AD-01.md) đã phê duyệt thiết kế và thứ tự triển khai; phê duyệt không chứng nhận code, tests hoặc native GUI đã chạy. Các blueprint và checklist là yêu cầu tương lai.
+Đây là **nguồn duy nhất của trạng thái thực thi hiện hành**. [Các quyết định Owner](../decisions/README.md) ghi kiến trúc và lộ trình đã duyệt. Các blueprint và checklist định nghĩa yêu cầu. Bằng chứng chạy nằm tại từng PR.
 
 AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết quả kiểm tra cuối của increment được ghi trong PR.
 
@@ -10,7 +10,8 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | --- | --- | --- | --- | --- |
 | AD-00A | Contract corpus và toolchain có thể tái lập | — | DONE | [Corpus](../contracts/import-provenance.md), [capture HTTPS và đối chiếu 57 cặp](../contracts/openapi-capture.md), [review và CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/1/checks). |
 | AD-00B | Chọn grid/lookup/dock bằng thử nghiệm | AD-00A | DONE | [Quyết định](../decisions/ad-00b-grid-lookup-dock.md), [số đo và native](../evidence/ad-00b/README.md), [CI theo HEAD](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/2/checks). ProDataGrid INCONCLUSIVE. |
-| AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | BLOCKED | Cần chốt editor sau khi [đo virtualization ngang](../decisions/ad-00b-grid-lookup-dock.md). |
+| AD-00D | Nền tảng editor chứng từ Nested và lookup inline | AD-00B | IN_PROGRESS | [OWN-AD-02](../decisions/OWN-AD-02.md) duyệt renderer. [Hồ sơ AD-00D và tình trạng lượt laptop Windows](../evidence/ad-00d/README.md#nhận-dạng-và-kết-quả-của-ad-00d) theo branch `codex/ad-00d-nested-inline-lookup`. |
+| AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | NOT_STARTED | Shell trung lập có thể thực hiện song song với AD-00D khi được giao. |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | NOT_STARTED | — |
 | AD-02A | Session, capability và API đọc | AD-01A | NOT_STARTED | — |
 | AD-02B | Nháp bền vững và write/recovery coordinator | AD-01B, AD-02A | NOT_STARTED | — |
@@ -30,7 +31,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 
 ## Các mốc sản phẩm
 
-1. **Sau AD-00B:** chốt cách nhập liệu, lookup và docking trước khi nhân rộng màn hình.
+1. **AD-00D:** dùng renderer đã được duyệt để kiểm chứng lookup inline trước khi đưa hành vi vào các editor chứng từ sản phẩm.
 2. **Sau AD-03A:** có vertical slice đầu tiên chứng minh login → đọc → sửa danh mục → pending/recovery.
 3. **Sau AD-04B:** có phiên bản Sales đầu tiên đủ luồng nghiệp vụ để Owner yêu cầu thử sản phẩm B nếu cần; chưa mặc nhiên là bản phát hành rộng.
 4. **Sau AD-07B:** có cơ sở công bố đúng OS/CPU và tính năng đã chạy, khi các điều kiện phát hành tương ứng được đáp ứng.
@@ -47,8 +48,8 @@ Build ba OS bắt đầu sớm. Package smoke, kiểm tra IME/bàn phím và nh�
 
 Cập nhật bảng trong cùng PR hoàn tất increment, chỉ ghi `DONE` khi đã có chứng cứ tương ứng. PR description giữ kết quả theo commit được kiểm tra; sau merge, bổ sung link main CI vào hồ sơ nếu phạm vi cần. Không dùng một trạng thái DONE để che khuất test bị skip hoặc backend dependency chưa có.
 
-Mô hình vận hành: A thực hiện thường xuyên; B hiện **NOT REQUESTED**, chỉ chuyển khi Owner yêu cầu thử. C/D dùng binary và tài liệu trong phạm vi đã bàn giao. Không tạo điều kiện chờ laptop hoặc người thử thứ hai cho mọi PR.
+Mô hình vận hành: A thực hiện thường xuyên. B được kích hoạt theo yêu cầu cụ thể. Owner đã yêu cầu lần thử laptop Windows của AD-00D. Hồ sơ ghi trạng thái của lần chạy. C/D dùng binary và tài liệu trong phạm vi đã bàn giao. Không tạo điều kiện chờ laptop hoặc người thử thứ hai cho mọi PR.
 
 ## Bước tiếp theo
 
-AD-00B đã hoàn tất đánh giá. Lookup và Dock dùng được trong phạm vi đã thử. Trước AD-01A, cần giải quyết chi phí cell theo chiều ngang và ghi rõ phạm vi IME/native của editor được chọn. [Hồ sơ AD-00B](../decisions/ad-00b-grid-lookup-dock.md).
+AD-00B đã hoàn tất đánh giá ban đầu. Qualification AD-00C ở PR #3/#4 chưa hoàn tất tại các SHA lịch sử. [OWN-AD-02](../decisions/OWN-AD-02.md) chốt renderer và chuyển trọng tâm sang lookup inline AD-00D. Tiếp tục hồ sơ AD-00D cùng [lượt chạy laptop được yêu cầu](../development/prompts/ad-00d-laptop-verification.vi.md). UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light theo các increment Workspace/nền tảng tương ứng.

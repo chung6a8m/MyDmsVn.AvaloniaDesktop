@@ -1,6 +1,6 @@
 ﻿# Blueprint triển khai theo increment
 
-**Spec:** [OWN-AD-01](../decisions/OWN-AD-01.md), [architecture](../architecture/overview.md), [backend integration](../contracts/backend-integration.md), [offline/recovery](../architecture/offline-and-recovery.md).
+**Spec:** [OWN-AD-01](../decisions/OWN-AD-01.md), [OWN-AD-02](../decisions/OWN-AD-02.md), [architecture](../architecture/overview.md), [backend integration](../contracts/backend-integration.md), [offline/recovery](../architecture/offline-and-recovery.md).
 
 **Trạng thái:** xem duy nhất [roadmap index](README.md). Các đường dẫn code dưới đây là đường dẫn **dự kiến**, chưa có trong baseline tài liệu. Tên lớp chi tiết được quyết định trong increment; giữ ranh giới trách nhiệm và tiêu chí hành vi. Chia PR nhỏ nếu cần, không gom nhiều feature chỉ để đạt một lần merge.
 
@@ -36,6 +36,19 @@
 
 **Không gồm:** generalized grid framework, code sản phẩm chứa nghiệp vụ giả từ spike, đổi theme stack để chữa một lỗi editor.
 
+## AD-00D — Nested và lookup sản phẩm trong ô chứng từ
+
+**Phụ thuộc:** AD-00B. **Mục tiêu:** đặt nền cho editor chứng từ Nested với lookup inline đã được [Owner duyệt](../decisions/OWN-AD-02.md). Thực hiện trên spike hiện có bằng fixture tổng hợp, ở PR độc lập bắt đầu từ `main`.
+
+1. Khóa gói NuGet chính thức `ProDataGrid [12.2.0]`, dùng Nested và kiểm tra runtime backend. Tái sử dụng có chọn lọc source/case từ PR #3/#4 cùng provenance.
+2. Tích hợp text editor/popup vào ô Product. Giữ riêng committed value, query, highlight và candidate. Nối keyboard, validation và cancellation với phiên edit của đúng LineId.
+3. Kiểm chứng nhập ký tự đầu, chọn bằng phím/chuột, Enter/Tab/Shift+Tab, Escape hai bước, validation, race và chọn trùng sản phẩm. Giữ trường số/Gift khi commit đúng bộ ProductId, mã, tên và đơn vị.
+4. Chạy gate repository/restore/build, unit/Headless và publish theo phạm vi spike trong PR. Theo dõi riêng lượt laptop Windows Owner đã yêu cầu và đính kết quả vào cùng hồ sơ. [Thiết kế](../architecture/inline-product-lookup.md) · [Hồ sơ và case](../evidence/ad-00d/README.md).
+
+**Ra khỏi increment:** có editor thực trong spike, reviewable PR với kết quả chạy cụ thể, và trạng thái thực của lượt Windows theo tested SHA. UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light được theo dõi ở increment Workspace/nền tảng. AD-00D kiểm focus editor theo các ca inline.
+
+**Ranh giới:** Shell trung lập AD-01A có thể thực hiện độc lập. AD-04A sở hữu editor Sales sản phẩm, lưu nháp và API. AD-04B sở hữu posting và recovery.
+
 ## AD-01A — Runtime foundations
 
 **Phụ thuộc:** AD-00A, AD-00B. **Mục tiêu:** shell chạy được với dependency boundaries rõ và công cụ chẩn đoán an toàn.
@@ -60,7 +73,7 @@
 1. Định nghĩa document identity, tab instance, dirty/close guard, navigation và scope ViewModel riêng cho document.
 2. Implement Dock layout restore có schema version và safe default khi hỏng; tách layout khỏi draft/auth/pending.
 3. Chốt đóng tab/đóng app/hủy close, focus restore và một document được kích hoạt lại thay vì nhân đôi ngoài ý muốn.
-4. Thử recreate/restore nhiều lần, disposed document không nhận callbacks/commands, autosave hook không giữ ViewModel bị đóng.
+4. Thử recreate/restore nhiều lần, disposed document không nhận callbacks/commands, autosave hook không giữ ViewModel bị đóng. Theo dõi độ rõ của nhãn tab LightDock trong theme Light đã ghi tại [OWN-AD-02](../decisions/OWN-AD-02.md).
 
 **Ra khỏi increment:** layout không chứa credentials hoặc payload nghiệp vụ; restore không gọi save/post API; không double-subscribe/double-submit; dirty-close không làm mất việc nhập trong các tình huống được hỗ trợ.
 
@@ -132,7 +145,7 @@
 **Phạm vi/đường dẫn dự kiến:** UI `Features/Sales/`, Core `Sales/`, API `Sales/`, draft schema và tests tương ứng.
 
 1. List keyset theo API; editor header/lines dùng line identity, cho phép sản phẩm trùng, giữ Gift, `qty`/`unitPrice` và scalar wire chính xác.
-2. Keyboard/IME/lookup reuse kết quả AD-00B; phân biệt raw edit state, local draft và server draft. Local totals là preview.
+2. Tái sử dụng nền tảng editor/lookup của AD-00D theo hợp đồng Sales thật. Phân biệt raw edit state, local draft và server draft. Local totals là preview. IME và qualification của feature dùng evidence theo nền tảng thực tế.
 3. Create/update server draft qua write coordinator với original rowversion, operation identity, submitted snapshot và server validation theo dòng.
 4. Test dòng trùng/đổi thứ tự/xóa dòng, caret/raw decimal, null/missing field, stale rowversion, tab close/reopen/offline restore và save mất ACK.
 

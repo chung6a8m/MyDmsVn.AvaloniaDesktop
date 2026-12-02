@@ -2,7 +2,7 @@
 
 ## 1. Điểm vào và quyền thực hiện
 
-Đọc theo thứ tự: [AGENTS.md](../../AGENTS.md) → [OWN-AD-01](../decisions/OWN-AD-01.md) → [roadmap](../roadmap/README.md) → [architecture](../architecture/overview.md) → [backend contract](../contracts/backend-integration.md) → [test policy](../testing/test-policy.md) → kế hoạch increment.
+Đọc theo thứ tự: [AGENTS.md](../../AGENTS.md) → [quyết định Owner](../decisions/README.md) → [roadmap](../roadmap/README.md) → [architecture](../architecture/overview.md) → [backend contract](../contracts/backend-integration.md) → [test policy](../testing/test-policy.md) → kế hoạch increment.
 
 Kiến trúc và roadmap đã được Owner duyệt. Khi được giao một increment, thực hiện code, docs, tests, review và branch/PR thuộc scope đó. Việc mua license, merge, publish, deploy hay sửa backend cần quyền tương ứng.
 
@@ -38,13 +38,13 @@ git diff --cached --check
 
 Validator kiểm tra cấu trúc/link tài liệu, source-lock metadata, roadmap dependencies và Git/encoding policy. Không fetch mạng, không chứng minh SHA-256 upstream còn đúng nếu chưa có bytes nguồn cục bộ, không thay thế security scan hoặc build/test .NET. Source reference hashes ban đầu được tính từ blobs đã đọc và đối chiếu Git blob SHA.
 
-Workflow `Repository foundation` kiểm tra tài liệu và Git policy. Xem [lệnh chạy contract gate AD-00A](build-and-release.md). AD-01A bổ sung runtime build, headless và artifact gates.
+Workflow `Repository foundation` kiểm tra tài liệu và Git policy. Xem [lệnh chạy contract gate AD-00A](build-and-release.md). AD-00D chạy locked restore, Headless và publish spike theo [hướng dẫn build](build-and-release.md#ad-00d--chạy-editor-nested-và-lookup-inline). AD-01A bổ sung runtime sản phẩm.
 
 ## 5. Pin toolchain và package
 
 `global.json` ghim SDK 10.0.404 với roll-forward tắt; cài đúng SDK khi bắt đầu .NET work. `NuGet.config` hiện chỉ có feed công khai nuget.org. Khi thêm project, khai báo version tập trung, commit `packages.lock.json` và chạy restore locked mode trong CI. Không phụ thuộc feed local, ổ đĩa cá nhân hoặc binary trong sibling repo.
 
-Khi cập nhật version, ghi lý do/compatibility/license và kiểm tra các gates liên quan. Giữ Avalonia, themes, Headless và các control đúng dòng tương thích. ProDataGrid chưa là quyết định adoption cuối trước AD-00B. Không thêm `LICENSE` cho mã nguồn project nếu Owner chưa chọn quyền cấp phép.
+Khi cập nhật version, ghi lý do/compatibility/license và kiểm tra các gates liên quan. Giữ Avalonia, themes, Headless và các control đúng dòng tương thích. Editor chứng từ dùng official NuGet `ProDataGrid [12.2.0]` với Nested theo [OWN-AD-02](../decisions/OWN-AD-02.md). Không thêm `LICENSE` cho mã nguồn project nếu Owner chưa chọn quyền cấp phép.
 
 ## 6. Cập nhật backend baseline
 
@@ -66,6 +66,8 @@ Giữ quy ước tại [.gitattributes](../../.gitattributes)/[.editorconfig](..
 PR/commit description nêu vấn đề, phạm vi thay đổi, behavior mới, evidence và phần chưa chạy. Dùng [PR template](../../.github/pull_request_template.md). Trạng thái DONE chỉ đi cùng điều kiện thực tế của increment; README/AGENTS cần được cập nhật nếu stage đã chuyển sang có code.
 
 Phân biệt **A** (phát triển, review, CI và artifacts thuộc scope), **B** (Owner yêu cầu thử sản phẩm), **C/D** (dùng binary/tài liệu). B mặc định NOT REQUESTED. Không đưa trial laptop hoặc người xác nhận thứ hai vào required gate mặc định. Không bỏ qua CI fail bằng cách gọi đó là hoạt động B.
+
+Riêng AD-00D, Owner đã yêu cầu lượt laptop Windows trên chính PR. [Prompt bàn giao](prompts/ad-00d-laptop-verification.vi.md) tìm PR theo branch/base, khóa tested SHA, chạy và lưu evidence, rồi push commit evidence và bình luận vào PR. [Dossier](../evidence/ad-00d/README.md) theo dõi trạng thái lượt này.
 
 Sau push hoặc merge đã được phép, kiểm tra remote HEAD và CI thật. PR ghi commit, checks, bằng chứng và các phụ thuộc còn mở.
 
