@@ -13,7 +13,7 @@ internal sealed record SavedSale(string Key, string Label);
 
 internal sealed partial class SalesWorkspaceViewModel(
     ISessionClient session, IReadApi reads, SalesDrafts drafts, ILocalDraftIndex index,
-    SalesDraftService writes) : ObservableObject, IDisposable
+    SalesDraftService writes, SalesPostService posts) : ObservableObject, IDisposable
 {
     internal const string Prefix = "sales/";
     private DraftScope? _scope;
@@ -128,22 +128,10 @@ internal sealed partial class SalesWorkspaceViewModel(
     [RelayCommand(CanExecute = nameof(CanOpenSale))]
     private Task OpenSaleAsync() => SelectedSale is { } row ? RunAsync(async (scope, request) =>
     {
-        if (row.Status == DocumentStatus.Posted)
-        {
-            string postedKey = PostedKey(row.SaleId);
-            if (ActivateExisting?.Invoke(postedKey, null) == true)
-                return;
-            var posted = await OnlineRead(s => reads.GetSaleAsync(row.SaleId, request.Token));
-            if (IsCurrent(scope, request))
-                Open(scope, postedKey, SalesEdit.FromServer(posted, CultureInfo.CurrentCulture), true, false, false, posted.TotalAmount);
-            return;
-        }
-
-        string key = NewKey();
-        if (ActivateExisting?.Invoke(key, row.SaleId) == true)
-            return;
-
+        string key = row.Status == DocumentStatus.Posted ? PostedKey(row.SaleId) : NewKey();
         // A locally created tab keeps its draft key after the server assigns an ID.
+        // Prefer a correlated operation even when the server list already shows Posted.
+        (string Key, SalesEdit Edit)? localDraft = null;
         foreach (string candidate in await index.ListKeysAsync(scope, Prefix, request.Token))
         {
             SalesEdit? saved;
@@ -157,18 +145,30 @@ internal sealed partial class SalesWorkspaceViewModel(
             }
             if (!IsCurrent(scope, request))
                 return;
-            if (saved?.SaleId == row.SaleId)
+            if (saved?.SaleId != row.SaleId)
+                continue;
+            if (saved.PendingIdentity is not null)
             {
-                Open(scope, candidate, saved, false, false, true);
+                Open(scope, candidate, saved, false, false, true, matchExactKey: true);
                 return;
             }
+            if (row.Status == DocumentStatus.Draft)
+                localDraft ??= (candidate, saved);
         }
 
+        if (ActivateExisting?.Invoke(key, row.Status == DocumentStatus.Draft ? row.SaleId : null) == true)
+            return;
+        if (localDraft is { } existing)
+        {
+            Open(scope, existing.Key, existing.Edit, false, false, true);
+            return;
+        }
         var detail = await OnlineRead(s => reads.GetSaleAsync(row.SaleId, request.Token));
         if (IsCurrent(scope, request))
             Open(scope, detail.Status == DocumentStatus.Posted ? PostedKey(detail.SaleId) : key,
                 SalesEdit.FromServer(detail, CultureInfo.CurrentCulture),
-                detail.Status != DocumentStatus.Draft, false, false, detail.TotalAmount);
+                detail.Status != DocumentStatus.Draft, false, false, detail.TotalAmount, detail.TotalCost, detail.GrossProfit,
+                matchExactKey: detail.Status == DocumentStatus.Posted);
     }) : Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(CanOpenDraft))]
@@ -182,7 +182,7 @@ internal sealed partial class SalesWorkspaceViewModel(
         if (edit is null)
             Message = "Nháp không còn trong kho cục bộ.";
         else
-            Open(scope, row.Key, edit, false, false, true);
+            Open(scope, row.Key, edit, false, false, true, matchExactKey: edit.PendingIdentity is not null);
     }) : Task.CompletedTask;
 
     private bool CanOpenSale() => IsOnline && !Busy && SelectedSale is not null;
@@ -191,11 +191,13 @@ internal sealed partial class SalesWorkspaceViewModel(
     partial void OnSelectedDraftChanged(SavedSale? value) => OpenDraftCommand.NotifyCanExecuteChanged();
     partial void OnBusyChanged(bool value) => NotifyCommands();
 
-    private void Open(DraftScope scope, string key, SalesEdit edit, bool readOnly, bool isNew, bool hasExistingDraft, decimal? serverTotal = null)
+    private void Open(DraftScope scope, string key, SalesEdit edit, bool readOnly, bool isNew, bool hasExistingDraft,
+        decimal? serverTotal = null, decimal? serverCost = null, decimal? serverGrossProfit = null, bool matchExactKey = false)
     {
-        if (ActivateExisting?.Invoke(key, readOnly || edit.IsPosted ? null : edit.SaleId) == true)
+        if (ActivateExisting?.Invoke(key, matchExactKey ? null : edit.SaleId) == true)
             return;
-        var editor = new SalesEditorViewModel(session, reads, writes, drafts, scope, key, edit, readOnly, isNew, hasExistingDraft, serverTotal);
+        var editor = new SalesEditorViewModel(session, reads, writes, posts, drafts, scope, key, edit, readOnly, isNew,
+            hasExistingDraft, serverTotal, serverCost, serverGrossProfit);
         editor.SetOnline(_generation);
         OpenRequested?.Invoke(editor);
     }

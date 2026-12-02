@@ -19,6 +19,7 @@ internal sealed partial class SalesEditorView : UserControl
         LinesHost.Content = _lines;
         editor.CommitGridEdit = _lines.TryCommitEditing;
         editor.ResetProductLookup = _lines.ResetProductEditing;
+        editor.ConfirmPostIntent = ConfirmPostIntentAsync;
     }
 
     private void AddLine(object? sender, RoutedEventArgs e)
@@ -45,6 +46,11 @@ internal sealed partial class SalesEditorView : UserControl
         if (_lines.TryCommitEditing() && _lines.SelectedLine is { } line && _editor.MoveLine(line, offset))
             _lines.SelectLine(line);
     }
+
+    private Task<bool> ConfirmPostIntentAsync() =>
+        TopLevel.GetTopLevel(this) is Window owner
+            ? new DiscardDialog("PostSale", "PostSaleQuestion", "PostSale").ShowDialog<bool>(owner)
+            : Task.FromResult(false);
 
     private async void ReloadServer(object? sender, RoutedEventArgs e)
     {

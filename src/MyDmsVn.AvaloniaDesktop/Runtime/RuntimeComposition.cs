@@ -51,6 +51,8 @@ internal sealed class RuntimeComposition : IDisposable
             .AddSingleton<ICatalogWriteApi>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<ICatalogMaintenance, CatalogMaintenance>()
             .AddSingleton<ISalesWriteApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<ISalesPostApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<SalesPostService>()
             .AddSingleton<SalesDrafts>()
             .AddSingleton<SalesDraftService>()
             .AddScoped<SalesWorkspaceViewModel>()

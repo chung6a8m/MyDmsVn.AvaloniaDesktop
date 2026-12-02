@@ -27,7 +27,7 @@ public sealed partial class CatalogPageTests
         var drafts = new SalesDrafts(store);
         using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
         using var connection = new ConnectionViewModel(session, reads);
-        using var sales = new SalesWorkspaceViewModel(session, reads, drafts, store, new SalesDraftService(null!, null!));
+        using var sales = new SalesWorkspaceViewModel(session, reads, drafts, store, new SalesDraftService(null!, null!), null!);
         using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
             new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, store, sales: sales);
         window.Show();
@@ -98,7 +98,7 @@ public sealed partial class CatalogPageTests
         };
         var current = session.Current!;
         using var model = new SalesWorkspaceViewModel(session, reads, new SalesDrafts(store), store,
-            new SalesDraftService(null!, null!));
+            new SalesDraftService(null!, null!), null!);
         model.SetScope(new(current.Profile.Origin.AbsoluteUri.TrimEnd('/'), current.Profile.Name, current.Identity.UserId),
             current.Generation);
         model.Search = "old";
@@ -130,7 +130,7 @@ public sealed partial class CatalogPageTests
                 return waiting.Task;
             },
         };
-        using var editor = new SalesEditorViewModel(session, reads, null!, null!,
+        using var editor = new SalesEditorViewModel(session, reads, null!, null!, null!,
             new(original.Profile.Origin.AbsoluteUri.TrimEnd('/'), original.Profile.Name, original.Identity.UserId),
             "sales/fenced", new(null, null, null, null, null, "", []),
             readOnly: false, isNew: true, hasExistingDraft: false, serverTotal: null);
@@ -163,7 +163,7 @@ public sealed partial class CatalogPageTests
         var drafts = new SalesDrafts(new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
         var initial = SalesEdit.FromServer(posted with { Status = DocumentStatus.Draft }, System.Globalization.CultureInfo.InvariantCulture);
 
-        using var editor = new SalesEditorViewModel(session, reads, null!, drafts, scope, "sales/posted", initial,
+        using var editor = new SalesEditorViewModel(session, reads, null!, null!, drafts, scope, "sales/posted", initial,
             readOnly: false, isNew: false, hasExistingDraft: false, serverTotal: 0);
         editor.SetOnline(current.Generation);
         var reload = editor.ReloadServerAsync();
@@ -175,7 +175,7 @@ public sealed partial class CatalogPageTests
 
         await editor.ReloadServerAsync();
         var saved = Assert.IsType<SalesEdit>(await drafts.ReadAsync(scope, "sales/posted", default));
-        using var reopened = new SalesEditorViewModel(session, reads, null!, drafts, scope, "sales/posted", saved,
+        using var reopened = new SalesEditorViewModel(session, reads, null!, null!, drafts, scope, "sales/posted", saved,
             readOnly: false, isNew: false, hasExistingDraft: true, serverTotal: null);
         reopened.SetOnline(current.Generation);
         Assert.Equal("server note", reopened.Note);

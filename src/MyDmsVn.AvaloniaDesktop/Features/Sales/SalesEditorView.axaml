@@ -77,7 +77,7 @@
                 </ComboBox>
             </StackPanel>
                 </WrapPanel>
-                <TextBox Text="{Binding Note, Mode=TwoWay}" MaxLength="1000" IsReadOnly="{Binding ReadOnly}"
+                <TextBox Text="{Binding Note, Mode=TwoWay}" MaxLength="1000" IsReadOnly="{Binding !CanEdit}"
                          PlaceholderText="Ghi chú" AutomationProperties.Name="Ghi chú phiếu bán" />
             </StackPanel>
         </Expander>
@@ -90,18 +90,22 @@
         <ContentControl x:Name="LinesHost" Grid.Row="2" IsEnabled="{Binding CanEdit}" />
         <StackPanel Grid.Row="3" Spacing="4">
             <WrapPanel ItemSpacing="12" LineSpacing="4">
-                <TextBlock Text="{Binding PreviewTotal, StringFormat='Dự tính {0:N4}', TargetNullValue='Dự tính chưa có'}" />
+                <TextBlock IsVisible="{Binding !IsPosted}" Text="{Binding PreviewTotal, StringFormat='Dự tính {0:N4}', TargetNullValue='Dự tính chưa có'}" />
                 <TextBlock Text="{Binding ServerTotal, StringFormat='Tổng máy chủ {0:N4}', TargetNullValue='Tổng máy chủ chưa tải'}" />
+                <TextBlock IsVisible="{Binding IsPosted}" Text="{Binding ServerCost, StringFormat='Giá vốn máy chủ {0:N4}', TargetNullValue='Giá vốn máy chủ chưa tải'}" />
+                <TextBlock IsVisible="{Binding IsPosted}" Text="{Binding ServerGrossProfit, StringFormat='Lãi gộp máy chủ {0:N4}', TargetNullValue='Lãi gộp máy chủ chưa tải'}" />
                 <TextBlock Text="{Binding LocalState}" />
                 <TextBlock Text="{Binding ServerState}" />
             </WrapPanel>
             <WrapPanel ItemSpacing="6" LineSpacing="4">
                 <Button Content="Lưu nháp cục bộ" Command="{Binding SaveDraftCommand}" />
                 <Button Content="Lưu nháp máy chủ" Command="{Binding SubmitCommand}" />
+                <Button x:Name="PostButton" Content="Ghi sổ" Command="{Binding PostCommand}" />
                 <Button Content="Đối soát yêu cầu" Command="{Binding CheckCommand}" IsVisible="{Binding HasPending}" />
                 <Button Content="Xác nhận đã xem quyết định" Command="{Binding ConfirmCommand}" IsVisible="{Binding HasPending}" />
                 <Button Content="Mở lại bản máy chủ" IsEnabled="{Binding CanReload}" Click="ReloadServer" />
             </WrapPanel>
+            <TextBlock Text="{Binding PostOperation}" IsVisible="{Binding HasPendingPost}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Decision}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
             <ScrollViewer MaxHeight="72" HorizontalScrollBarVisibility="Disabled">
