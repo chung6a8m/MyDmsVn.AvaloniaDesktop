@@ -114,9 +114,9 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-04A-01 | U/C/H | Duplicate product được giữ bằng lineID độc lập, Gift đúng contract; reorder/delete không trộn số liệu hay lỗi dòng | NOT_STARTED |
-| G-AD-04A-02 | U/C/H/N | qty/unitPrice giữ precision; edit số theo culture và IME/caret không làm sai wire; preview được phân biệt với giá trị server | NOT_STARTED |
-| G-AD-04A-03 | U/H/I | Local save, ServerDraft và PendingUnknown có command đúng; lỗi validation về submitted snapshot, draft được khôi phục sau restart | NOT_STARTED |
+| G-AD-04A-01 | U/C/H | Duplicate product được giữ bằng lineID độc lập, Gift đúng contract; reorder/delete không trộn số liệu hay lỗi dòng | PASS U/C/H · [AD-04A](../evidence/ad-04a/README.md) |
+| G-AD-04A-02 | U/C/H/N | qty/unitPrice giữ precision; edit số theo culture và IME/caret không làm sai wire; preview được phân biệt với giá trị server | PASS U/C/H · Native IME NOT_RUN · [AD-04A](../evidence/ad-04a/README.md) |
+| G-AD-04A-03 | U/H/I | Local save, ServerDraft và PendingUnknown có command đúng; lỗi validation về submitted snapshot, draft được khôi phục sau restart | PASS U/H/I · [AD-04A](../evidence/ad-04a/README.md) · [HTTPS/SQL](../evidence/ad-04a/HTTPS-SQL.md) |
 
 ## AD-04B — Sales Post và recovery
 

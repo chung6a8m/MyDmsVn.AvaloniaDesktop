@@ -7,7 +7,22 @@
 
 ## Kiểm tra tự động
 
-Dùng [gate AD-04A](../../development/build-and-release.md#ad-04a--sales-draft). Bộ Core bao gồm duplicate/Gift, lỗi gắn đúng ID dòng, precision theo culture, tương quan trước dispatch và đối soát exact sau restart. Bộ API đọc các vector WEB2/WEB4/WEB5 ghim và kiểm tra endpoint, field presence, fingerprint, original rowversion, preflight và response. Bộ Platform chạy SQLite thực và kiểm tra hai store cạnh tranh cập nhật cùng nháp. Headless chạy Nested trong editor, lookup phím/chuột, kết quả tìm đến muộn khi dòng đã xóa, giữ raw decimal/caret và đóng/mở tab offline theo actor. Kết quả và số ca theo từng SHA được ghi trong PR.
+Dùng [gate AD-04A](../../development/build-and-release.md#ad-04a--sales-draft). Bộ Core bao gồm duplicate/Gift, lỗi gắn đúng ID dòng, precision theo culture, tương quan trước dispatch và đối soát exact sau restart. Bộ API đọc các vector WEB2/WEB4/WEB5 ghim và kiểm tra endpoint, field presence, fingerprint, original rowversion, preflight và response. Bộ Platform chạy SQLite thực và kiểm tra hai store cạnh tranh cập nhật cùng nháp. Headless chạy Nested trong editor, lookup phím/chuột, kết quả tìm đến muộn khi dòng đã xóa, giữ raw decimal/caret và đóng/mở tab offline theo actor. Lượt gate trên source commit sạch `a112cf459445898ba71922302101b0d78c6f3658`, Windows 11 x64 build 26300, SDK 10.0.404, .NET 10.0.15, Python 3.14.1. Locked restore và Release build qua với 0 cảnh báo và 0 lỗi. Xem [checks của PR #12](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/12/checks) cho HEAD hiện tại.
+
+| Gate | Kết quả |
+| --- | --- |
+| `python tools/verify_repository.py`, `git diff --check`, `git diff --cached --check`, `git diff origin/main...HEAD --check` | PASS |
+| `python -m unittest discover -s tests/tooling` | 45/45 |
+| Verify corpus và route inventory | 187 tệp đúng hash, 57/57 cặp method/path |
+| `python tools/verify-runtime-boundaries.py` | 5 project, 7 cạnh |
+| Contract AD-00A | 75/75 |
+| Client API | 241/241 |
+| Client Core | 48/48 |
+| Platform / SQLite | 26/26 |
+| Desktop Headless | 87/87 |
+| Spike Nested/lookup hồi quy | 142/142 |
+
+Các runner xUnit báo 0 lỗi, 0 bỏ qua và 0 not run. Lệnh xUnit dùng `-c Release --no-build --no-restore -- -xml <report>` sau build và `python tools/verify-test-results.py <report> --require-nonzero --allow-skipped 0`; với Contract/Spike dùng lệnh build/run trong [hướng dẫn gate](../../development/build-and-release.md).
 
 ## Grid Nested và lookup
 
@@ -29,8 +44,10 @@ Popup dùng danh sách sản phẩm active để lấy đồng thời mã, tên 
 
 ## HTTPS và SQL
 
-Chạy [probe AD-04A](../../../tools/ad-04a-live/README.md) trên Development với HTTPS localhost và database SQL tổng hợp riêng. Oracle chỉ đọc đối chiếu Sales header, thứ tự dòng/Gift, rowversion, journal và StockLedger. Hồ sơ ghi riêng kết quả từng pha và hash artifact.
+Chạy [probe AD-04A](../../../tools/ad-04a-live/README.md) trên Development với HTTPS localhost và database SQL tổng hợp riêng. Oracle chỉ đọc đối chiếu Sales header, thứ tự dòng/Gift, rowversion, journal và StockLedger. Probe đạt **7/7**, 0 lỗi hoặc bỏ qua. [Hồ sơ HTTPS/SQL và hash từng pha](HTTPS-SQL.md).
+
+Nháp lưu nhận dạng và snapshot ngay trước khi coordinator giữ slot bền vững theo origin. Nếu tiến trình bị dừng trong khoảng này, nháp có thể còn tương quan mà chưa từng dispatch. Client giữ trạng thái chờ khi chưa có chứng cứ chính xác từ máy chủ. Thiếu hàng trong journal không xác nhận rollback.
 
 ## Phạm vi native
 
-Startup/shutdown dùng gói self-contained cho đúng RID. Các test Headless kiểm hành vi focus và raw/caret. Native IME đang composition và tương tác trên phần cứng theo từng OS cần lượt kiểm tra riêng. B là **NOT REQUESTED**.
+Windows `win-x64` self-contained startup/shutdown ngoài checkout **PASS** theo `tools/verify-runtime-smoke.py` trên source commit ở trên. Package gồm notices cho 40 gói. [Smoke report](runs/a112cf459445898ba71922302101b0d78c6f3658/native-smoke.json) · [Receipt](runs/a112cf459445898ba71922302101b0d78c6f3658/native-smoke.receipt.json). Receipt trong Git thêm một LF cuối tệp theo quy ước repository, SHA-256 `15bebcb58179d65a018ab27f6fb2800e2b794045895a450808ff938214a5a4c3`. Smoke report giữ hash byte gốc của receipt. Các test Headless kiểm hành vi focus và raw/caret. Native IME đang composition và tương tác trên phần cứng theo từng OS cần lượt kiểm tra riêng. B là **NOT REQUESTED**.

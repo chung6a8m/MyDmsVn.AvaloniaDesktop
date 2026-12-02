@@ -1,0 +1,145 @@
+{
+  "client_sha": "a112cf459445898ba71922302101b0d78c6f3658",
+  "backend_sha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backend_source_archive_sha256": "cdd9b9708a4974009eee8dfa9c107a4653fb4097595a0a3839e039cdc8da2269",
+  "backend_host_dll_sha256": "559fcb6c7a302ccb7fd889af40d7a10be662cf8c0751d9bb33dc3f47555aa2f9",
+  "probe_dll_sha256": "4e472fd6d2886c8330ae7d46db1d6e5b9d2f3d5ef0fd81ee4ada1d9be20b5557",
+  "probe_lock_sha256": "0e2965690c5c7ea17dc8e70e19860f1120a054e8c683a3915dd2a1c4f46a0ab6",
+  "windows": "Windows 11 x64 build 26300",
+  "dotnet_sdk": "10.0.404",
+  "dotnet_runtime": "10.0.15",
+  "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1",
+  "environment": "Development HTTPS localhost trusted OS certificate, dedicated synthetic LocalDB fixture",
+  "fixture_tag": "AD04A-7CD8040A37",
+  "fixture_note": "Reused isolated Development database; this run used a new note tag and a new client SQLite directory. Oracle Sales Counts are tag-scoped; stock and valuation counts cover the fixture.",
+  "started_at_utc": "2026-12-02T13:37:59.3901031Z",
+  "finished_at_utc": "2026-12-02T13:38:08.0281103Z",
+  "commands": [
+    "dotnet restore tools/ad-04a-live --locked-mode --configfile NuGet.config --artifacts-path <isolated-output>",
+    "dotnet build tools/ad-04a-live -c Release --no-restore --artifacts-path <isolated-output>",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad04a.Live.dll dispatch",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad04a.Live.dll recover",
+    "dotnet <isolated-output>/bin/Probe/release/MyDmsVn.Ad04a.Live.dll race",
+    "sqlcmd -S <isolated-instance> -d <fixture-db> -U <read-only-oracle> -C -b -h -1 -W -w 1200 -f 65001 -i tools/ad-04a-live/oracle.sql -v RunTag=<tag> LostOperation=<operation-id> RaceOperation=<operation-id>"
+  ],
+  "probe": {
+    "selected": 7,
+    "executed": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "phases": [
+      {
+        "command": "dispatch",
+        "passed": 4,
+        "exit_code": 0
+      },
+      {
+        "command": "recover",
+        "passed": 2,
+        "exit_code": 0
+      },
+      {
+        "command": "race",
+        "passed": 1,
+        "exit_code": 0
+      }
+    ]
+  },
+  "oracle": {
+    "scalar_order": [
+      "sales_drafts",
+      "sales_lines",
+      "committed_creates",
+      "committed_updates",
+      "stock_ledger",
+      "stock_valuation"
+    ],
+    "before": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dispatch": [
+      2,
+      4,
+      2,
+      2,
+      0,
+      0
+    ],
+    "recover": [
+      2,
+      4,
+      2,
+      2,
+      0,
+      0
+    ],
+    "race": [
+      2,
+      4,
+      2,
+      3,
+      0,
+      0
+    ],
+    "exact_lost_operation": "d7c32540-55a6-4e29-9651-1d92bc5dcfcf",
+    "exact_race_loser_operation": "0685db62-6d9f-4597-99dc-ea4c7bf46e9b",
+    "result_target": "7",
+    "original_recovered_rowversion_hex": "0000000000021B11",
+    "winner_rowversion_hex": "0000000000023A51",
+    "ordered_line_ids": [
+      "18",
+      "16",
+      "20"
+    ],
+    "verified": [
+      "all SQL rows unchanged after recovery",
+      "lost mutation fingerprint matches exact committed journal entry",
+      "losing 409 operation has no journal row and remains pending on client",
+      "both rowversions and ordered line identities match HTTPS",
+      "zero inventory/valuation writes"
+    ]
+  },
+  "attachments": [
+    {
+      "name": "dispatch.txt",
+      "source_capture_sha256": "ed3d56981e7f62da5b652cb3316478723725360a6f3be43e0815b50c8f067bfb",
+      "normalized_utf8_lf_sha256": "2f7d1454ce10e4ac5f86269565dafb3b931ec0959c9b49d4755d227ff5941e27"
+    },
+    {
+      "name": "recover.txt",
+      "source_capture_sha256": "f298a89bd75c31e74b273ed3ce80492faf11425387d238e33e54caf5a130be59",
+      "normalized_utf8_lf_sha256": "3692e810d34d104fcedf37b36d2e246bbe4647f6b75e5abc82ab70732ff3bce7"
+    },
+    {
+      "name": "race.txt",
+      "source_capture_sha256": "535437c90bd8786c88021a9f99b023c5aa5897965a4b9629248e63558f885d41",
+      "normalized_utf8_lf_sha256": "eca00ed9bbae1ffea2dbeed679345c235e18496f2ed0db16a3997f1896763a4f"
+    },
+    {
+      "name": "oracle-before.txt",
+      "source_capture_sha256": "ebb7cecab2e02a82440ad0a4f5d510f7e68662175b21b141640cae45ad05974b",
+      "normalized_utf8_lf_sha256": "28d7bb91e7964fcec094b0d5cbd3c960711d6154f66b9cc08d7aed4504b27ce8"
+    },
+    {
+      "name": "oracle-dispatch.txt",
+      "source_capture_sha256": "838ad75f573cb8c5fa97a3463bbdc57734cdcf504208a0d7387a6195b152f6a9",
+      "normalized_utf8_lf_sha256": "178a7664c8e98ba6c8bf47081692cc709c016f72d2fed8b82444d1a971cf26c3"
+    },
+    {
+      "name": "oracle-recover.txt",
+      "source_capture_sha256": "838ad75f573cb8c5fa97a3463bbdc57734cdcf504208a0d7387a6195b152f6a9",
+      "normalized_utf8_lf_sha256": "178a7664c8e98ba6c8bf47081692cc709c016f72d2fed8b82444d1a971cf26c3"
+    },
+    {
+      "name": "oracle-race.txt",
+      "source_capture_sha256": "64f5d19eb522e85b8cae82ccf6093bf01b8495ca87f9398a333c90660b095f3a",
+      "normalized_utf8_lf_sha256": "6afadd48dc986c4cd5b2e962d54854aab9809df439275c64a68c9010fd32bbc1"
+    }
+  ]
+}
