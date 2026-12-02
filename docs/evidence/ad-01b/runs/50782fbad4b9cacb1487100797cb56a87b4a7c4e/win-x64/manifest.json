@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "clientCommit": "50782fbad4b9cacb1487100797cb56a87b4a7c4e",
+  "dirtyTree": false,
+  "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "sdk": "10.0.404",
+  "clientPackageLockSha256": "fe233fd02d5a2d93e046936fbb4a17d2988f92c2dd408c152448a1a08b57459c",
+  "workspaceProbe": {
+    "utc": "2026-12-02T05:34:43.2092093+00:00",
+    "applicationDllSha256": "bffa30ae17c6121fee56ffa388b41b0b3a9638ab78b4d3614e3b7a204d60add7",
+    "harnessDllSha256": "ec6b23742efec18ce6783e59a13ff832407c49f7de0738ab3b29fbd94de06e2c",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "localPackageSmoke": {
+    "rid": "win-x64",
+    "applicationDllSha256": "928e3b58b6baa5b46a95c7c856bf39491c34192043e039986dc55b958ca70b4e",
+    "archiveSha256": "473183f9243d4c93f77d2f2fd962bcb530ecf2d0c04bd02adb90b84f70c88c86",
+    "receiptEntry": "native-smoke.receipt.json"
+  },
+  "ciPackageSmoke": {
+    "run": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46818008757",
+    "windowsArtifact": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46818008757/artifacts/15574655400"
+  },
+  "originalsZip": {
+    "sha256": "6a1e0c708bce3291361e5486c9fed1b689a3a6d9b72be2829ee84a168139d8d7",
+    "entriesSha256": {
+      "native-workspace.json": "45fe9c0537746b321f52a8aae37209178d442f43f29ad0922303a36243063d01",
+      "workspace-light.png": "b9928185772bce35182e705827abfa751a16f59d4dbc3a9345a5a220729820e9",
+      "native-smoke.receipt.json": "b7d7fddb36a6f5e4845319fd8977a6c211d44ca0eeb80e99573b27a5724d49d0",
+      "harness/Program.cs": "2736d138e0850b0a74a99990cd29681156dc217deec498f012bc05cbc55976f0",
+      "harness/NativeProbe.csproj": "c78134d01726350e3bd15d462b804fd5c6afad6991a697d4f0be17882e7e6458"
+    }
+  },
+  "publishedFilesSha256": {
+    "native-workspace.json": "f5f6f60d9f91c79890c9ca34f514cde5708b697cd69e6198882dec012c250490",
+    "workspace-light.png": "b9928185772bce35182e705827abfa751a16f59d4dbc3a9345a5a220729820e9"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "environment": {
+    "system": "Microsoft Windows 10.0.26300",
+    "processArchitecture": "X64",
+    "runtime": ".NET 10.0.15",
+    "session": 7,
+    "appAssembly": "MyDmsVn.AvaloniaDesktop.dll",
+    "assemblyVersion": "1.0.0\u002B50782fbad4b9cacb1487100797cb56a87b4a7c4e",
+    "appSha256": "bffa30ae17c6121fee56ffa388b41b0b3a9638ab78b4d3614e3b7a204d60add7",
+    "window": {
+      "position": "0, 0",
+      "frame": "1920, 1032",
+      "client": "1904, 993",
+      "scale": 1
+    },
+    "screens": [
+      {
+        "scaling": 1,
+        "area": "0, 0, 1920, 1032",
+        "primary": true
+      }
+    ]
+  },
+  "passed": [
+    "G-AD-01B-03 oversized persisted width/height fit frame including native decoration",
+    "G-AD-01B-03 seeded off-screen origin recovered inside active Windows work area",
+    "G-AD-01B-01 two separate editor instances and duplicate activation reuses existing tab",
+    "G-AD-01B-02 restore floating host and redock from native window retaining edit text",
+    "G-AD-01B-01 and 02 Ctrl\u002B3/Ctrl\u002BW routed events, modal keep editing and editor focus recovery",
+    "G-AD-01B-01 application close cancellation preserves both editors",
+    "G-AD-01B-01 and 03 confirmed application close disposes editors and writes only isolated layout",
+    "G-AD-01B-02 fresh native shell preserves tab order and selection while sample body stays empty"
+  ],
+  "error": null,
+  "utc": "2026-12-02T05:34:43.2092093+00:00",
+  "method": "Real Avalonia desktop windows under external host with RuntimeComposition and isolated AppPaths. In-process control and routed event interactions; no OS keyboard or IME injection."
+}

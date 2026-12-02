@@ -5,7 +5,7 @@
     <data name="AppTitle" xml:space="preserve"><value>MyDmsVn</value></data>
     <data name="Workspace" xml:space="preserve"><value>Không gian làm việc</value></data>
     <data name="Settings" xml:space="preserve"><value>Cài đặt</value></data>
-    <data name="WorkspaceBody" xml:space="preserve"><value>Không gian dành cho các màn hình MyDmsVn.</value></data>
+    <data name="WorkspaceBody" xml:space="preserve"><value>Mở hai chứng từ mẫu để thử chuyển tab và tách cửa sổ.</value></data>
     <data name="SettingsBody" xml:space="preserve"><value>Dùng menu giao diện trên thanh công cụ để chọn chế độ hiển thị.</value></data>
     <data name="Theme" xml:space="preserve"><value>Giao diện</value></data>
     <data name="System" xml:space="preserve"><value>Theo hệ thống</value></data>
@@ -14,4 +14,16 @@
     <data name="Starting" xml:space="preserve"><value>Đang khởi động…</value></data>
     <data name="Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
     <data name="DiagnosticsUnavailable" xml:space="preserve"><value>Không thể ghi nhật ký chẩn đoán.</value></data>
+    <data name="SampleA" xml:space="preserve"><value>Chứng từ mẫu A</value></data>
+    <data name="SampleB" xml:space="preserve"><value>Chứng từ mẫu B</value></data>
+    <data name="SampleDescription" xml:space="preserve"><value>Nội dung mẫu chỉ được giữ trong tab đang mở.</value></data>
+    <data name="SampleInput" xml:space="preserve"><value>Nhập ghi chú mẫu</value></data>
+    <data name="Unsaved" xml:space="preserve"><value>Có nội dung đang nhập</value></data>
+    <data name="Float" xml:space="preserve"><value>Tách cửa sổ</value></data>
+    <data name="Redock" xml:space="preserve"><value>Đưa về thanh tab</value></data>
+    <data name="ConfirmClose" xml:space="preserve"><value>Xác nhận đóng</value></data>
+    <data name="KeepEditing" xml:space="preserve"><value>Tiếp tục nhập</value></data>
+    <data name="DiscardEdits" xml:space="preserve"><value>Bỏ nội dung</value></data>
+    <data name="DiscardTabQuestion" xml:space="preserve"><value>Đóng tab và bỏ nội dung đang nhập trong chứng từ mẫu này?</value></data>
+    <data name="DiscardAppQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung đang nhập trong các chứng từ mẫu đang mở?</value></data>
 </root>

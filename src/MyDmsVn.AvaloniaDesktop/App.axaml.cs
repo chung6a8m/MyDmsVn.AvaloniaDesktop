@@ -31,6 +31,14 @@ public sealed partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             desktop.MainWindow = shell.Window;
             Dispatcher.UIThread.UnhandledException += OnUnhandledException;
+            desktop.ShutdownRequested += (_, args) =>
+            {
+                if (shell.Window.NeedsCloseGuard)
+                {
+                    args.Cancel = true;
+                    Dispatcher.UIThread.Post(shell.Window.Close);
+                }
+            };
             desktop.Exit += (_, _) =>
             {
                 Dispatcher.UIThread.UnhandledException -= OnUnhandledException;

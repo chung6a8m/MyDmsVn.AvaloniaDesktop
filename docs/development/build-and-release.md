@@ -117,6 +117,17 @@ python tools/verify-runtime-smoke.py --package "$e/package" --archive "$e/runtim
 
 CI chạy thêm Linux x64 với X11/Xvfb và macOS arm64. Artifact smoke phân biệt publish và chạy startup/shutdown, có hash và receipt. [Workflow AD-01A](../../.github/workflows/ad-01a-runtime.yml) · [Hồ sơ AD-01A](../evidence/ad-01a/README.md).
 
+## AD-01B — Document workspace
+
+Trong Không gian làm việc, mở **Chứng từ mẫu A** và **Chứng từ mẫu B** để soạn hai ghi chú độc lập. Chọn lại chứng từ đang mở sẽ kích hoạt editor hiện có. **Tách cửa sổ** mở editor trong cửa sổ riêng. **Đưa về thanh tab** hoặc đóng khung cửa sổ riêng sẽ đưa editor về cửa sổ chính cùng nội dung đang nhập.
+
+- `Ctrl+1` và `Ctrl+2` mở Không gian làm việc và Cài đặt. `Ctrl+3` và `Ctrl+4` mở chứng từ mẫu A và B.
+- `Ctrl+Tab` chuyển tab trong cửa sổ chính. `Ctrl+Shift+PageUp/PageDown` đổi vị trí tab chứng từ đang chọn. `Ctrl+W` yêu cầu đóng chứng từ đang chọn.
+- Khi tab hoặc ứng dụng có nội dung chưa lưu, **Tiếp tục nhập** giữ các editor đang mở. Chọn **Bỏ nội dung** để xác nhận đóng. `Esc` hủy hộp thoại.
+- Lần mở kế tiếp khôi phục thứ tự và tab được chọn trong cửa sổ chính, các chứng từ mẫu đã tách, và vị trí/kích thước cửa sổ chính. Vị trí cửa sổ tách được Dock đặt lại. Layout schema v1 nằm ở `workspace-layout.json` trong thư mục settings của người dùng. Tệp thiếu hoặc lỗi dùng bố cục mặc định. Nội dung mẫu chỉ sống trong phiên. Lưu nháp bền vững thuộc AD-02B.
+
+Chạy toàn bộ gate AD-01A ở trên và `python tools/verify-runtime-boundaries.py`. Runner runtime bao gồm các ca workspace, layout store và geometry. Khi kiểm tra native, thử tách/đưa về tab, hủy đóng bằng bàn phím, khởi động lại, và quan sát nhãn tab ở giao diện Sáng. Ghi OS/kiến trúc/DPI thực tế cùng các màn hình thử trong [hồ sơ AD-01B](../evidence/ad-01b/README.md).
+
 ## Toolchain được duyệt
 
 | Hạng mục | Baseline | Cách áp dụng |

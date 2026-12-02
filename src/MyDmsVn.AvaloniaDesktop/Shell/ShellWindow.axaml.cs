@@ -1,30 +1,34 @@
 ﻿using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Dock.Model.Core;
-using Dock.Model.Mvvm;
-using Dock.Model.Mvvm.Controls;
 using MyDmsVn.AvaloniaDesktop.Runtime;
+using MyDmsVn.AvaloniaDesktop.Workspace;
+using MyDmsVn.Client.Core.Documents;
 
 namespace MyDmsVn.AvaloniaDesktop.Shell;
 
-internal sealed partial class ShellWindow : Window
+internal sealed partial class ShellWindow : Window, IDisposable
 {
-    private readonly DocumentDock _dock;
     private readonly ShellViewModel _viewModel;
+    private readonly IWorkspaceLayoutStore _layoutStore;
+    private readonly Size _minimumSize;
+    private WorkspaceBounds? _normalBounds;
+    private bool _approvedExit;
+    private bool _exitPending;
 
     public Task Startup { get; private set; } = Task.CompletedTask;
 
-    public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel)
+    public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore)
     {
         _viewModel = viewModel;
+        _layoutStore = layoutStore;
         InitializeComponent();
+        _minimumSize = new Size(MinWidth, MinHeight);
         DataContext = viewModel;
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
@@ -33,99 +37,140 @@ internal sealed partial class ShellWindow : Window
         ToolTip.SetTip(SettingsButton, "Ctrl+2");
         AutomationProperties.SetName(ThemePicker, ShellText.Get("Theme"));
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
-        var factory = new Factory();
-        var workspace = new ShellPage("workspace", ShellText.Get("Workspace"), ShellText.Get("WorkspaceBody"));
-        var settings = new ShellPage("settings", ShellText.Get("Settings"), ShellText.Get("SettingsBody"));
-        _dock = new DocumentDock
+
+        var layout = _layoutStore.Load();
+        Documents = new DocumentWorkspace(this, layout);
+        WorkspaceHost.Factory = Documents.Factory;
+        WorkspaceHost.Layout = Documents.Root;
+        _normalBounds = layout?.Window;
+        if (_normalBounds is { } saved)
+            ApplyBounds(saved);
+
+        viewModel.NavigationRequested += Documents.ShowPage;
+        viewModel.PropertyChanged += OnViewModelChanged;
+        AddHandler(KeyDownEvent, (_, args) => args.Handled |= Documents.HandleShortcut(args), RoutingStrategies.Tunnel);
+        Opened += (_, _) =>
         {
-            Id = "shell-pages",
-            CanCloseLastDockable = false,
-            CanFloat = false,
-            IsCollapsable = false,
-            VisibleDockables = factory.CreateList<IDockable>(workspace, settings),
-            ActiveDockable = workspace,
-        };
-        var root = factory.CreateRootDock();
-        root.Id = "shell";
-        root.IsCollapsable = false;
-        root.VisibleDockables = factory.CreateList<IDockable>(_dock);
-        root.ActiveDockable = _dock;
-        factory.InitLayout(root);
-        WorkspaceHost.Factory = factory;
-        WorkspaceHost.Layout = root;
-        viewModel.PropertyChanged += (_, change) =>
-        {
-            if (change.PropertyName == nameof(ShellViewModel.ActivePage))
+            if (layout?.Window is { } restored)
             {
-                var page = viewModel.ActivePage == ShellPageKind.Workspace ? workspace : settings;
-                if (!ReferenceEquals(_dock.ActiveDockable, page))
-                    factory.SetActiveDockable(page);
+                ApplyBounds(restored);
+                if (restored.Maximized)
+                    WindowState = WindowState.Maximized;
             }
-            if (change.PropertyName == nameof(ShellViewModel.SelectedTheme))
-                RequestedThemeVariant = viewModel.SelectedTheme switch
-                {
-                    1 => ThemeVariant.Light,
-                    2 => ThemeVariant.Dark,
-                    _ => ThemeVariant.Default,
-                };
+            Screens.Changed += OnScreensChanged;
+            PositionChanged += OnPositionChanged;
+            SizeChanged += OnSizeChanged;
+            CaptureNormalBounds();
+            Documents.RestoreFloating();
+            Startup = viewModel.StartAsync();
         };
-        _dock.PropertyChanged += (_, change) =>
+        Closing += OnClosingRequested;
+        Closed += (_, _) =>
         {
-            if (change.PropertyName == nameof(DocumentDock.ActiveDockable))
-                viewModel.ActivePage = ReferenceEquals(_dock.ActiveDockable, settings)
-                    ? ShellPageKind.Settings : ShellPageKind.Workspace;
+            Screens.Changed -= OnScreensChanged;
+            PositionChanged -= OnPositionChanged;
+            SizeChanged -= OnSizeChanged;
+            lifetime.Stop();
+            Dispose();
         };
-        AddHandler(KeyDownEvent, HandleShortcut, RoutingStrategies.Tunnel);
-        Opened += (_, _) => Startup = viewModel.StartAsync();
-        Closed += (_, _) => lifetime.Stop();
     }
 
-    public string? ActivePageTitle => _dock.ActiveDockable?.Title;
-
-    public bool HasActiveDockPage => _dock.ActiveDockable is ShellPage page &&
+    internal DocumentWorkspace Documents { get; }
+    public string? ActivePageTitle => Documents.Home.ActiveDockable?.Title;
+    public bool HasActiveDockPage => Documents.Home.ActiveDockable is WorkspaceTab page &&
         this.GetVisualDescendants().Any(visual => ReferenceEquals(visual, page.View));
 
-    private void HandleShortcut(object? sender, KeyEventArgs e)
-    {
-        if (e.KeyModifiers != KeyModifiers.Control)
-            return;
-        switch (e.Key)
-        {
-            case Key.D1:
-                _viewModel.OpenWorkspaceCommand.Execute(null);
-                break;
-            case Key.D2:
-                _viewModel.OpenSettingsCommand.Execute(null);
-                break;
-            default:
-                return;
-        }
-        e.Handled = true;
-    }
+    internal bool NeedsCloseGuard => !_approvedExit && (Documents.IsConfirming || Documents.HasDirtyDocuments);
 
-    private sealed class ShellPage : Document, IRecyclingDataTemplate
+    private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs change)
     {
-        public ShellPage(string id, string title, string description)
+        if (change.PropertyName == nameof(ShellViewModel.SelectedTheme))
         {
-            Id = id;
-            Title = title;
-            CanClose = false;
-            CanFloat = false;
-            View = new StackPanel
+            RequestedThemeVariant = _viewModel.SelectedTheme switch
             {
-                Margin = new Thickness(22),
-                Spacing = 10,
-                Children =
-                {
-                    new TextBlock { Text = title, FontSize = 24, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap },
-                },
+                1 => ThemeVariant.Light,
+                2 => ThemeVariant.Dark,
+                _ => ThemeVariant.Default,
             };
         }
+    }
 
-        public Control View { get; }
-        public Control Build(object? data) => View;
-        public Control Build(object? data, Control? existing) => View;
-        public bool Match(object? data) => ReferenceEquals(data, this);
+    private void OnClosingRequested(object? sender, WindowClosingEventArgs args)
+    {
+        if (NeedsCloseGuard)
+        {
+            args.Cancel = true;
+            if (!_exitPending && !Documents.IsConfirming)
+            {
+                _exitPending = true;
+                Dispatcher.UIThread.Post(() => _ = ConfirmExitAsync());
+            }
+            return;
+        }
+        CaptureNormalBounds();
+        _layoutStore.Save(Documents.Capture(_normalBounds is { } bounds
+            ? bounds with { Maximized = WindowState == WindowState.Maximized }
+            : null));
+    }
+
+    private async Task ConfirmExitAsync()
+    {
+        try
+        {
+            if (await Documents.ConfirmAppCloseAsync() && IsVisible)
+            {
+                _approvedExit = true;
+                Close();
+            }
+        }
+        finally
+        {
+            _exitPending = false;
+        }
+    }
+
+    private void OnPositionChanged(object? sender, PixelPointEventArgs args) => CaptureNormalBounds();
+    private void OnSizeChanged(object? sender, SizeChangedEventArgs args) => CaptureNormalBounds();
+
+    private void CaptureNormalBounds()
+    {
+        if (WindowState == WindowState.Normal && ClientSize.Width >= 1 && ClientSize.Height >= 1)
+            _normalBounds = new WorkspaceBounds(Position.X, Position.Y, (int)ClientSize.Width, (int)ClientSize.Height, false);
+    }
+
+    private void OnScreensChanged(object? sender, EventArgs args)
+    {
+        if (_normalBounds is { } bounds && WindowState == WindowState.Normal)
+            ApplyBounds(bounds);
+    }
+
+    private void ApplyBounds(WorkspaceBounds bounds)
+    {
+        var screens = Screens.All.Select(screen => new WorkspaceScreen(screen.WorkingArea, screen.Scaling, screen.IsPrimary)).ToArray();
+        if (screens.Length == 0)
+            return;
+        var decoration = IsVisible && FrameSize is { } frame
+            ? new Size(Math.Max(0, frame.Width - ClientSize.Width), Math.Max(0, frame.Height - ClientSize.Height))
+            : default;
+        var requested = bounds with
+        {
+            Width = Math.Max((int)_minimumSize.Width, bounds.Width),
+            Height = Math.Max((int)_minimumSize.Height, bounds.Height),
+        };
+        var fitted = WorkspaceGeometry.Fit(requested, screens, decoration);
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        MinWidth = Math.Min(_minimumSize.Width, fitted.Width);
+        MinHeight = Math.Min(_minimumSize.Height, fitted.Height);
+        Width = fitted.Width;
+        Height = fitted.Height;
+        Position = new PixelPoint(fitted.X, fitted.Y);
+        _normalBounds = fitted;
+    }
+
+    public void Dispose()
+    {
+        _viewModel.NavigationRequested -= Documents.ShowPage;
+        _viewModel.PropertyChanged -= OnViewModelChanged;
+        Documents.Dispose();
     }
 }
