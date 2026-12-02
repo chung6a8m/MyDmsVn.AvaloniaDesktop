@@ -4,7 +4,7 @@ These instructions apply only to this repository. The approved product is a new 
 
 ## Authority and current stage
 
-1. [Owner decisions](docs/decisions/README.md), especially [OWN-AD-01](docs/decisions/OWN-AD-01.md), record the architecture and roadmap approved on 2026-12-01.
+1. Read the [Owner decisions](docs/decisions/README.md), including [OWN-AD-01](docs/decisions/OWN-AD-01.md) for the architecture and roadmap and [OWN-AD-02](docs/decisions/OWN-AD-02.md) for the document editor renderer and inline lookup.
 2. [Roadmap index](docs/roadmap/README.md) is the sole live increment-status authority. Blueprints, plans and acceptance matrices describe requirements; they do not imply completion.
 3. [Architecture](docs/architecture/overview.md), [backend integration](docs/contracts/backend-integration.md) and [offline/recovery](docs/architecture/offline-and-recovery.md) define product boundaries.
 4. [Test policy](docs/testing/test-policy.md) defines evidence. [Codex workflow](docs/development/codex-workflow.md) defines the execution handoff.
@@ -14,7 +14,7 @@ The repository has an offline contract corpus, a standalone contract harness and
 ## Product boundaries
 
 - Keep the client target `net10.0`; SDK and dependencies are versioned. All Windows, Linux and macOS support claims must name the versions/architectures and scenarios actually run.
-- Use feature-oriented Avalonia MVVM, CommunityToolkit.Mvvm, official Fluent Compact and Dock. ProDataGrid remains subject to AD-00B qualification; adopting a paid component needs an applicable license, not an assumption that roadmap approval purchased it.
+- Use feature-oriented Avalonia MVVM, CommunityToolkit.Mvvm, official Fluent Compact and Dock. Use Nested from the official NuGet package `ProDataGrid [12.2.0]` for the document editor. The [AD-00D design](docs/architecture/inline-product-lookup.md) defines its inline lookup and edit lifecycle. Any paid component requires an applicable license.
 - Future Core owns use cases/edit state/ports. API, local storage and platform code implement those ports. No Avalonia, HTTP, SQL or OS APIs in Core.
 - Client communicates through HTTPS only. Do not reference Server assemblies, SQL Server providers, migration executables, WinForms controls or a sibling checkout. Reuse exact upstream contract vectors and selectively port client logic with parity tests.
 - Server remains authoritative for permissions, inventory, costing and business commits. Local calculations are previews. Offline scope is entering and saving drafts; no offline posting, stock/cost calculation authority or automatic business synchronization.
@@ -33,7 +33,7 @@ The repository has an offline contract corpus, a standalone contract harness and
 ## Execution and evidence
 
 - Work from a fresh observed repository HEAD in an isolated checkout/branch as appropriate; preserve unrelated user work. Small increments and reviewable commits are preferred.
-- Follow [the detailed AD-00 plan](docs/superpowers/plans/2026-12-01-ad-00-foundation.md) for the first work. Later increments have [blueprints](docs/roadmap/implementation-roadmap.md). If a named optional skill/tool is unavailable, perform the documented steps natively; do not make an unavailable plugin a blocker.
+- Follow [the detailed AD-00 plan](docs/superpowers/plans/2026-12-01-ad-00-foundation.md) for the first work. Later increments have [blueprints](docs/roadmap/implementation-roadmap.md). Use the [AD-00D evidence dossier](docs/evidence/ad-00d/README.md) and [laptop verification prompt](docs/development/prompts/ad-00d-laptop-verification.vi.md) for the requested Windows run. Use the documented native steps when an optional skill or tool is unavailable.
 - Use meaningful tests for behavioral changes and protocol risk. Documentation-only changes run the repository validator and whitespace checks; do not create fake runtime tests or empty green test projects.
 - Record actual source/backend/package SHA, commands, discovered/passed/failed/skipped counts, environment and CI links. A zero-test filter or skipped integration/native case is not PASS. Verify the final HEAD after review fixes; main evidence is separate when applicable.
 - Unit/contract, headless, real HTTPS/SQL and native GUI evidence are distinct. Do not transfer VPS CI results to this client. No production-ready or native-platform claim follows from compilation alone.

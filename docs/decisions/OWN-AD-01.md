@@ -5,6 +5,8 @@
 - **Căn cứ:** Owner trả lời “Tôi đồng ý với những đề xuất trên” và yêu cầu commit tài liệu cần thiết cho Codex, bao gồm Git files, vào [repository chính](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop).
 - **Phạm vi lượt việc hiện tại:** tài liệu, source pin và Git/tooling foundation; chưa triển khai ứng dụng hoặc chạy increment AD.
 
+[OWN-AD-02](OWN-AD-02.md) cập nhật mục Grid trong quyết định ban đầu dưới đây và ghi phạm vi kiểm chứng của editor chứng từ.
+
 ## 1. Các quyết định đã chốt
 
 | Mục | Quyết định |

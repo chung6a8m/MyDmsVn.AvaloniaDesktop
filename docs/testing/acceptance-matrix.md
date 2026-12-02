@@ -28,6 +28,26 @@ Không dùng bảng này để yêu cầu tất cả scenario chạy lại trong
 | G-AD-00B-04 | H/N | Dock 12.2.0 và Fluent Compact phối hợp với grid; đổi tab/popup không mất focus ngoài thiết kế; restore không nhân subscription | NOT_STARTED |
 | G-AD-00B-05 | D/N | Record version, license, native hạn chế và phép đo spike nếu có; quyết định candidate dựa evidence, không tuyên bố performance PASS khi chưa đo | NOT_STARTED |
 
+## AD-00D — Nested và lookup inline
+
+Checks của PR ghi trạng thái D/U/H/P theo SHA. Tình trạng lượt laptop Owner yêu cầu ở lớp N và kết quả từng SHA nằm trong [hồ sơ AD-00D](../evidence/ad-00d/README.md#nhận-dạng-và-kết-quả-của-ad-00d). [Ca kiểm chứng chi tiết](../evidence/ad-00d/cases.json).
+
+| ID | Lớp | Điều kiện đạt |
+| --- | --- | --- |
+| G-AD-00D-01 | D/H/P | Locked restore đúng ProDataGrid chính thức 12.2.0. Snapshot ghi dòng và cell đã dựng, `surfaceCount=0`, `rowless=false`, `fallback=false` và đúng hash của DLL đã load. Có thể dùng packaged native `PASS` cùng SHA, RID và package. |
+| G-AD-00D-02 | H/N | Ô Product nhận ký tự đầu, popup neo đúng editor và textbox giữ focus/caret khi hiện kết quả. |
+| G-AD-00D-03 | H/N | Up/Down đổi highlight. Enter xác nhận ứng viên đang highlight hoặc mã/tên khớp chính xác duy nhất và commit một lần trên đúng LineId. |
+| G-AD-00D-04 | H/N | Tab/Shift+Tab giải quyết ô hiện tại rồi di chuyển đúng hướng. Lỗi giữ focus và trạng thái edit. |
+| G-AD-00D-05 | H/N | Escape đầu đóng popup và trả text về giá trị hiển thị ban đầu trong ô vẫn đang sửa. Escape tiếp hủy edit. |
+| G-AD-00D-06 | H/N | Text không khớp hoặc khớp mơ hồ khi chưa chọn sản phẩm chặn commit và hiện validation. Model giữ nguyên. |
+| G-AD-00D-07 | H/N | Chuột chọn ứng viên qua cùng đường validate và commit của editor. |
+| G-AD-00D-08 | U/H/N | Response cũ bị loại khi query mới hoàn tất hoặc khi editor kết thúc, đổi dòng hay đổi document. Harness kiểm soát thứ tự completion ở lớp tự động. |
+| G-AD-00D-09 | U/H/N | Chọn sản phẩm ghi đúng bộ ID/mã/tên/đơn vị, giữ Qty, đơn giá, Gift và cho phép hai LineId cùng sản phẩm. |
+| G-AD-00D-10 | H/N | Cuộn trong fixture Sales và sửa nối tiếp vẫn giữ đúng dòng/ô. Kết quả Stress ghi số đo khi thực hiện. |
+| G-AD-00D-11 | H/N | **Thêm dòng** tạo một draft trống và mở ô Product đúng LineId. Chọn trong ô điền đủ dữ liệu sản phẩm cho dòng đó và giữ Qty, giá, Gift. |
+
+UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light tiếp tục theo backlog Workspace/nền tảng. [OWN-AD-02](../decisions/OWN-AD-02.md).
+
 ## AD-01A — Runtime Foundations
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |

@@ -11,6 +11,7 @@
           </Flyout>
         </Button.Flyout>
       </Button>
+      <Button x:Name="AddLine" Content="Thêm dòng" AutomationProperties.AutomationId="AddLine" />
       <Button x:Name="FloatDocument" Content="Tách cửa sổ" AutomationProperties.AutomationId="FloatDocument" />
       <TextBlock x:Name="LineCount" VerticalAlignment="Center" />
     </StackPanel>

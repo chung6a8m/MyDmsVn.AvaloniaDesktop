@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "testedSha": "bb0405e856bd388bfde87fc60f671adaaabcb659",
+  "summary": {
+    "P": {
+      "PASS": 1
+    },
+    "N": {
+      "PASS": 10
+    }
+  },
+  "cases": [
+    {
+      "id": "G-AD-00D-01",
+      "layer": "P",
+      "status": "PASS",
+      "actions": "Locked restore từ NuGet.config, Release build và mở exe framework-dependent với fixture Sales. Capture cửa sổ active sau khi ổn định.",
+      "observed": "Client DLL đang load trùng revision và SHA-256 output. DLL grid trùng output, DLL trong nupkg và pin của native-launch.py. Snapshot Nested có 19 row controls, 19 realized rows, 152 realized/populated cells; surfaceCount=0, rowless=false, fallback=false.",
+      "snapshots": [
+        "snapshots/01-native-identity.json"
+      ],
+      "images": [],
+      "commands": [
+        "spike-restore",
+        "spike-build",
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InteractiveSnapshotTests.RequestsObserveNestedGridAndLiveSelectionWithoutChangingTheEditor",
+          "GridLookupDock.Spike.Tests.GridWorkloadTests.SalesNested"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-02",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Click Product dòng đầu một lần, gõ phím t rồi r từ ô chưa sửa. Sau lượt Enter, F2 rồi F4; Escape đóng popup rồi Alt+Down.",
+      "observed": "Dòng 3a356771-7315-4bbb-b956-d6708ca8ac93 nhận t rồi tr, caret 1 rồi 2. Popup sát ô; F2 nhận TR-03 đang hiển thị, F4 và Alt+Down đều mở popup. Cửa sổ active, textbox focused. Chỉ nhập query giữ nguyên sản phẩm đã commit.",
+      "snapshots": [
+        "snapshots/02-row1-before.json",
+        "snapshots/02-first-t.json",
+        "snapshots/02-next-r.json",
+        "snapshots/02-f2.json",
+        "snapshots/02-f4.json",
+        "snapshots/05-escape-first.json",
+        "snapshots/02-alt-down.json"
+      ],
+      "images": [
+        "images/03-popup-before-highlight.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.FirstCharacterHighlightAndTabCommitOneTupleOnTheOriginalLine",
+          "GridLookupDock.Spike.Tests.InlineProductTests.OpenShortcutUsesExistingTextAndRetainsInputOwnership(key: F4, modifiers: None)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.OpenShortcutUsesExistingTextAndRetainsInputOwnership(key: Down, modifiers: Alt)"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-03",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Từ tr, nhấn Down, Down, Up, Down, Enter. F2, Ctrl+A, nhập mã chính xác TR-02 rồi Enter khi chưa highlight.",
+      "observed": "Dòng 3a356771-7315-4bbb-b956-d6708ca8ac93 giữ CF-01 (101) qua các mốc highlight TR-02/TR-03/TR-02/TR-03, rồi nhận 319/TR-03/Trà xanh/Túi. Query chính xác TR-02 giữ TR-03 đến Enter, sau đó nhận 208/TR-02/Trà sen/Hộp. Qty=1,25, giá=0, Gift=false giữ nguyên.",
+      "snapshots": [
+        "snapshots/02-next-r.json",
+        "snapshots/03-down.json",
+        "snapshots/03-down-second.json",
+        "snapshots/03-up.json",
+        "snapshots/03-down-final.json",
+        "snapshots/03-enter-commit.json",
+        "snapshots/03-exact-query.json",
+        "snapshots/03-exact-confirm.json"
+      ],
+      "images": [
+        "images/03-popup-before-highlight.jpg",
+        "images/03-highlight.jpg",
+        "images/03-commit.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.FirstCharacterHighlightAndTabCommitOneTupleOnTheOriginalLine",
+          "GridLookupDock.Spike.Tests.InteractiveSnapshotTests.InlineSnapshotsKeepTheEditorAndDistinguishPendingQueryFromCommittedProduct"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-04",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Tab với TR-03 hợp lệ ở dòng đầu. Nhập TR-03 ở Product dòng hai và Shift+Tab. Thử riêng Tab với ZZZ-TAB, Shift+Tab với ZZZ-REVERSE.",
+      "observed": "Tab commit dòng 3a356771-7315-4bbb-b956-d6708ca8ac93, mở Qty cột 2 cùng dòng. Shift+Tab commit dòng 3beb0a89-9203-405b-999e-2d0b3a373186, focus Gift cột 4 của dòng trước. Query sai tự kích hoạt validation, giữ text, focus và giá trị commit ở Product của f32eeb39-91d0-4f06-998c-e8e792b71112. Headless xác nhận đường commit và traversal.",
+      "snapshots": [
+        "snapshots/04-valid-forward-query.json",
+        "snapshots/04-valid-forward-tab.json",
+        "snapshots/04-valid-reverse-query.json",
+        "snapshots/04-valid-reverse-tab.json",
+        "snapshots/04-fresh-tab-query.json",
+        "snapshots/04-fresh-tab.json",
+        "snapshots/04-fresh-reverse-query.json",
+        "snapshots/04-fresh-reverse.json"
+      ],
+      "images": [
+        "images/09-duplicate-rows.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.SalesGridHeadlessTests.TabAndShiftTabMoveBetweenEditableColumns",
+          "GridLookupDock.Spike.Tests.SalesGridHeadlessTests.ShiftTabTraversesProductAndGiftBeforePriceOnPreviousRow",
+          "GridLookupDock.Spike.Tests.InlineProductTests.FirstCharacterHighlightAndTabCommitOneTupleOnTheOriginalLine"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-05",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Trong Product đang edit, đổi text để mở popup. Nhấn Escape, capture, sau đó Escape lần hai.",
+      "observed": "Dòng 3a356771-7315-4bbb-b956-d6708ca8ac93: popup đang mở với t; Escape đầu trả text TR-03, đóng popup, giữ edit và focus trong cửa sổ active. Escape hai kết thúc edit. Product và Qty, giá, Gift giữ nguyên.",
+      "snapshots": [
+        "snapshots/05-altered-popup.json",
+        "snapshots/05-recover-state.json",
+        "snapshots/05-first-restores.json",
+        "snapshots/05-second-cancels.json"
+      ],
+      "images": [],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.InvalidNavigationAndTwoEscapesLeaveOriginalProductAndNumbers"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-06",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Nhập ZZZ-NO-MATCH rồi Enter và Tab. Với query mới riêng cho từng tổ hợp, thử Shift+Enter, Ctrl+Enter, Alt+Enter.",
+      "observed": "Dòng 3a356771-7315-4bbb-b956-d6708ca8ac93 và dòng nháp f32eeb39-91d0-4f06-998c-e8e792b71112: mọi tổ hợp giữ cùng dòng/cột Product, query, caret và committed tuple, đồng thời hiển thị lỗi tại grid trong cửa sổ active. Mỗi modifier được thử lại từ query mới chưa có lỗi. Harness bổ sung case nhãn trùng khác ProductId.",
+      "snapshots": [
+        "snapshots/06-invalid-query.json",
+        "snapshots/06-enter.json",
+        "snapshots/04-invalid-tab.json",
+        "snapshots/06-fresh-shift-query.json",
+        "snapshots/06-fresh-shift-enter.json",
+        "snapshots/06-fresh-ctrl-query.json",
+        "snapshots/06-fresh-ctrl-enter.json",
+        "snapshots/06-fresh-alt-query.json",
+        "snapshots/06-fresh-alt-enter.json"
+      ],
+      "images": [
+        "images/06-validation.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.ModifiedEnterResolvesTheSameProductEditWithoutTraversing(modifiers: Shift, valid: False)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.ModifiedEnterResolvesTheSameProductEditWithoutTraversing(modifiers: Control, valid: False)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.ModifiedEnterResolvesTheSameProductEditWithoutTraversing(modifiers: Alt, valid: False)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.ModifiedEnterResolvesTheSameProductEditWithoutTraversing(modifiers: Shift, valid: True)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.ModifiedEnterResolvesTheSameProductEditWithoutTraversing(modifiers: Control, valid: True)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.ModifiedEnterResolvesTheSameProductEditWithoutTraversing(modifiers: Alt, valid: True)",
+          "GridLookupDock.Spike.Tests.InlineProductTests.ObsoleteQueryAndDuplicateExactLabelsCannotResolveOnEnter"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-07",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "F2 ở ô Product dòng hai, nhập tr, click kết quả TR-02 khác sản phẩm hiện tại.",
+      "observed": "Dòng 3beb0a89-9203-405b-999e-2d0b3a373186 đổi từ TR-03 sang 208/TR-02/Trà sen/Hộp, popup/editor đóng; Qty=2,25, giá=12500,5, Gift=true giữ nguyên. Harness kiểm đúng một hiệu ứng commit và notification của bộ thuộc tính.",
+      "snapshots": [
+        "snapshots/07-select-row2.json",
+        "snapshots/07-mouse-menu.json",
+        "snapshots/07-mouse-commit.json"
+      ],
+      "images": [
+        "images/07-mouse-popup.jpg",
+        "images/07-mouse-after.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.PointerReleaseCommitsOnceAndEachNotificationSeesTheWholeProduct"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-08",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Ctrl+A rồi gõ t, gõ tiếp r khoảng 45 ms sau, Escape khoảng 27 ms sau phím r, rồi Escape lần hai. Capture nền đã lên lịch trước chuỗi.",
+      "observed": "Dòng f32eeb39-91d0-4f06-998c-e8e792b71112: t và tr đều được quan sát lúc loading=true. Sau Escape, editor vẫn focus với TR-02, loading=false, popup đóng, không candidate/lỗi; sau mốc chờ và Escape thứ hai, model giữ nguyên. Thứ tự A trả sau B được kiểm ở harness điều khiển completion.",
+      "snapshots": [
+        "snapshots/08-rapid-02.json",
+        "snapshots/08-rapid-03.json",
+        "snapshots/08-rapid-04.json",
+        "snapshots/08-rapid-11.json",
+        "snapshots/08-rapid-cancel-edit.json"
+      ],
+      "images": [],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.LookupRaceTests.LateResponse_DoesNotReplaceNewerResults",
+          "GridLookupDock.Spike.Tests.InlineProductTests.FormerLineResponseCannotSupplyTheNewLinesCandidate",
+          "GridLookupDock.Spike.Tests.InlineProductTests.LosingOwnershipFencesPendingRequestAndDoesNotReclaimFocus(target: \\\"remove\\\")",
+          "GridLookupDock.Spike.Tests.InlineProductTests.LosingOwnershipFencesPendingRequestAndDoesNotReclaimFocus(target: \\\"close\\\")",
+          "GridLookupDock.Spike.Tests.InlineProductTests.LosingOwnershipFencesPendingRequestAndDoesNotReclaimFocus(target: \\\"toolbar\\\")"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-09",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Commit TR-03 trên hai dòng, capture cả hai rồi chọn TR-02 chỉ ở dòng thứ hai.",
+      "observed": "3a356771-7315-4bbb-b956-d6708ca8ac93 và 3beb0a89-9203-405b-999e-2d0b3a373186 cùng nhận 319/TR-03 nhưng giữ số liệu/Gift riêng. Đổi dòng thứ hai sang 208/TR-02 giữ dòng đầu tại 319/TR-03. Qty, giá, Gift của mỗi LineId được bảo toàn.",
+      "snapshots": [
+        "snapshots/01-native-identity.json",
+        "snapshots/04-valid-forward-tab.json",
+        "snapshots/09-row2-select.json",
+        "snapshots/04-valid-reverse-tab.json",
+        "snapshots/07-mouse-commit.json"
+      ],
+      "images": [
+        "images/09-duplicate-rows.jpg",
+        "images/07-mouse-after.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.ReverseTabPreservesDuplicateProductsAndTraversesToThePreviousGift",
+          "GridLookupDock.Spike.Tests.SalesLineIdentityTests.SubmittedSnapshot_RetainsOrderAndLineIds"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-10",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Cuộn Sales; chọn Product index 7, gõ tr, Down hai lần và Enter. Down xuống index 8; F2, nhập CF-01, Enter.",
+      "observed": "Offset Y 0 → 208 DIP. LineId d1fd1400-54d9-4445-84f6-a063a71850fb commit TR-03 và a11e3f21-0b27-4dc1-bbd9-4e20337c3956 commit CF-01 với editor đúng dòng, Qty/giá/Gift giữ nguyên. Sales 30 dòng × 8 cột; viewport 1278 × 606 DIP, scale 1. Stress 10.000 × 40 chỉ đo ở Headless.",
+      "snapshots": [
+        "snapshots/01-native-identity.json",
+        "snapshots/10-scroll.json",
+        "snapshots/10-first-select.json",
+        "snapshots/10-first-edit.json",
+        "snapshots/10-first-commit.json",
+        "snapshots/10-next-row.json",
+        "snapshots/10-next-edit.json",
+        "snapshots/10-next-commit.json"
+      ],
+      "images": [
+        "images/10-two-edits.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.ScrolledSalesViewportEditsTwoConsecutiveProductsWithKeyboard",
+          "GridLookupDock.Spike.Tests.GridWorkloadTests.SalesNested",
+          "GridLookupDock.Spike.Tests.GridWorkloadTests.StressNested"
+        ]
+      }
+    },
+    {
+      "id": "G-AD-00D-11",
+      "layer": "N",
+      "status": "PASS",
+      "actions": "Capture số dòng rồi click Thêm dòng. Gõ TR-02 ở editor vừa mở và nhấn Enter.",
+      "observed": "Số dòng 30 → 31. Product editor của f32eeb39-91d0-4f06-998c-e8e792b71112 mở ngay ở cột 0, focus=true và cửa sổ active. ProductId=0 trước và trong khi gõ, sau Enter nhận 208/TR-02/Trà sen/Hộp trên cùng LineId. Qty=1, giá=0, Gift=false giữ nguyên.",
+      "snapshots": [
+        "snapshots/11-before-add.json",
+        "snapshots/11-new-draft.json",
+        "snapshots/11-new-query.json",
+        "snapshots/11-new-commit.json"
+      ],
+      "images": [
+        "images/11-draft-focused.jpg",
+        "images/11-draft-after.jpg"
+      ],
+      "commands": [
+        "native-sales",
+        "spike-tests"
+      ],
+      "automatedCorroboration": {
+        "report": "reports/spike.xml",
+        "tests": [
+          "GridLookupDock.Spike.Tests.InlineProductTests.AddBlankLineStartsProductEditAndBecomesSubmittableOnSelection",
+          "GridLookupDock.Spike.Tests.InlineProductTests.BlankDraftCannotBeSubmitted"
+        ]
+      }
+    }
+  ],
+  "scopeLimits": {
+    "nativeCompletionOrder": "Thứ tự A hoàn tất sau B kiểm ở harness, không điều khiển thứ tự completion trong native.",
+    "nativeStress": "NOT_RUN, lượt tương tác dùng Sales; Stress đo ở Headless.",
+    "packagedLaptopRun": "NOT_RUN, dùng trực tiếp Release framework-dependent.",
+    "backlog": [
+      "UIA TextPattern selection",
+      "screen reader speech",
+      "native IME composition",
+      "mixed DPI",
+      "LightDock tab labels in Light theme"
+    ]
+  }
+}

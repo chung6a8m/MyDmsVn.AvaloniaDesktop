@@ -6,7 +6,7 @@ Kiến trúc và lộ trình được Owner phê duyệt ngày **01/12/2026**. R
 
 ## Bắt đầu với Codex
 
-1. Đọc [AGENTS.md](AGENTS.md), [quyết định Owner](docs/decisions/OWN-AD-01.md) và [roadmap](docs/roadmap/README.md).
+1. Đọc [AGENTS.md](AGENTS.md), [các quyết định Owner](docs/decisions/README.md) và [roadmap](docs/roadmap/README.md).
 2. Đọc [kiến trúc](docs/architecture/overview.md), [contract backend](docs/contracts/backend-integration.md) và [test policy](docs/testing/test-policy.md).
 3. Dùng [kế hoạch AD-00A/AD-00B](docs/superpowers/plans/2026-12-01-ad-00-foundation.md) để đối chiếu tiêu chí từng increment.
 4. Các increment sau có [blueprint, phụ thuộc và tiêu chí hoàn tất](docs/roadmap/implementation-roadmap.md). Phạm vi của từng lượt làm việc theo yêu cầu Owner đang có.
@@ -16,7 +16,7 @@ Hướng dẫn thao tác: [Codex workflow](docs/development/codex-workflow.md). 
 ## Kiến trúc đã chọn
 
 - C#/.NET 10, Avalonia 12.2, CommunityToolkit.Mvvm; giao diện Fluent Compact và workspace Dock.
-- ProDataGrid là ứng viên ưu tiên, cần qua bài thử Sales/lookup/bàn phím/IME tại AD-00B; commercial TreeDataGrid là phương án thay thế có điều kiện license.
+- Editor chứng từ dùng renderer Nested của gói NuGet chính thức `ProDataGrid [12.2.0]`. AD-00D triển khai lookup sản phẩm trong ô trên dữ liệu tổng hợp. [Quyết định Owner](docs/decisions/OWN-AD-02.md) · [Thiết kế](docs/architecture/inline-product-lookup.md) · [Hồ sơ và prompt laptop](docs/evidence/ad-00d/README.md).
 - Server quyết định phân quyền, dữ liệu nghiệp vụ, tồn kho, giá vốn và posting. Client chỉ kết nối HTTPS; SQLite dùng cho bản nháp và metadata phục hồi cục bộ.
 - Mất mạng vẫn tiếp tục nhập và lưu nháp. Gửi/ghi nhận khi online, có quyền hiện tại và xử lý đúng concurrency/recovery.
 - Unit/contract và Headless từ đầu; chứng cứ chạy gói trên từng hệ điều hành được ghi riêng.

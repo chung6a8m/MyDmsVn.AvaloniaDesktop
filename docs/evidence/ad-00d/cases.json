@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "increment": "AD-00D",
+  "fixture": "synthetic-sales",
+  "package": {
+    "id": "ProDataGrid",
+    "version": "12.2.0",
+    "renderer": "Nested"
+  },
+  "statuses": [
+    "PASS",
+    "FAIL",
+    "NOT_RUN",
+    "BLOCKED",
+    "SKIPPED"
+  ],
+  "cases": [
+    {
+      "id": "G-AD-00D-01",
+      "layers": [
+        "D",
+        "H",
+        "P"
+      ],
+      "title": "Danh tính package và renderer",
+      "actions": "Locked restore và chạy đúng output Release của tested SHA. Sau khi grid ổn định, lấy snapshot cấu trúc và SHA-256 DLL đang load, hoặc dùng packaged native PASS cùng tested SHA, RID và package với receipt và hash.",
+      "expected": "NuGet chính thức ProDataGrid [12.2.0] từ nuget.org. Snapshot có requestedMode và effectiveBackend là Nested, displayedRowControls, realizedRows, realizedCells và populatedCells đều lớn hơn 0, surfaceCount=0, rowless=false, fallback=false. assembly.sha256 khớp SHA-256 DLL chính thức đã ghim trong native-launch.py. Nếu dùng packaged native PASS, đính kèm receipt và hash. Nếu thiếu evidence bắt buộc, ghi NOT_RUN hoặc BLOCKED. Mỗi snapshot tương tác còn phải có revision trong clientAssembly.informationalVersion khớp tested SHA và clientAssembly.sha256 khớp DLL client của output đang chạy."
+    },
+    {
+      "id": "G-AD-00D-02",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Gõ ký tự đầu, popup và focus",
+      "actions": "Từ ô Product đang được chọn nhưng chưa sửa, gõ T và chờ kết quả rồi tiếp tục gõ R. Lặp một lần khởi tạo bằng F2 hoặc nhấp đúp. Trong ô đang sửa có popup đóng, thử F4 và Alt+Down để mở kết quả cho text hiện tại.",
+      "expected": "Query nhận ký tự T ngay lần đầu, đổi tiếp thành TR. Popup neo cạnh ô, textbox giữ focus/caret, sản phẩm đang commit chưa đổi. Snapshot focus ghi cửa sổ isActive=true và editor.focused=true."
+    },
+    {
+      "id": "G-AD-00D-03",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Highlight bằng bàn phím và Enter",
+      "actions": "Dùng Up/Down trên query có hai kết quả, ghi snapshot trước và sau highlight rồi nhấn Enter trên lựa chọn mong muốn. Thử thêm ca gõ mã/tên chính xác duy nhất và xác nhận sau khi đã ghi snapshot trước commit.",
+      "expected": "Gõ mã/tên và đổi highlight giữ nguyên giá trị commit. Enter giải quyết lựa chọn đang highlight hoặc mã/tên chính xác duy nhất, rồi ghi đủ ID, mã, tên, đơn vị vào đúng một dòng. Qty, đơn giá và Gift giữ nguyên."
+    },
+    {
+      "id": "G-AD-00D-04",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Tab và Shift+Tab",
+      "actions": "Với ô Product có lựa chọn hợp lệ, thử Tab tới ô sửa kế tiếp và Shift+Tab về ô sửa trước ở vị trí có ô đích hợp lệ. Thử lại với text không có ứng viên hợp lệ.",
+      "expected": "Traversal hợp lệ đúng hướng và chỉ xảy ra sau khi giải quyết edit. Text không hợp lệ giữ focus/giá trị commit. Không commit lặp khi đổi focus."
+    },
+    {
+      "id": "G-AD-00D-05",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Escape hai bước",
+      "actions": "Đổi query để mở popup, nhấn Escape, ghi textbox/query và popup rồi nhấn Escape lần nữa, ghi ô/dòng.",
+      "expected": "Lần một đóng popup, trả text về hiển thị đã commit ban đầu và giữ ô đang sửa. Lần hai hủy edit. ProductId, Qty, đơn giá và Gift giữ nguyên. Mốc một vẫn có editor.focused=true trong cửa sổ isActive=true."
+    },
+    {
+      "id": "G-AD-00D-06",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Text không hợp lệ",
+      "actions": "Gõ từ không tồn tại trong catalog, đợi hết tìm rồi thử Enter và Tab. Trong harness, dùng dữ liệu có cùng mã/tên hiển thị nhưng khác ProductId để thử resolve khi chưa chọn kết quả rõ ràng. Lặp xác nhận bằng Shift+Enter, Ctrl+Enter và Alt+Enter; các biến thể Enter dùng cùng validation và không chuyển dòng.",
+      "expected": "Text không có ứng viên hợp lệ bị từ chối với validation tại ô và focus/caret không bị đẩy sang dòng khác. ProductId và giá trị dòng giữ nguyên. Snapshot validation ghi cửa sổ isActive=true và editor.focused=true."
+    },
+    {
+      "id": "G-AD-00D-07",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Chọn bằng chuột",
+      "actions": "Khi popup hiện từ ô Product, nhấp một kết quả khác lựa chọn đang commit rồi ghi kết quả và edit state.",
+      "expected": "Đường chọn chuột đi qua cùng validation và commit. Nó ghi một lần trên đúng LineId và đóng popup. Qty, giá và Gift giữ nguyên."
+    },
+    {
+      "id": "G-AD-00D-08",
+      "layers": [
+        "U",
+        "H",
+        "N"
+      ],
+      "title": "Response muộn và editor được tái sử dụng",
+      "actions": "Trong harness điều khiển completion, hoàn tất query A sau B và sau khi kết thúc/đổi dòng hoặc đóng document. Trên native, gõ nhanh hai query rồi cancel, xóa dòng hoặc đổi/đóng document khi còn chờ. Ghi thao tác thật.",
+      "expected": "Kết quả thuộc generation cũ không đổi popup, candidate, validation hay model của dòng/document hiện tại. Chỉ kết luận đã kiểm thứ tự A sau B nếu harness tạo được thứ tự đó."
+    },
+    {
+      "id": "G-AD-00D-09",
+      "layers": [
+        "U",
+        "H",
+        "N"
+      ],
+      "title": "Sản phẩm trùng, identity và trường độc lập",
+      "actions": "Ghi snapshot ít nhất hai dòng có LineId khác nhau và số liệu/Gift đã biết rồi chọn cùng sản phẩm cho hai dòng, sau đó thay hoặc xóa một dòng.",
+      "expected": "Có thể giữ cùng ProductId trên hai dòng. Chỉ LineId đang sửa/xóa thay đổi. Qty, đơn giá và Gift của dòng còn lại giữ đúng giá trị."
+    },
+    {
+      "id": "G-AD-00D-10",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Viewport và nhập nối tiếp",
+      "actions": "Ở fixture Sales, cuộn để chọn dòng khác và sửa hai dòng liên tiếp bằng keyboard. Ở fixture Stress, ghi số hàng/cột và retained cells theo workload nếu đo.",
+      "expected": "Text, focus và snapshot thuộc đúng dòng đang sửa. Ghi footprint đo được của Nested và phạm vi viewport. Đánh giá hiệu năng Stress dùng số đo của build hiện tại."
+    },
+    {
+      "id": "G-AD-00D-11",
+      "layers": [
+        "H",
+        "N"
+      ],
+      "title": "Thêm dòng nháp trống rồi chọn sản phẩm trong ô",
+      "actions": "Ghi số dòng hiện có, bấm Thêm dòng, capture ngay LineId mới, ProductId ban đầu, Qty, đơn giá và Gift. Gõ mã sản phẩm trong ô Product vừa mở và xác nhận kết quả bằng Enter hoặc chuột. Capture lại cùng dòng.",
+      "expected": "Số dòng tăng đúng một. ProductId ban đầu bằng 0, ô Product mở ở LineId mới và nhận focus trong cửa sổ đang active. Chọn sản phẩm ghi đủ ID, mã, tên, đơn vị trên cùng LineId. Qty, đơn giá và Gift giữ nguyên."
+    }
+  ]
+}

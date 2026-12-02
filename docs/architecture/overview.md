@@ -74,7 +74,8 @@ SQLite draft mặc định không được mã hóa. ACL/OS user scope không t�
 
 | Giai đoạn | Kiến trúc cần chứng minh |
 | --- | --- |
-| AD-00A → AD-00B | Khóa toolchain/corpus; thử grid, lookup, nhập tiếng Việt, keyboard, docking và license. ProDataGrid chỉ là ứng viên đến khi spike đạt. |
+| AD-00A → AD-00B | Khóa toolchain/corpus và thử grid, lookup, nhập tiếng Việt, keyboard, docking và license. |
+| AD-00D | Xác lập editor chứng từ với Nested từ ProDataGrid chính thức và kiểm chứng lookup inline trên dữ liệu tổng hợp. [Thiết kế](inline-product-lookup.md). |
 | AD-01A → AD-01B | Năm project, DI/lifecycle, shell/workspace, restore layout an toàn; smoke package và matrix ba OS bắt đầu sớm. |
 | AD-02A → AD-02B | Session/API reads; sau đó draft bền vững, durable fence, recovery và lỗi lưu trữ trước write nghiệp vụ. |
 | AD-03A → AD-05B | Product; Customer/Warehouse/Employee; Sales draft/post; GoodsReceipt; Inventory theo đúng dependencies roadmap. |

@@ -5,8 +5,9 @@
 | Quyết định | Ngày | Trạng thái | Phạm vi |
 | --- | --- | --- | --- |
 | [OWN-AD-01](OWN-AD-01.md) | 2026-12-01, Asia/Bangkok | APPROVED | Kiến trúc Avalonia, stack, offline nháp, docking, recovery, kiểm thử và roadmap AD |
+| [OWN-AD-02](OWN-AD-02.md) | 2026-12-02, Asia/Bangkok | APPROVED | Nested từ ProDataGrid chính thức, lookup trong ô và kiểm chứng AD-00D |
 
-Kết quả đánh giá kỹ thuật [AD-00B — grid, lookup và Dock](ad-00b-grid-lookup-dock.md) ghi riêng lựa chọn và giới hạn của từng control.
+Kết quả đánh giá kỹ thuật [AD-00B — grid, lookup và Dock](ad-00b-grid-lookup-dock.md) giữ số đo và giới hạn trong lượt thử ban đầu. [OWN-AD-02](OWN-AD-02.md) chốt renderer sau đánh giá.
 
 Owner đã đồng ý với đề xuất trong cuộc trò chuyện và yêu cầu commit tài liệu cùng các Git files vào repository chính `chung6a8m/MyDmsVn.AvaloniaDesktop`. Việc ghi nhận này không yêu cầu duyệt lại cùng kiến trúc.
 

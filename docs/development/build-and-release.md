@@ -2,7 +2,7 @@
 
 ## Baseline hiện tại
 
-AD-00A có corpus và harness contract độc lập. AD-00B có [spike và hướng dẫn chạy](../../spikes/ad-00b/README.md) cùng [workflow publish theo RID](../../.github/workflows/ad-00b-spike.yml). Các lệnh build và phát hành ứng dụng sản phẩm thuộc các increment sau.
+AD-00A có corpus và harness contract độc lập. AD-00B có [spike](../../spikes/ad-00b/README.md) và các phép đo ban đầu. AD-00D dùng spike đó để kiểm chứng editor chứng từ Nested. Các lệnh build và phát hành ứng dụng sản phẩm thuộc các increment sau.
 
 Workflow `AD-00A contracts` chạy từ repository root. Cần Python 3.11+, Git và .NET SDK 10.0.404. Tạo thư mục `artifacts/tests` trước khi chạy xUnit.
 
@@ -21,6 +21,73 @@ Lockfile của harness ghi version và content hash cho 16 package. Theo license
 
 Xem [chính sách kiểm thử](../testing/test-policy.md) và [ma trận nghiệm thu](../testing/acceptance-matrix.md). A bao gồm binary artifacts khi scope triển khai đã có runtime; B chạy thử theo yêu cầu. Không có gate laptop định kỳ, người thứ hai bắt buộc hoặc yêu cầu triển khai khách hàng tự động.
 
+## AD-00D — Chạy editor Nested và lookup inline
+
+Chạy từ repository root. Các lệnh PowerShell này dùng SDK ghim và dữ liệu tổng hợp đi kèm spike. [Thiết kế và hành vi](../architecture/inline-product-lookup.md) · [Hồ sơ AD-00D](../evidence/ad-00d/README.md).
+
+```powershell
+$app = 'spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj'
+$tests = 'spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj'
+$evidence = New-Item -ItemType Directory -Force 'artifacts/ad-00d' |
+    Select-Object -ExpandProperty FullName
+
+dotnet --version
+python tools/verify_repository.py
+git diff --check
+dotnet restore $tests --locked-mode --configfile NuGet.config
+dotnet build $tests --configuration Release --no-restore
+dotnet run --project $tests --configuration Release --no-build --no-restore -- -xml "$evidence/spike.xml"
+python tools/verify-test-results.py "$evidence/spike.xml" --require-nonzero --allow-skipped 0
+```
+
+Kiểm tra exit code của từng lệnh trước khi dùng output cho bước sau. Chạy trong desktop session tương tác để mở UI. Thiết lập thư mục snapshot riêng nếu cần chụp trạng thái.
+
+```powershell
+$env:AD00D_SNAPSHOT_DIR = New-Item -ItemType Directory "$evidence/snapshots-$([guid]::NewGuid())" |
+    Select-Object -ExpandProperty FullName
+$env:AD00D_SNAPSHOT_DIR
+dotnet run --project $app --configuration Release --no-build --no-restore -- --fixture sales --rows 100
+Remove-Item Env:AD00D_SNAPSHOT_DIR
+```
+
+Khi cửa sổ đã mở, dùng một terminal PowerShell để lên lịch capture **trước khi đưa spike ra trước và bắt đầu ca**. Thay đường dẫn bên dưới bằng giá trị tuyệt đối vừa in. Ví dụ này ghi ba trạng thái cách nhau 15 giây. Dùng tên mới cho từng lần chạy.
+
+```powershell
+$snapshotDir = '<thư mục snapshots tuyệt đối vừa in>'
+$firstCapture = (Get-Date).AddSeconds(15)
+$firstCaptureUnixMs = ([DateTimeOffset]$firstCapture).ToUnixTimeMilliseconds()
+$labels = 'g-ad-00d-03-query,g-ad-00d-03-highlight,g-ad-00d-03-commit'
+$capture = Start-Job -ArgumentList $snapshotDir, $firstCaptureUnixMs, $labels -ScriptBlock {
+    param($directory, $dueUnixMs, $sequence)
+    foreach ($label in $sequence.Split(',')) {
+        $remainingMs = $dueUnixMs - [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+        if ($remainingMs -gt 0) {
+            Start-Sleep -Milliseconds $remainingMs
+        }
+        New-Item -ItemType File -Path (Join-Path $directory "$label.request") -ErrorAction Stop | Out-Null
+        $dueUnixMs += 15000
+    }
+}
+$firstCapture.ToString('HH:mm:ss')
+$firstCapture.AddSeconds(15).ToString('HH:mm:ss')
+$firstCapture.AddSeconds(30).ToString('HH:mm:ss')
+```
+
+Đưa spike ra trước và giữ nguyên foreground trong cả ca. Tạo query trước mốc một, chuyển highlight giữa mốc một và hai, rồi nhấn Enter giữa mốc hai và ba. Background job gửi các file `.request` nên có thể thao tác liên tục trong cùng cửa sổ. Điều chỉnh khoảng thời gian hoặc số mốc cho từng ca. Sau mốc cuối, trở lại terminal, chạy `Receive-Job -Job $capture -Wait -AutoRemoveJob` và kiểm tra file `.json` cùng tên đã xuất hiện. Có thể dùng harness gửi request mà không kích hoạt cửa sổ khác.
+
+Đối chiếu capture với đúng document/LineId, thời điểm và trạng thái dự kiến. Phép kiểm focus cần `isActive=true` ở cửa sổ spike và `editor.focused=true` ở các mốc editor phải giữ focus. Mốc commit hoặc cancel có thể kết thúc editor theo case. Nếu terminal hoặc công cụ capture lấy foreground, chạy lại đoạn thao tác để có snapshot dùng được.
+
+Mặc định là Nested, fixture Sales 100 dòng mỗi chứng từ và culture `vi-VN`. `--renderer nested` ghi rõ renderer bắt buộc. `--rows` nhận 1–10.000 dòng. Dùng `--fixture stress` để quan sát workload 40 cột và ghi số hàng/cột cùng scale thực.
+
+Để publish artifact spike self-contained trên Windows x64, dùng cấu hình như workflow:
+
+```powershell
+dotnet restore $app --locked-mode -p:SelfContained=true --configfile NuGet.config
+dotnet publish $app --configuration Release --runtime win-x64 --self-contained true --no-restore -o "$evidence/package/win-x64"
+```
+
+Chạy executable từ thư mục publish hoặc artifact theo đúng SHA của PR. Với output self-contained, tính SHA-256 của `GridLookupDock.Spike.exe` và `Avalonia.Controls.DataGrid.dll` bằng `Get-FileHash -Algorithm SHA256`. Kiểm tra bản ghi của `G-AD-00D-01` theo [ca kiểm chứng](../evidence/ad-00d/cases.json). Cần snapshot thấy row/cell đã dựng, `surfaceCount=0`, `rowless=false`, `fallback=false` và hash DLL đang load khớp gói chính thức, hoặc `*.result.json` có `outcome=PASS` từ packaged native probe với `provenance.clientCommit` đúng SHA. Đối chiếu RID, package và hash của raw receipt đi kèm. Ghi identity package và artifact, môi trường và kết quả từng lớp. [Prompt kiểm chứng laptop Windows](prompts/ad-00d-laptop-verification.vi.md) hướng dẫn chọn source, chạy UI native và gắn evidence vào PR.
+
 ## Toolchain được duyệt
 
 | Hạng mục | Baseline | Cách áp dụng |
@@ -30,7 +97,7 @@ Xem [chính sách kiểm thử](../testing/test-policy.md) và [ma trận nghi�
 | IDE | VS 2026 >= 18.0 hoặc VS Code + SDK | VS 2022 dùng cho project cũ, không là baseline IDE của .NET 10 |
 | UI | Avalonia `12.2.0`, Fluent Compact chính thức | Fluent 2 chưa là theme baseline; không thêm UI framework khác |
 | MVVM / docking | CommunityToolkit.Mvvm `8.4.2`, Dock `12.2.0` | Lifecycle/document state phải được kiểm thử |
-| Grid | ProDataGrid `12.2.0` candidate | Quyết định qua AD-00B; vendor TreeDataGrid chỉ sau quyết định license |
+| Grid | Official NuGet `ProDataGrid [12.2.0]`, Nested | Phiên bản và renderer dùng cho editor chứng từ theo [OWN-AD-02](../decisions/OWN-AD-02.md) |
 | Tests | xUnit v3, Avalonia.Headless.XUnit `12.2.0` | Pin runner và xUnit v3 tương thích, tối thiểu dependency core `3.2.2` |
 | Local draft | Microsoft.Data.Sqlite, version pin khi triển khai | Không mặc định encrypted; pending identity riêng với draft body |
 

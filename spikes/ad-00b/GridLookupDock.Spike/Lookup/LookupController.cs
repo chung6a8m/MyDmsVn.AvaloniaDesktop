@@ -18,6 +18,7 @@ public sealed partial class LookupController(IProductLookup provider) : Observab
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Status))]
     public partial bool IsLoading { get; private set; }
 
+    internal long Generation => _generation;
     public string? Query { get; private set; }
     public string Status => IsLoading ? "Đang tìm…" : Error ?? (Items.Count == 0 ? "Không có sản phẩm phù hợp." : "");
 
@@ -58,6 +59,17 @@ public sealed partial class LookupController(IProductLookup provider) : Observab
                 IsLoading = false;
             }
         }
+    }
+
+    internal void Reset()
+    {
+        ++_generation;
+        _active?.Cancel();
+        _active = null;
+        Query = null;
+        Items = [];
+        IsLoading = false;
+        Error = null;
     }
 
     public void Dispose()

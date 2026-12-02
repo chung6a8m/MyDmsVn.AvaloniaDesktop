@@ -1,0 +1,963 @@
+{
+  "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+  "runs": [
+    {
+      "id": 46802739128,
+      "name": "Repository foundation",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 21,
+      "jobs_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46802739128/jobs",
+      "logs_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46802739128/logs",
+      "workflow_id": 436774057,
+      "checkout": "GitHub PR merge ref (default actions/checkout)"
+    },
+    {
+      "id": 46802739144,
+      "name": "AD-00A contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 20,
+      "jobs_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46802739144/jobs",
+      "logs_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46802739144/logs",
+      "workflow_id": 436831911,
+      "checkout": "Exact PR head f9ea4fddb14a9a3acf5614d72d81c63fca564d83"
+    },
+    {
+      "id": 46802739145,
+      "name": "AD-00D Nested editor",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 15,
+      "jobs_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46802739145/jobs",
+      "logs_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46802739145/logs",
+      "workflow_id": 436906415,
+      "checkout": "Exact PR head f9ea4fddb14a9a3acf5614d72d81c63fca564d83"
+    }
+  ],
+  "nativeJobs": [
+    {
+      "id": 143193022741,
+      "name": "Headless and native launch (osx-arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46802739145,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Record source and SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run headless and edit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Publish locked self-contained executable and hash archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Launch published package and measure realized controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Exercise clipboard, undo and lookup on X11",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Upload package and qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 143193023075,
+      "name": "Headless and native launch (win-x64)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46802739145,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Record source and SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run headless and edit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Publish locked self-contained executable and hash archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Launch published package and measure realized controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Exercise clipboard, undo and lookup on X11",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Upload package and qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 143193023804,
+      "name": "Headless and native launch (linux-x64)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46802739145,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Record source and SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run headless and edit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Publish locked self-contained executable and hash archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Launch published package and measure realized controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Exercise clipboard, undo and lookup on X11",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Upload package and qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    }
+  ],
+  "contractJobs": [
+    {
+      "id": 143193022293,
+      "name": "Contracts on ubuntu-24.04",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46802739144,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Record tested source and toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run tooling tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify frozen blobs offline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify pinned routes and capture status",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Restore locked packages and execute contract tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Reproduce pinned Kestrel HTTPS capture",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Upload contract evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ]
+    },
+    {
+      "id": 143193022677,
+      "name": "Contracts on macos-15",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46802739144,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Record tested source and toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run tooling tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify frozen blobs offline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify pinned routes and capture status",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Restore locked packages and execute contract tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Reproduce pinned Kestrel HTTPS capture",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload contract evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ]
+    },
+    {
+      "id": 143193022721,
+      "name": "Contracts on windows-2025",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46802739144,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Record tested source and toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run tooling tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify frozen blobs offline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify pinned routes and capture status",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Restore locked packages and execute contract tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Reproduce pinned Kestrel HTTPS capture",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Upload contract evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15567426147,
+      "name": "spike-linux-x64-f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+      "size_in_bytes": 46147861,
+      "url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/artifacts/15567426147",
+      "archive_download_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/artifacts/15567426147/zip",
+      "expired": false,
+      "created_at": "2026-12-02T03:30:41Z",
+      "expires_at": "2026-12-16T03:30:38Z",
+      "updated_at": "2026-12-02T03:30:41Z",
+      "digest": "sha256:2bfd61844ee94ac1d9ed85100ddfaba5340af1deca34534eda3085f85fa3712d",
+      "workflow_run": {
+        "id": 46802739145,
+        "repository_id": 1478986173,
+        "head_repository_id": 1478986173,
+        "head_branch": "codex/ad-00d-nested-inline-lookup",
+        "head_sha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83"
+      }
+    },
+    {
+      "id": 15567148500,
+      "name": "spike-win-x64-f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+      "size_in_bytes": 74360040,
+      "url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/artifacts/15567148500",
+      "archive_download_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/artifacts/15567148500/zip",
+      "expired": false,
+      "created_at": "2026-12-02T03:30:26Z",
+      "expires_at": "2026-12-16T03:30:23Z",
+      "updated_at": "2026-12-02T03:30:26Z",
+      "digest": "sha256:b9cd3f94f3ad23d0f4586c2fd25f3c9be4d3e249af8b85e32eaba9bd89da634a",
+      "workflow_run": {
+        "id": 46802739145,
+        "repository_id": 1478986173,
+        "head_repository_id": 1478986173,
+        "head_branch": "codex/ad-00d-nested-inline-lookup",
+        "head_sha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83"
+      }
+    },
+    {
+      "id": 15566269132,
+      "name": "spike-osx-arm64-f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+      "size_in_bytes": 45824517,
+      "url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/artifacts/15566269132",
+      "archive_download_url": "https://api.github.com/repos/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/artifacts/15566269132/zip",
+      "expired": false,
+      "created_at": "2026-12-02T03:29:52Z",
+      "expires_at": "2026-12-16T03:29:49Z",
+      "updated_at": "2026-12-02T03:29:52Z",
+      "digest": "sha256:fe05783f64de500da0ca2f15eca7fe73553dcf3eb5fd88e71b01a65e7fba2aa3",
+      "workflow_run": {
+        "id": 46802739145,
+        "repository_id": 1478986173,
+        "head_repository_id": 1478986173,
+        "head_branch": "codex/ad-00d-nested-inline-lookup",
+        "head_sha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83"
+      }
+    }
+  ],
+  "observedUtc": "2026-12-02T03:33:28.634867+00:00",
+  "reports": [
+    {
+      "rid": "linux-x64",
+      "status": "PASS",
+      "headless": {
+        "total": 142,
+        "passed": 142,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not-run": 0
+      },
+      "nativeLaunch": [
+        {
+          "fixture": "sales",
+          "culture": "vi-VN",
+          "rows": 10000,
+          "columns": 8,
+          "outcome": "PASS",
+          "ownedRows": 20,
+          "ownedCells": 160,
+          "visualCells": 160,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "63ea3dc97d104ccc51024b2efc7d23cf6a7318fda1c36da7fe22f1ff291b5b6f",
+          "receipt": "linux-x64/native-sales-vi-VN.json"
+        },
+        {
+          "fixture": "sales",
+          "culture": "en-US",
+          "rows": 10000,
+          "columns": 8,
+          "outcome": "PASS",
+          "ownedRows": 20,
+          "ownedCells": 160,
+          "visualCells": 160,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "63ea3dc97d104ccc51024b2efc7d23cf6a7318fda1c36da7fe22f1ff291b5b6f",
+          "receipt": "linux-x64/native-sales-en-US.json"
+        },
+        {
+          "fixture": "stress",
+          "culture": "vi-VN",
+          "rows": 10000,
+          "columns": 40,
+          "outcome": "PASS",
+          "ownedRows": 20,
+          "ownedCells": 800,
+          "visualCells": 800,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "63ea3dc97d104ccc51024b2efc7d23cf6a7318fda1c36da7fe22f1ff291b5b6f",
+          "receipt": "linux-x64/native-stress-vi-VN.json"
+        },
+        {
+          "fixture": "stress",
+          "culture": "en-US",
+          "rows": 10000,
+          "columns": 40,
+          "outcome": "PASS",
+          "ownedRows": 20,
+          "ownedCells": 800,
+          "visualCells": 800,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "63ea3dc97d104ccc51024b2efc7d23cf6a7318fda1c36da7fe22f1ff291b5b6f",
+          "receipt": "linux-x64/native-stress-en-US.json"
+        }
+      ],
+      "artifactId": 15567426147,
+      "artifactDigest": "sha256:2bfd61844ee94ac1d9ed85100ddfaba5340af1deca34534eda3085f85fa3712d",
+      "x11": {
+        "status": "PASS",
+        "scenario": "Inline and toolbar lookup paste, undo, focus and selection",
+        "lineId": "753038d0-c434-487a-a572-6746680adefc",
+        "rowsBefore": "100 dòng",
+        "rowsAfterInline": "101 dòng",
+        "rowsAfterToolbar": "102 dòng",
+        "highlightSnapshot": "x11-snapshots/20261202T033033962409Z/008-highlighted.json"
+      }
+    },
+    {
+      "rid": "win-x64",
+      "status": "PASS",
+      "headless": {
+        "total": 142,
+        "passed": 142,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not-run": 0
+      },
+      "nativeLaunch": [
+        {
+          "fixture": "sales",
+          "culture": "vi-VN",
+          "rows": 10000,
+          "columns": 8,
+          "outcome": "PASS",
+          "ownedRows": 18,
+          "ownedCells": 144,
+          "visualCells": 144,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "062743f120d4ca435ac20abbf675ec795e976cb5e054406ab125f3e546bbf04f",
+          "receipt": "win-x64/native-sales-vi-VN.json"
+        },
+        {
+          "fixture": "sales",
+          "culture": "en-US",
+          "rows": 10000,
+          "columns": 8,
+          "outcome": "PASS",
+          "ownedRows": 18,
+          "ownedCells": 144,
+          "visualCells": 144,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "062743f120d4ca435ac20abbf675ec795e976cb5e054406ab125f3e546bbf04f",
+          "receipt": "win-x64/native-sales-en-US.json"
+        },
+        {
+          "fixture": "stress",
+          "culture": "vi-VN",
+          "rows": 10000,
+          "columns": 40,
+          "outcome": "PASS",
+          "ownedRows": 18,
+          "ownedCells": 720,
+          "visualCells": 720,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "062743f120d4ca435ac20abbf675ec795e976cb5e054406ab125f3e546bbf04f",
+          "receipt": "win-x64/native-stress-vi-VN.json"
+        },
+        {
+          "fixture": "stress",
+          "culture": "en-US",
+          "rows": 10000,
+          "columns": 40,
+          "outcome": "PASS",
+          "ownedRows": 18,
+          "ownedCells": 720,
+          "visualCells": 720,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "062743f120d4ca435ac20abbf675ec795e976cb5e054406ab125f3e546bbf04f",
+          "receipt": "win-x64/native-stress-en-US.json"
+        }
+      ],
+      "artifactId": 15567148500,
+      "artifactDigest": "sha256:b9cd3f94f3ad23d0f4586c2fd25f3c9be4d3e249af8b85e32eaba9bd89da634a"
+    },
+    {
+      "rid": "osx-arm64",
+      "status": "PASS",
+      "headless": {
+        "total": 142,
+        "passed": 142,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not-run": 0
+      },
+      "nativeLaunch": [
+        {
+          "fixture": "sales",
+          "culture": "vi-VN",
+          "rows": 10000,
+          "columns": 8,
+          "outcome": "PASS",
+          "ownedRows": 15,
+          "ownedCells": 120,
+          "visualCells": 120,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "6fb04dd79a0ce2aeac7349ebe965765b416147b53d3e817d617bbcbabe91cb13",
+          "receipt": "osx-arm64/native-sales-vi-VN.json"
+        },
+        {
+          "fixture": "sales",
+          "culture": "en-US",
+          "rows": 10000,
+          "columns": 8,
+          "outcome": "PASS",
+          "ownedRows": 15,
+          "ownedCells": 120,
+          "visualCells": 120,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "6fb04dd79a0ce2aeac7349ebe965765b416147b53d3e817d617bbcbabe91cb13",
+          "receipt": "osx-arm64/native-sales-en-US.json"
+        },
+        {
+          "fixture": "stress",
+          "culture": "vi-VN",
+          "rows": 10000,
+          "columns": 40,
+          "outcome": "PASS",
+          "ownedRows": 15,
+          "ownedCells": 600,
+          "visualCells": 600,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "6fb04dd79a0ce2aeac7349ebe965765b416147b53d3e817d617bbcbabe91cb13",
+          "receipt": "osx-arm64/native-stress-vi-VN.json"
+        },
+        {
+          "fixture": "stress",
+          "culture": "en-US",
+          "rows": 10000,
+          "columns": 40,
+          "outcome": "PASS",
+          "ownedRows": 15,
+          "ownedCells": 600,
+          "visualCells": 600,
+          "rowless": false,
+          "surfaceCount": 0,
+          "packageSha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab",
+          "clientSha256": "6fb04dd79a0ce2aeac7349ebe965765b416147b53d3e817d617bbcbabe91cb13",
+          "receipt": "osx-arm64/native-stress-en-US.json"
+        }
+      ],
+      "artifactId": 15566269132,
+      "artifactDigest": "sha256:fe05783f64de500da0ca2f15eca7fe73553dcf3eb5fd88e71b01a65e7fba2aa3"
+    }
+  ],
+  "attachedFilesSha256": {
+    "linux-x64/commit.txt": "98a03fd82d11d64928870e3618499515d1ec1f08a268f1d421bf7b18619195ba",
+    "linux-x64/dotnet.txt": "a2132523005badf5257595dcd07d25ae3fd8c04dc6dcc1edd2fb2023bbfa49ea",
+    "linux-x64/native-sales-en-US.result.json": "4993c1cb976fc2f13def4d12be860ac275193bb4856af252c8365313fe9699a0",
+    "linux-x64/native-sales-en-US.json": "79ff509941c99120007c30791c8e415d55dc0e656311f96ad71f622deca71a8e",
+    "linux-x64/native-sales-en-US.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-sales-en-US.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-sales-vi-VN.json": "55055662a9b1cf1cdab3090d5e88acdd60330ea6bf4cd38d835aa42243bbf141",
+    "linux-x64/native-sales-vi-VN.result.json": "ca7d7b70873958ac566742a577f1b29140241bc5011e43ac1590a61be8fdad7e",
+    "linux-x64/native-sales-vi-VN.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-sales-vi-VN.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-stress-en-US.json": "2dd67d1517a49d33193099d6fb3150c7a1c9fc3c0ce0a0f076cc18e69c29228a",
+    "linux-x64/native-stress-en-US.result.json": "b682808cbd9efdf591a9ad38140cf489a4701c09296020767bc8b8035baa3e79",
+    "linux-x64/native-stress-en-US.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-stress-en-US.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-stress-vi-VN.json": "bcdba4e8364be293dc1f6c062514d297445c69da0efd618eea3ea08f3ef01beb",
+    "linux-x64/native-stress-vi-VN.result.json": "bd4a1cce81543e777b20a8f86555ef2ad43d51accb9f5df51ff0f5224f08b614",
+    "linux-x64/native-stress-vi-VN.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/native-stress-vi-VN.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-x64/sha256.txt": "7946d7f1eb5ea9d02120865a83949cf9962c13ae74d3e5b13f2c47efe8bc5290",
+    "linux-x64/platform.txt": "c124fdef5baab1d5043bd1fd07b158bfb054a7e086d3280225dd6ed4d33f2536",
+    "linux-x64/spike.xml": "713fd33395a3be266bf94f0420624e256a3c51b3536f4faa9cd841af0994c61a",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/001-initial.json": "10f4d45a1655009dd67eaf4db9d50f27f2354fd40732696ff2c2ede0ede4bf12",
+    "linux-x64/x11-input.json": "0282e89eab284dc9fa8983266d7acf1d825f91e87621f7f15e69274bc965ee61",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/002-blank.json": "daee9429ccddb6c472bca0fa3ec574559344bf9dd4b22a881d844e5a58ddc1d0",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/003-typed.json": "ddc59298f426a34f7b5980de4ae1bc62373b17e62875a17a975c044efe49fb9a",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/004-afterPaste.json": "14e43adfa927423244921395835134ba7182c9a3021706b23f4b618e40071dbd",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/005-afterUndo.json": "c8fae833898b1c48e9add43acb1e1f08bf78a5007a7e6aa16e20a3c725c8e77b",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/006-beforeSelection.json": "9e0e5c350d99d4d84ee2509e98f1982b5da220a689d15f2833a167127a66ecb1",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/007-beforeSelection.json": "bd8912ceb870b2b0bf1c191a46c5d53cc35cb22684ba9c8d9fd0fc8cd169b10b",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/008-highlighted.json": "af76ffcb9c07d599c122dc4e73f3b89b46c76d9ed6543244657282edd51b90ea",
+    "linux-x64/x11-snapshots/20261202T033033962409Z/009-inline-committed.json": "d76a2f5ff8aff67a84742c5d4b3db7d2ca0b099736e9d12311b5f16f97f2ee58",
+    "win-x64/commit.txt": "98a03fd82d11d64928870e3618499515d1ec1f08a268f1d421bf7b18619195ba",
+    "win-x64/native-sales-en-US.json": "aafeb63e1a21ed1ea4f51803e8fc6d410092450299a6c67de3aec7af4d951915",
+    "win-x64/dotnet.txt": "b650b33093782db99f321ec4c96b9742628fd7311c8cd181705985203d4cdb2a",
+    "win-x64/native-sales-en-US.result.json": "8c02fd2165824208a36833658b66761767b3cf95091ac861a4811801caff9fd3",
+    "win-x64/native-sales-en-US.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/native-sales-en-US.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/native-sales-vi-VN.json": "93455a1333cac1fb6999233753cb7bce24727074cffaf9b19f92140d6d14a46f",
+    "win-x64/native-sales-vi-VN.result.json": "d2e537e6a45bd36f98e17872c30ae95adfb8b8ce30ddac1263faabd64ba8def5",
+    "win-x64/native-sales-vi-VN.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/native-sales-vi-VN.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/native-stress-en-US.json": "f8dc556f0373f618e7619721c687e0a6f1d762c13b870830bf9b044f14381982",
+    "win-x64/native-stress-en-US.result.json": "874d8a17f21694f92f86425cace6368559fedb0233dce8ed4ab57a39d4e1ed62",
+    "win-x64/native-stress-en-US.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/native-stress-en-US.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/native-stress-vi-VN.json": "7419f22dba2615257c28e745bef644b87be91921e2f1509353d6bbf27993ced3",
+    "win-x64/native-stress-vi-VN.result.json": "a67df80f5de7d484048384b5c647ec09a50c17708a1eb273176f11fa39967eb2",
+    "win-x64/native-stress-vi-VN.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/platform.txt": "9a878dee9378a7379b365dbf4d656cd5a42358d5469064325258b542f576e77b",
+    "win-x64/native-stress-vi-VN.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "win-x64/sha256.txt": "01d5b9c5fd72f4521c2e9c7e4bf6cd52f2a54a2b6ba0193449bf1fb6c1dd3f06",
+    "win-x64/spike.xml": "890540ead4e7497823b753152027bb345b32f01d4cef84c396c249b967f451f2",
+    "osx-arm64/commit.txt": "98a03fd82d11d64928870e3618499515d1ec1f08a268f1d421bf7b18619195ba",
+    "osx-arm64/native-sales-en-US.json": "f162ee06db2d5feae580e37211c0fb6aa52b7cf3bb2b54056a0c2b91c7498a4c",
+    "osx-arm64/native-sales-en-US.result.json": "49091820ea27d49bfee6a13f766d565ee016230e582b2b012a8f84802593bee8",
+    "osx-arm64/dotnet.txt": "1b3955ee2c9e6da115d0a2c4a52b64daaa93f9ac80980ac0e48746d93a01bc39",
+    "osx-arm64/native-sales-en-US.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-sales-en-US.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-sales-vi-VN.result.json": "2dd2cb2e8042a1bb8804bb9a1634d291629af8e60220cf9bd1ed787367f05a22",
+    "osx-arm64/native-sales-vi-VN.json": "2dca35444728dd7553f1114d3dff937791858abc62b86cfbdde2454e81b25660",
+    "osx-arm64/native-sales-vi-VN.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-sales-vi-VN.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-stress-en-US.json": "762d206bcd10be4d8301288d08c0fac3a6faa2149b5e7df0416728810c899c72",
+    "osx-arm64/native-stress-en-US.result.json": "acff21e554bac5a41460cf7f72f504a5d2aa0206699beb8554abe7f7d6e719c0",
+    "osx-arm64/native-stress-en-US.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-stress-en-US.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-stress-vi-VN.json": "03a5501e42a2027da4b37cb5a71904ca4c90aa7a319f7c3d9bd6c0c48e174d44",
+    "osx-arm64/native-stress-vi-VN.result.json": "d41be78ed467db3a50f8a644bb98ccf39594b72625e51ada1596a7b4d933401d",
+    "osx-arm64/native-stress-vi-VN.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/native-stress-vi-VN.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "osx-arm64/platform.txt": "38c107bd0fc5af080cfa0eac51e0a3e7766f75d1144569b76f4dd2aa713322b4",
+    "osx-arm64/sha256.txt": "b8e689c1e3034a99e12cb4300091699b8508aacf4c51705f5becc8e1462a7514",
+    "osx-arm64/spike.xml": "94d2c23e64169e1cad8539208ff3c1113b4b8830e85fbb5fdfdb00135fa04ca9"
+  },
+  "evidenceZipSha256": "5a22e69b4248c3014c89c2732a933da9220ae2656db5930179ba59ea72f4775a"
+}

@@ -1,4 +1,4 @@
-name: AD-00B spike
+name: AD-00D Nested editor
 
 on:
   pull_request:
@@ -29,6 +29,8 @@ jobs:
       run:
         shell: bash
     env:
+      AVALONIA_TELEMETRY_OPTOUT: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       APP: spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj
       TESTS: spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj
       RID: ${{ matrix.rid }}
@@ -63,11 +65,16 @@ jobs:
       - name: Launch published package and measure realized controls
         run: |
           python_bin=$(command -v python)
-          if [[ "$RID" == linux-x64 ]]; then
-            xvfb-run -a "$python_bin" spikes/ad-00b/native-launch.py
-          else
-            "$python_bin" spikes/ad-00b/native-launch.py
-          fi
+          for fixture in sales stress; do
+            for culture in vi-VN en-US; do
+              args=(spikes/ad-00b/native-launch.py --package artifacts/ad-00b/package --archive "artifacts/ad-00b/spike-$RID.tar.gz" --rid "$RID" --renderer nested --fixture "$fixture" --rows 10000 --editor-culture "$culture" --report "artifacts/ad-00b/evidence/native-$fixture-$culture.json")
+              if [[ "$RID" == linux-x64 ]]; then
+                xvfb-run -a "$python_bin" "${args[@]}"
+              else
+                "$python_bin" "${args[@]}"
+              fi
+            done
+          done
       - name: Exercise clipboard, undo and lookup on X11
         if: matrix.rid == 'linux-x64'
         run: |

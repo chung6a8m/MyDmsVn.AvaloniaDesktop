@@ -1,0 +1,213 @@
+[
+  {
+    "name": "spike-restore",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "dotnet",
+      "restore",
+      "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+      "--locked-mode",
+      "--configfile",
+      "NuGet.config"
+    ],
+    "exitCode": 0,
+    "seconds": 1.29,
+    "log": "spike-restore.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "spike-build",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "dotnet",
+      "build",
+      "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+      "-c",
+      "Release",
+      "--no-restore",
+      "--disable-build-servers",
+      "-m:1",
+      "/nr:false"
+    ],
+    "exitCode": 0,
+    "seconds": 8.895,
+    "log": "spike-build.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "spike",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "dotnet",
+      "spikes/ad-00b/GridLookupDock.Spike.Tests/bin/Release/net10.0/GridLookupDock.Spike.Tests.dll",
+      "-xml",
+      "artifacts/ad-00d/exact/f9ea4fddb14a9a3acf5614d72d81c63fca564d83/spike.xml"
+    ],
+    "exitCode": 0,
+    "seconds": 50.627,
+    "log": "spike.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "spike-verify",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "python",
+      "tools/verify-test-results.py",
+      "artifacts/ad-00d/exact/f9ea4fddb14a9a3acf5614d72d81c63fca564d83/spike.xml",
+      "--require-nonzero",
+      "--allow-skipped",
+      "0"
+    ],
+    "exitCode": 0,
+    "seconds": 0.05,
+    "log": "spike-verify.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "contracts-restore",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "dotnet",
+      "restore",
+      "tests/MyDmsVn.Client.Contracts.Tests/MyDmsVn.Client.Contracts.Tests.csproj",
+      "--locked-mode",
+      "--configfile",
+      "NuGet.config"
+    ],
+    "exitCode": 0,
+    "seconds": 1.179,
+    "log": "contracts-restore.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "contracts-build",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "dotnet",
+      "build",
+      "tests/MyDmsVn.Client.Contracts.Tests/MyDmsVn.Client.Contracts.Tests.csproj",
+      "-c",
+      "Release",
+      "--no-restore",
+      "--disable-build-servers",
+      "-m:1",
+      "/nr:false"
+    ],
+    "exitCode": 0,
+    "seconds": 3.343,
+    "log": "contracts-build.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "contracts",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "dotnet",
+      "tests/MyDmsVn.Client.Contracts.Tests/bin/Release/net10.0/MyDmsVn.Client.Contracts.Tests.dll",
+      "-xml",
+      "artifacts/ad-00d/exact/f9ea4fddb14a9a3acf5614d72d81c63fca564d83/contracts.xml"
+    ],
+    "exitCode": 0,
+    "seconds": 0.687,
+    "log": "contracts.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "contracts-verify",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "python",
+      "tools/verify-test-results.py",
+      "artifacts/ad-00d/exact/f9ea4fddb14a9a3acf5614d72d81c63fca564d83/contracts.xml",
+      "--require-nonzero",
+      "--allow-skipped",
+      "0"
+    ],
+    "exitCode": 0,
+    "seconds": 0.041,
+    "log": "contracts-verify.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "repository",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "python",
+      "tools/verify_repository.py"
+    ],
+    "exitCode": 0,
+    "seconds": 0.08,
+    "log": "repository.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "tooling",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/tooling",
+      "-v"
+    ],
+    "exitCode": 0,
+    "seconds": 2.055,
+    "log": "tooling.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "frozen",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "python",
+      "tools/import-backend-contract.py",
+      "--verify",
+      "--lock",
+      "backend-contract.lock.json",
+      "--output",
+      "contracts/backend"
+    ],
+    "exitCode": 0,
+    "seconds": 0.1,
+    "log": "frozen.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "routes",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "python",
+      "tools/verify-route-inventory.py",
+      "--source",
+      "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+      "--expected-count",
+      "57",
+      "--inventory",
+      "contracts/captures/routes/native-route-inventory.json",
+      "--lock",
+      "backend-contract.lock.json"
+    ],
+    "exitCode": 0,
+    "seconds": 0.056,
+    "log": "routes.log",
+    "cwd": "$REPO"
+  },
+  {
+    "name": "whitespace",
+    "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+    "argv": [
+      "git",
+      "show",
+      "--format=",
+      "--check",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "seconds": 0.015,
+    "log": "whitespace.log",
+    "cwd": "$REPO"
+  }
+]
