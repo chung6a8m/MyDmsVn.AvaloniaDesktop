@@ -17,6 +17,6 @@ dotnet run --project tools/ad-02b-live -c Release --no-build --no-restore -- dis
 dotnet run --project tools/ad-02b-live -c Release --no-build --no-restore -- recover
 ```
 
-Probe thực sự gửi một Sales.Create đến Host. Handler thử nhận thành công qua HTTPS rồi bỏ ACK trước khi adapter đọc được. Tiến trình kế tiếp thử actor khác, đọc kết quả exact với actor gốc rồi kiểm tra một intent chưa thấy trên server. Dùng oracle SQL độc lập so số lượng SalesReceipts, SalesReceiptLines, WebOperationJournal và StockLedger trước và sau. Chênh đích là +1, +2, +1, 0. Ghi kết quả tổng hợp, tránh in credentials, nội dung hồ sơ hoặc nhật ký thô.
+Probe thực sự gửi một Sales.Create đến Host. Handler thử nhận thành công qua HTTPS rồi bỏ ACK trước khi adapter đọc được. Tiến trình kế tiếp thử actor khác, đọc kết quả exact với actor gốc rồi kiểm tra một intent chưa thấy trên server. Dùng oracle SQL độc lập so số lượng SalesReceipts, SalesReceiptLines, WebOperationJournal và StockLedger trước và sau. Chênh đích cho một cặp là +1, +2, +1, 0. Để kiểm tra dừng tiến trình sau ACK, thay `dispatch` bằng `abort` trên một journal mới. Kiểm tra exit code 42 và chạy tiếp `recover` trên cùng journal. Ghi kết quả tổng hợp, tránh in credentials, nội dung hồ sơ hoặc nhật ký thô.
 
 [Hồ sơ kiểm chứng](../../docs/evidence/ad-02b/README.md)

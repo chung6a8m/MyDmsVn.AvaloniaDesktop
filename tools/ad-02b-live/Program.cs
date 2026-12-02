@@ -11,7 +11,7 @@ var phase = args.Length == 1 ? args[0] : "";
 var scenario = "fixture-admission";
 try
 {
-    if (phase is not ("blocked" or "dispatch" or "recover") || Required("AD02B_LIVE_FIXTURE") != "isolated-development-sql")
+    if (phase is not ("blocked" or "dispatch" or "abort" or "recover") || Required("AD02B_LIVE_FIXTURE") != "isolated-development-sql")
         throw new InvalidOperationException("Use a disposable Development SQL fixture.");
     var profile = ConnectionProfile.Create("fixture", Required("AD02B_LIVE_ORIGIN"));
     if (profile.Origin.Host != "localhost" || profile.Origin.IsDefaultPort)
@@ -20,13 +20,13 @@ try
     var journalPath = Required("AD02B_LIVE_JOURNAL");
     var journal = new SqlitePendingOperationStore(journalPath);
     var counters = new WireCounters();
-    using var client = new SessionClient(cookies => new LostAckHandler(counters, phase == "dispatch",
+    using var client = new SessionClient(cookies => new LostAckHandler(counters, phase,
         new HttpClientHandler { CookieContainer = cookies, UseCookies = true, AllowAutoRedirect = false }));
     var coordinator = new WriteRecoveryCoordinator(client, journal, client, client, client);
     var origin = PendingOperation.CanonicalOrigin(profile.Origin);
     var token = CancellationToken.None;
 
-    if (phase is "blocked" or "dispatch")
+    if (phase is "blocked" or "dispatch" or "abort")
     {
         scenario = "authenticate-synthetic-writer";
         var writer = await client.LoginAsync(profile, "vps04a_ci_writer", Required("VPS04A_LIVE_PASSWORD"), token);
@@ -62,6 +62,7 @@ try
 
         scenario = "lost-ack-leaves-durable-exact-identity-after-one-post";
         var result = await coordinator.SubmitAsync(writer, intent, new CreateFixtureAdmission(), token);
+        Require(phase == "dispatch");
         Require(result.Status == RecoveryStatus.PendingUnknown && counters.Mutations == 1 && counters.Acks == 1);
         Require(await journal.ReadAsync(origin, token) == intent.Identity && counters.Resolutions == 0);
         await client.LogoutAsync(token);
@@ -126,7 +127,7 @@ file sealed class WireCounters
     public int NotObserved;
 }
 
-file sealed class LostAckHandler(WireCounters counters, bool dropAck, HttpMessageHandler inner) : DelegatingHandler(inner)
+file sealed class LostAckHandler(WireCounters counters, string phase, HttpMessageHandler inner) : DelegatingHandler(inner)
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -141,7 +142,13 @@ file sealed class LostAckHandler(WireCounters counters, bool dropAck, HttpMessag
         if (!mutation || !response.IsSuccessStatusCode) return response;
 
         Interlocked.Increment(ref counters.Acks);
-        if (!dropAck) return response;
+        if (phase == "abort")
+        {
+            // A separate probe process exits here before the adapter can consume the ACK or settle.
+            Console.WriteLine("ACK received; aborting the probe process before settlement.");
+            Environment.Exit(42);
+        }
+        if (phase != "dispatch") return response;
         response.Dispose();
         throw new HttpRequestException("Injected loss of acknowledgement after the trusted HTTPS response.");
     }
