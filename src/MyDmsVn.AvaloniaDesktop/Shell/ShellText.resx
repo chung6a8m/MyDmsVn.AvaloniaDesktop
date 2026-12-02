@@ -26,11 +26,12 @@
     <data name="KeepEditing" xml:space="preserve"><value>Tiếp tục nhập</value></data>
     <data name="DiscardEdits" xml:space="preserve"><value>Bỏ nội dung</value></data>
     <data name="DiscardTabQuestion" xml:space="preserve"><value>Đóng tab và bỏ nội dung đang nhập trong chứng từ mẫu này?</value></data>
-    <data name="DiscardAppQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung đang nhập trong các chứng từ mẫu đang mở?</value></data>
+    <data name="DiscardAppQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung chưa lưu, kể cả bản nháp đang khóa theo tài khoản?</value></data>
     <data name="DraftSignIn" xml:space="preserve"><value>Đăng nhập để lưu và mở bản nháp trên thiết bị.</value></data>
     <data name="DraftReading" xml:space="preserve"><value>Đang kiểm tra bản nháp cục bộ…</value></data>
     <data name="DraftReady" xml:space="preserve"><value>Chưa có bản nháp cục bộ cho chứng từ này.</value></data>
     <data name="DraftReadyToRestore" xml:space="preserve"><value>Có bản nháp cục bộ. Mở bản nháp để tiếp tục nhập.</value></data>
+    <data name="DraftResumedUnsaved" xml:space="preserve"><value>Đã khôi phục nội dung chưa lưu trong phiên này. Chọn Lưu nháp để lưu trên thiết bị.</value></data>
     <data name="DraftChooseExisting" xml:space="preserve"><value>Tab có nội dung mới và thiết bị có bản nháp đã lưu. Chọn bản muốn giữ.</value></data>
     <data name="DraftSaving" xml:space="preserve"><value>Đang lưu bản nháp cục bộ…</value></data>
     <data name="DraftSaved" xml:space="preserve"><value>Đã lưu nháp trên thiết bị.</value></data>

@@ -14,6 +14,34 @@ public sealed partial class PendingStoreTests
         new(Origin, "web5-resolution-v1", Guid.Parse("804fd101-8a2c-4c71-b676-550f4afdd970"), actor,
             Guid.NewGuid(), new string('a', 64), "Sales.Update", "PUT", "/api/v1/sales-receipts/{saleId}/draft", 42);
 
+    private static bool Commit(Action action)
+    {
+        action();
+        return true;
+    }
+
+    [Fact]
+    public async Task DeclinedSettlementRollsBackTheExactDeleteBeforeReopening()
+    {
+        using var directory = new ScratchDirectory();
+        var store = new SqlitePendingOperationStore(directory.Path);
+        var expected = Operation();
+        Assert.True(await store.TryReserveAsync(expected, Cancel));
+
+        bool guardEntered = false;
+        Assert.False(await store.TrySettleAsync(expected, _ =>
+        {
+            guardEntered = true;
+            return false;
+        }, Cancel));
+        Assert.True(guardEntered);
+
+        var reopened = new SqlitePendingOperationStore(directory.Path);
+        Assert.Equal(expected, await reopened.ReadAsync(Origin, Cancel));
+        Assert.False(await reopened.TryReserveAsync(Operation(2), Cancel));
+        Assert.True(await reopened.TrySettleAsync(expected, Commit, Cancel));
+    }
+
     [Fact]
     public async Task OnlyExpectedIdentityCanSettleSlotAcrossStoreInstances()
     {
@@ -25,14 +53,14 @@ public sealed partial class PendingStoreTests
         var reopened = new SqlitePendingOperationStore(directory.Path);
         Assert.Equal(expected, await reopened.ReadAsync(Origin, Cancel));
         Assert.False(await reopened.TryReserveAsync(Operation(2), Cancel));
-        Assert.False(await reopened.TrySettleAsync(expected with { ActorUserId = 2 }, Cancel));
+        Assert.False(await reopened.TrySettleAsync(expected with { ActorUserId = 2 }, Commit, Cancel));
         Assert.Equal(expected, await reopened.ReadAsync(Origin, Cancel));
-        Assert.True(await reopened.TrySettleAsync(expected, Cancel));
+        Assert.True(await reopened.TrySettleAsync(expected, Commit, Cancel));
         Assert.Null(await store.ReadAsync(Origin, Cancel));
 
         var next = Operation(2);
         Assert.True(await reopened.TryReserveAsync(next, Cancel));
-        Assert.False(await reopened.TrySettleAsync(expected, Cancel));
+        Assert.False(await reopened.TrySettleAsync(expected, Commit, Cancel));
         Assert.Equal(next, await reopened.ReadAsync(Origin, Cancel));
     }
 

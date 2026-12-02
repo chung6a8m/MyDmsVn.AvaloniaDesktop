@@ -121,7 +121,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (observed != certified || !IsActive(session))
                 return new(RecoveryStatus.PendingUnknown);
 
-            return await journal.TrySettleAsync(pending, cancellationToken).ConfigureAwait(false)
+            return await SettleIfCurrentAsync(session, pending, cancellationToken).ConfigureAwait(false)
                     && IsActive(session)
                 ? new(RecoveryStatus.ClearedForNewIntent)
                 : new(RecoveryStatus.PendingUnknown);
@@ -174,7 +174,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 
         if (outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
             && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
-            && await journal.TrySettleAsync(pending, cancellationToken).ConfigureAwait(false)
+            && await SettleIfCurrentAsync(session, pending, cancellationToken).ConfigureAwait(false)
             && IsActive(session))
             return new(RecoveryStatus.Committed, outcome.ResultId);
 
@@ -184,6 +184,10 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 
         return new(RecoveryStatus.PendingUnknown);
     }
+
+    private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, PendingOperation pending,
+        CancellationToken cancellationToken) =>
+        journal.TrySettleAsync(pending, commit => sessionClient.TryRunIfCurrent(session, commit), cancellationToken);
 
     private bool IsActive(SessionSnapshot session) =>
         sessionClient.Current is { } active && SameGeneration(active, session);

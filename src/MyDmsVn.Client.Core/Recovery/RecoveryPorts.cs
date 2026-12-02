@@ -7,7 +7,10 @@ public interface IPendingOperationStore
     // Reservation is atomic and durable before it returns true. Settlement compares the whole record.
     Task<PendingOperation?> ReadAsync(string origin, CancellationToken cancellationToken);
     Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken cancellationToken);
-    Task<bool> TrySettleAsync(PendingOperation expected, CancellationToken cancellationToken);
+    // Invoke the guard on the storage worker with the commit action after preparing the
+    // exact delete. A declined guard must leave the transaction uncommitted.
+    Task<bool> TrySettleAsync(PendingOperation expected, Func<Action, bool> commitIfAuthorized,
+        CancellationToken cancellationToken);
 }
 
 public sealed record RecoveryCertificate(string DecisionId, string CaseId, string DecidedAtUtc,

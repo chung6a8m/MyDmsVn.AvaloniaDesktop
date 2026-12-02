@@ -136,6 +136,36 @@ public sealed class WriteRecoveryTests
         Assert.Null(rig.Stored);
     }
 
+    [Theory]
+    [InlineData(OperationOutcomeState.Committed)]
+    [InlineData(OperationOutcomeState.CertifiedNotExecuted)]
+    public async Task SessionSwitchWhileSettlementWaitsKeepsExactFence(OperationOutcomeState state)
+    {
+        var rig = new Rig();
+        rig.Stored = rig.Pending;
+        rig.Evidence = state == OperationOutcomeState.Committed
+            ? new(rig.Pending, state, 32)
+            : new(rig.Pending, state, Certificate: new(Guid.NewGuid().ToString("D"), "case_1", "2026-12-02T01:00:00.0000000Z"));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        rig.BeforeSettleAsync = async () =>
+        {
+            entered.SetResult();
+            await resume.Task;
+        };
+
+        var settling = state == OperationOutcomeState.Committed
+            ? rig.Check()
+            : rig.Confirm(await rig.Check());
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        rig.Snapshot = rig.Snapshot with { Generation = 2, Identity = new(17, "other", "Other") };
+        resume.SetResult();
+
+        Assert.Equal(RecoveryStatus.PendingUnknown, (await settling).Status);
+        Assert.Equal(rig.Pending, rig.Stored);
+        Assert.False(await rig.TryReserveAsync(rig.Pending with { ActorUserId = 17, OperationId = Guid.NewGuid() }, TestContext.Current.CancellationToken));
+    }
+
     private sealed class Rig : ISessionClient, IPendingOperationStore, IOperationMutationApi,
         IOperationRecoveryApi, IWriteAdmission, IOperationAdmissionPolicy
     {
@@ -151,6 +181,7 @@ public sealed class WriteRecoveryTests
         public bool JournalError { get; set; }
         public bool Admitted { get; set; } = true;
         public bool ChangeSessionOnSettle { get; set; }
+        public Func<Task>? BeforeSettleAsync { get; set; }
         public bool ChangeSessionOnReserve { get; set; }
         public int DispatchCount { get; private set; }
         public int ReadCount { get; private set; }
@@ -170,6 +201,16 @@ public sealed class WriteRecoveryTests
         public Task<RecoveryCheck> Confirm(RecoveryCheck check) => Coordinator.ConfirmNotExecutedAsync(Snapshot, check, this, default);
 
         public SessionSnapshot? Current => Snapshot;
+
+        public bool TryRunIfCurrent(SessionSnapshot expected, Action commit)
+        {
+            if (Snapshot.Generation != expected.Generation || Snapshot.Profile != expected.Profile ||
+                Snapshot.Identity.UserId != expected.Identity.UserId)
+                return false;
+            commit();
+            return true;
+        }
+
         public SessionFault? LastFault => null;
         public event Action? Changed { add { } remove { } }
         public Task<SessionSnapshot> LoginAsync(ConnectionProfile profile, string username, string password, CancellationToken cancellationToken) =>
@@ -187,12 +228,14 @@ public sealed class WriteRecoveryTests
             return Task.FromResult(true);
         }
 
-        public Task<bool> TrySettleAsync(PendingOperation expected, CancellationToken cancellationToken)
+        public async Task<bool> TrySettleAsync(PendingOperation expected, Func<Action, bool> commitIfAuthorized,
+            CancellationToken cancellationToken)
         {
-            if (Stored != expected) return Task.FromResult(false);
-            Stored = null;
+            if (BeforeSettleAsync is not null) await BeforeSettleAsync();
+            if (Stored != expected) return false;
+            if (!commitIfAuthorized(() => Stored = null)) return false;
             if (ChangeSessionOnSettle) Snapshot = Snapshot with { Generation = 2 };
-            return Task.FromResult(true);
+            return true;
         }
 
         public Task<OperationEvidence?> DispatchOnceAsync(SessionSnapshot session, PendingOperation pending,

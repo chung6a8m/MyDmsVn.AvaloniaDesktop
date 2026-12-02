@@ -113,6 +113,57 @@ public sealed class DraftEditorTests
     }
 
     [AvaloniaFact]
+    public async Task FailedSaveAndActorChangeKeepRawTextForItsOriginalActor()
+    {
+        var store = new DraftStore();
+        await store.SaveAsync(new LocalDraft(First, "sample-a", "older", null, null), default);
+        using var editor = new SampleEditorViewModel(store, "sample-a");
+        await editor.SetScopeAsync(First);
+        await editor.RestoreAsync();
+        editor.Text = Raw;
+        store.FailSave = true;
+        Assert.False(await editor.SaveAsync());
+
+        await editor.SetScopeAsync(null);
+        await editor.SetScopeAsync(Other);
+        Assert.Empty(editor.Text);
+        Assert.False(editor.IsDirty);
+        Assert.False(editor.HasSavedDraft);
+
+        await editor.SetScopeAsync(First);
+        Assert.Equal(Raw, editor.Text);
+        Assert.True(editor.IsDirty);
+        Assert.Equal("older", (await store.ReadAsync(First, "sample-a", default))!.RawContent);
+        store.FailSave = false;
+        Assert.True(await editor.SaveAsync());
+        Assert.Equal(Raw, (await store.ReadAsync(First, "sample-a", default))!.RawContent);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ActorChangeKeepsTheUnresolvedScratchAndSavedDraftSeparate(bool initialReadFails)
+    {
+        var store = new DraftStore();
+        await store.SaveAsync(new LocalDraft(First, "sample-a", "saved before login", null, null), default);
+        using var editor = new SampleEditorViewModel(store, "sample-a");
+        editor.Text = Raw;
+        store.FailRead = initialReadFails;
+        await editor.SetScopeAsync(First);
+        Assert.Equal(!initialReadFails, editor.CanReplaceSavedDraft);
+        store.FailRead = false;
+
+        await editor.SetScopeAsync(Other);
+        Assert.Empty(editor.Text);
+        Assert.False(editor.HasSavedDraft);
+        await editor.SetScopeAsync(First);
+        Assert.Equal(Raw, editor.Text);
+        Assert.True(editor.CanReplaceSavedDraft);
+        Assert.False(await editor.SaveAsync());
+        Assert.Equal("saved before login", (await store.ReadAsync(First, "sample-a", default))!.RawContent);
+    }
+
+    [AvaloniaFact]
     public async Task LateReadFromPreviousActorCannotChangeTheCurrentEditor()
     {
         var store = new DraftStore();
@@ -135,11 +186,16 @@ public sealed class DraftEditorTests
         public TaskCompletionSource Saved { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource<LocalDraft?>? HeldRead { get; set; }
         public bool FailSave { get; set; }
+        public bool FailRead { get; set; }
         public Task SaveHold { get; set; } = Task.CompletedTask;
         public int SaveAttempts { get; private set; }
 
-        public Task<LocalDraft?> ReadAsync(DraftScope scope, string key, CancellationToken token) =>
-            HeldRead?.Task ?? Task.FromResult(_drafts.GetValueOrDefault((scope, key)));
+        public Task<LocalDraft?> ReadAsync(DraftScope scope, string key, CancellationToken token)
+        {
+            if (FailRead)
+                throw new IOException();
+            return HeldRead?.Task ?? Task.FromResult(_drafts.GetValueOrDefault((scope, key)));
+        }
 
         public async Task SaveAsync(LocalDraft draft, CancellationToken token)
         {

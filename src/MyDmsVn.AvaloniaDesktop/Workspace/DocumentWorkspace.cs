@@ -8,6 +8,7 @@ using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Mvvm;
 using Dock.Model.Mvvm.Controls;
+using MyDmsVn.AvaloniaDesktop.Features.Shared;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Documents;
 using MyDmsVn.Client.Core.Drafts;
@@ -24,6 +25,7 @@ internal sealed class DocumentWorkspace : IDisposable
     private readonly string[] _restoreFloating;
     private readonly ISessionClient _session;
     private readonly ILocalDraftStore _draftStore;
+    private readonly UnsavedDrafts _unsavedDrafts = new();
     private DraftScope? _draftScope;
     private long? _draftGeneration;
     private SampleDocument? _approvedTab;
@@ -83,7 +85,8 @@ internal sealed class DocumentWorkspace : IDisposable
     public bool HasOfflineDraftScope { get; private set; }
 
     public event Action<bool>? OfflineDraftScopeChanged;
-    public bool HasDirtyDocuments => _tabs.Values.OfType<SampleDocument>().Any(tab => tab.Editor.IsDirty);
+    public bool HasDirtyDocuments => HasOpenDirtyDrafts || _unsavedDrafts.HasDrafts;
+    private bool HasOpenDirtyDrafts => _tabs.Values.OfType<SampleDocument>().Any(tab => tab.Editor.IsDirty);
 
     private static bool IsSample(string id) => id is "sample-a" or "sample-b";
 
@@ -99,7 +102,7 @@ internal sealed class DocumentWorkspace : IDisposable
 
     private SampleDocument CreateSample(string id)
     {
-        var sample = new SampleDocument(id, SampleTitle(id), ToggleFloating, _draftStore);
+        var sample = new SampleDocument(id, SampleTitle(id), ToggleFloating, _draftStore, _unsavedDrafts);
         sample.SetDraftScope(_draftScope);
         return sample;
     }
@@ -164,7 +167,7 @@ internal sealed class DocumentWorkspace : IDisposable
         _draftScope is null ? Task.FromResult(true) : SaveAllOpenDraftsAsync();
 
     private async Task<bool> SaveAllOpenDraftsAsync() =>
-        await SaveOpenDraftsAsync(_tabs.Values.OfType<SampleDocument>().ToArray()) && !HasDirtyDocuments;
+        await SaveOpenDraftsAsync(_tabs.Values.OfType<SampleDocument>().ToArray()) && !HasOpenDirtyDrafts;
 
     private async Task<bool> SaveOpenDraftsAsync(IReadOnlyList<SampleDocument> samples)
     {
@@ -330,7 +333,8 @@ internal sealed class DocumentWorkspace : IDisposable
             host.IsEnabled = false;
         try
         {
-            var confirmed = await SaveAllOpenDraftsAsync() || await ConfirmAsync(_window, closingApp: true);
+            var saved = await SaveAllOpenDraftsAsync();
+            var confirmed = (saved && !_unsavedDrafts.HasDrafts) || await ConfirmAsync(_window, closingApp: true);
             if (!confirmed && !_disposed)
                 focused?.Focus();
             return confirmed;
@@ -409,6 +413,7 @@ internal sealed class DocumentWorkspace : IDisposable
             sample.Editor.Dispose();
         Root.ExitWindows.Execute(null);
         _tabs.Clear();
+        _unsavedDrafts.Clear();
     }
 
     private sealed class WorkspaceFactory(DocumentWorkspace workspace) : Factory

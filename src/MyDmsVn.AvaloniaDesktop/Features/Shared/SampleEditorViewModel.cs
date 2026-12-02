@@ -9,6 +9,7 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
 {
     private readonly ILocalDraftStore _store;
     private readonly string _documentKey;
+    private readonly UnsavedDrafts _unsaved;
     private readonly TimeSpan _debounce;
     private readonly CancellationTokenSource _stopping = new();
     private readonly SemaphoreSlim _writeGate = new(1);
@@ -18,17 +19,19 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
     private string _baseline = "";
     private string _draftStatus = ShellText.Get("DraftSignIn");
 
-    public SampleEditorViewModel(ILocalDraftStore store, string documentKey, TimeSpan? debounce = null)
+    public SampleEditorViewModel(ILocalDraftStore store, string documentKey, TimeSpan? debounce = null,
+        UnsavedDrafts? unsaved = null)
     {
         _store = store;
         _documentKey = documentKey;
+        _unsaved = unsaved ?? new UnsavedDrafts();
         _debounce = debounce ?? TimeSpan.FromMilliseconds(650);
         Stopping = _stopping.Token;
     }
 
     public CancellationToken Stopping { get; }
     public bool IsDisposed => Stopping.IsCancellationRequested;
-    public bool IsDirty => Text != _baseline ||
+    public bool IsDirty => _attachment?.Recovered is not null || Text != _baseline ||
         (_attachment?.SavingContent is { } saving && Text != saving);
     public bool HasSavedDraft => _attachment?.Saved is not null;
     public bool CanEdit => _attachment is not { Loading: true } and not { AwaitingRestore: true } and not { Deleting: true };
@@ -62,30 +65,34 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
 
         CancelAutosave();
         var prior = _attachment;
-        var unsaved = prior is not null && IsDirty ? PendingSave(prior) : null;
+        if (prior is not null && IsDirty)
+        {
+            var saved = prior.Recovered is { } recovered
+                ? recovered with { Text = Text }
+                : new UnsavedDraft(Text, prior.Saved,
+                    CanSaveOverExpected: prior is { Loading: false, ReadFailed: false, AwaitingRestore: false, Deleting: false });
+            _unsaved.Keep(prior.Scope, _documentKey, saved);
+        }
+
         prior?.Dispose();
-        var current = scope is null ? null : new DraftAttachment(scope, Stopping);
+        var resumed = _unsaved.Take(scope, _documentKey);
+        if (prior is null && resumed is not null && IsDirty)
+            _unsaved.Keep(null, _documentKey, new UnsavedDraft(Text));
+
+        var current = scope is null ? null : new DraftAttachment(scope, Stopping) { Recovered = resumed };
         _attachment = current;
-        if (prior is not null)
-            ReplaceContent("");
+        if (prior is not null || resumed is not null)
+        {
+            _baseline = "";
+            SetProperty(ref _text, resumed?.Text ?? "", nameof(Text));
+        }
         SetStatus(current is null ? "DraftSignIn" : "DraftReading");
         NotifyState();
-
-        // Logout initiated by the user flushes first. An unexpected session change still
-        // tries to preserve the captured draft, in its original partition and off screen.
-        if (unsaved is not null)
-        {
-            try
-            {
-                await WriteAsync(unsaved, Stopping);
-            }
-            catch (Exception error) when (IsStoreFailure(error) || error is OperationCanceledException) { }
-        }
 
         if (current is not null && IsCurrent(current))
         {
             await LoadAsync(current);
-            if (IsCurrent(current) && IsDirty)
+            if (IsCurrent(current) && resumed is null && IsDirty)
                 ScheduleAutosave();
         }
     }
@@ -218,7 +225,7 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
         NotifyState();
         try
         {
-            // An earlier detached scope may still be persisting its final snapshot.
+            // A save already in flight can still be finishing for the detached scope.
             var token = draft.Token;
             await _writeGate.WaitAsync(token);
             try
@@ -226,10 +233,18 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
                 var saved = await _store.ReadAsync(draft.Scope, _documentKey, token).WaitAsync(token);
                 if (!IsCurrent(draft))
                     return;
+                var recovered = draft.Recovered;
+                if (recovered is not null)
+                {
+                    _baseline = saved?.RawContent ?? "";
+                    draft.Recovered = null;
+                }
+
                 draft.Saved = saved;
-                draft.AwaitingRestore = saved is not null;
+                draft.AwaitingRestore = saved is not null && (recovered is null ||
+                    (IsDirty && !(recovered.CanSaveOverExpected && recovered.ExpectedSaved == saved)));
                 draft.ReadFailed = false;
-                SetStatus(saved is null ? "DraftReady" : IsDirty ? "DraftChooseExisting" : "DraftReadyToRestore");
+                SetStatus(DraftLoadStatus(draft, recovered is not null));
             }
             finally
             {
@@ -250,6 +265,15 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
             if (IsCurrent(draft))
                 NotifyState();
         }
+    }
+
+    private string DraftLoadStatus(DraftAttachment draft, bool resumed)
+    {
+        if (draft.AwaitingRestore)
+            return IsDirty ? "DraftChooseExisting" : "DraftReadyToRestore";
+        if (resumed && IsDirty)
+            return "DraftResumedUnsaved";
+        return draft.Saved is null ? "DraftReady" : "DraftSaved";
     }
 
     private LocalDraft? PendingSave(DraftAttachment draft, bool replaceSavedDraft = false) =>
@@ -363,6 +387,7 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
         public DraftScope Scope { get; } = scope;
         public CancellationToken Token => _lifetime.Token;
         public LocalDraft? Saved { get; set; }
+        public UnsavedDraft? Recovered { get; set; }
         public bool Loading { get; set; } = true;
         public bool ReadFailed { get; set; }
         public bool AwaitingRestore { get; set; }

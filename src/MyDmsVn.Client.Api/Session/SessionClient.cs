@@ -55,6 +55,19 @@ public sealed partial class SessionClient : ISessionClient, IDisposable
         get { lock (_gate) return _lastFault; }
     }
 
+    public bool TryRunIfCurrent(SessionSnapshot expected, Action commit)
+    {
+        lock (_gate)
+        {
+            if (_active?.Lease?.Snapshot is not { } current || current.Generation != expected.Generation
+                || current.Profile != expected.Profile || current.Identity.UserId != expected.Identity.UserId)
+                return false;
+
+            commit();
+            return true;
+        }
+    }
+
     public async Task<SessionSnapshot> LoginAsync(ConnectionProfile profile, string username, string password,
         CancellationToken cancellationToken)
     {

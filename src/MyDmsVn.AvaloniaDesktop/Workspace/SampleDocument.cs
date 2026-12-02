@@ -13,12 +13,12 @@ namespace MyDmsVn.AvaloniaDesktop.Workspace;
 
 internal sealed class SampleDocument : WorkspaceTab
 {
-    public SampleDocument(string id, string title, Action<SampleDocument> toggleFloating, ILocalDraftStore store)
+    public SampleDocument(string id, string title, Action<SampleDocument> toggleFloating, ILocalDraftStore store, UnsavedDrafts unsaved)
         : base(id, title)
     {
         CanClose = true;
         CanFloat = true;
-        Editor = new SampleEditorViewModel(store, id);
+        Editor = new SampleEditorViewModel(store, id, unsaved: unsaved);
         Input = new TextBox
         {
             Name = "SampleInput",

@@ -60,9 +60,11 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         }, cancellationToken);
     }
 
-    public Task<bool> TrySettleAsync(PendingOperation expected, CancellationToken cancellationToken)
+    public Task<bool> TrySettleAsync(PendingOperation expected, Func<Action, bool> commitIfAuthorized,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(commitIfAuthorized);
         expected.ValidateForRecovery();
         return _database.RunAsync(connection =>
         {
@@ -77,9 +79,13 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
             delete.Parameters.AddWithValue("$origin", expected.Origin);
             if (delete.ExecuteNonQuery() != 1)
                 throw new IOException("The pending journal changed during settlement.");
-            cancellationToken.ThrowIfCancellationRequested();
-            transaction.Commit();
-            return true;
+            // SQLite lock acquisition and the exact DELETE precede the session guard.
+            // Leaving this transaction without a commit rolls back the tentative delete.
+            return commitIfAuthorized(() =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                transaction.Commit();
+            });
         }, cancellationToken);
     }
 

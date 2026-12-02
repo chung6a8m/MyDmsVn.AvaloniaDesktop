@@ -11,6 +11,7 @@ using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Capabilities;
+using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
@@ -194,6 +195,49 @@ public sealed class ConnectionTests
     }
 
     [AvaloniaFact]
+    public async Task InvalidationRetainsFailedDraftAcrossAnotherActorsTabClose()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-connection-"));
+        using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
+        var session = new TestSession();
+        session.Connect();
+        using var connection = new ConnectionViewModel(session, new TestReader());
+        var store = new FailingSaveStore(new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection, store);
+        window.Show();
+        var sample = window.Documents.OpenSample("sample-a");
+        await sample.DraftReady;
+        const string raw = "  nháp chưa lưu \r\n   ";
+        sample.Editor.Text = raw;
+        Assert.False(await sample.Editor.SaveAsync());
+
+        session.FailWith(ApiFailure.Unauthorized);
+        Assert.Empty(sample.Editor.Text);
+        Assert.True(window.NeedsCloseGuard);
+        session.Connect(actor: 2);
+        await sample.DraftReady;
+        Assert.Empty(sample.Editor.Text);
+        window.Documents.Factory.CloseDockable(sample);
+        Assert.True(sample.Editor.IsDisposed);
+
+        var reopened = window.Documents.OpenSample("sample-a");
+        await reopened.DraftReady;
+        Assert.Empty(reopened.Editor.Text);
+        Assert.False(reopened.Editor.HasSavedDraft);
+        session.Connect(actor: 1);
+        await reopened.DraftReady;
+        Assert.Equal(raw, reopened.Editor.Text);
+        Assert.True(reopened.Editor.IsDirty);
+
+        store.FailSave = false;
+        Assert.True(await reopened.Editor.SaveAsync());
+        Assert.False(window.NeedsCloseGuard);
+        window.Close();
+        await window.Startup;
+    }
+
+    [AvaloniaFact]
     public async Task RecoveryActionFencesOldActorAndOnlyReadsOrSettles()
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
@@ -241,6 +285,21 @@ public sealed class ConnectionTests
         Assert.Equal(2, transport.Reads);
         window.Close();
         await window.Startup;
+    }
+
+    private sealed class FailingSaveStore(ILocalDraftStore inner) : ILocalDraftStore
+    {
+        public bool FailSave { get; set; } = true;
+
+        public Task<LocalDraft?> ReadAsync(DraftScope scope, string key, CancellationToken token) =>
+            inner.ReadAsync(scope, key, token);
+
+        public Task SaveAsync(LocalDraft draft, CancellationToken token) => FailSave
+            ? Task.FromException(new IOException())
+            : inner.SaveAsync(draft, token);
+
+        public Task DeleteAsync(DraftScope scope, string key, CancellationToken token) =>
+            inner.DeleteAsync(scope, key, token);
     }
 
     private sealed class RecoveryTransport : IOperationRecoveryApi, IOperationMutationApi, IOperationAdmissionPolicy
@@ -303,6 +362,15 @@ public sealed class ConnectionTests
         public ConnectionProfile? Profile { get; private set; }
         public string? Username { get; private set; }
         public bool ReceivedPassword { get; private set; }
+
+        public bool TryRunIfCurrent(SessionSnapshot expected, Action action)
+        {
+            if (Current is not { } current || current.Generation != expected.Generation ||
+                current.Profile != expected.Profile || current.Identity.UserId != expected.Identity.UserId)
+                return false;
+            action();
+            return true;
+        }
 
         public Task<SessionSnapshot> LoginAsync(ConnectionProfile profile, string username, string password,
             CancellationToken cancellationToken)

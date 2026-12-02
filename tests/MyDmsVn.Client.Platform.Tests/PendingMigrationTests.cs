@@ -62,8 +62,8 @@ public sealed partial class PendingStoreTests
 
         if (protocol == "web4-v1")
         {
-            Assert.False(await migrated.TrySettleAsync(pending with { Fingerprint = new string('b', 64) }, Cancel));
-            Assert.True(await migrated.TrySettleAsync(pending, Cancel));
+            Assert.False(await migrated.TrySettleAsync(pending with { Fingerprint = new string('b', 64) }, Commit, Cancel));
+            Assert.True(await migrated.TrySettleAsync(pending, Commit, Cancel));
             Assert.Null(await migrated.ReadAsync(Origin, Cancel));
         }
     }

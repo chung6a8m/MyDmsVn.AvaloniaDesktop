@@ -56,7 +56,7 @@ public sealed partial class PendingStoreTests
             var reopened = new SqlitePendingOperationStore(directory.Path);
             Assert.Equal(pending, await reopened.ReadAsync(Origin, Cancel));
             Assert.False(await reopened.TryReserveAsync(Operation(2), Cancel));
-            Assert.True(await reopened.TrySettleAsync(pending, Cancel));
+            Assert.True(await reopened.TrySettleAsync(pending, Commit, Cancel));
         }
         finally
         {
