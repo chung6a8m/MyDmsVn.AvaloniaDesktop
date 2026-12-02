@@ -323,7 +323,7 @@ internal sealed class DocumentWorkspace : IDisposable
         }
     }
 
-    public async Task<bool> ConfirmAppCloseAsync()
+    public async Task<bool> ConfirmAppCloseAsync(bool hasUnsavedProducts = false)
     {
         if (_confirming)
             return false;
@@ -334,7 +334,8 @@ internal sealed class DocumentWorkspace : IDisposable
         try
         {
             var saved = await SaveAllOpenDraftsAsync();
-            var confirmed = (saved && !_unsavedDrafts.HasDrafts) || await ConfirmAsync(_window, closingApp: true);
+            var confirmed = (saved && !_unsavedDrafts.HasDrafts && !hasUnsavedProducts)
+                || await ConfirmAsync(_window, closingApp: true, hasUnsavedProducts);
             if (!confirmed && !_disposed)
                 focused?.Focus();
             return confirmed;
@@ -346,12 +347,15 @@ internal sealed class DocumentWorkspace : IDisposable
         }
     }
 
-    private async Task<bool> ConfirmAsync(Window owner, bool closingApp)
+    private async Task<bool> ConfirmAsync(Window owner, bool closingApp, bool hasUnsavedProducts = false)
     {
         _confirming = true;
         try
         {
-            return await new DiscardDialog(closingApp).ShowDialog<bool>(owner);
+            var dialog = hasUnsavedProducts
+                ? new DiscardDialog("ConfirmClose", "DiscardAppAndProductQuestion", "DiscardEdits")
+                : new DiscardDialog(closingApp);
+            return await dialog.ShowDialog<bool>(owner);
         }
         finally
         {

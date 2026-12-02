@@ -367,6 +367,31 @@ public sealed class ConnectionTests
         await window.Startup;
     }
 
+    [AvaloniaFact]
+    public async Task ConnectionRecoveryRoutesProductToItsEditorWithoutSettlingTheJournal()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
+        var session = new TestSession();
+        session.Connect(actor: 1);
+        const string origin = "https://example.test";
+        var identity = new PendingOperation(origin, "master-write-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
+            new string('a', 64), "Catalog.products.Update", "PUT", "/api/v1/catalog/products/{id}", 42);
+        var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
+        Assert.True(await journal.TryReserveAsync(identity, default));
+        var transport = new RecoveryTransport
+        {
+            Response = Task.FromResult<OperationEvidence?>(new(identity, OperationOutcomeState.Committed, 42)),
+        };
+        var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
+        using var recovery = new RecoveryViewModel(session, coordinator);
+
+        await recovery.CheckCommand.ExecuteAsync(null);
+
+        Assert.Equal(ShellText.Get("RecoveryOpenProducts"), recovery.Message);
+        Assert.Equal(0, transport.Reads);
+        Assert.Equal(identity, await journal.ReadAsync(origin, default));
+    }
+
     private sealed class FailingSaveStore(ILocalDraftStore inner) : ILocalDraftStore
     {
         public bool FailSave { get; set; } = true;

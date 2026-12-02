@@ -69,6 +69,36 @@ public sealed class ShellTests
     }
 
     [AvaloniaFact]
+    public async Task ProductCatalogShortcutOpensBoundPageAndReturnsToWorkspace()
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-shell-"));
+        using var runtime = new RuntimeComposition(folder.Paths);
+        using var session = runtime.OpenShell();
+        var window = session.Window;
+        window.Show();
+        try
+        {
+            window.KeyPress(Key.D6, RawInputModifiers.Control, PhysicalKey.Digit6, "6");
+            window.KeyRelease(Key.D6, RawInputModifiers.Control, PhysicalKey.Digit6, "6");
+            Assert.Equal("Sản phẩm", window.ActivePageTitle);
+            var catalog = window.FindControl<UserControl>("ProductsHost");
+            Assert.NotNull(catalog);
+            Assert.True(catalog.IsVisible);
+            Assert.NotNull(catalog.DataContext);
+
+            window.KeyPress(Key.D1, RawInputModifiers.Control, PhysicalKey.Digit1, "1");
+            window.KeyRelease(Key.D1, RawInputModifiers.Control, PhysicalKey.Digit1, "1");
+            Assert.False(catalog.IsVisible);
+            Assert.Equal("Không gian làm việc", window.ActivePageTitle);
+        }
+        finally
+        {
+            window.Close();
+            await window.Startup;
+        }
+    }
+
+    [AvaloniaFact]
     public async Task ClosingWindowCancelsWorkAndDropsLateCompletion()
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-shell-"));

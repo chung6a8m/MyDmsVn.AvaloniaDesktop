@@ -118,6 +118,17 @@ python tools/verify-test-results.py "$e/recovery.xml" --require-nonzero --allow-
 
 Với HTTPS/SQL, dùng hai tiến trình probe khi có Host Development đúng pin và fixture SQL tổng hợp. Đối chiếu số write và stock ledger bằng oracle riêng. [Probe](../../tools/ad-02b-live/README.md) · [Hồ sơ](../evidence/ad-02b/README.md).
 
+## AD-03A — Product Catalog
+
+Chạy các gate AD-00A, AD-01A, AD-02A và AD-02B ở trên. Các suite API, Core và Avalonia Headless chạy chung trong runtime CI. Chạy thêm [probe HTTPS/SQL](../../tools/ad-03a-live/README.md) với backend Development đúng pin, chứng thư tin cậy, journal thử và dữ liệu SQL tổng hợp. Ghi kết quả độc lập theo từng lớp vào [hồ sơ AD-03A](../evidence/ad-03a/README.md).
+
+1. Mở **Kết nối** (`Ctrl+5`), đăng nhập, rồi mở **Sản phẩm** (`Ctrl+6`). Tìm theo mã hoặc tên, chuyển trang rồi mở sản phẩm để xem chi tiết.
+2. Tạo mới, sửa hoặc đổi trạng thái hoạt động với tài khoản có quyền. Tính năng ghi yêu cầu Master Write, kind tương ứng và Catalog rowversion. Editor giữ rowversion nhận được khi mở.
+3. Khi có xung đột, chọn **Đọc dữ liệu hiện tại để đối chiếu**. So sánh với yêu cầu đã gửi, chọn **Bắt đầu sửa từ dữ liệu máy chủ**, nhập lại thay đổi muốn áp dụng rồi lưu.
+4. Nếu mất xác nhận sau khi gửi, chọn **Kiểm tra thao tác chờ đối soát** trong **Sản phẩm**. Kết quả xác nhận ghi được đọc lại theo đúng sản phẩm. Nếu máy chủ xác nhận chưa thực hiện, đọc quyết định và chọn **Xác nhận đã xem quyết định** trước khi chuẩn bị yêu cầu mới. Bản ghi chưa giải quyết tiếp tục khóa thao tác ghi ở cùng HTTPS origin.
+
+Thay đổi trong editor sản phẩm nằm trong bộ nhớ của ứng dụng. Sau khi phiên gián đoạn, mở lại **Sản phẩm** bằng đúng hồ sơ và tài khoản để tiếp tục. Khi chủ động đăng xuất hoặc thoát ứng dụng, xác nhận nếu có nội dung chưa lưu cần bỏ. Khi cần đối soát sau khởi động lại, đăng nhập đúng địa chỉ và tài khoản đã gửi.
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

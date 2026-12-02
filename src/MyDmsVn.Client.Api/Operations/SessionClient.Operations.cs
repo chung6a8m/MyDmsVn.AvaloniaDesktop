@@ -121,7 +121,15 @@ public sealed partial class SessionClient : IOperationRecoveryApi, IOperationMut
             EnsureOperationLease(scope, lease, linked.Token);
         }
 
-        return await ReadOutcomeWithLeaseAsync(scope, lease, pending, linked.Token).ConfigureAwait(false);
+        try
+        {
+            return await ReadOutcomeWithLeaseAsync(scope, lease, pending, linked.Token).ConfigureAwait(false);
+        }
+        catch (ClientApiException)
+        {
+            // A resolution read error is not an error about the submitted editor snapshot.
+            return null;
+        }
     }
 
     private static bool OwnsOperation(SessionSnapshot session, PendingOperation pending) =>

@@ -2,6 +2,20 @@
 
 namespace MyDmsVn.Client.Core.Recovery;
 
+// In-memory correlation for one submission. Only the coordinator records a durable reservation.
+public sealed class WriteReservation
+{
+    private PendingOperation? _prepared;
+    private PendingOperation? _reserved;
+
+    public Guid? PreparedOperationId => Volatile.Read(ref _prepared)?.OperationId;
+    public Guid? ReservedOperationId => Volatile.Read(ref _reserved)?.OperationId;
+
+    internal void RecordPrepared(PendingOperation pending) => Volatile.Write(ref _prepared, pending);
+
+    internal void RecordReserved(PendingOperation pending) => Volatile.Write(ref _reserved, pending);
+}
+
 public sealed class WriteIntent
 {
     private byte[]? _body;

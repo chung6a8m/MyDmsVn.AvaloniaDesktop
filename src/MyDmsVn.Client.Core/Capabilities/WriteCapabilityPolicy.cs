@@ -37,7 +37,7 @@ public static class WriteCapabilityPolicy
 
     public static WriteCapabilityAssessment Evaluate(WriteCapabilityProfile profile, string kind, int sessionActor,
         OperationCapabilityContext? context, IReadOnlyDictionary<string, SessionCapabilities> features,
-        bool masterFeatureWriteGranted = false, Guid? expectedEpoch = null)
+        bool masterFeatureWriteGranted = false, Guid? expectedEpoch = null, bool requireCatalogConcurrency = false)
     {
         if (profile == WriteCapabilityProfile.ReadOnly)
             return WriteCapabilityAssessment.ReadOnly;
@@ -50,7 +50,7 @@ public static class WriteCapabilityPolicy
             WriteCapabilityProfile.DocumentWeb5 when context.Protocol == "web5-resolution-v1" =>
                 Document(kind, features),
             WriteCapabilityProfile.MasterWriteV1 when context.Protocol == "master-write-v1" =>
-                Master(kind, context, masterFeatureWriteGranted),
+                Master(kind, context, masterFeatureWriteGranted, requireCatalogConcurrency),
             _ => WriteCapabilityAssessment.UnsupportedProtocol
         };
     }
@@ -73,7 +73,7 @@ public static class WriteCapabilityPolicy
     }
 
     private static WriteCapabilityAssessment Master(string kind, OperationCapabilityContext context,
-        bool masterFeatureWriteGranted)
+        bool masterFeatureWriteGranted, bool requireCatalogConcurrency)
     {
         var parts = kind.Split('.');
         var isCatalog = parts.Length == 3 && parts[0] == "Catalog" &&
@@ -83,7 +83,7 @@ public static class WriteCapabilityPolicy
             context.SupportedKinds?.Contains(kind, StringComparer.Ordinal) != true)
             return WriteCapabilityAssessment.UnsupportedKind;
 
-        if (isCatalog && parts[2] != "Create" && context.CatalogConcurrency != "catalog-rowversion-v1")
+        if (isCatalog && (requireCatalogConcurrency || parts[2] != "Create") && context.CatalogConcurrency != "catalog-rowversion-v1")
             return WriteCapabilityAssessment.MissingCatalogConcurrency;
 
         return masterFeatureWriteGranted ? WriteCapabilityAssessment.Supported : WriteCapabilityAssessment.MissingPermission;

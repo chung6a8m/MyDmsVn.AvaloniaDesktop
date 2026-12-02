@@ -1,0 +1,138 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:products="using:MyDmsVn.AvaloniaDesktop.Features.Products"
+             xmlns:reads="using:MyDmsVn.Client.Core.Reads"
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Products.ProductsView"
+             x:DataType="products:ProductsViewModel" x:CompileBindings="True">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22" MaxWidth="1060" HorizontalAlignment="Stretch" Spacing="12">
+            <TextBlock Text="Danh mục sản phẩm" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock IsVisible="{Binding !IsConnected}" Text="Đăng nhập trong Kết nối để mở danh mục." />
+            <StackPanel IsVisible="{Binding IsConnected}" Spacing="12">
+                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                    <Button x:Name="NewProductButton" Content="Tạo sản phẩm" Command="{Binding NewProductCommand}" />
+                    <Button Content="Kiểm tra quyền ghi" Command="{Binding RefreshAvailabilityCommand}" />
+                    <Button Content="Kiểm tra thao tác chờ đối soát" Command="{Binding CheckRecoveryCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding AvailabilityMessage}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding RecoveryMessage}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding ShowConfirm}" Spacing="6">
+                    <TextBlock Text="{Binding RecoveryDecision}" TextWrapping="Wrap" />
+                    <Button Content="Xác nhận đã xem quyết định" Command="{Binding ConfirmRecoveryCommand}" />
+                </StackPanel>
+                <Button x:Name="RetryRecoveryReadbackButton" IsVisible="{Binding CanRetryRecoveredReadback}" Content="Đọc lại kết quả đối soát"
+                        Command="{Binding RetryRecoveryReadbackCommand}" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="22">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Danh sách" FontSize="18" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}" MaxLength="256" IsUndoEnabled="False"
+                                     PlaceholderText="Mã hoặc tên sản phẩm" AutomationProperties.Name="Tìm trong danh sách sản phẩm" />
+                            <Button x:Name="SearchButton" Grid.Column="1" Content="Tìm" Command="{Binding SearchCommand}" />
+                        </Grid>
+                        <CheckBox Content="Gồm sản phẩm ngừng sử dụng" IsChecked="{Binding IncludeInactive, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding ListMessage}" TextWrapping="Wrap" />
+                        <Button IsVisible="{Binding Listing}" Content="Dừng tải danh sách" Command="{Binding CancelListCommand}" />
+                        <ListBox AutomationProperties.Name="Danh sách sản phẩm" ItemsSource="{Binding Products}"
+                                 SelectedItem="{Binding SelectedProduct, Mode=TwoWay}" Height="205">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="reads:Product">
+                                    <StackPanel Spacing="2" Margin="0,3">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding Code}" />
+                                            <TextBlock Text="{Binding Unit}" />
+                                            <TextBlock IsVisible="{Binding !IsActive}" Text="Ngừng sử dụng" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <WrapPanel ItemSpacing="8" LineSpacing="6">
+                            <Button x:Name="OpenProductButton" Content="Mở chi tiết" Command="{Binding OpenProductCommand}" />
+                            <Button Content="Trang trước" Command="{Binding PreviousPageCommand}" />
+                            <Button x:Name="NextPageButton" Content="Trang sau" Command="{Binding NextPageCommand}" />
+                        </WrapPanel>
+                        <Expander Header="Tra mã sản phẩm đang sử dụng">
+                            <StackPanel Spacing="8">
+                                <TextBox Text="{Binding LookupText, Mode=TwoWay}" MaxLength="256" IsUndoEnabled="False"
+                                         PlaceholderText="Nhập mã hoặc tên" AutomationProperties.Name="Tra mã sản phẩm đang sử dụng" />
+                                <Button IsVisible="{Binding LookingUp}" Content="Dừng tra mã" Command="{Binding CancelLookupCommand}" />
+                                <TextBlock Text="{Binding LookupMessage}" TextWrapping="Wrap" />
+                                <ListBox ItemsSource="{Binding LookupResults}" SelectedItem="{Binding SelectedLookup, Mode=TwoWay}"
+                                         Height="126" AutomationProperties.Name="Kết quả tra mã">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="reads:CatalogLookup">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Code}" />
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Button Content="Mở kết quả đã chọn" Command="{Binding OpenLookupCommand}" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="8">
+                        <TextBlock Text="{Binding EditorMessage}" TextWrapping="Wrap" />
+                        <StackPanel IsVisible="{Binding HasEditor}" Spacing="6">
+                            <TextBlock Text="{Binding EditorHeading}" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="Mã" />
+                            <TextBox Text="{Binding Code, Mode=TwoWay}" IsReadOnly="{Binding !CanEditFields}"
+                                     IsUndoEnabled="False" AutomationProperties.Name="Mã sản phẩm" />
+                            <TextBlock Text="Tên" />
+                            <TextBox x:Name="ProductNameInput" Text="{Binding Name, Mode=TwoWay}" IsReadOnly="{Binding !CanEditFields}"
+                                     IsUndoEnabled="False" AutomationProperties.Name="Tên sản phẩm" />
+                            <TextBlock Text="Đơn vị" />
+                            <TextBox Text="{Binding Unit, Mode=TwoWay}" IsReadOnly="{Binding !CanEditFields}"
+                                     IsUndoEnabled="False" AutomationProperties.Name="Đơn vị sản phẩm" />
+                            <TextBlock Text="{Binding ActiveStatus}" IsVisible="{Binding !IsCreating}" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                <Button x:Name="SaveProductButton" Content="Lưu sản phẩm" Command="{Binding SaveCommand}" />
+                                <Button x:Name="ChangeActiveButton" Content="{Binding ActiveAction}" IsVisible="{Binding !IsCreating}"
+                                        Command="{Binding ChangeActiveCommand}" />
+                                <Button Content="Đóng chi tiết" IsVisible="{Binding !HasUnsavedChanges}" Command="{Binding CloseEditorCommand}" />
+                                <Button Content="Bỏ thay đổi và đóng" IsVisible="{Binding HasUnsavedChanges}" Command="{Binding CloseEditorCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <Button Content="Đọc lại sản phẩm đã ghi" IsVisible="{Binding ShowReadback}" Command="{Binding RefreshReadbackCommand}" />
+                        <StackPanel IsVisible="{Binding HasRecoveredProduct}" Spacing="4">
+                            <TextBlock Text="Sản phẩm đã đối soát" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RecoveredProduct.Code, StringFormat='Mã: {0}'}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding RecoveredProduct.Name, StringFormat='Tên: {0}'}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding RecoveredProduct.Unit, StringFormat='Đơn vị: {0}'}" TextWrapping="Wrap" />
+                            <TextBlock IsVisible="{Binding !RecoveredProduct.IsActive}" Text="Ngừng sử dụng" />
+                            <Button Content="Mở sản phẩm đã đối soát" Command="{Binding OpenRecoveredProductCommand}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasSubmitted}" Spacing="4">
+                            <TextBlock Text="Yêu cầu vừa gửi" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Submitted.Code, StringFormat='Mã: {0}'}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Submitted.Name, StringFormat='Tên: {0}'}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Submitted.Unit, StringFormat='Đơn vị: {0}'}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SubmittedActiveStatus}" />
+                            <ItemsControl ItemsSource="{Binding ErrorMessages}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowConflictActions}" Spacing="6">
+                            <Button Content="Đọc dữ liệu hiện tại để đối chiếu" Command="{Binding LoadConflictCommand}" />
+                            <StackPanel IsVisible="{Binding HasConflictProduct}" Spacing="4">
+                                <TextBlock Text="Dữ liệu máy chủ" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding ConflictProduct.Code, StringFormat='Mã: {0}'}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ConflictProduct.Name, StringFormat='Tên: {0}'}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ConflictProduct.Unit, StringFormat='Đơn vị: {0}'}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ConflictActiveStatus}" />
+                                <Button Content="Bắt đầu sửa từ dữ liệu máy chủ" Command="{Binding BeginReeditCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
