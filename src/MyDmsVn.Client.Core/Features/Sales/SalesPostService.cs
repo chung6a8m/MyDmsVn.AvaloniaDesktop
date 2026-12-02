@@ -44,8 +44,7 @@ public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator
             if (admission.CurrentVersion is { } currentVersion && currentVersion != originalVersion)
                 return Rejected("SalesReceipt.ConcurrencyConflict");
         }
-        var code = result.SubmissionError?.Code;
-        return new(result, code is null ? [] : [new(null, null, code)]);
+        return new(result, MapSubmissionErrors(result.SubmissionError));
     }
 
     public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, PendingOperation identity,
@@ -63,6 +62,11 @@ public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator
 
     private static bool Includes(PendingOperation identity) =>
         identity.Protocol == "web5-resolution-v1" && identity.Kind == "Sales.Post";
+
+    private static IReadOnlyList<SalesFieldError> MapSubmissionErrors(ClientApiError? error) =>
+        error is null ? [] : error.Details.Select(detail => detail.Code).Prepend(error.Code)
+            .Where(SalesFieldError.IsCode).Distinct(StringComparer.Ordinal)
+            .Select(code => new SalesFieldError(null, null, code)).ToArray();
 
     private static SalesWriteResult Rejected(string code) =>
         new(new(RecoveryStatus.AdmissionRejected), [new(null, null, code)]);

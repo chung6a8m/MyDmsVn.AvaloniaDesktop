@@ -384,6 +384,26 @@ public sealed class SalesDraftTests
         Assert.Equal(0, hub.DispatchCount);
     }
 
+    [Fact]
+    public async Task PostServerBusinessErrorPreservesCodesAndKeepsReservation()
+    {
+        var hub = new WriteHub
+        {
+            Baseline = Server(), CanPost = true, CanDispatch = true,
+            DispatchError = new ClientApiException(ApiFailure.Application, httpStatus: 400,
+                error: new ClientApiError("ValidationError", "Synthetic error",
+                    [new("SalesReceipt.InsufficientStock", "Synthetic detail", "Request.Lines"),
+                        new("SalesReceipt.InsufficientStock", "Duplicate detail", "Request.Lines")], null)),
+        };
+        var token = TestContext.Current.CancellationToken;
+        var result = await hub.NewPostService().SubmitAsync(hub.Session, 97, Server().Version, token);
+
+        Assert.Equal(RecoveryStatus.PendingUnknown, result.Recovery.Status);
+        Assert.Equal(["ValidationError", "SalesReceipt.InsufficientStock"], result.Errors.Select(error => error.Code));
+        Assert.NotNull(hub.Pending);
+        Assert.Equal(1, hub.DispatchCount);
+    }
+
     private static SaleDetail Server() => new(97, "SA0000000097", new DateOnly(2024, 2, 29),
         Ref(101), Ref(102), Ref(103), DocumentStatus.Draft, null, null, "AAAAAAAAAAE=",
         [ResultLine(82, 1, 1.25m, 2m)], 2.5m, null, null);
@@ -414,6 +434,7 @@ public sealed class SalesDraftTests
         public SaleDetail? Baseline { get; set; }
         public OperationEvidence? Outcome { get; set; }
         public OperationEvidence? Ack { get; set; }
+        public ClientApiException? DispatchError { get; init; }
         public Action? OnReserve { get; init; }
         public bool CanPost { get; set; }
         public bool CanDispatch { get; set; }
@@ -470,7 +491,7 @@ public sealed class SalesDraftTests
             Assert.True(CanDispatch);
             Assert.Equal(Pending, pending);
             DispatchCount++;
-            return Ack is { } ack ? Task.FromResult<OperationEvidence?>(ack) : throw new ClientApiException(ApiFailure.Timeout);
+            return Ack is { } ack ? Task.FromResult<OperationEvidence?>(ack) : throw DispatchError ?? new ClientApiException(ApiFailure.Timeout);
         }
         public Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending, bool masterWriteGranted,
             CancellationToken ct) => Task.FromResult<SessionSnapshot?>(Session);
