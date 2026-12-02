@@ -58,16 +58,20 @@ public sealed class SalesDrafts(IConditionalLocalDraftStore store)
                 || line.Quantity is null || line.UnitPrice is null)
             || edit.Lines.Select(line => line.LineId).Distinct().Count() != edit.Lines.Count
             || (edit.SaleId.HasValue ? edit.SaleId <= 0 || !WriteIntent.IsRowVersion(edit.OriginalVersion) : edit.OriginalVersion is not null)
-            || (edit.PendingIdentity is null) != (edit.PendingSubmission is null))
+            || (edit.PendingIdentity is null && edit.PendingSubmission is not null))
             throw new ArgumentException("Invalid Sales draft.");
 
-        if (edit.PendingIdentity is { } identity && edit.PendingSubmission is { } submitted)
-        {
-            identity.Validate();
-            if (identity.Origin != scope.Origin || identity.ActorUserId != scope.ActorUserId
-                || identity.Protocol != "web5-resolution-v1" || identity.Kind != (edit.SaleId.HasValue ? "Sales.Update" : "Sales.Create")
-                || identity.TargetId != edit.SaleId || submitted.SaleId != edit.SaleId || submitted.OriginalVersion != edit.OriginalVersion)
-                throw new ArgumentException("The operation does not belong to this Sales draft.");
-        }
+        if (edit.PendingIdentity is not { } identity)
+            return;
+
+        identity.Validate();
+        bool submissionMatches = identity.Kind == "Sales.Post"
+            ? edit.PendingSubmission is null && !edit.IsPosted
+            : edit.PendingSubmission is { } submitted && submitted.SaleId == edit.SaleId
+                && submitted.OriginalVersion == edit.OriginalVersion
+                && identity.Kind == (edit.SaleId.HasValue ? "Sales.Update" : "Sales.Create");
+        if (identity.Origin != scope.Origin || identity.ActorUserId != scope.ActorUserId
+            || identity.Protocol != "web5-resolution-v1" || identity.TargetId != edit.SaleId || !submissionMatches)
+            throw new ArgumentException("The operation does not belong to this Sales draft.");
     }
 }

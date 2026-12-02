@@ -53,12 +53,12 @@ internal static class OperationEvidenceCodec
             if (state != "COMMITTED" || !IsAbsent(terminal) || rejectionCode is not null)
                 return new OperationEvidence(pending, OperationOutcomeState.Unknown);
 
-            (long? resultId, SaleDetail? sale) resultData = master
-                ? (MasterResult(kind, result, security), null)
+            (long? resultId, SaleDetail? sale, SalesPostReceipt? salesPost) resultData = master
+                ? (MasterResult(kind, result, security), null, null)
                 : OriginalDocumentResult.Read(kind, outcome);
-            var (resultId, sale) = resultData;
+            var (resultId, sale, salesPost) = resultData;
             return resultId is > 0 && (target is null || resultId == target)
-                ? new OperationEvidence(pending, OperationOutcomeState.Committed, resultId) { Sale = sale }
+                ? new OperationEvidence(pending, OperationOutcomeState.Committed, resultId) { Sale = sale, SalesPost = salesPost }
                 : new OperationEvidence(pending, OperationOutcomeState.Unknown);
         });
     }

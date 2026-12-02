@@ -15,6 +15,7 @@ public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
 {
     public Guid? OperationId { get; init; }
     public SaleDetail? Sale { get; internal init; }
+    public SalesPostReceipt? SalesPost { get; internal init; }
     public string? Kind { get; internal init; }
     public long? TargetId { get; internal init; }
     public RecoveryCertificate? Certificate => Certification?.Certificate;
@@ -218,7 +219,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                 var observed = await recovery.ReadOutcomeAsync(admitted, pending, cancellationToken).ConfigureAwait(false);
                 if (observed is not null && SameEvidence(observed, expected) && IsActive(admitted))
                     return Identify(expected.State == OperationOutcomeState.Committed
-                        ? new(RecoveryStatus.Committed, expected.ResultId) { Sale = expected.Sale }
+                        ? new(RecoveryStatus.Committed, expected.ResultId) { Sale = expected.Sale, SalesPost = expected.SalesPost }
                         : new(RecoveryStatus.ClearedForNewIntent), pending);
             }
             catch (ClientApiException)
@@ -233,7 +234,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
     }
 
     internal async Task<RecoveryCheck> CheckKnownAsync(SessionSnapshot session, PendingOperation expected,
-        CancellationToken cancellationToken, WriteSettlementHandoff? settlement, Func<OperationEvidence, bool> matchesSubmission)
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement, Func<OperationEvidence, bool>? matchesSubmission = null)
     {
         if (!IsActive(session) || !Owns(session, expected))
             return new(RecoveryStatus.DifferentActor);
@@ -259,7 +260,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (observed is null || observed.Identity != expected || !IsActive(session))
                 return new(RecoveryStatus.SettledResultUnavailable);
             if (IsCommittedEvidence(expected, observed, matchesSubmission))
-                return Identify(new(RecoveryStatus.Committed, observed.ResultId) { Sale = observed.Sale }, expected);
+                return Identify(new(RecoveryStatus.Committed, observed.ResultId) { Sale = observed.Sale, SalesPost = observed.SalesPost }, expected);
             if (observed is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
                 && IsCertificate(expected, certificate))
                 return Identify(new(RecoveryStatus.CertifiedNotExecuted)
@@ -324,7 +325,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         if (IsCommittedEvidence(pending, outcome, matchesSubmission)
             && await SettleIfCurrentAsync(session, outcome, settlement, cancellationToken).ConfigureAwait(false)
             && IsActive(session))
-            return Identify(new(RecoveryStatus.Committed, outcome.ResultId) { Sale = outcome.Sale }, pending);
+            return Identify(new(RecoveryStatus.Committed, outcome.ResultId) { Sale = outcome.Sale, SalesPost = outcome.SalesPost }, pending);
 
         if (outcome is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
             && IsCertificate(pending, certificate))
@@ -340,7 +341,9 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         Func<OperationEvidence, bool>? matchesSubmission) =>
         outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
         && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
-        && (!pending.RequiresSalesSnapshot || matchesSubmission?.Invoke(outcome) == true);
+        && (!pending.RequiresSalesSnapshot || matchesSubmission?.Invoke(outcome) == true)
+        && (pending.Kind != "Sales.Post" || outcome.SalesPost is { } post && post.SaleId == pending.TargetId
+            && WriteIntent.IsRowVersion(post.Version));
 
     private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, OperationEvidence evidence,
         WriteSettlementHandoff? settlement, CancellationToken cancellationToken) =>

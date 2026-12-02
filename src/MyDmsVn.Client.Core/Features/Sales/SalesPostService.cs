@@ -1,0 +1,106 @@
+﻿using MyDmsVn.Client.Core.Capabilities;
+using MyDmsVn.Client.Core.Reads;
+using MyDmsVn.Client.Core.Recovery;
+using MyDmsVn.Client.Core.Session;
+
+namespace MyDmsVn.Client.Core.Features.Sales;
+
+public sealed class SalesPostService(ISalesPostApi api, WriteRecoveryCoordinator coordinator)
+{
+    public async Task<SalesWriteResult> SubmitAsync(SessionSnapshot session, long saleId, string originalVersion,
+        CancellationToken cancellationToken, WriteReservation? reservation = null, WriteSettlementHandoff? settlement = null,
+        Func<PendingOperation, CancellationToken, Task>? persistSubmission = null)
+    {
+        if (saleId <= 0 || !WriteIntent.IsRowVersion(originalVersion))
+            return Rejected("Sales.InvalidRowVersion");
+
+        SalesWriteContext context;
+        try
+        {
+            context = await api.ReadSalesPostContextAsync(session, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ClientApiException error)
+        {
+            return Rejected(error.Code ?? error.Failure.ToString());
+        }
+
+        var grants = new Dictionary<string, SessionCapabilities>(StringComparer.Ordinal)
+        {
+            ["sales"] = new(context.CanRead, false, context.CanRead && context.CanPost)
+        };
+        var assessment = WriteCapabilityPolicy.Evaluate(WriteCapabilityProfile.DocumentWeb5, "Sales.Post",
+            session.Identity.UserId, context.Operation, grants);
+        if (assessment != WriteCapabilityAssessment.Supported)
+            return Rejected(assessment.ToString());
+
+        var intent = api.PrepareSalesPost(session, context.Operation!.DeploymentEpoch, saleId, originalVersion);
+        var admission = new PostAdmission(api);
+        var result = await coordinator.SubmitAsync(session, intent, admission, cancellationToken,
+            reservation, settlement, persistSubmission).ConfigureAwait(false);
+        if (result.Status == RecoveryStatus.AdmissionRejected)
+        {
+            if (admission.ErrorCode is { } error)
+                return Rejected(error);
+            if (admission.CurrentVersion is { } currentVersion && currentVersion != originalVersion)
+                return Rejected("SalesReceipt.ConcurrencyConflict");
+        }
+        var code = result.SubmissionError?.Code;
+        return new(result, code is null ? [] : [new(null, null, code)]);
+    }
+
+    public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, PendingOperation identity,
+        CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
+        Includes(identity)
+            ? coordinator.CheckKnownAsync(session, identity, cancellationToken, settlement)
+            : Task.FromResult(new RecoveryCheck(RecoveryStatus.Incompatible));
+
+    public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, PendingOperation identity,
+        RecoveryCheck reviewed, CancellationToken cancellationToken, WriteSettlementHandoff? settlement = null) =>
+        Includes(identity) && reviewed.Certification?.Identity == identity
+            ? coordinator.ConfirmKnownNotExecutedAsync(session, reviewed, new PostAdmission(api, confirming: true),
+                cancellationToken, settlement)
+            : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
+
+    private static bool Includes(PendingOperation identity) =>
+        identity.Protocol == "web5-resolution-v1" && identity.Kind == "Sales.Post";
+
+    private static SalesWriteResult Rejected(string code) =>
+        new(new(RecoveryStatus.AdmissionRejected), [new(null, null, code)]);
+
+    private sealed class PostAdmission(ISalesPostApi api, bool confirming = false) : IWriteAdmission
+    {
+        internal string? CurrentVersion { get; private set; }
+        internal string? ErrorCode { get; private set; }
+
+        public async Task<WriteAdmission?> ReadAuthorizedBaselineAsync(SessionSnapshot session, PendingOperation pending,
+            CancellationToken cancellationToken)
+        {
+            CurrentVersion = null;
+            ErrorCode = null;
+            if (!Includes(pending) || pending.TargetId is not { } saleId)
+                return null;
+            try
+            {
+                var baseline = await api.ReadSalesPostBaselineAsync(session, saleId, cancellationToken).ConfigureAwait(false);
+                if (!baseline.Authorized)
+                    ErrorCode = nameof(WriteCapabilityAssessment.MissingPermission);
+                else if (baseline.Current is not { } sale || sale.SaleId != saleId)
+                    ErrorCode = "SalesReceipt.NotFound";
+                else if (!confirming && sale.Status != DocumentStatus.Draft)
+                    ErrorCode = "SalesReceipt.DraftRequired";
+                else if (!WriteIntent.IsRowVersion(sale.Version))
+                    ErrorCode = "Sales.InvalidRowVersion";
+                else
+                {
+                    CurrentVersion = sale.Version;
+                    return new(sale.Version);
+                }
+            }
+            catch (ClientApiException error)
+            {
+                ErrorCode = error.Code ?? error.Failure.ToString();
+            }
+            return null;
+        }
+    }
+}

@@ -121,7 +121,7 @@ public sealed class SalesSubmission
         code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
 }
 
-public sealed record SalesWriteContext(OperationCapabilityContext? Operation, bool CanRead, bool CanWrite);
+public sealed record SalesWriteContext(OperationCapabilityContext? Operation, bool CanRead, bool CanWrite, bool CanPost = false);
 public sealed record SalesWriteBaseline(bool Authorized, SaleDetail? Current);
 public sealed record SalesWriteResult(RecoveryCheck Recovery, IReadOnlyList<SalesFieldError> Errors);
 
@@ -131,4 +131,10 @@ public interface ISalesWriteApi
     Task<SalesWriteBaseline> ReadSalesWriteBaselineAsync(SessionSnapshot session, long? saleId, CancellationToken cancellationToken);
     string FingerprintSalesWrite(SalesSubmission submission);
     WriteIntent PrepareSalesWrite(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission);
+}
+public interface ISalesPostApi
+{
+    Task<SalesWriteContext> ReadSalesPostContextAsync(SessionSnapshot session, CancellationToken cancellationToken);
+    Task<SalesWriteBaseline> ReadSalesPostBaselineAsync(SessionSnapshot session, long saleId, CancellationToken cancellationToken);
+    WriteIntent PrepareSalesPost(SessionSnapshot session, Guid deploymentEpoch, long saleId, string originalVersion);
 }
