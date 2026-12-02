@@ -1,0 +1,191 @@
+{
+  "scope": "Windows x64 Avalonia.Skia headless test-process measurements; native runtime package is a different build.",
+  "testedSourceSha": "80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+  "parentPr": 3,
+  "parentSha": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+  "backendSha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "upstreamGridSha": "8ea600f0659664a1ec572716a261f6c349a02de4",
+  "gridPatch": "12.2.0-mydmsvn.3",
+  "effectiveGridSource": "6329d61472f70699b3466df5152c96dbc82fb049d0a1b866f1f6e6da1ac03726",
+  "gridManifestSha256": "a4ee63771f1830e3c3b04a0f07cd5dcb309be5c478e29bfca8ad358603347d0b",
+  "sdk": "10.0.404",
+  "gridAssemblyObserved": {
+    "FullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0-mydmsvn.3+80a82747c9a1a5a4dc0b56031f9fb29e4e2753f9",
+    "sha256": "8c13d44acfdfc45113b863bd953a16d91e17c20d948d3c4c0a0ea03b9a60a1a9",
+    "FrameworkDescription": ".NET 10.0.15",
+    "RuntimeIdentifier": "win-x64",
+    "OSDescription": "Microsoft Windows 10.0.26300"
+  },
+  "lockSha256": {
+    "spikes/ad-00b/GridLookupDock.Spike/packages.lock.json": "2fab67131f6eb814ea1ddb01d6cd0662e4f8dfb6c977a8e89ad7d7b6bda9214f",
+    "spikes/ad-00b/GridLookupDock.Spike.Tests/packages.lock.json": "f0a6b1621d6f79d878b20b684904ca5337ec014d4d6048c22efe2ce7c3ff7759",
+    "spikes/ad-00b/ProDataGrid.Patched/packages.lock.json": "9d58a885fb7dde145f36a311984a6e62c43a00eede4061ef0e156acfbe90b33d"
+  },
+  "package": "Release xUnit test output; no self-contained package archive was loaded in this run.",
+  "processes": [
+    30608,
+    14344,
+    8356,
+    6460,
+    7296,
+    22188,
+    8700,
+    12160
+  ],
+  "processLaunchOrder": [
+    "SalesVirtualized",
+    "SalesNested",
+    "StressNested",
+    "StressVirtualized",
+    "StressVirtualized",
+    "StressNested",
+    "SalesNested",
+    "SalesVirtualized"
+  ],
+  "warmup": "Fresh runner process per sample; no preliminary scenario or explicit GC; each sample includes three out-and-back trips per axis. OS cache state uncontrolled.",
+  "UIA": "No accessibility queries issued by the runner. No native UIA attach observation on headless.",
+  "scopeOfCounters": "Working set and private bytes are process-wide, managedEstimate is GC.GetTotalMemory(false), allocations and elapsed time span the scroll offset assignment, dispatcher/layout and render pump only.",
+  "cases": {
+    "current": {
+      "column-controls": {
+        "discovered": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "01-SalesVirtualized": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "02-SalesNested": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "03-StressNested": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "04-StressVirtualized": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "05-StressVirtualized": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "06-StressNested": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "07-SalesNested": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      },
+      "08-SalesVirtualized": {
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "notRun": 0
+      }
+    },
+    "parent": {
+      "xml": "parent-unavailable-fixture.xml",
+      "parentSha": "5b905e4daebc1ae231f248bc8d0dc921ca16b199",
+      "testSource": "working-tree regression against the parent CLI parser, before --fixture implementation; this XML did not capture a loaded assembly identity and is not the published parent package",
+      "discovered": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0,
+      "notRun": 0,
+      "reason": "Unknown option --fixture: expected missing feature before implementation."
+    }
+  },
+  "measurements": {
+    "filename": "measurements.csv",
+    "bytes": 96017,
+    "sha256": "2d19c3f4c60984826cf48ac271393e3c2a982e64c4772ec6ac41f9d0ab0abe67"
+  },
+  "selectedEvidence": {
+    "filename": "selected-evidence.zip",
+    "bytes": 35051,
+    "sha256": "73fdb662a99c926d4625e8209274d63860ad442b8bd96f8f1fb7ecc9fb909fab"
+  },
+  "rawMembers": [
+    {
+      "filename": "column-controls.xml",
+      "bytes": 11455,
+      "sha256": "6181de051bac046f999d419d27ca518e85271db85fed41125a3e9ce8ac2c29cc"
+    },
+    {
+      "filename": "01-SalesVirtualized.xml",
+      "bytes": 43471,
+      "sha256": "5f61c7adae3b67f8dbb58a3c0871e293174ea226383f0b4c6fe25bf9636ec1d3"
+    },
+    {
+      "filename": "02-SalesNested.xml",
+      "bytes": 43250,
+      "sha256": "2f2bce61cc7a21c4681c5d41fe694f86be98ee37c4cb65aec3456f88e424fdd7"
+    },
+    {
+      "filename": "03-StressNested.xml",
+      "bytes": 43534,
+      "sha256": "acf1ed7a87e548b40044e435473d2d4aae609139bb2043d631b2f424576c7a00"
+    },
+    {
+      "filename": "04-StressVirtualized.xml",
+      "bytes": 43784,
+      "sha256": "9df4b481da9d922ee492c6a1254877241fcb26c860f12d4790dca26b9e0b735c"
+    },
+    {
+      "filename": "05-StressVirtualized.xml",
+      "bytes": 43784,
+      "sha256": "35df7f5416894ef7143db5b9b8b56abdef9bca891c7708cb623f9385be5495af"
+    },
+    {
+      "filename": "06-StressNested.xml",
+      "bytes": 43562,
+      "sha256": "630403ff2ca13d0b389a9e43a4cc783cb4c38a7d067f0bbcfbe70b4c086eb4db"
+    },
+    {
+      "filename": "07-SalesNested.xml",
+      "bytes": 43213,
+      "sha256": "4f58065beb93f2cff005d998f0edfb637fcc10f0158c93ade4afd4cb33db04df"
+    },
+    {
+      "filename": "08-SalesVirtualized.xml",
+      "bytes": 43474,
+      "sha256": "bdf8d94eb952a1e476f8eae3d036b68fbd9bd08cdf66a502f80987a49b52d03e"
+    },
+    {
+      "filename": "parent-unavailable-fixture.xml",
+      "bytes": 4041,
+      "sha256": "1ec25b5e2ce6aee718854769b256f0291c669ad9e8baaab8d11dac2a0779174e"
+    }
+  ],
+  "window": "1280x800 DIP at scale 1 initially; 1600x900 resize, restore and two-grid Dock split; actual geometry at each sample in CSV.",
+  "host": "Windows; process OS and RID recorded by the test. Physical/VM/remote classification and native DPI unobserved by headless."
+}
