@@ -8,8 +8,7 @@ internal enum ShellPageKind { Workspace, Settings }
 
 internal sealed partial class ShellViewModel(ShellLifetime lifetime) : ObservableObject
 {
-    [ObservableProperty]
-    private ShellPageKind _activePage;
+    public event Action<ShellPageKind>? NavigationRequested;
 
     [ObservableProperty]
     private int _selectedTheme;
@@ -18,10 +17,10 @@ internal sealed partial class ShellViewModel(ShellLifetime lifetime) : Observabl
     private string _status = ShellText.Get("Starting");
 
     [RelayCommand]
-    private void OpenWorkspace() => ActivePage = ShellPageKind.Workspace;
+    private void OpenWorkspace() => NavigationRequested?.Invoke(ShellPageKind.Workspace);
 
     [RelayCommand]
-    private void OpenSettings() => ActivePage = ShellPageKind.Settings;
+    private void OpenSettings() => NavigationRequested?.Invoke(ShellPageKind.Settings);
 
     public Task StartAsync() => lifetime.RecordStartupAsync(
         recorded => Status = ShellText.Get(recorded ? "Ready" : "DiagnosticsUnavailable"));

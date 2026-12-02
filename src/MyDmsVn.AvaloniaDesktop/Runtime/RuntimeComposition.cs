@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MyDmsVn.AvaloniaDesktop.Shell;
+using MyDmsVn.Client.Core.Documents;
+using MyDmsVn.Client.LocalStorage;
 using MyDmsVn.Client.Platform;
 
 namespace MyDmsVn.AvaloniaDesktop.Runtime;
@@ -12,6 +14,7 @@ internal sealed class RuntimeComposition : IDisposable
     {
         _provider = new ServiceCollection()
             .AddSingleton(paths)
+            .AddSingleton<IWorkspaceLayoutStore>(_ => new WorkspaceLayoutStore(paths.SettingsDirectory))
             .AddSingleton<SafeDiagnostics>()
             .AddScoped<ShellLifetime>()
             .AddScoped<ShellViewModel>()

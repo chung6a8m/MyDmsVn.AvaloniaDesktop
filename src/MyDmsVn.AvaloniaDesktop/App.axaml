@@ -1,9 +1,14 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:dock="using:Dock.Avalonia.Themes.Fluent"
+             xmlns:dockControls="using:Dock.Avalonia.Controls"
              x:Class="MyDmsVn.AvaloniaDesktop.App">
     <Application.Styles>
         <FluentTheme DensityStyle="Compact" />
         <dock:DockFluentTheme />
+        <Style Selector="dockControls|DocumentTabStripItem">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+            <Setter Property="DocumentContextMenu" Value="{x:Null}" />
+        </Style>
     </Application.Styles>
 </Application>
