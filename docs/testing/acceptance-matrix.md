@@ -76,18 +76,20 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 ## AD-02B — Durable draft và recovery
 
+[Closeout và evidence phân lớp](../evidence/ad-02b/README.md#closeout-2026-12-02): main CI 10/10 tại `8f43bac8`; HTTPS/SQL 10/10 tại `109c24b1`, không suy rộng các ca fault injection thành SQL thật. Trạng thái dưới đây ghi riêng lớp đã chứng minh và phần NOT_RUN; DONE của nền tảng không tương đương toàn bộ qualification sản phẩm.
+
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-02B-01 | U/H | Offline cho nhập và lưu LocalDraft; không post tồn kho/kế toán; LocalDraft, ServerDraft và PendingUnknown phân biệt rõ | NOT_STARTED |
-| G-AD-02B-02 | S/I | Commit bounded identity metadata atomically trước dispatch; disk full/corruption/persist failure chứng minh HTTP write không được gửi | NOT_STARTED |
-| G-AD-02B-03 | S/I/P | Kill ở ranh giới persist/dispatch/response/settle rồi mở lại: unresolved identity còn, không tự resend, không suy ra rollback | NOT_STARTED |
-| G-AD-02B-04 | S/N | Hai process, hai actor cùng OS owner + canonical HTTPS origin dùng chung one-slot fence; đổi profile không vượt fence | NOT_STARTED |
-| G-AD-02B-05 | C/I | Timeout/cancel/401/5xx sau dispatch không retry ở bất kỳ layer nào; đếm request và tác động SQL qua harness | NOT_STARTED |
-| G-AD-02B-06 | C/I | COMMITTED chỉ settle exact identity; NOT_EXECUTED chỉ chấp nhận chứng nhận đúng identity, rồi refresh baseline/quyền và chờ explicit new intent | NOT_STARTED |
-| G-AD-02B-07 | C/I/H | 404/missing/409/5xx/expired/unavailable giữ chưa rõ; WEB6 default-off read-only eligibility không bật nút tự gửi lại | NOT_STARTED |
-| G-AD-02B-08 | U/H/I | Reconnect chạy auth/capability/recovery/concurrency trước manual send; rowversion stale không bị thay âm thầm để overwrite | NOT_STARTED |
-| G-AD-02B-09 | S/N | Draft theo actor/profile tách pending metadata; journal không có secrets/body; OS scope và SQLite chưa mã hóa được mô tả đúng | NOT_STARTED |
-| G-AD-02B-10 | S/C | Fixture pending có version/protocol cũ và master-write-v1; reader không bỏ identity chưa hiểu, không xóa pending để mở khóa | NOT_STARTED |
+| G-AD-02B-01 | U/H | Offline cho nhập và lưu LocalDraft; không post tồn kho/kế toán; LocalDraft, ServerDraft và PendingUnknown phân biệt rõ | PASS U/H — nháp mẫu và trạng thái riêng; không post |
+| G-AD-02B-02 | S/I | Commit bounded identity metadata atomically trước dispatch; disk full/corruption/persist failure chứng minh HTTP write không được gửi | PASS S; I PASS journal hỏng, SQLITE_FULL I NOT_RUN |
+| G-AD-02B-03 | S/I/P | Kill ở ranh giới persist/dispatch/response/settle rồi mở lại: unresolved identity còn, không tự resend, không suy ra rollback | PASS S/I cho các ranh giới đã chạy; P startup/shutdown PASS, kill qua package NOT_RUN |
+| G-AD-02B-04 | S/N | Hai process, hai actor cùng OS owner + canonical HTTPS origin dùng chung one-slot fence; đổi profile không vượt fence | PASS S/N — process fence và actor/profile trên fixture |
+| G-AD-02B-05 | C/I | Timeout/cancel/401/5xx sau dispatch không retry ở bất kỳ layer nào; đếm request và tác động SQL qua harness | PASS C/fault injection; I PASS lost ACK, timeout/cancel/401/5xx I NOT_RUN |
+| G-AD-02B-06 | C/I | COMMITTED chỉ settle exact identity; NOT_EXECUTED chỉ chấp nhận chứng nhận đúng identity, rồi refresh baseline/quyền và chờ explicit new intent | PASS C/fault injection; I PASS COMMITTED, certified NOT_EXECUTED I NOT_RUN |
+| G-AD-02B-07 | C/I/H | 404/missing/409/5xx/expired/unavailable giữ chưa rõ; WEB6 default-off read-only eligibility không bật nút tự gửi lại | PASS C/H theo phạm vi harness; I PASS 404, các nhánh I chưa chạy giữ NOT_RUN |
+| G-AD-02B-08 | U/H/I | Reconnect chạy auth/capability/recovery/concurrency trước manual send; rowversion stale không bị thay âm thầm để overwrite | PASS U/H và fault injection cho admission/rowversion; I luồng ghi Catalog và stale rowversion NOT_RUN |
+| G-AD-02B-09 | S/N | Draft theo actor/profile tách pending metadata; journal không có secrets/body; OS scope và SQLite chưa mã hóa được mô tả đúng | PASS S — scope, metadata và SQLite; không claim OS keyring/native ACL đầy đủ |
+| G-AD-02B-10 | S/C | Fixture pending có version/protocol cũ và master-write-v1; reader không bỏ identity chưa hiểu, không xóa pending để mở khóa | PASS S/C — migration, protocol cũ và giữ pending chưa hiểu |
 
 ## AD-03A — Product Catalog
 

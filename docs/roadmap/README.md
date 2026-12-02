@@ -14,7 +14,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | AD-01A | Nền tảng runtime, DI và shell Dock | AD-00A, AD-00B | DONE | [PR #6 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/6). [Hồ sơ AD-01A](../evidence/ad-01a/README.md) · [Kiểm chứng laptop Windows x64](../evidence/ad-01a/runs/b12a54ac5be739aab61629c6d3d56d96b8949c47/win-x64/README.md) · [CI runtime trên main](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46815161496). Package smoke startup/shutdown qua trên ba RID. |
 | AD-01B | Document workspace và vòng đời editor | AD-01A | IN_PROGRESS | [PR #7](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/7) · [Hồ sơ AD-01B](../evidence/ad-01b/README.md). Kiểm chứng mixed DPI và đổi màn hình vật lý còn mở. |
 | AD-02A | Session, capability và API đọc | AD-01A | DONE | [PR #8](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/8) · [Hồ sơ](../evidence/ad-02a/README.md). |
-| AD-02B | Nháp bền vững và write/recovery coordinator | AD-01B, AD-02A | IN_PROGRESS | [Hồ sơ kiểm chứng](../evidence/ad-02b/README.md) |
+| AD-02B | Nháp bền vững và write/recovery coordinator | AD-01B, AD-02A | DONE | [PR #9 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/9) · [Closeout](../evidence/ad-02b/README.md#closeout-2026-12-02) · [Main runtime CI](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46843477210). Foundation A; HTTPS/SQL theo SHA đã chạy, native smoke startup/shutdown. |
 | AD-03A | Product Catalog hoàn chỉnh | AD-02B | NOT_STARTED | — |
 | AD-03B | Customer, Warehouse, Employee | AD-03A | NOT_STARTED | — |
 | AD-04A | Sales editor và server draft | AD-03A, AD-03B | NOT_STARTED | — |
@@ -53,3 +53,5 @@ Mô hình vận hành: A thực hiện thường xuyên. B được kích hoạt
 ## Bước tiếp theo
 
 AD-00B đã hoàn tất đánh giá ban đầu. Qualification AD-00C ở PR #3/#4 chưa hoàn tất tại các SHA lịch sử. [OWN-AD-02](../decisions/OWN-AD-02.md) chốt renderer và chuyển trọng tâm sang lookup inline AD-00D. AD-00D đã hoàn tất nền tảng editor trên spike với dữ liệu tổng hợp. AD-04A sở hữu tích hợp editor Sales với dữ liệu thật, API và lưu nháp. UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light theo các increment Workspace/nền tảng tương ứng.
+
+**Increment tiếp theo: AD-03A — Product Catalog (NOT_STARTED).** AD-02B đã đóng nền tảng A (PR #9, main `8f43bac82043eea8c80dd25a40b44e87f096a305`, 10/10 jobs). AD-03A tái sử dụng coordinator để chứng minh master-write, rowversion, conflict và exact recovery trên backend pin; không tự replay. AD-01B giữ IN_PROGRESS cho mixed DPI/đổi màn hình vật lý; phần lifecycle cần cho AD-02B đã có evidence, không coi AD-01B đã DONE. Không mở rộng claim native hoặc production. AD-03A chỉ bắt đầu khi được giao.
