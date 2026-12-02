@@ -1,0 +1,50 @@
+﻿using MyDmsVn.Client.Core.Session;
+
+namespace MyDmsVn.Client.Core.Recovery;
+
+public interface IPendingOperationStore
+{
+    // Reservation is atomic and durable before it returns true. Settlement compares the whole record.
+    Task<PendingOperation?> ReadAsync(string origin, CancellationToken cancellationToken);
+    Task<bool> TryReserveAsync(PendingOperation pending, CancellationToken cancellationToken);
+    Task<bool> TrySettleAsync(PendingOperation expected, CancellationToken cancellationToken);
+}
+
+public sealed record RecoveryCertificate(string DecisionId, string CaseId, string DecidedAtUtc,
+    string? RejectionCode = null);
+
+public enum OperationOutcomeState { Unknown, Committed, CertifiedNotExecuted }
+
+public sealed record OperationEvidence(PendingOperation Identity, OperationOutcomeState State,
+    long? ResultId = null, RecoveryCertificate? Certificate = null);
+
+public interface IOperationRecoveryApi
+{
+    // The adapter verifies protocol, current authorization and the complete wire result.
+    Task<OperationEvidence?> ReadOutcomeAsync(SessionSnapshot session, PendingOperation pending,
+        CancellationToken cancellationToken);
+}
+
+public interface IOperationMutationApi
+{
+    // Caller has reserved pending durably. There is no retry, redirect or refresh replay here.
+    Task<OperationEvidence?> DispatchOnceAsync(SessionSnapshot session, PendingOperation pending,
+        ReadOnlyMemory<byte> requestBody, string? originalRowVersion, CancellationToken cancellationToken);
+}
+
+public interface IOperationAdmissionPolicy
+{
+    // Return the exact admitted session snapshot, including any read-only refresh.
+    Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending, bool masterFeatureWriteGranted,
+        CancellationToken cancellationToken);
+}
+
+public sealed record WriteAdmission(string? CurrentVersion, bool MasterFeatureWriteGranted = false);
+
+public interface IWriteAdmission
+{
+    // Feature use case must fetch current feature write permission and the
+    // authorized target baseline. Returning null means admission is unavailable or rejected.
+    Task<WriteAdmission?> ReadAuthorizedBaselineAsync(SessionSnapshot session, PendingOperation pending,
+        CancellationToken cancellationToken);
+}

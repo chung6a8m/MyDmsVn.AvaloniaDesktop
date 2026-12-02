@@ -9,6 +9,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/MyDmsVn.AvaloniaDesktop.Tests/MyDmsVn.AvaloniaDesktop.Tests.csproj" />
     <Project Path="tests/MyDmsVn.Client.Api.Tests/MyDmsVn.Client.Api.Tests.csproj" />
+    <Project Path="tests/MyDmsVn.Client.Core.Tests/MyDmsVn.Client.Core.Tests.csproj" />
     <Project Path="tests/MyDmsVn.Client.Platform.Tests/MyDmsVn.Client.Platform.Tests.csproj" />
   </Folder>
 </Solution>

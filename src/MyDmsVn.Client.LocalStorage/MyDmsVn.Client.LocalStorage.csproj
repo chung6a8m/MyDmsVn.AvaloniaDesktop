@@ -6,6 +6,8 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
     <ProjectReference Include="../MyDmsVn.Client.Core/MyDmsVn.Client.Core.csproj" />
+    <InternalsVisibleTo Include="MyDmsVn.Client.Platform.Tests" />
   </ItemGroup>
 </Project>

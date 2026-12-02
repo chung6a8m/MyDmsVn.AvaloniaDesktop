@@ -1,6 +1,6 @@
 ﻿<Project>
   <PropertyGroup>
-    <ManagePackageVersionsCentrally Condition="'$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop' Or '$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Platform.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Api.Tests'">true</ManagePackageVersionsCentrally>
+    <ManagePackageVersionsCentrally Condition="'$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop' Or '$(MSBuildProjectName)' == 'MyDmsVn.AvaloniaDesktop.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Platform.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.Api.Tests' Or '$(MSBuildProjectName)' == 'MyDmsVn.Client.LocalStorage'">true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageVersion Include="Avalonia" Version="[12.2.0]" />
@@ -12,6 +12,7 @@
     <PackageVersion Include="Dock.Avalonia.Themes.Fluent" Version="[12.2.0]" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="[8.4.2]" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="[10.0.15]" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="[10.0.15]" />
     <PackageVersion Include="xunit.v3" Version="[3.2.2]" />
   </ItemGroup>
 </Project>

@@ -7,6 +7,12 @@ namespace MyDmsVn.Client.Api.Capabilities;
 
 internal static class OperationContextCodec
 {
+    internal static OperationCapabilityContext LegacyDocument(JsonElement data)
+    {
+        Object(data, "contractVersion", "deploymentEpoch", "actorUserId");
+        return Context(data, null, null);
+    }
+
     internal static OperationCapabilityContext Document(JsonElement data)
     {
         Object(data, "contractVersion", "deploymentEpoch", "actorUserId", "sameKeyResendEnabled");
