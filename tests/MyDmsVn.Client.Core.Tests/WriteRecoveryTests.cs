@@ -14,9 +14,13 @@ public sealed class WriteRecoveryTests
     public async Task OnceDispatchFailsSameOriginStaysFenced(ApiFailure failure, int? status)
     {
         var rig = new Rig { DispatchError = new ClientApiException(failure, httpStatus: status) };
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await rig.Send()).Status);
+        var attempted = await rig.Send();
+        Assert.Equal(RecoveryStatus.PendingUnknown, attempted.Status);
+        Assert.Equal(rig.Pending.OperationId, attempted.OperationId);
         Assert.Equal(rig.Pending, rig.Stored);
-        Assert.Equal(RecoveryStatus.PendingUnknown, (await rig.Send(rig.NewIntent())).Status);
+        var fenced = await rig.Send(rig.NewIntent());
+        Assert.Equal(RecoveryStatus.PendingUnknown, fenced.Status);
+        Assert.Null(fenced.OperationId);
         Assert.Equal(1, rig.DispatchCount);
     }
 
@@ -65,7 +69,12 @@ public sealed class WriteRecoveryTests
         Assert.Equal(RecoveryStatus.PendingUnknown, (await rig.Check()).Status);
         Assert.Equal(rig.Pending, rig.Stored);
         rig.Evidence = new(rig.Pending, OperationOutcomeState.Committed, 32);
-        Assert.Equal(new RecoveryCheck(RecoveryStatus.Committed, 32), await rig.Check());
+        var committed = await rig.Check();
+        Assert.Equal(RecoveryStatus.Committed, committed.Status);
+        Assert.Equal(32, committed.ResultId);
+        Assert.Equal(rig.Pending.OperationId, committed.OperationId);
+        Assert.Equal(rig.Pending.Kind, committed.Kind);
+        Assert.Equal(rig.Pending.TargetId, committed.TargetId);
         Assert.Null(rig.Stored);
         Assert.Equal(0, rig.DispatchCount);
     }

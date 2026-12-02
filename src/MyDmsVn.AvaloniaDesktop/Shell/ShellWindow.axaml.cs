@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
+using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
 using MyDmsVn.Client.Core.Documents;
@@ -20,6 +21,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
     private readonly IWorkspaceLayoutStore _layoutStore;
     private readonly Size _minimumSize;
     private readonly ConnectionViewModel _connection;
+    private readonly ProductsViewModel? _products;
+    private bool _confirmingProducts;
     private WorkspaceBounds? _normalBounds;
     private bool _approvedExit;
     private bool _exitPending;
@@ -27,7 +30,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
     public Task Startup { get; private set; } = Task.CompletedTask;
 
     public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
-        ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore)
+        ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore, ProductsViewModel? products = null)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
@@ -36,19 +39,24 @@ internal sealed partial class ShellWindow : Window, IDisposable
         DataContext = viewModel;
         _connection = connectionViewModel;
         ConnectionHost.DataContext = _connection;
+        _products = products;
+        ProductsHost.DataContext = _products;
+        ProductsButton.IsVisible = _products is not null;
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
         SettingsButton.Content = ShellText.Get("Settings");
         ConnectionButton.Content = ShellText.Get("Connection");
+        ProductsButton.Content = ShellText.Get("Products");
         ToolTip.SetTip(WorkspaceButton, "Ctrl+1");
         ToolTip.SetTip(SettingsButton, "Ctrl+2");
         ToolTip.SetTip(ConnectionButton, "Ctrl+5");
+        ToolTip.SetTip(ProductsButton, "Ctrl+6");
         AutomationProperties.SetName(ThemePicker, ShellText.Get("Theme"));
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
         var layout = _layoutStore.Load();
         Documents = new DocumentWorkspace(this, layout, _connection.Session, draftStore);
-        _connection.PrepareActorChangeAsync = Documents.PrepareActorChangeAsync;
+        _connection.PrepareActorChangeAsync = PrepareActorChangeAsync;
         _connection.LockOfflineDraftsAsync = Documents.LockOfflineDraftsAsync;
         UpdateOfflineDraftScope(Documents.HasOfflineDraftScope);
         Documents.OfflineDraftScopeChanged += UpdateOfflineDraftScope;
@@ -88,54 +96,84 @@ internal sealed partial class ShellWindow : Window, IDisposable
     }
 
     internal DocumentWorkspace Documents { get; }
-    public string? ActivePageTitle => ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
+    public string? ActivePageTitle => ProductsHost.IsVisible ? ShellText.Get("Products")
+        : ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
     public bool HasActiveDockPage => Documents.Home.ActiveDockable is WorkspaceTab page &&
         this.GetVisualDescendants().Any(visual => ReferenceEquals(visual, page.View));
 
-    internal bool NeedsCloseGuard => !_approvedExit && (Documents.IsConfirming || Documents.HasDirtyDocuments);
+    private bool IsConfirming => Documents.IsConfirming || _confirmingProducts;
+    private bool HasProductChanges => _products is { } products &&
+        (products.HasUnsavedChanges || products.HasRetainedUnsavedChanges);
+    internal bool NeedsCloseGuard => !_approvedExit &&
+        (IsConfirming || Documents.HasDirtyDocuments || HasProductChanges);
 
     private void ShowPage(ShellPageKind page)
     {
-        if (Documents.IsConfirming)
+        if (IsConfirming || (page == ShellPageKind.Products && _products is null))
             return;
-        if (page == ShellPageKind.Connection)
-        {
-            WorkspaceHost.IsVisible = false;
-            ConnectionHost.IsVisible = true;
+        if (ConnectionHost.IsVisible && page != ShellPageKind.Connection)
+            ConnectionHost.Deactivate();
+
+        ConnectionHost.IsVisible = page == ShellPageKind.Connection;
+        ProductsHost.IsVisible = page == ShellPageKind.Products;
+        WorkspaceHost.IsVisible = !ConnectionHost.IsVisible && !ProductsHost.IsVisible;
+
+        if (ConnectionHost.IsVisible)
             ConnectionHost.FocusInitialInput();
-            return;
-        }
-        LeaveConnection();
-        Documents.ShowPage(page);
+        else if (ProductsHost.IsVisible)
+            _products?.Activate();
+        else
+            Documents.ShowPage(page);
     }
 
     private void UpdateOfflineDraftScope(bool enabled) => _connection.HasOfflineDraftScope = enabled;
 
-    private void LeaveConnection()
+    private async Task<bool> PrepareActorChangeAsync()
     {
-        if (!ConnectionHost.IsVisible)
-            return;
-        ConnectionHost.Deactivate();
-        ConnectionHost.IsVisible = false;
-        WorkspaceHost.IsVisible = true;
+        var productSession = _connection.Session.Current;
+        if (IsConfirming || !await Documents.PrepareActorChangeAsync())
+            return false;
+        if (_products is not { HasUnsavedChanges: true } products || productSession is null)
+            return true;
+
+        _confirmingProducts = true;
+        try
+        {
+            var discard = await new DiscardDialog("ConfirmClose", "DiscardProductQuestion", "DiscardEdits")
+                .ShowDialog<bool>(this);
+            if (discard)
+                products.DiscardCurrentEditor(productSession);
+            return discard;
+        }
+        finally
+        {
+            _confirmingProducts = false;
+        }
     }
 
     private void OnShortcut(object? sender, KeyEventArgs args)
     {
-        if (!Documents.IsConfirming && args.KeyModifiers == KeyModifiers.Control && args.Key == Key.D5)
-        {
-            ShowPage(ShellPageKind.Connection);
-            args.Handled = true;
+        if (IsConfirming)
             return;
-        }
-        if (ConnectionHost.IsVisible)
+        if (args.KeyModifiers == KeyModifiers.Control)
         {
-            if (Documents.IsConfirming || args.KeyModifiers != KeyModifiers.Control ||
-                args.Key is not (Key.D1 or Key.D2 or Key.D3 or Key.D4))
-                return;
-            LeaveConnection();
+            switch (args.Key)
+            {
+                case Key.D5:
+                    ShowPage(ShellPageKind.Connection);
+                    args.Handled = true;
+                    return;
+                case Key.D6 when _products is not null:
+                    ShowPage(ShellPageKind.Products);
+                    args.Handled = true;
+                    return;
+                case Key.D1 or Key.D2 or Key.D3 or Key.D4 when !WorkspaceHost.IsVisible:
+                    ShowPage(args.Key == Key.D2 ? ShellPageKind.Settings : ShellPageKind.Workspace);
+                    break;
+            }
         }
-        args.Handled |= Documents.HandleShortcut(args);
+        if (WorkspaceHost.IsVisible)
+            args.Handled |= Documents.HandleShortcut(args);
     }
 
     private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs change)
@@ -156,7 +194,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         if (NeedsCloseGuard)
         {
             args.Cancel = true;
-            if (!_exitPending && !Documents.IsConfirming)
+            if (!_exitPending && !IsConfirming)
             {
                 _exitPending = true;
                 Dispatcher.UIThread.Post(() => _ = ConfirmExitAsync());
@@ -173,7 +211,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
     {
         try
         {
-            if (await Documents.ConfirmAppCloseAsync() && IsVisible)
+            if (await Documents.ConfirmAppCloseAsync(HasProductChanges) && IsVisible)
             {
                 _approvedExit = true;
                 Close();
@@ -228,6 +266,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         _viewModel.NavigationRequested -= ShowPage;
         _viewModel.PropertyChanged -= OnViewModelChanged;
         ConnectionHost.Deactivate();
+        _products?.Dispose();
         Documents.OfflineDraftScopeChanged -= UpdateOfflineDraftScope;
         _connection.PrepareActorChangeAsync = null;
         _connection.LockOfflineDraftsAsync = null;

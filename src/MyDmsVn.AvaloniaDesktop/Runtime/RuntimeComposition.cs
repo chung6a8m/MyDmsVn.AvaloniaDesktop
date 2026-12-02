@@ -1,11 +1,13 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
+using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Api.Session;
 using MyDmsVn.Client.Core.Capabilities;
 using MyDmsVn.Client.Core.Documents;
 using MyDmsVn.Client.Core.Drafts;
+using MyDmsVn.Client.Core.Features.Products;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
@@ -37,10 +39,13 @@ internal sealed class RuntimeComposition : IDisposable
             .AddSingleton<IOperationMutationApi>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<IOperationAdmissionPolicy>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<WriteRecoveryCoordinator>()
+            .AddSingleton<IProductWriteApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IProductCatalog, ProductCatalog>()
             .AddScoped<ShellLifetime>()
             .AddScoped<RecoveryViewModel>()
             .AddScoped<ShellViewModel>()
             .AddScoped<ConnectionViewModel>()
+            .AddScoped<ProductsViewModel>()
             .AddScoped<ShellWindow>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }

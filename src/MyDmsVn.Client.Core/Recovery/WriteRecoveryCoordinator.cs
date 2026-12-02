@@ -7,13 +7,19 @@ namespace MyDmsVn.Client.Core.Recovery;
 public enum RecoveryStatus
 {
     Clear, PendingUnknown, DifferentActor, Incompatible, StorageUnavailable, Committed,
-    CertifiedNotExecuted, AdmissionRejected, ClearedForNewIntent
+    CertifiedNotExecuted, AdmissionRejected, ClearedForNewIntent, OutsideFeature
 }
 
 public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
 {
+    public Guid? OperationId { get; init; }
+    public string? Kind { get; internal init; }
+    public long? TargetId { get; internal init; }
+    public RecoveryCertificate? Certificate => Certification?.Certificate;
+    public string? RejectionCode => Certificate?.RejectionCode;
     internal OperationEvidence? Certification { get; init; }
     internal long? SessionGeneration { get; init; }
+    internal ClientApiError? SubmissionError { get; init; }
 }
 
 public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPendingOperationStore journal,
@@ -25,6 +31,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         var pending = intent.Identity;
         var body = intent.TakeBody();
         if (body is null) return new(RecoveryStatus.AdmissionRejected);
+        var reserved = false;
         try
         {
             if (!IsActive(session) || !Owns(session, pending))
@@ -39,19 +46,25 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 
             if (!await journal.TryReserveAsync(pending, cancellationToken).ConfigureAwait(false))
                 return new(RecoveryStatus.PendingUnknown);
+            reserved = true;
 
             // The durable record owns the ambiguity even if cancellation wins before HTTP starts.
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!IsActive(session)) return new(RecoveryStatus.PendingUnknown);
+                if (!IsActive(session)) return Identify(new(RecoveryStatus.PendingUnknown), pending);
                 var result = await mutation.DispatchOnceAsync(admitted, pending, body, intent.OriginalVersion,
                     cancellationToken).ConfigureAwait(false);
-                return await ObserveAsync(admitted, pending, result, cancellationToken).ConfigureAwait(false);
+                var outcome = await ObserveAsync(admitted, pending, result, cancellationToken).ConfigureAwait(false);
+                return Identify(outcome, pending);
             }
-            catch (Exception error) when (error is ClientApiException or OperationCanceledException)
+            catch (ClientApiException error)
             {
-                return new(RecoveryStatus.PendingUnknown);
+                return Identify(new(RecoveryStatus.PendingUnknown) { SubmissionError = error.Error }, pending);
+            }
+            catch (OperationCanceledException)
+            {
+                return Identify(new(RecoveryStatus.PendingUnknown), pending);
             }
         }
         catch (ClientApiException)
@@ -60,7 +73,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         }
         catch (Exception error) when (IsStoreError(error))
         {
-            return new(RecoveryStatus.StorageUnavailable);
+            var unavailable = new RecoveryCheck(RecoveryStatus.StorageUnavailable);
+            return reserved ? Identify(unavailable, pending) : unavailable;
         }
         finally
         {
@@ -68,7 +82,14 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         }
     }
 
-    public async Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken)
+    public Task<RecoveryCheck> CheckAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
+        CheckCoreAsync(session, null, cancellationToken);
+
+    public Task<RecoveryCheck> CheckMatchingAsync(SessionSnapshot session, Func<PendingOperation, bool> includes,
+        CancellationToken cancellationToken) => CheckCoreAsync(session, includes, cancellationToken);
+
+    private async Task<RecoveryCheck> CheckCoreAsync(SessionSnapshot session, Func<PendingOperation, bool>? includes,
+        CancellationToken cancellationToken)
     {
         if (!IsActive(session)) return new(RecoveryStatus.PendingUnknown);
         try
@@ -86,6 +107,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             {
                 return new(RecoveryStatus.Incompatible);
             }
+            if (includes is not null && !includes(pending))
+                return Identify(new(RecoveryStatus.OutsideFeature), pending);
             var outcome = await recovery.ReadOutcomeAsync(session, pending, cancellationToken).ConfigureAwait(false);
             return await ObserveAsync(session, pending, outcome, cancellationToken).ConfigureAwait(false);
         }
@@ -176,11 +199,14 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
             && await SettleIfCurrentAsync(session, pending, cancellationToken).ConfigureAwait(false)
             && IsActive(session))
-            return new(RecoveryStatus.Committed, outcome.ResultId);
+            return Identify(new(RecoveryStatus.Committed, outcome.ResultId), pending);
 
         if (outcome is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
             && IsCertificate(pending, certificate))
-            return new(RecoveryStatus.CertifiedNotExecuted) { Certification = outcome, SessionGeneration = session.Generation };
+            return Identify(new(RecoveryStatus.CertifiedNotExecuted)
+            {
+                Certification = outcome, SessionGeneration = session.Generation
+            }, pending);
 
         return new(RecoveryStatus.PendingUnknown);
     }
@@ -201,6 +227,11 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         PendingOperation.CanonicalOrigin(session.Profile.Origin) == pending.Origin;
 
     private static bool IsStoreError(Exception error) => error is IOException or UnauthorizedAccessException;
+
+    private static RecoveryCheck Identify(RecoveryCheck result, PendingOperation pending) => result with
+    {
+        OperationId = pending.OperationId, Kind = pending.Kind, TargetId = pending.TargetId
+    };
 
     private static bool IsCertificate(PendingOperation pending, RecoveryCertificate certificate) =>
         pending.IsCurrentProtocol && Guid.TryParseExact(certificate.DecisionId, "D", out var decision) && decision.ToString("D") == certificate.DecisionId

@@ -1,6 +1,7 @@
 ﻿using MyDmsVn.Client.Api.Capabilities;
 using MyDmsVn.Client.Api.Serialization;
 using MyDmsVn.Client.Core.Capabilities;
+using MyDmsVn.Client.Core.Features.Products;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 
@@ -60,14 +61,15 @@ public sealed partial class SessionClient : IWriteCapabilityProbe, IOperationAdm
             }
 
             var assessment = await AssessBoundAsync(snapshot, profile, pending.Kind, features,
-                masterFeatureWriteGranted, linked.Token, pending.DeploymentEpoch).ConfigureAwait(false);
+                masterFeatureWriteGranted, linked.Token, pending.DeploymentEpoch,
+                requireCatalogConcurrency: ProductCatalog.IsProductOperation(pending)).ConfigureAwait(false);
             return assessment == WriteCapabilityAssessment.Supported ? snapshot : null;
         }
     }
 
     private async Task<WriteCapabilityAssessment> AssessBoundAsync(SessionSnapshot snapshot, WriteCapabilityProfile profile,
         string kind, IReadOnlyDictionary<string, SessionCapabilities> features, bool masterFeatureWriteGranted,
-        CancellationToken cancellationToken, Guid? expectedEpoch)
+        CancellationToken cancellationToken, Guid? expectedEpoch, bool requireCatalogConcurrency = false)
     {
         const string path = "/api/v2/operations/context";
         OperationCapabilityContext? context;
@@ -90,6 +92,6 @@ public sealed partial class SessionClient : IWriteCapabilityProbe, IOperationAdm
 
         // The Catalog/Security feature supplies its independently verified current permission.
         return WriteCapabilityPolicy.Evaluate(profile, kind, snapshot.Identity.UserId, context, features,
-            masterFeatureWriteGranted, expectedEpoch);
+            masterFeatureWriteGranted, expectedEpoch, requireCatalogConcurrency);
     }
 }
