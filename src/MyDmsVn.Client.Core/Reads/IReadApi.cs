@@ -5,15 +5,19 @@ public interface IProductReader
     Task<ReadPage<Product>> ListProductsAsync(CatalogQuery query, CancellationToken cancellationToken = default);
 }
 
-public interface IReadApi : IProductReader
+public interface IManagedCatalogDetailReader
+{
+    Task<Customer> GetCustomerAsync(int id, CancellationToken cancellationToken = default);
+    Task<Warehouse> GetWarehouseAsync(int id, CancellationToken cancellationToken = default);
+    Task<Employee> GetEmployeeAsync(int id, CancellationToken cancellationToken = default);
+}
+
+public interface IReadApi : IProductReader, IManagedCatalogDetailReader
 {
     Task<Product> GetProductAsync(int id, CancellationToken cancellationToken = default);
     Task<ReadPage<Customer>> ListCustomersAsync(CatalogQuery query, CancellationToken cancellationToken = default);
-    Task<Customer> GetCustomerAsync(int id, CancellationToken cancellationToken = default);
     Task<ReadPage<Warehouse>> ListWarehousesAsync(CatalogQuery query, CancellationToken cancellationToken = default);
-    Task<Warehouse> GetWarehouseAsync(int id, CancellationToken cancellationToken = default);
     Task<ReadPage<Employee>> ListEmployeesAsync(CatalogQuery query, CancellationToken cancellationToken = default);
-    Task<Employee> GetEmployeeAsync(int id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<CatalogLookup>> LookupAsync(
         CatalogKind kind, LookupQuery query, CancellationToken cancellationToken = default);
 

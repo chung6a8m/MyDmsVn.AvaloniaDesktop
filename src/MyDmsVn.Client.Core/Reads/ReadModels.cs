@@ -2,11 +2,33 @@
 
 public sealed record CatalogLookup(int Id, string Code, string Name, bool IsActive);
 public sealed record Product(int Id, string Code, string Name, bool IsActive, string Unit, string? RowVersion);
+
+public interface IManagedCatalogRow
+{
+    CatalogKind Kind { get; }
+    int Id { get; }
+    string Code { get; }
+    string Name { get; }
+    bool IsActive { get; }
+    string? RowVersion { get; }
+}
+
 public sealed record Customer(
-    int Id, string Code, string Name, bool IsActive, string? Address, string? Phone, string? TaxCode, string? RowVersion);
-public sealed record Warehouse(int Id, string Code, string Name, bool IsActive, string? Address, string? RowVersion);
+    int Id, string Code, string Name, bool IsActive, string? Address, string? Phone, string? TaxCode, string? RowVersion) : IManagedCatalogRow
+{
+    public CatalogKind Kind => CatalogKind.Customers;
+}
+
+public sealed record Warehouse(int Id, string Code, string Name, bool IsActive, string? Address, string? RowVersion) : IManagedCatalogRow
+{
+    public CatalogKind Kind => CatalogKind.Warehouses;
+}
+
 public sealed record Employee(
-    int Id, string Code, string Name, bool IsActive, string? Phone, int? UserId, string? RowVersion);
+    int Id, string Code, string Name, bool IsActive, string? Phone, int? UserId, string? RowVersion) : IManagedCatalogRow
+{
+    public CatalogKind Kind => CatalogKind.Employees;
+}
 
 public sealed record SalesPage(
     IReadOnlyList<SaleSummary> Items, SalesQuery? NextQuery, SalesQuery? PreviousQuery);

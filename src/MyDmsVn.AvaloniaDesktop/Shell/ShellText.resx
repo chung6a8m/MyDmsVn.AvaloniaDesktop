@@ -6,6 +6,7 @@
     <data name="Workspace" xml:space="preserve"><value>Không gian làm việc</value></data>
     <data name="Settings" xml:space="preserve"><value>Cài đặt</value></data>
     <data name="Connection" xml:space="preserve"><value>Kết nối</value></data>
+    <data name="Catalog" xml:space="preserve"><value>Danh mục</value></data>
     <data name="Products" xml:space="preserve"><value>Sản phẩm</value></data>
     <data name="WorkspaceBody" xml:space="preserve"><value>Mở hai chứng từ mẫu để thử chuyển tab và tách cửa sổ.</value></data>
     <data name="SettingsBody" xml:space="preserve"><value>Dùng menu giao diện trên thanh công cụ để chọn chế độ hiển thị.</value></data>
@@ -28,8 +29,8 @@
     <data name="DiscardEdits" xml:space="preserve"><value>Bỏ nội dung</value></data>
     <data name="DiscardTabQuestion" xml:space="preserve"><value>Đóng tab và bỏ nội dung đang nhập trong chứng từ mẫu này?</value></data>
     <data name="DiscardAppQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung chưa lưu, kể cả bản nháp đang khóa theo tài khoản?</value></data>
-    <data name="DiscardProductQuestion" xml:space="preserve"><value>Bỏ thay đổi chưa lưu trong danh mục sản phẩm để tiếp tục?</value></data>
-    <data name="DiscardAppAndProductQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung chưa lưu trong danh mục sản phẩm và bản nháp?</value></data>
+    <data name="DiscardProductQuestion" xml:space="preserve"><value>Bỏ thay đổi chưa lưu trong danh mục để tiếp tục?</value></data>
+    <data name="DiscardAppAndProductQuestion" xml:space="preserve"><value>Thoát ứng dụng và bỏ nội dung chưa lưu trong danh mục và bản nháp?</value></data>
     <data name="DraftSignIn" xml:space="preserve"><value>Đăng nhập để lưu và mở bản nháp trên thiết bị.</value></data>
     <data name="DraftReading" xml:space="preserve"><value>Đang kiểm tra bản nháp cục bộ…</value></data>
     <data name="DraftReady" xml:space="preserve"><value>Chưa có bản nháp cục bộ cho chứng từ này.</value></data>
@@ -55,6 +56,7 @@
     <data name="RecoveryClear" xml:space="preserve"><value>Thiết bị không có thao tác chờ đối soát cho địa chỉ này.</value></data>
     <data name="RecoveryDifferentActor" xml:space="preserve"><value>Địa chỉ này có thao tác chờ đối soát. Hãy đăng nhập bằng tài khoản đã gửi.</value></data>
     <data name="RecoveryIncompatible" xml:space="preserve"><value>Phiên bản hiện tại không thể đối soát thao tác đã lưu. Bản ghi vẫn được giữ.</value></data>
+    <data name="RecoveryOpenCatalog" xml:space="preserve"><value>Mở Danh mục (Ctrl+7) và chọn Khách hàng, Kho hoặc Nhân viên để đối soát.</value></data>
     <data name="RecoveryOpenProducts" xml:space="preserve"><value>Mở Sản phẩm (Ctrl+6) để kiểm tra thao tác đang chờ đối soát.</value></data>
     <data name="RecoveryStorageUnavailable" xml:space="preserve"><value>Không thể mở kho đối soát. Việc ghi lên máy chủ vẫn bị khóa.</value></data>
     <data name="RecoveryCommitted" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác.</value></data>
