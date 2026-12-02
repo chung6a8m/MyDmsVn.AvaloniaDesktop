@@ -14,6 +14,7 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
     private readonly CancellationTokenSource _stopping = new();
     private readonly SemaphoreSlim _writeGate = new(1);
     private DraftAttachment? _attachment;
+    private bool _scopeInitialized;
     private CancellationTokenSource? _autosave;
     private string _text = "";
     private string _baseline = "";
@@ -60,9 +61,10 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
 
     public async Task SetScopeAsync(DraftScope? scope)
     {
-        if (IsDisposed || _attachment?.Scope == scope)
+        if (IsDisposed || (_scopeInitialized && _attachment?.Scope == scope))
             return;
 
+        _scopeInitialized = true;
         CancelAutosave();
         var prior = _attachment;
         if (prior is not null && IsDirty)
@@ -76,7 +78,9 @@ internal sealed class SampleEditorViewModel : ObservableObject, IDisposable
 
         prior?.Dispose();
         var resumed = _unsaved.Take(scope, _documentKey);
-        if (prior is null && resumed is not null && IsDirty)
+        // An editor in the signed-out scope has already taken this document's scratch.
+        // Return that scratch while a parked actor draft takes its place in the editor.
+        if (scope is not null && prior is null && resumed is not null && IsDirty)
             _unsaved.Keep(null, _documentKey, new UnsavedDraft(Text));
 
         var current = scope is null ? null : new DraftAttachment(scope, Stopping) { Recovered = resumed };

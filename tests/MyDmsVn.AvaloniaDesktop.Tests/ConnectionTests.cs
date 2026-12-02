@@ -237,6 +237,86 @@ public sealed class ConnectionTests
         await window.Startup;
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReopeningSignedOutTabRecoversScratchPastActorDrafts(bool resumeAnotherActor)
+    {
+        using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-scratch-"));
+        using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
+        var session = new TestSession();
+        session.Connect(actor: 2);
+        using var connection = new ConnectionViewModel(session, new TestReader());
+        using var window = new ShellWindow(lifetime, new ShellViewModel(lifetime),
+            new WorkspaceLayoutStore(folder.Paths.SettingsDirectory), connection,
+            new SqliteLocalDraftStore(folder.Paths.DraftDirectory));
+        window.Show();
+
+        const string firstDraft = "  nháp tài khoản A  ";
+        const string secondDraft = "  nháp tài khoản B  ";
+        const string scratch = "  scratch S1 \r\n ";
+        var sample = window.Documents.OpenSample("sample-a");
+        await sample.DraftReady;
+        sample.Editor.Text = secondDraft;
+        session.FailWith(ApiFailure.Unauthorized);
+        session.Connect(actor: 1);
+        await sample.DraftReady;
+        sample.Editor.Text = firstDraft;
+        session.FailWith(ApiFailure.Unauthorized);
+        sample.Editor.Text = scratch;
+
+        session.Connect(actor: 1);
+        await sample.DraftReady;
+        Assert.Equal(firstDraft, sample.Editor.Text);
+        Assert.True(await sample.Editor.SaveAsync());
+        window.Documents.Factory.CloseDockable(sample);
+        Assert.True(sample.Editor.IsDisposed);
+        session.Disconnect();
+
+        var reopened = window.Documents.OpenSample("sample-a");
+        await reopened.DraftReady;
+        Assert.Equal(scratch, reopened.Input.Text);
+        Assert.True(reopened.Editor.IsDirty);
+        Assert.True(window.NeedsCloseGuard);
+
+        string expectedScratch = scratch;
+        if (resumeAnotherActor)
+        {
+            expectedScratch += " S2 (sửa tiếp S1) ";
+            reopened.Editor.Text = expectedScratch;
+            session.Connect(actor: 2);
+            await reopened.DraftReady;
+            Assert.Equal(secondDraft, reopened.Input.Text);
+            Assert.True(await reopened.Editor.SaveAsync());
+
+            window.Documents.Factory.CloseDockable(reopened);
+            Assert.True(reopened.Editor.IsDisposed);
+            session.Disconnect();
+            reopened = window.Documents.OpenSample("sample-a");
+            await reopened.DraftReady;
+            Assert.Equal(expectedScratch, reopened.Input.Text);
+            Assert.True(reopened.Editor.IsDirty);
+        }
+        else
+        {
+            // Actor B still has unsaved work in the workspace. Save it before closing.
+            session.Connect(actor: 2);
+            await reopened.DraftReady;
+            Assert.Equal(secondDraft, reopened.Editor.Text);
+            Assert.True(await reopened.Editor.SaveAsync());
+            session.Disconnect();
+            await reopened.DraftReady;
+        }
+
+        session.Connect(actor: 3);
+        await reopened.DraftReady;
+        Assert.Equal(expectedScratch, reopened.Editor.Text);
+        Assert.True(await reopened.Editor.SaveAsync());
+        Assert.False(window.NeedsCloseGuard);
+        window.Close();
+        await window.Startup;
+    }
+
     [AvaloniaFact]
     public async Task RecoveryActionFencesOldActorAndOnlyReadsOrSettles()
     {
