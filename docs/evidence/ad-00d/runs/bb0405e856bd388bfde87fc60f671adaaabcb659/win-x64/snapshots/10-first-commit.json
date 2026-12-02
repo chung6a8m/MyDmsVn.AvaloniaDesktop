@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "request": "10-first-commit",
+  "processId": 19648,
+  "observedUtc": "2026-12-02T03:55:31.5771869+00:00",
+  "assembly": {
+    "fullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0\u002B8ea600f0659664a1ec572716a261f6c349a02de4",
+    "sha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab"
+  },
+  "clientAssembly": {
+    "fullName": "GridLookupDock.Spike, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "informationalVersion": "1.0.0\u002Bbb0405e856bd388bfde87fc60f671adaaabcb659",
+    "sha256": "9893744ec633080613bcad9a7472951e7aa1968a78fb071254ac4f7793e2c4e4"
+  },
+  "interval": {
+    "previousRequest": "10-first-edit",
+    "elapsedMs": 648.7317,
+    "uiAllocatedBytes": 9632568
+  },
+  "layout": {
+    "homeTabs": [
+      "5522420d-3e78-4524-9d7e-070849cf121f",
+      "3012ce64-e6cb-4030-bda1-89a32b6f439e"
+    ],
+    "activeHomeTab": "5522420d-3e78-4524-9d7e-070849cf121f",
+    "floatingDocuments": []
+  },
+  "layoutError": null,
+  "documents": [
+    {
+      "documentId": "5522420d-3e78-4524-9d7e-070849cf121f",
+      "isDisposed": false,
+      "count": 30,
+      "lookup": {
+        "isLoading": false,
+        "query": null,
+        "error": null,
+        "resultCount": 0
+      },
+      "sampleLines": [
+        {
+          "index": 0,
+          "lineId": "3a356771-7315-4bbb-b956-d6708ca8ac93",
+          "saleLineId": 9007199254740993,
+          "productId": 319,
+          "productCode": "TR-03",
+          "productName": "Tr\u00E0 xanh",
+          "productText": "TR-03",
+          "unit": "T\u00FAi",
+          "gift": false,
+          "qty": {
+            "value": 1.25,
+            "rawText": "1,25",
+            "caret": 4,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 0,
+            "rawText": "0",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        },
+        {
+          "index": 1,
+          "lineId": "3beb0a89-9203-405b-999e-2d0b3a373186",
+          "saleLineId": 0,
+          "productId": 208,
+          "productCode": "TR-02",
+          "productName": "Tr\u00E0 sen",
+          "productText": "TR-02",
+          "unit": "H\u1ED9p",
+          "gift": true,
+          "qty": {
+            "value": 2.25,
+            "rawText": "2,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 12500.5,
+            "rawText": "12500,5",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        },
+        {
+          "index": 28,
+          "lineId": "63bc9434-beef-413d-8280-8d9779b5b371",
+          "saleLineId": 9007199254741021,
+          "productId": 101,
+          "productCode": "CF-01",
+          "productName": "C\u00E0 ph\u00EA rang xay nguy\u00EAn ch\u1EA5t \u0111\u00F3ng g\u00F3i d\u00F9ng th\u1EED t\u1EA1i c\u1EEDa h\u00E0ng",
+          "productText": "CF-01",
+          "unit": "G\u00F3i",
+          "gift": false,
+          "qty": {
+            "value": 4.25,
+            "rawText": "4,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 0,
+            "rawText": "0",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        },
+        {
+          "index": 29,
+          "lineId": "747df9c6-e4c3-4de5-ae0e-ad7d890496c4",
+          "saleLineId": 0,
+          "productId": 208,
+          "productCode": "TR-02",
+          "productName": "Tr\u00E0",
+          "productText": "TR-02",
+          "unit": "H\u1ED9p",
+          "gift": true,
+          "qty": {
+            "value": 5.25,
+            "rawText": "5,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 12500.5,
+            "rawText": "12500,5",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        }
+      ]
+    },
+    {
+      "documentId": "3012ce64-e6cb-4030-bda1-89a32b6f439e",
+      "isDisposed": false,
+      "count": 30,
+      "lookup": {
+        "isLoading": false,
+        "query": null,
+        "error": null,
+        "resultCount": 0
+      },
+      "sampleLines": [
+        {
+          "index": 0,
+          "lineId": "703c7cff-fa28-45e3-900a-899415e7a01b",
+          "saleLineId": 9007199254740993,
+          "productId": 101,
+          "productCode": "CF-01",
+          "productName": "C\u00E0 ph\u00EA rang xay nguy\u00EAn ch\u1EA5t \u0111\u00F3ng g\u00F3i d\u00F9ng th\u1EED t\u1EA1i c\u1EEDa h\u00E0ng",
+          "productText": "CF-01",
+          "unit": "G\u00F3i",
+          "gift": false,
+          "qty": {
+            "value": 1.25,
+            "rawText": "1,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 0,
+            "rawText": "0",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        },
+        {
+          "index": 1,
+          "lineId": "74515e22-0295-4b2f-842c-489b211e1c13",
+          "saleLineId": 0,
+          "productId": 101,
+          "productCode": "CF-01",
+          "productName": "C\u00E0 ph\u00EA rang xay nguy\u00EAn ch\u1EA5t \u0111\u00F3ng g\u00F3i d\u00F9ng th\u1EED t\u1EA1i c\u1EEDa h\u00E0ng",
+          "productText": "CF-01",
+          "unit": "G\u00F3i",
+          "gift": true,
+          "qty": {
+            "value": 2.25,
+            "rawText": "2,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 12500.5,
+            "rawText": "12500,5",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        },
+        {
+          "index": 28,
+          "lineId": "c3d668cc-7063-4958-9371-ce16d17ac541",
+          "saleLineId": 9007199254741021,
+          "productId": 101,
+          "productCode": "CF-01",
+          "productName": "C\u00E0 ph\u00EA rang xay nguy\u00EAn ch\u1EA5t \u0111\u00F3ng g\u00F3i d\u00F9ng th\u1EED t\u1EA1i c\u1EEDa h\u00E0ng",
+          "productText": "CF-01",
+          "unit": "G\u00F3i",
+          "gift": false,
+          "qty": {
+            "value": 4.25,
+            "rawText": "4,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 0,
+            "rawText": "0",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        },
+        {
+          "index": 29,
+          "lineId": "fe32cf20-2d0f-49ab-80e1-d673a38515b0",
+          "saleLineId": 0,
+          "productId": 208,
+          "productCode": "TR-02",
+          "productName": "Tr\u00E0",
+          "productText": "TR-02",
+          "unit": "H\u1ED9p",
+          "gift": true,
+          "qty": {
+            "value": 5.25,
+            "rawText": "5,25",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          },
+          "unitPrice": {
+            "value": 12500.5,
+            "rawText": "12500,5",
+            "caret": 0,
+            "isEditing": false,
+            "isComposing": false,
+            "hasValidationError": false,
+            "commitCount": 0
+          }
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "handle": 133234,
+      "handleType": "HWND",
+      "title": "AD-00B \u00B7 Nh\u1EADp th\u1EED ch\u1EE9ng t\u1EEB b\u00E1n h\u00E0ng",
+      "isActive": true,
+      "clientSize": {
+        "aspectRatio": 1.6,
+        "width": 1280,
+        "height": 800
+      },
+      "position": {
+        "x": 78,
+        "y": 78
+      },
+      "renderScaling": 1,
+      "theme": "Dark",
+      "focusType": "DataGrid",
+      "grids": [
+        {
+          "documentId": "5522420d-3e78-4524-9d7e-070849cf121f",
+          "culture": "vi-VN",
+          "metrics": {
+            "totalRows": 30,
+            "requestedMode": "Nested",
+            "effectiveBackend": "Nested",
+            "fallback": false,
+            "rowless": false,
+            "logicalRows": 20,
+            "firstSlot": 6,
+            "lastSlot": 25,
+            "firstLineId": "9c0b795c-6928-459f-9d6f-2c9e958c907e",
+            "lastLineId": "2c910045-fecb-4af4-a041-7548297206da",
+            "cellsWidth": 1278,
+            "viewport": {
+              "aspectRatio": 2.108910891089109,
+              "width": 1278,
+              "height": 606
+            },
+            "extent": {
+              "aspectRatio": 1.5625,
+              "width": 1500,
+              "height": 960
+            },
+            "offset": {
+              "x": 0,
+              "y": 208,
+              "length": 208,
+              "squaredLength": 43264
+            },
+            "visibleColumns": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "surfaceCount": 0,
+            "renderPlanCount": 0,
+            "valueChanges": 0,
+            "valueCacheMisses": 0,
+            "visualRows": 20,
+            "displayedRowControls": 20,
+            "recycledRows": 0,
+            "ownedRows": 20,
+            "ownedCells": 160,
+            "populatedCells": 160,
+            "compatibilityCells": 0,
+            "visualCells": 160,
+            "selectedLineId": "d1fd1400-54d9-4445-84f6-a063a71850fb",
+            "editor": null,
+            "realizedRows": 20,
+            "realizedCells": 160
+          },
+          "bounds": {
+            "x": 1,
+            "y": 117,
+            "width": 1278,
+            "height": 638
+          },
+          "scroll": {
+            "offset": {
+              "x": 0,
+              "y": 208,
+              "length": 208,
+              "squaredLength": 43264
+            },
+            "viewport": {
+              "aspectRatio": 2.108910891089109,
+              "width": 1278,
+              "height": 606
+            },
+            "extent": {
+              "aspectRatio": 1.5625,
+              "width": 1500,
+              "height": 960
+            }
+          },
+          "currentColumn": 0,
+          "selectedLine": {
+            "index": 7,
+            "lineId": "d1fd1400-54d9-4445-84f6-a063a71850fb",
+            "saleLineId": 0,
+            "productId": 319,
+            "productCode": "TR-03",
+            "productName": "Tr\u00E0 xanh",
+            "productText": "TR-03",
+            "unit": "T\u00FAi",
+            "gift": true,
+            "qty": {
+              "value": 3.25,
+              "rawText": "3,25",
+              "caret": 0,
+              "isEditing": false,
+              "isComposing": false,
+              "hasValidationError": false,
+              "commitCount": 0
+            },
+            "unitPrice": {
+              "value": 12500.5,
+              "rawText": "12500,5",
+              "caret": 0,
+              "isEditing": false,
+              "isComposing": false,
+              "hasValidationError": false,
+              "commitCount": 0
+            }
+          },
+          "inlineLookup": null,
+          "validation": null,
+          "editor": null
+        }
+      ]
+    }
+  ]
+}

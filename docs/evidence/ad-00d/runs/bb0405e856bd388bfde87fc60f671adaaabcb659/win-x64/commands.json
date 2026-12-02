@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "testedSha": "bb0405e856bd388bfde87fc60f671adaaabcb659",
+  "commands": [
+    {
+      "id": "sdk",
+      "argv": [
+        "dotnet",
+        "--version"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:50:39.6216550+00:00",
+      "seconds": 0.1702734,
+      "exitCode": 0
+    },
+    {
+      "id": "validator",
+      "argv": [
+        "python",
+        "tools/verify_repository.py"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:50:39.8251548+00:00",
+      "seconds": 0.2896021,
+      "exitCode": 0
+    },
+    {
+      "id": "whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:50:40.1203173+00:00",
+      "seconds": 0.0582986,
+      "exitCode": 0
+    },
+    {
+      "id": "spike-restore",
+      "argv": [
+        "dotnet",
+        "restore",
+        "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+        "--locked-mode",
+        "--configfile",
+        "NuGet.config"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:50:40.1802916+00:00",
+      "seconds": 2.4607924,
+      "exitCode": 0
+    },
+    {
+      "id": "spike-build",
+      "argv": [
+        "dotnet",
+        "build",
+        "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:50:42.6467841+00:00",
+      "seconds": 23.140197,
+      "exitCode": 0
+    },
+    {
+      "id": "spike-tests",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "spikes/ad-00b/GridLookupDock.Spike.Tests/GridLookupDock.Spike.Tests.csproj",
+        "--configuration",
+        "Release",
+        "--no-build",
+        "--no-restore",
+        "--",
+        "-xml",
+        "artifacts/ad-00d/spike.xml"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:51:05.7903566+00:00",
+      "seconds": 71.1227246,
+      "exitCode": 0,
+      "report": "reports/spike.xml",
+      "counts": {
+        "total": 142,
+        "passed": 142,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "notRun": 0
+      }
+    },
+    {
+      "id": "spike-verifier",
+      "argv": [
+        "python",
+        "tools/verify-test-results.py",
+        "artifacts/ad-00d/spike.xml",
+        "--require-nonzero",
+        "--allow-skipped",
+        "0"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:16.9174559+00:00",
+      "seconds": 0.1637354,
+      "exitCode": 0,
+      "report": "reports/spike.xml"
+    },
+    {
+      "id": "tooling",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/tooling",
+        "-v"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:17.0839378+00:00",
+      "seconds": 11.0250808,
+      "exitCode": 0,
+      "report": "reports/tooling.txt",
+      "counts": {
+        "total": 42,
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "notRun": 0
+      }
+    },
+    {
+      "id": "backend-import",
+      "argv": [
+        "python",
+        "tools/import-backend-contract.py",
+        "--verify",
+        "--lock",
+        "backend-contract.lock.json",
+        "--output",
+        "contracts/backend"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:28.1125580+00:00",
+      "seconds": 0.2652054,
+      "exitCode": 0
+    },
+    {
+      "id": "routes",
+      "argv": [
+        "python",
+        "tools/verify-route-inventory.py",
+        "--source",
+        "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+        "--expected-count",
+        "57",
+        "--inventory",
+        "contracts/captures/routes/native-route-inventory.json",
+        "--lock",
+        "backend-contract.lock.json"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:28.3803006+00:00",
+      "seconds": 0.1383792,
+      "exitCode": 0
+    },
+    {
+      "id": "contract-restore",
+      "argv": [
+        "dotnet",
+        "restore",
+        "tests/MyDmsVn.Client.Contracts.Tests",
+        "--locked-mode",
+        "--configfile",
+        "NuGet.config"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:28.5208673+00:00",
+      "seconds": 1.1292129,
+      "exitCode": 0
+    },
+    {
+      "id": "contract-tests",
+      "argv": [
+        "dotnet",
+        "run",
+        "--no-restore",
+        "--project",
+        "tests/MyDmsVn.Client.Contracts.Tests",
+        "-c",
+        "Release",
+        "--",
+        "-xml",
+        "artifacts/tests/contracts.xml"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:29.6536591+00:00",
+      "seconds": 3.1301373,
+      "exitCode": 0,
+      "report": "reports/contracts.xml",
+      "counts": {
+        "total": 75,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0,
+        "notRun": 0
+      }
+    },
+    {
+      "id": "contract-verifier",
+      "argv": [
+        "python",
+        "tools/verify-test-results.py",
+        "artifacts/tests/contracts.xml",
+        "--require-nonzero",
+        "--allow-skipped",
+        "0"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release where specified",
+      "startUtc": "2026-12-02T03:52:32.7858526+00:00",
+      "seconds": 0.1213735,
+      "exitCode": 0,
+      "report": "reports/contracts.xml"
+    },
+    {
+      "id": "native-sales",
+      "argv": [
+        "spikes/ad-00b/GridLookupDock.Spike/bin/Release/net10.0/GridLookupDock.Spike.exe",
+        "--renderer",
+        "nested",
+        "--fixture",
+        "sales",
+        "--rows",
+        "30",
+        "--editor-culture",
+        "vi-VN"
+      ],
+      "cwd": "repository root",
+      "configuration": "Release framework-dependent",
+      "environment": {
+        "AD00D_SNAPSHOT_DIR": "<WORKTREE>/artifacts/ad-00d/snapshots",
+        "AVALONIA_TELEMETRY_OPTOUT": "1"
+      },
+      "launchExitCode": 0,
+      "exitCode": null,
+      "exitCodeReason": "Start-Process đã khởi chạy và cửa sổ được quan sát; app còn chạy khi kết thúc capture.",
+      "firstSnapshotUtc": "2026-12-02T03:51:31.7017787+00:00",
+      "report": "snapshots/01-native-identity.json"
+    },
+    {
+      "id": "evidence-validator",
+      "argv": [
+        "python",
+        "tools/verify_repository.py"
+      ],
+      "cwd": "repository root",
+      "startUtc": "2026-12-02T04:00:23.970767+00:00",
+      "seconds": 0.266375,
+      "exitCode": 0
+    },
+    {
+      "id": "evidence-whitespace-working",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "repository root",
+      "startUtc": "2026-12-02T04:00:24.237181+00:00",
+      "seconds": 0.0568,
+      "exitCode": 0
+    },
+    {
+      "id": "evidence-whitespace-index",
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "repository root",
+      "startUtc": "2026-12-02T04:00:24.294002+00:00",
+      "seconds": 0.049563,
+      "exitCode": 0
+    }
+  ]
+}
