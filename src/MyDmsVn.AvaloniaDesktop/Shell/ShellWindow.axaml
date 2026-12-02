@@ -1,6 +1,7 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dock="using:Dock.Avalonia.Controls"
+        xmlns:connection="using:MyDmsVn.AvaloniaDesktop.Features.Connection"
         xmlns:shell="using:MyDmsVn.AvaloniaDesktop.Shell"
         x:Class="MyDmsVn.AvaloniaDesktop.Shell.ShellWindow"
         Width="1024" Height="680" MinWidth="620" MinHeight="420">
@@ -11,11 +12,13 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="24,0,0,0" VerticalAlignment="Center">
                     <Button x:Name="WorkspaceButton" Command="{Binding OpenWorkspaceCommand}" />
                     <Button x:Name="SettingsButton" Command="{Binding OpenSettingsCommand}" />
+                    <Button x:Name="ConnectionButton" Command="{Binding OpenConnectionCommand}" />
                 </StackPanel>
                 <ComboBox x:Name="ThemePicker" Grid.Column="2" MinWidth="116" SelectedIndex="{Binding SelectedTheme, Mode=TwoWay}" />
             </Grid>
         </Border>
         <dock:DockControl x:Name="WorkspaceHost" Grid.Row="1" Margin="12" InitializeFactory="False" InitializeLayout="False" />
+        <connection:ConnectionView x:Name="ConnectionHost" Grid.Row="1" IsVisible="False" />
         <Border Grid.Row="2" Padding="20,9" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0">
             <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
         </Border>

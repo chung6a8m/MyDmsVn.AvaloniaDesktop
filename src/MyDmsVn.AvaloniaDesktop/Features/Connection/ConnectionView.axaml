@@ -1,0 +1,64 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:connection="using:MyDmsVn.AvaloniaDesktop.Features.Connection"
+             xmlns:reads="using:MyDmsVn.Client.Core.Reads"
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Connection.ConnectionView"
+             x:DataType="connection:ConnectionViewModel" x:CompileBindings="True">
+    <ScrollViewer>
+        <StackPanel Margin="28,22" MaxWidth="620" HorizontalAlignment="Stretch" Spacing="14">
+            <TextBlock Text="Kết nối" FontSize="24" FontWeight="SemiBold" />
+            <StackPanel IsVisible="{Binding !IsConnected}" IsEnabled="{Binding !Authenticating}" Spacing="8">
+                <TextBlock Text="Tên hồ sơ" />
+                <TextBox x:Name="ProfileInput" Text="{Binding ProfileName, Mode=TwoWay}" AutomationProperties.Name="Tên hồ sơ" />
+                <TextBlock Text="Địa chỉ máy chủ HTTPS" />
+                <TextBox Text="{Binding Origin, Mode=TwoWay}" PlaceholderText="https://…" AutomationProperties.Name="Địa chỉ máy chủ HTTPS" />
+                <TextBlock Text="Tên đăng nhập" />
+                <TextBox Text="{Binding Username, Mode=TwoWay}" AutomationProperties.Name="Tên đăng nhập" />
+                <TextBlock Text="Mật khẩu" />
+                <TextBox x:Name="PasswordInput" PasswordChar="●" IsUndoEnabled="False" AutomationProperties.Name="Mật khẩu" />
+                <Button x:Name="LoginButton" Content="Đăng nhập" IsDefault="True" Click="OnLogin" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsConnected}" IsEnabled="{Binding !Authenticating}" Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding Snapshot.Identity.Username}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Snapshot.Profile.Name}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ConnectedOrigin}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top"
+                            Content="Đăng xuất" Command="{Binding SignOutCommand}" />
+                </Grid>
+                <Expander Header="Quyền đọc do máy chủ cung cấp">
+                    <ItemsControl ItemsSource="{Binding ReadPermissions}" />
+                </Expander>
+            </StackPanel>
+            <TextBlock Text="{Binding ConnectionMessage}" TextWrapping="Wrap" />
+
+            <StackPanel IsVisible="{Binding IsConnected}" IsEnabled="{Binding !Authenticating}" Spacing="8">
+                <TextBlock Text="Danh mục sản phẩm" FontSize="18" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Mã hoặc tên sản phẩm" MaxLength="256"
+                             AutomationProperties.Name="Tìm sản phẩm" />
+                    <Button Grid.Column="1" Content="Tìm" Command="{Binding SearchCommand}" IsEnabled="{Binding !Reading}" />
+                    <Button Grid.Column="2" Content="Hủy tìm" Command="{Binding CancelReadCommand}" IsVisible="{Binding Reading}" />
+                </Grid>
+                <TextBlock Text="{Binding ReadMessage}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Products}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="reads:Product">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,4">
+                                <TextBlock Text="{Binding Code}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="2" Text="{Binding Unit}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Trang trước" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoBack}" />
+                    <Button Content="Trang sau" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoForward}" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
