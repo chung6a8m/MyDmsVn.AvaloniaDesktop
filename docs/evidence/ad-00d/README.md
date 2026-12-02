@@ -4,11 +4,11 @@
 
 ## Nhận dạng và kết quả của AD-00D
 
-PR AD-00D mở từ `main`, tại baseline AvaloniaDesktop `67a1fd6f07914829e5640ad792877e090ed402f9`. Branch nhận dạng là `codex/ad-00d-nested-inline-lookup`. Backend pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Tham chiếu hành vi WinFormsKit dùng pin `5056704527c3ac19d7dc0518e8f75e482177ad0f`. SDK ghim `10.0.404`, Avalonia `12.2.0`, NuGet `ProDataGrid [12.2.0]`, renderer bắt buộc Nested.
+[PR #5](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/5) mở từ `main`, tại baseline AvaloniaDesktop `67a1fd6f07914829e5640ad792877e090ed402f9`. Branch nhận dạng là `codex/ad-00d-nested-inline-lookup`. Backend pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Tham chiếu hành vi WinFormsKit dùng pin `5056704527c3ac19d7dc0518e8f75e482177ad0f`. SDK ghim `10.0.404`, Avalonia `12.2.0`, NuGet `ProDataGrid [12.2.0]`, renderer bắt buộc Nested.
 
 | Lớp | Trạng thái và nơi xem |
 | --- | --- |
-| A — repository, locked restore, build, Headless và publish theo scope | Đọc các checks/command reports trên PR AD-00D theo SHA đã chạy. |
+| A — repository, locked restore, build, Headless và publish theo scope | **PASS** tại source `f9ea4fd`: [local và CI](runs/f9ea4fddb14a9a3acf5614d72d81c63fca564d83/README.md). 142 spike + 75 contract + 42 tooling local; CI ba RID và X11 đạt. Checks của HEAD hiện hành xem [PR #5](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/5/checks). |
 | Laptop Windows x64 — workflow inline thực | **NOT_RUN.** Khi thực hiện, bổ sung link run, kết quả theo ca và SHA đã kiểm tại dòng này cùng PR comment. |
 | UIA TextPattern selection, phát âm screen reader, native IME đang composition, mixed DPI và độ rõ nhãn tab LightDock theme Light | Backlog Workspace/qualification theo [OWN-AD-02](../../decisions/OWN-AD-02.md). |
 

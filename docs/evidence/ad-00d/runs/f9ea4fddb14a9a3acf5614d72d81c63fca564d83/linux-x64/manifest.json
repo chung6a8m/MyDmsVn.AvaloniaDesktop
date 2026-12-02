@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "repository": "chung6a8m/MyDmsVn.AvaloniaDesktop",
+  "pullRequest": 5,
+  "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+  "sourceTree": "ad9dceb39f6832f5893467fa0d5af42337409aa0",
+  "baseMainCommit": "67a1fd6f07914829e5640ad792877e090ed402f9",
+  "recordedUtc": "2026-12-02T03:31:13.701848+00:00",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "rid": "linux-x64",
+  "desktop": "Avalonia Headless / container; no native desktop session",
+  "sdk": "10.0.404",
+  "runtime": "10.0.15",
+  "configuration": "Release",
+  "grid": {
+    "package": "ProDataGrid",
+    "version": "12.2.0",
+    "renderer": "Nested",
+    "assemblyFile": "Avalonia.Controls.DataGrid.dll",
+    "sha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab"
+  },
+  "clientDllSha256": "604f511d5aa960514b61930284fa32230b02ef36867238bfab4a16244d1918fe",
+  "backendCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "environment": {
+    "AVALONIA_TELEMETRY_OPTOUT": "1",
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "FONTCONFIG_FILE": "reports.zip/fontconfig.conf (DejaVu/Noto TTF; substitute a writable cache directory)"
+  },
+  "sanitization": "Local checkout/SDK/cache paths replaced with placeholders; XML names and counts preserved. ZIP hashes refer to these attached bytes.",
+  "files": {
+    "README.md": "8ad0b1b1206f613b5aa643f8e277526b89ea62257e512210bd5ce93b133140ff",
+    "commands.json": "9f847d3fb47b8e02116a0898f432fe7ceb02785ef9af5ea6fbd1e4f82b58dc00",
+    "reports.zip": "557000b1f98215441b15fbf7fb75f859bdafe981353b200f426bd076528fd170",
+    "results.json": "160ffe1c26115e34f971f0455873fcb43c9d3bfedd3f4649b85ee1b7f4341049"
+  }
+}

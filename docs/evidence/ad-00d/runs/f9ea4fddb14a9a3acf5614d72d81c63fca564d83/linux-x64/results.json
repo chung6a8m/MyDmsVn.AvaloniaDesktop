@@ -1,0 +1,43 @@
+{
+  "testedSha": "f9ea4fddb14a9a3acf5614d72d81c63fca564d83",
+  "layer": "Linux Headless and offline tooling",
+  "status": "PASS",
+  "counts": {
+    "spike": {
+      "total": 142,
+      "passed": 142,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "not-run": 0
+    },
+    "contracts": {
+      "total": 75,
+      "passed": 75,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "not-run": 0
+    },
+    "tooling": {
+      "total": 42,
+      "passed": 42,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "not-run": 0
+    }
+  },
+  "repository": "PASS",
+  "frozenFiles": 187,
+  "routes": 57,
+  "nativeWindowsLaptop": {
+    "status": "NOT_RUN",
+    "reason": "Separate requested interactive laptop run; see handoff prompt."
+  },
+  "independentReview": {
+    "implementation": "APPROVED after five scoped findings were resolved",
+    "documentation": "APPROVED after six scoped findings were resolved",
+    "note": "Review preceded publication; exact source tree was preserved and the full suites above ran on this published commit."
+  }
+}
