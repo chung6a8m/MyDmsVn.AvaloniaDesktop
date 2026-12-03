@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SPIKE = Path(__file__).resolve().parent
+PDF_NOTICES = SPIKE.parents[1] / "src/MyDmsVn.Client.Platform/Printing/Notices"
 # Repository commits declared in the restored NuGet packages' nuspecs.
 SOURCE_NOTICES = {
     "5d9e6d1b0e87337f74f233bead580db186412357": ["Avalonia-licence.txt", "Avalonia-NOTICE.txt"],
@@ -54,9 +55,16 @@ def collect(publish: Path, project: Path) -> None:
         declared_license = license_element.text if license_element is not None else "See notices"
         if name in SQLITE_PCL_RAW_2_1_13 and version == "2.1.13" and declared_license == "Apache-2.0":
             source_files = ["SQLitePCLRaw-LICENSE.txt"]
+        # These exact MIT packages omit both the license file and source commit.
+        # Use the pinned source notices from the AD-06 dependency inventory.
+        pdf_source_files = []
+        if (name in {"PDFsharp", "PDFsharp-MigraDoc"} and version == "6.2.4"
+                and declared_license == "MIT" and repository is not None
+                and repository.get("url") == "https://github.com/empira/PDFsharp"):
+            pdf_source_files = ["PDFsharp-MIT.txt", "BigGustave-MIT.txt"]
         bundled = sorted(path for path in folder.iterdir()
                          if path.is_file() and any(word in path.name.lower() for word in ("notice", "license", "copying")))
-        if not bundled and not source_files:
+        if not (bundled or source_files or pdf_source_files):
             raise ValueError(f"Missing license for {key}")
         copied = []
         for path in bundled:
@@ -66,6 +74,9 @@ def collect(publish: Path, project: Path) -> None:
             copied.append(destination.relative_to(notices).as_posix())
         for filename in source_files:
             shutil.copyfile(SPIKE / "notices" / filename, notices / filename)
+            copied.append(filename)
+        for filename in pdf_source_files:
+            shutil.copyfile(PDF_NOTICES / filename, notices / filename)
             copied.append(filename)
         copyright_text = metadata.findtext("{*}copyright")
         if copyright_text:

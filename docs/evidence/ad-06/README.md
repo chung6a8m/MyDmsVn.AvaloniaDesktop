@@ -28,6 +28,11 @@ Review độc lập đã dẫn tới ba chỉnh sửa. Nút PDF cập nhật khi
 | G-AD-06-02 | Sáu PDF tổng hợp, kiểm Unicode, 12 mm lề ngang, ngắt trang, khổ/chiều, số lớn, chuỗi dài, dòng cuối. Headless kiểm nút Sales/Receipt và đường trả lỗi quyền. |
 | G-AD-06-03 | Kiểm riêng viewer, hộp thoại in, driver và bản giấy theo môi trường thực chạy. |
 
-Chi tiết lệnh và CI theo SHA nằm trong PR. [Nhánh triển khai](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/tree/codex/ad-06-print-export).
+Chi tiết lệnh và CI theo SHA nằm trong PR. [PR #17](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/17) · [Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/17/checks).
 
-B **NOT REQUESTED**. Qualification đầy đủ cho native save/print, driver/giấy thật, thiếu printer, macOS và Linux còn mở. Real HTTPS/SQL riêng cho AD-06 chưa chạy. AD-06 giữ **IN_PROGRESS**.
+### Windows native trên dữ liệu tổng hợp
+
+- Windows 11 Home Single Language x64 build 26300, desktop session tương tác. Edge 158.0.4370.45 là viewer mặc định. Qua adapter sản phẩm, Edge mở PDF Sales A5 dọc, hiển thị 1/8 trang. Bấm Ctrl+P, thấy print preview 8 trang, điều khiển printer/hướng và nút hủy. Escape quay về viewer. SHA-256 mẫu quan sát `f4b7877c3875a9ccc7f114d3ae79014b9eec49549ccac709f8f4567ec21cd485`, trước chỉnh sửa ngắt chuỗi dài ở header. Ca này chỉ mở và hủy màn hình in của Edge.
+- Host Avalonia tạm dùng `DocumentPreviewDialog` và renderer thật với chi tiết fixture trong RAM. Nút **Lưu PDF** mở SaveFilePicker của Windows. Hủy bằng Escape quay về hộp thoại PDF, không lấy chi tiết. Lượt lưu thành công lấy đúng một chi tiết tổng hợp, hiện **Đã lưu PDF** và tạo PDF A4 dọc 1 trang. PyMuPDF trích xuất được ID và tên tiếng Việt của fixture. SHA-256 `872481b83a12dc2845b7d32c642c34277d2611829d1e3faeddf5a80bacf8245d`. Các probe native dùng checkout đang triển khai; build và CI gói theo SHA nằm trong PR.
+
+B **NOT REQUESTED**. Kiểm trình điều khiển/giấy thật, môi trường thiếu printer và viewer native trên macOS/Linux còn mở. HTTPS/SQL AD-06 **NOT RUN**. Lệnh khởi động lại HTTPS localhost với fixture SQL tổng hợp bị host từ chối theo chính sách thực thi. AD-06 giữ **IN_PROGRESS**.
