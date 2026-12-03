@@ -1,0 +1,3 @@
+READY 4 5
+REJECTED_OPERATION Security.Role.SetActive 39f578d4-8ea9-4e6d-9981-61b27aa125d5 4
+PASS server-revision-conflict-retains-pending-after-dispatch

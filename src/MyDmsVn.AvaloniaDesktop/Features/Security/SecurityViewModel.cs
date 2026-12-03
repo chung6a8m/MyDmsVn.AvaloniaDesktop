@@ -73,6 +73,21 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
     public bool FormEnabled => HasSession && !Busy && _reviewedEdit is null && _certificate is null;
     public bool HasReview => _reviewedEdit is not null;
     public bool HasCertificate => _certificate is not null;
+    public string CertificateDetails
+    {
+        get
+        {
+            if (_certificate is not { Certificate: { } certificate } reviewed)
+                return "";
+
+            string target = reviewed.TargetId is { } targetId ? $"ID {targetId}" : "Tạo mới";
+            return $"Thao tác: {reviewed.Kind} · {target}\n"
+                + $"Mã thao tác: {reviewed.OperationId:D}\n"
+                + $"Mã quyết định: {certificate.DecisionId}\n"
+                + $"Mã hồ sơ: {certificate.CaseId}\n"
+                + $"Thời điểm UTC: {certificate.DecidedAtUtc}";
+        }
+    }
     public bool HasImportReview => _reviewedEdit is SecurityReviewedImport;
     public string ConfirmLabel => HasImportReview ? "Áp dụng bản xem trước" : "Xác nhận ghi";
     public string ReviewLabel => IsImport ? "Xem trước từ máy chủ" : "Xem lại thao tác";
@@ -174,13 +189,13 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
     {
         ResetRows();
         CheckKey = null;
-        CheckResult = "";
         SetCertificate(null);
     }
 
     private void ResetRows()
     {
         ClearReview();
+        CheckResult = "";
         UsersAvailable = RolesAvailable = false;
         Users = [];
         Roles = [];
@@ -329,7 +344,6 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
     private async Task ReloadAsync(SessionSnapshot expected, CancellationTokenSource request)
     {
         ResetRows();
-        CheckResult = "";
         Status = "Đang tải dữ liệu quản trị…";
         await ReadSectionAsync(api.ReadUsersAsync, rows => { Users = rows; UsersAvailable = true; });
         await ReadSectionAsync(api.ReadRolesAsync, rows => { Roles = rows; RolesAvailable = true; });
@@ -480,6 +494,7 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
             return;
         ClearReview();
         ResetFields();
+        CheckResult = "";
         Status = "Đang gửi nội dung đã xác nhận…";
         var result = await security.SubmitAsync(expected, edit, request.Token, reviewedEpoch: epoch);
         Publish(expected, request, () =>
@@ -537,6 +552,7 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
         ClearReview();
         ResetFields();
         SetCertificate(null);
+        CheckResult = "";
         Status = "Đang đối soát thao tác quản trị…";
         var outcome = await security.CheckAsync(expected, request.Token);
         Publish(expected, request, () =>
@@ -562,7 +578,13 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
 
     private void ApplyRecovery(RecoveryCheck result)
     {
-        SetCertificate(result.Status == RecoveryStatus.CertifiedNotExecuted ? result : null);
+        SetCertificate(result is
+        {
+            Status: RecoveryStatus.CertifiedNotExecuted,
+            Certificate: not null,
+            Kind: not null,
+            OperationId: not null
+        } ? result : null);
         Status = result.SecurityIssue switch
         {
             SecurityIssue.InvalidEdit => "Nội dung quản trị không hợp lệ. Tải lại dữ liệu để chuẩn bị thao tác.",
@@ -597,6 +619,7 @@ internal sealed partial class SecurityViewModel(ISessionClient session, ISecurit
     {
         _certificate = certificate;
         OnPropertyChanged(nameof(HasCertificate));
+        OnPropertyChanged(nameof(CertificateDetails));
         NotifyCommands();
     }
 

@@ -198,6 +198,132 @@ public sealed partial class CatalogPageTests
         Assert.Contains("Khả năng ghi", vm.Status);
     }
 
+    [AvaloniaFact]
+    public async Task SecurityInvalidatesPermissionDecisionAtDispatchAndRecoveryWithoutChangingSession()
+    {
+        var rig = new SecurityRig();
+        var session = rig.Current;
+        using var vm = rig.CreateViewModel();
+        vm.Activate();
+        await vm.RefreshCommand.ExecutionTask!;
+        vm.ShowRolesCommand.Execute(null);
+        vm.SelectedRole = Assert.Single(vm.Roles);
+        vm.SelectedAction = Action(vm, SecurityViewModel.SecurityActionKind.SetPermission);
+        vm.PermissionKey = SecurityRig.Permission.Key;
+        vm.Enabled = false;
+        vm.CheckKey = SecurityRig.Permission.Key;
+        await vm.CheckPermissionCommand.ExecuteAsync(null);
+        Assert.Contains("cho phép", vm.CheckResult);
+        await vm.ReviewCommand.ExecuteAsync(null);
+        Assert.True(vm.ConfirmCommand.CanExecute(null));
+
+        var dispatch = new TaskCompletionSource<OperationEvidence?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        rig.DispatchResponse = dispatch.Task;
+        var confirming = vm.ConfirmCommand.ExecuteAsync(null);
+        try
+        {
+            Assert.Equal(1, rig.Dispatches);
+            Assert.Empty(vm.CheckResult);
+            Assert.Equal(SecurityRig.Permission.Key, vm.CheckKey);
+            rig.SalesAllowed = false;
+        }
+        finally
+        {
+            dispatch.SetResult(null);
+            await confirming;
+        }
+
+        var pending = Assert.IsType<PendingOperation>(rig.Pending);
+        Assert.Empty(vm.CheckResult);
+        await vm.CheckPermissionCommand.ExecuteAsync(null);
+        Assert.Contains("từ chối", vm.CheckResult);
+
+        // Server-side policy can change again while the same client lease stays open.
+        rig.SalesAllowed = true;
+        await vm.CheckPermissionCommand.ExecuteAsync(null);
+        Assert.Contains("cho phép", vm.CheckResult);
+        rig.SalesAllowed = false;
+        rig.Outcome = new(pending, OperationOutcomeState.Committed, SecurityRig.Role.RoleId)
+        {
+            Security = new(SecurityRig.Role.AssignmentRevision + 1, true, null, null)
+        };
+
+        await vm.CheckRecoveryCommand.ExecuteAsync(null);
+        Assert.Null(rig.Pending);
+        Assert.Empty(vm.CheckResult);
+        Assert.Equal(SecurityRig.Permission.Key, vm.CheckKey);
+        await vm.CheckPermissionCommand.ExecuteAsync(null);
+        Assert.Contains("từ chối", vm.CheckResult);
+        Assert.Same(session, rig.Current);
+        Assert.Equal(1, rig.Dispatches);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SecurityShowsExactCertificateAndRequiresCurrentDecisionAndActor(bool create)
+    {
+        var rig = new SecurityRig();
+        var pending = new PendingOperation("https://security.test", "master-write-v1", rig.Epoch, 1,
+            Guid.NewGuid(), new string('a', 64), create ? "Security.Role.Create" : "Security.Role.Update",
+            "POST", "/api/v1/security/mutations", create ? null : SecurityRig.Role.RoleId);
+        Assert.True(await rig.TryReserveAsync(pending, TestContext.Current.CancellationToken));
+        var certificate = new RecoveryCertificate(Guid.NewGuid().ToString("D"), "security-operator-case",
+            "2026-12-03T03:00:00.1234567Z");
+        rig.Outcome = new(pending, OperationOutcomeState.CertifiedNotExecuted, Certificate: certificate);
+        using var vm = rig.CreateViewModel();
+        var page = new SecurityView { DataContext = vm };
+        var window = new Window { Content = page };
+        window.Show();
+        try
+        {
+            vm.Activate();
+            await vm.RefreshCommand.ExecutionTask!;
+            var confirm = page.FindControl<Button>("SecurityConfirmCertificate")!;
+            var details = page.FindControl<TextBlock>("SecurityCertificateDetails")!;
+            Assert.False(confirm.IsEffectivelyVisible);
+            Assert.False(vm.ConfirmNotExecutedCommand.CanExecute(null));
+
+            await vm.CheckRecoveryCommand.ExecuteAsync(null);
+            Assert.True(details.IsEffectivelyVisible);
+            Assert.True(confirm.IsEffectivelyVisible);
+            Assert.True(confirm.IsEnabled);
+            Assert.Contains(pending.Kind, details.Text);
+            Assert.Contains(create ? "Tạo mới" : $"ID {pending.TargetId}", details.Text);
+            Assert.Contains(pending.OperationId.ToString("D"), details.Text);
+            Assert.Contains(certificate.DecisionId, details.Text);
+            Assert.Contains(certificate.CaseId, details.Text);
+            Assert.Contains(certificate.DecidedAtUtc, details.Text);
+            Assert.DoesNotContain(pending.Fingerprint, details.Text);
+
+            rig.Outcome = rig.Outcome with { Certificate = certificate with { DecisionId = Guid.NewGuid().ToString("D") } };
+            await vm.ConfirmNotExecutedCommand.ExecuteAsync(null);
+            Assert.Equal(pending, rig.Pending);
+            Assert.False(confirm.IsEffectivelyVisible);
+
+            await vm.CheckRecoveryCommand.ExecuteAsync(null);
+            Assert.Contains(rig.Outcome.Certificate!.DecisionId, details.Text);
+            rig.ChangeActor(2);
+            Assert.False(confirm.IsEffectivelyVisible);
+            Assert.False(vm.ConfirmNotExecutedCommand.CanExecute(null));
+            await vm.ConfirmNotExecutedCommand.ExecuteAsync(null);
+            Assert.Equal(pending, rig.Pending);
+
+            rig.ChangeActor(1);
+            await vm.CheckRecoveryCommand.ExecuteAsync(null);
+            Assert.True(confirm.IsEnabled);
+            await vm.ConfirmNotExecutedCommand.ExecuteAsync(null);
+            Assert.Null(rig.Pending);
+            Assert.False(confirm.IsEffectivelyVisible);
+            Assert.Equal(0, rig.Dispatches);
+            Assert.Empty(rig.Writes);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static SecurityViewModel.SecurityAction Action(SecurityViewModel vm, SecurityViewModel.SecurityActionKind kind) =>
         Assert.Single(vm.Actions, action => action.Kind == kind);
 
@@ -215,6 +341,8 @@ public sealed partial class CatalogPageTests
         public SessionFault? LastFault => null;
         public event Action? Changed;
         public bool UsersAllowed { get; set; } = true;
+        public bool SalesAllowed { get; set; } = true;
+        public Task<OperationEvidence?>? DispatchResponse { get; set; }
         public Guid Epoch { get; set; } = Guid.NewGuid();
         public Task<IReadOnlyList<SecurityUser>>? UsersResponse { get; set; }
         public List<string> PreviewTexts { get; } = [];
@@ -229,6 +357,12 @@ public sealed partial class CatalogPageTests
             Changed?.Invoke();
         }
 
+        public void ChangeActor(int userId)
+        {
+            Current = Current with { Generation = Current.Generation + 1, Identity = new(userId, "actor", "Actor") };
+            Changed?.Invoke();
+        }
+
         public Task<IReadOnlyList<SecurityUser>> ReadUsersAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
             UsersAllowed ? UsersResponse ?? Task.FromResult<IReadOnlyList<SecurityUser>>([User])
                 : Task.FromException<IReadOnlyList<SecurityUser>>(new ClientApiException(ApiFailure.Forbidden));
@@ -240,7 +374,8 @@ public sealed partial class CatalogPageTests
             Task.FromResult(new SecurityPermissionCatalog("1", "catalog-digest", [Permission]));
 
         public Task<bool> CheckPermissionAsync(SessionSnapshot session, string key, CancellationToken cancellationToken) =>
-            Task.FromResult(key != SecurityOperations.ManagePermission(SecurityTarget.User) || UsersAllowed);
+            Task.FromResult(key == Permission.Key ? SalesAllowed
+                : key != SecurityOperations.ManagePermission(SecurityTarget.User) || UsersAllowed);
 
         public Task<OperationCapabilityContext?> ReadOperationContextAsync(SessionSnapshot session, CancellationToken cancellationToken) =>
             Task.FromResult<OperationCapabilityContext?>(new("master-write-v1", Epoch, session.Identity.UserId,
@@ -296,7 +431,7 @@ public sealed partial class CatalogPageTests
         {
             Assert.Equal(Pending, pending);
             Dispatches++;
-            return Task.FromResult<OperationEvidence?>(null);
+            return DispatchResponse ?? Task.FromResult<OperationEvidence?>(null);
         }
 
         public Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending, bool masterFeatureWriteGranted,

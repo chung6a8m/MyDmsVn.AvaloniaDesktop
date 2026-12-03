@@ -51,3 +51,10 @@ Một probe tạm chạy riêng trên cùng source runtime, ngoài bộ 20 ca, d
 Review độc lập đối chiếu source backend đã pin và kiểm soát secret. Đã giữ deployment epoch đến bước xác nhận, siết numeric revision trong resolution và kiểm tra POST preview vẫn đọc được khi capability tắt. Gate Headless đầu tiên phát hiện ca Connection dùng kind Security cũ trong khi AD-08 chuyển xử lý sang trang Quản trị quyền. Ca này giờ dùng record legacy WEB4 để kiểm hành vi Connection và bổ sung ca định tuyến Security giữ nguyên pending.
 
 Các lần chạy tự động theo SHA, package smoke và CI nằm trong [PR #16](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16).
+
+## Sửa theo review PR #16
+
+- **F16-01.** Kết quả kiểm quyền bị xóa khi dữ liệu Security cũ đi, ngay từ lúc gửi mutation hoặc bắt đầu đối soát. Khóa quyền vẫn nằm trong ô để kiểm lại. Ca Headless giữ cùng phiên, kiểm Allow rồi Deny sau khi gửi và sau khi đối soát.
+- **F16-02.** Màn hình hiển thị loại thao tác, ID đối tượng hoặc thao tác tạo mới, mã thao tác, mã quyết định, mã hồ sơ và giờ UTC trước khi xác nhận giải phóng. Ca Headless dựng màn hình cho cả create và update, sau đó kiểm chứng nhận thay đổi và đổi actor đều giữ pending, với 0 lần gửi lại.
+
+Lượt HTTPS/SQL **20/20 PASS** trên HEAD lúc review `b11d2e2e2675147d6773a40748536b22c436ae32` hiện có 10 log đã đối chiếu SHA-256 trong repository. [Receipt và log](runs/b11d2e2e2675147d6773a40748536b22c436ae32/receipt.json). Kết quả ở HEAD sau sửa được ghi trong [PR #16](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16).

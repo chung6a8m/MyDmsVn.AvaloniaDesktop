@@ -4,12 +4,19 @@
              x:Class="MyDmsVn.AvaloniaDesktop.Features.Security.SecurityView"
              x:DataType="security:SecurityViewModel" x:CompileBindings="True">
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Margin="16">
-        <WrapPanel ItemSpacing="8" LineSpacing="6">
-            <Button Content="Tải lại dữ liệu" Command="{Binding RefreshCommand}" />
-            <Button Content="Đối soát thao tác" Command="{Binding CheckRecoveryCommand}" />
-            <Button Content="Xác nhận giải phóng bản ghi" IsVisible="{Binding HasCertificate}"
-                    Command="{Binding ConfirmNotExecutedCommand}" />
-        </WrapPanel>
+        <StackPanel Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button Content="Tải lại dữ liệu" Command="{Binding RefreshCommand}" />
+                <Button Content="Đối soát thao tác" Command="{Binding CheckRecoveryCommand}" />
+            </WrapPanel>
+            <StackPanel IsVisible="{Binding HasCertificate}" Spacing="5">
+                <TextBlock Text="Chứng nhận thao tác chưa thực hiện" FontWeight="SemiBold" />
+                <TextBlock x:Name="SecurityCertificateDetails" Text="{Binding CertificateDetails}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button x:Name="SecurityConfirmCertificate" Content="Xác nhận giải phóng bản ghi"
+                        Command="{Binding ConfirmNotExecutedCommand}" />
+            </StackPanel>
+        </StackPanel>
 
         <TabControl Grid.Row="1">
             <TabItem Header="Người dùng và vai trò">
