@@ -1,0 +1,12 @@
+{
+  "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+  "archiveSha256": "42edfa1b31c3c48f3bf51a81c34f7d7660078b8560e431ba13eb2248ddce9bee",
+  "rid": "win-x64",
+  "source": "runtime.log, timestamp and event fields",
+  "events": [
+    ["2026-12-03T06:56:16.1232480Z", "startup"],
+    ["2026-12-03T06:59:37.3398907Z", "shutdown"],
+    ["2026-12-03T07:00:50.1084593Z", "startup"],
+    ["2026-12-03T07:01:54.8089843Z", "shutdown"]
+  ]
+}
