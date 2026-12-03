@@ -88,6 +88,12 @@ internal static class AuthCodec
         return new SessionIdentity(PositiveInt32(data, "userId"), username, String(data, "displayName"));
     }
 
+    internal static SessionCapabilities ReceiptCapabilities(JsonElement data)
+    {
+        Object(data, "read", "write", "post");
+        return new SessionCapabilities(Boolean(data, "read"), Boolean(data, "write"), Boolean(data, "post"));
+    }
+
     internal static SessionCapabilities Capabilities(JsonElement data)
     {
         Object(data, "read", "write", "post");

@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Text;
 using System.Text.Json.Serialization;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
@@ -12,10 +11,6 @@ public sealed record SalesEdit(DateOnly? SaleDate, int? CustomerId, int? Warehou
     SalesSubmission? PendingSubmission = null, bool IsPosted = false,
     string? CustomerDisplay = null, string? WarehouseDisplay = null, string? EmployeeDisplay = null)
 {
-    private const decimal QuantityMax = 99999999999999.9999m;
-    private const decimal PriceMax = 999999999999999.9999m;
-    private static readonly UTF8Encoding Utf8 = new(false, true);
-
     [JsonIgnore]
     public Guid? PendingOperationId => PendingIdentity?.OperationId;
 
@@ -51,7 +46,7 @@ public sealed record SalesEdit(DateOnly? SaleDate, int? CustomerId, int? Warehou
             errors.Add(new(null, "warehouseId", "Validation.Required"));
         if (EmployeeId is not > 0)
             errors.Add(new(null, "employeeId", "Validation.Required"));
-        if (!IsValidNote(Note))
+        if (!DocumentEditRules.IsValidNote(Note))
             errors.Add(new(null, "note", "Validation.InvalidNote"));
         if (SaleId.HasValue ? SaleId <= 0 || !WriteIntent.IsRowVersion(OriginalVersion) : OriginalVersion is not null)
             errors.Add(new(null, "expectedVersion", "Sales.InvalidRowVersion"));
@@ -88,7 +83,7 @@ public sealed record SalesEdit(DateOnly? SaleDate, int? CustomerId, int? Warehou
         new(sale.SaleDate, sale.Customer.Id, sale.Warehouse.Id, sale.Employee.Id, sale.Note, culture.Name,
             Array.AsReadOnly(sale.Lines.Select(line =>
             {
-                SplitProductDisplayName(line.ProductDisplayName, out string? code, out string? name);
+                DocumentEditRules.SplitProductDisplayName(line.ProductDisplayName, out string? code, out string? name);
                 return new SalesRawLine(Guid.NewGuid(), line.SaleLineId, line.ProductId, code, name,
                     line.Unit, line.Quantity.ToString("0.####", culture), line.UnitPrice.ToString("0.####", culture), line.IsGift);
             }).ToArray()), sale.SaleId, sale.Version, sale.SaleNumber, IsPosted: sale.Status == DocumentStatus.Posted,
@@ -118,52 +113,12 @@ public sealed record SalesEdit(DateOnly? SaleDate, int? CustomerId, int? Warehou
     }
 
     public static bool TryParseQuantity(string text, CultureInfo culture, out decimal value) =>
-        TryParseNumber(text, culture, QuantityMax, positive: true, out value);
+        DocumentEditRules.TryParseNumber(text, culture, DocumentEditRules.QuantityMax, positive: true, out value);
 
     public static bool TryParseUnitPrice(string text, CultureInfo culture, out decimal value) =>
-        TryParseNumber(text, culture, PriceMax, positive: false, out value);
-
-    private static bool TryParseNumber(string text, CultureInfo culture, decimal max, bool positive, out decimal value)
-    {
-        value = default;
-        if (string.IsNullOrEmpty(text) || text.Length > 64)
-            return false;
-        string separator = culture.NumberFormat.NumberDecimalSeparator;
-        int split = text.IndexOf(separator, StringComparison.Ordinal);
-        var whole = split < 0 ? text.AsSpan() : text.AsSpan(0, split);
-        var fraction = split < 0 ? default : text.AsSpan(split + separator.Length);
-        if (whole.IsEmpty || whole.IndexOfAnyExceptInRange('0', '9') >= 0 ||
-            (split >= 0 && (fraction.Length is < 1 or > 4 || fraction.IndexOfAnyExceptInRange('0', '9') >= 0)))
-            return false;
-        return decimal.TryParse(text, NumberStyles.AllowDecimalPoint, culture, out value)
-            && value <= max && (!positive || value > 0);
-    }
+        DocumentEditRules.TryParseNumber(text, culture, DocumentEditRules.UnitValueMax, positive: false, out value);
 
     private SalesSubmission Build(IReadOnlyList<SalesSubmittedLine> lines) =>
         new(SaleDate.GetValueOrDefault(), CustomerId.GetValueOrDefault(), WarehouseId.GetValueOrDefault(),
             EmployeeId.GetValueOrDefault(), Note, lines, SaleId, OriginalVersion);
-
-    private static bool IsValidNote(string? value)
-    {
-        if (value is null)
-            return true;
-        if (value.Length > 1000 || value.Contains('\0'))
-            return false;
-        try
-        {
-            _ = Utf8.GetByteCount(value);
-            return true;
-        }
-        catch (EncoderFallbackException)
-        {
-            return false;
-        }
-    }
-
-    private static void SplitProductDisplayName(string? display, out string? code, out string? name)
-    {
-        int split = display?.IndexOf(" - ", StringComparison.Ordinal) ?? -1;
-        code = split > 0 ? display![..split] : null;
-        name = split > 0 ? display![(split + 3)..] : display;
-    }
 }

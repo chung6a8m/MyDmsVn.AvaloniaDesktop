@@ -1,6 +1,4 @@
-﻿using System.Globalization;
-using System.Numerics;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using MyDmsVn.Client.Core.Capabilities;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
@@ -16,13 +14,11 @@ public sealed record SalesSubmittedLine(Guid LineId, long? SaleLineId, int Produ
 
 public sealed record SalesFieldError(Guid? LineId, string? Field, string Code)
 {
-    internal static bool IsCode(string code) => code.Length is > 0 and <= 128 &&
-        code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
+    internal static bool IsCode(string code) => DocumentEditRules.IsErrorCode(code);
 }
 
 public sealed class SalesSubmission
 {
-    private const decimal AmountLimit = 999999999999999999999999.9999m;
     private static readonly string[] HeaderFields = ["saleDate", "customerId", "warehouseId", "employeeId", "note", "lines", "expectedVersion"];
     private static readonly string[] LineFields = ["saleLineId", "productId", "qty", "unitPrice", "isGift"];
 
@@ -49,24 +45,8 @@ public sealed class SalesSubmission
     public string? OriginalVersion { get; }
 
     [JsonIgnore]
-    public decimal? PreviewTotal
-    {
-        get
-        {
-            BigInteger total = 0;
-            foreach (var line in Lines)
-            {
-                if (line.IsGift)
-                    continue;
-                BigInteger quantity = new(line.Quantity * 10_000m);
-                BigInteger price = new(line.UnitPrice * 10_000m);
-                total += (quantity * price + 5_000) / 10_000;
-            }
-
-            return total >= 0 && total <= new BigInteger(AmountLimit * 10_000m)
-                ? (decimal)total / 10_000m : null;
-        }
-    }
+    public decimal? PreviewTotal => DocumentEditRules.PreviewAmount(
+        Lines.Where(line => !line.IsGift).Select(line => (line.Quantity, line.UnitPrice)));
 
     internal bool MatchesResult(SaleDetail result)
     {
@@ -102,21 +82,9 @@ public sealed class SalesSubmission
 
         SalesFieldError Map(ClientApiErrorDetail detail)
         {
-            string? field = detail.Field;
-            if (field?.StartsWith("request.", StringComparison.OrdinalIgnoreCase) == true)
-                field = field["request.".Length..];
-            if (field?.StartsWith("lines[", StringComparison.OrdinalIgnoreCase) == true)
-            {
-                int end = field.IndexOf(']');
-                if (end > "lines[".Length && end + 2 < field.Length && field[end + 1] == '.'
-                    && int.TryParse(field.AsSpan("lines[".Length, end - "lines[".Length), NumberStyles.None,
-                        CultureInfo.InvariantCulture, out int index) && index < Lines.Count)
-                {
-                    var lineField = LineFields.FirstOrDefault(candidate => candidate.Equals(field[(end + 2)..], StringComparison.OrdinalIgnoreCase));
-                    if (lineField is not null)
-                        return new(Lines[index].LineId, lineField, detail.Code);
-                }
-            }
+            var field = DocumentEditRules.WithoutRequestPrefix(detail.Field);
+            if (DocumentEditRules.TryGetLineField(field, Lines.Count, LineFields, out var index, out var lineField))
+                return new(Lines[index].LineId, lineField, detail.Code);
             return new(null, HeaderFields.FirstOrDefault(candidate => candidate.Equals(field, StringComparison.OrdinalIgnoreCase)), detail.Code);
         }
     }

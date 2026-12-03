@@ -53,10 +53,12 @@ public sealed partial class SessionClient : IWriteCapabilityProbe, IOperationAdm
             if (pending.Protocol != MasterProtocol)
             {
                 profile = WriteCapabilityProfile.DocumentWeb5;
-                string feature = pending.Kind.StartsWith("Sales.", StringComparison.Ordinal) ? "sales" : "goods-receipts";
-                var grant = await GetAsync(Auth + "capabilities?feature=" + feature, AuthCodec.Capabilities,
+                bool receipt = pending.Kind.StartsWith("Receipt.", StringComparison.Ordinal);
+                string feature = receipt ? "goods-receipts" : "sales";
+                var grant = await GetAsync<SessionCapabilities>(Auth + "capabilities?feature=" + feature,
+                    receipt ? AuthCodec.ReceiptCapabilities : AuthCodec.Capabilities,
                     linked.Token, expectedSnapshot: snapshot).ConfigureAwait(false);
-                if (pending.Kind == "Sales.Post" && !grant.CanRead)
+                if ((receipt || pending.Kind == "Sales.Post") && !grant.CanRead)
                     return null;
                 features = new Dictionary<string, SessionCapabilities>(StringComparer.Ordinal) { [feature] = grant };
             }
