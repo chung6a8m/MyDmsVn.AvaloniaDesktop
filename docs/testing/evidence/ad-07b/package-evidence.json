@@ -1,0 +1,948 @@
+{
+  "workflowRunId": 47053341369,
+  "independentVerificationHost": "Windows-11-10.0.26300-SP0",
+  "candidates": [
+    {
+      "schemaVersion": 1,
+      "verifiedAtUtc": "2026-12-03T06:54:19.691224+00:00",
+      "scenario": "manual-side-by-side-package-upgrade",
+      "outcome": "PASS",
+      "signature": "unsigned",
+      "version": "1.1.0-ad07a.1",
+      "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+      "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "rid": "win-x64",
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "architecture": "AMD64",
+      "desktopSession": "Windows",
+      "sdk": "10.0.404",
+      "python": "3.13.17",
+      "runtime": {
+        "name": "Microsoft.NETCore.App",
+        "version": "10.0.15"
+      },
+      "temporaryFreeBytesBeforePackaging": 28374097920,
+      "archive": "MyDmsVn.AvaloniaDesktop-1.1.0-ad07a.1-win-x64-2de9661833d5.tar.gz",
+      "archiveSha256": "42edfa1b31c3c48f3bf51a81c34f7d7660078b8560e431ba13eb2248ddce9bee",
+      "archiveBytes": 54042378,
+      "installedBytes": 121139415,
+      "lockFilesSha256": {
+        "src/MyDmsVn.AvaloniaDesktop/packages.lock.json": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+        "src/MyDmsVn.Client.Api/packages.lock.json": "71a765a9040012594f787d4c3dd83ff0281097b5744bdd944635a63327147dd9",
+        "src/MyDmsVn.Client.Core/packages.lock.json": "98540f8c8005e000cc83cffb4598281f61900a13426b470f1d1114c62b54a63d",
+        "src/MyDmsVn.Client.LocalStorage/packages.lock.json": "bff23eb3d6b764b3306ad8e21e780dc4481c2a84616c2e915e26331bb9a63c58",
+        "src/MyDmsVn.Client.Platform/packages.lock.json": "a5ab70db7c90dfc2acd374ffc20c4982f4acd15c909aae09cf34f57995d91cfb"
+      },
+      "previous": {
+        "version": "1.0.0",
+        "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+        "archiveSha256": "2f929e7b7801c1622fa56f8f86ae5a9a4cc2bbe4f4ea11a5c5f5f22091ebf187",
+        "archiveBytes": 54037189
+      },
+      "layout": {
+        "schemaVersion": 1,
+        "beforeUpgradeSha256": "067654e8d42db04c1e1eb5ba29a924af2e283b03fbbe17af207720e78408bacc",
+        "preservedThroughUpgradeAndRollback": true
+      },
+      "packageStateProbe": {
+        "assemblySha256": "bb235cdc020249dfc2a149c47c6dc21a2c5fdc304ca140edcb2cb72bd31c895c",
+        "retainedDatabaseSha256": {
+          "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+          "pending/pending-operations.sqlite3": "23d21315dcf7a5978c638b85dcb4a1c57bbe378f7b928361e6bba86bd010251f"
+        }
+      },
+      "interruption": "truncated archive with separate staging and unchanged previous version",
+      "nativeLaunches": [
+        {
+          "stage": "previous-install",
+          "seconds": 4.025,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "40a6b8ae2f433d4c2a7f949b93bf56919a8e422898934c5ca293e3fc48a96182",
+            "rid": "win-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "seed",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "d3c198b52c858d342b9cad0b8e46acacb76992a0fc96e30a7af950138a6546e8"
+        },
+        {
+          "stage": "previous-layout",
+          "seconds": 2.404,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "40a6b8ae2f433d4c2a7f949b93bf56919a8e422898934c5ca293e3fc48a96182",
+            "rid": "win-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "previous-after-interruption",
+          "seconds": 2.341,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "40a6b8ae2f433d4c2a7f949b93bf56919a8e422898934c5ca293e3fc48a96182",
+            "rid": "win-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "candidate-upgrade",
+          "seconds": 3.704,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+            "clientSha256": "2420f63084b26c5c92e1b3f10b93d79fa3afe31848d45e94b5095751c0227760",
+            "rid": "win-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "previous-after-removal",
+          "seconds": 2.393,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "40a6b8ae2f433d4c2a7f949b93bf56919a8e422898934c5ca293e3fc48a96182",
+            "rid": "win-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        }
+      ],
+      "artifactId": 15694665004,
+      "githubZipDigest": "sha256:e87892eda58118f785f20780edf3d49556612bc4f374c62f2bc3eb86a2e0b05b",
+      "manifestSha256": "a39f9d807c4eaece8efaf26ec949623daef8368442a28656d41fba97bedc82e1",
+      "verifiedArchiveFileCount": 294,
+      "verifiedRawReceiptsSha256": {
+        "previous-install": {
+          "apphostSha256": "395e94af089b1b45204424a16b53de8512a152d221a73c3778817ed4f810a525",
+          "stateSha256": "d3c198b52c858d342b9cad0b8e46acacb76992a0fc96e30a7af950138a6546e8"
+        },
+        "previous-layout": {
+          "apphostSha256": "395e94af089b1b45204424a16b53de8512a152d221a73c3778817ed4f810a525",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "previous-after-interruption": {
+          "apphostSha256": "395e94af089b1b45204424a16b53de8512a152d221a73c3778817ed4f810a525",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "candidate-upgrade": {
+          "apphostSha256": "baaae3556cbc034176db9df525cc0d9a6ba905917592ca3d5110f89160a86a1d",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "previous-after-removal": {
+          "apphostSha256": "395e94af089b1b45204424a16b53de8512a152d221a73c3778817ed4f810a525",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "verifiedAtUtc": "2026-12-03T06:53:43.759407+00:00",
+      "scenario": "manual-side-by-side-package-upgrade",
+      "outcome": "PASS",
+      "signature": "unsigned",
+      "version": "1.1.0-ad07a.1",
+      "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+      "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "rid": "linux-x64",
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "architecture": "x86_64",
+      "desktopSession": "X11 via DISPLAY",
+      "sdk": "10.0.404",
+      "python": "3.13.18",
+      "runtime": {
+        "name": "Microsoft.NETCore.App",
+        "version": "10.0.15"
+      },
+      "temporaryFreeBytesBeforePackaging": 91614842880,
+      "archive": "MyDmsVn.AvaloniaDesktop-1.1.0-ad07a.1-linux-x64-2de9661833d5.tar.gz",
+      "archiveSha256": "5c3612655b7655300878bc2bc68b6cd6069da7ca36045583958ca8dc3439243a",
+      "archiveBytes": 51651634,
+      "installedBytes": 117788737,
+      "lockFilesSha256": {
+        "src/MyDmsVn.AvaloniaDesktop/packages.lock.json": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+        "src/MyDmsVn.Client.Api/packages.lock.json": "71a765a9040012594f787d4c3dd83ff0281097b5744bdd944635a63327147dd9",
+        "src/MyDmsVn.Client.Core/packages.lock.json": "98540f8c8005e000cc83cffb4598281f61900a13426b470f1d1114c62b54a63d",
+        "src/MyDmsVn.Client.LocalStorage/packages.lock.json": "bff23eb3d6b764b3306ad8e21e780dc4481c2a84616c2e915e26331bb9a63c58",
+        "src/MyDmsVn.Client.Platform/packages.lock.json": "a5ab70db7c90dfc2acd374ffc20c4982f4acd15c909aae09cf34f57995d91cfb"
+      },
+      "previous": {
+        "version": "1.0.0",
+        "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+        "archiveSha256": "7f8a25cef62e7ed355593145edc86bd20dab60eb45e8e083e6fa21e18f21492b",
+        "archiveBytes": 51645544
+      },
+      "layout": {
+        "schemaVersion": 1,
+        "beforeUpgradeSha256": "94b63cc7382764979c69f02c99ecfd13b7447b78bd083ae9c6e114fbc788ffa0",
+        "preservedThroughUpgradeAndRollback": true
+      },
+      "packageStateProbe": {
+        "assemblySha256": "9b35f9e016c97a2c4feb7953dac9d19f9bd6a1c35b07ab0a29721cf93378cb8a",
+        "retainedDatabaseSha256": {
+          "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+          "pending/pending-operations.sqlite3": "23d21315dcf7a5978c638b85dcb4a1c57bbe378f7b928361e6bba86bd010251f"
+        }
+      },
+      "interruption": "truncated archive with separate staging and unchanged previous version",
+      "nativeLaunches": [
+        {
+          "stage": "previous-install",
+          "seconds": 9.028,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "818665bac0219131dbd7bcee692a499a49470e12cc7582e8426bd442266e082c",
+            "rid": "linux-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "seed",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "d3c198b52c858d342b9cad0b8e46acacb76992a0fc96e30a7af950138a6546e8"
+        },
+        {
+          "stage": "previous-layout",
+          "seconds": 1.405,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "818665bac0219131dbd7bcee692a499a49470e12cc7582e8426bd442266e082c",
+            "rid": "linux-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "previous-after-interruption",
+          "seconds": 1.404,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "818665bac0219131dbd7bcee692a499a49470e12cc7582e8426bd442266e082c",
+            "rid": "linux-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "candidate-upgrade",
+          "seconds": 1.405,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+            "clientSha256": "4282a06eae167a846165829d252356896872b0c2111effa5227831e59acdbe6f",
+            "rid": "linux-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "previous-after-removal",
+          "seconds": 1.405,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "818665bac0219131dbd7bcee692a499a49470e12cc7582e8426bd442266e082c",
+            "rid": "linux-x64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        }
+      ],
+      "artifactId": 15694445882,
+      "githubZipDigest": "sha256:3f39a60f1acf006a099afd6fe40baf01a722149536e99dfd47b5d67eadd71d7f",
+      "manifestSha256": "1b7a0cf369735ca42b6e09fa1ad76e7f9325b25ff396f056443192a1ffa3ac67",
+      "verifiedArchiveFileCount": 292,
+      "verifiedRawReceiptsSha256": {
+        "previous-install": {
+          "apphostSha256": "2fad8bf42ae051219b97d9d768565be968d40c3c08af9d8b14501eb54ebd3c0f",
+          "stateSha256": "d3c198b52c858d342b9cad0b8e46acacb76992a0fc96e30a7af950138a6546e8"
+        },
+        "previous-layout": {
+          "apphostSha256": "2fad8bf42ae051219b97d9d768565be968d40c3c08af9d8b14501eb54ebd3c0f",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "previous-after-interruption": {
+          "apphostSha256": "2fad8bf42ae051219b97d9d768565be968d40c3c08af9d8b14501eb54ebd3c0f",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "candidate-upgrade": {
+          "apphostSha256": "2dcb7ce0eeb0f4415a183fda4d5cdabb30ff9c4f05712dcf3e82bd7c9af27c6e",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "previous-after-removal": {
+          "apphostSha256": "2fad8bf42ae051219b97d9d768565be968d40c3c08af9d8b14501eb54ebd3c0f",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "verifiedAtUtc": "2026-12-03T06:54:15.776698+00:00",
+      "scenario": "manual-side-by-side-package-upgrade",
+      "outcome": "PASS",
+      "signature": "unsigned",
+      "version": "1.1.0-ad07a.1",
+      "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+      "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+      "rid": "osx-arm64",
+      "os": "macOS-15.8.2-arm64-arm-64bit-Mach-O",
+      "architecture": "arm64",
+      "desktopSession": "Darwin",
+      "sdk": "10.0.404",
+      "python": "3.13.17",
+      "runtime": {
+        "name": "Microsoft.NETCore.App",
+        "version": "10.0.15"
+      },
+      "temporaryFreeBytesBeforePackaging": 44620587008,
+      "archive": "MyDmsVn.AvaloniaDesktop-1.1.0-ad07a.1-osx-arm64-2de9661833d5.tar.gz",
+      "archiveSha256": "5afe5f0b47f29a72ff743337cd48308ca8dfd613e8cd882f58d502cd2911193b",
+      "archiveBytes": 51796209,
+      "installedBytes": 128357972,
+      "lockFilesSha256": {
+        "src/MyDmsVn.AvaloniaDesktop/packages.lock.json": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+        "src/MyDmsVn.Client.Api/packages.lock.json": "71a765a9040012594f787d4c3dd83ff0281097b5744bdd944635a63327147dd9",
+        "src/MyDmsVn.Client.Core/packages.lock.json": "98540f8c8005e000cc83cffb4598281f61900a13426b470f1d1114c62b54a63d",
+        "src/MyDmsVn.Client.LocalStorage/packages.lock.json": "bff23eb3d6b764b3306ad8e21e780dc4481c2a84616c2e915e26331bb9a63c58",
+        "src/MyDmsVn.Client.Platform/packages.lock.json": "a5ab70db7c90dfc2acd374ffc20c4982f4acd15c909aae09cf34f57995d91cfb"
+      },
+      "previous": {
+        "version": "1.0.0",
+        "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+        "archiveSha256": "d5e9fdcf5a83a848ce75fa22c56c98c336c83996d92ea1d7f13cbe0d71357f45",
+        "archiveBytes": 51789851
+      },
+      "layout": {
+        "schemaVersion": 1,
+        "beforeUpgradeSha256": "be489bc3ed455812503890276dd4e1311cbbd0243bb5a814691c35fd18ded9d6",
+        "preservedThroughUpgradeAndRollback": true
+      },
+      "packageStateProbe": {
+        "assemblySha256": "535af2e141a00bd6eea11621e0a9903168b061500b49009f8299b83e844d123f",
+        "retainedDatabaseSha256": {
+          "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+          "pending/pending-operations.sqlite3": "23d21315dcf7a5978c638b85dcb4a1c57bbe378f7b928361e6bba86bd010251f"
+        }
+      },
+      "interruption": "truncated archive with separate staging and unchanged previous version",
+      "nativeLaunches": [
+        {
+          "stage": "previous-install",
+          "seconds": 3.901,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "5dba08f56704d3fd1a367a0ac995ab04624920461ea24308244518ac2681cce8",
+            "rid": "osx-arm64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "seed",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "d3c198b52c858d342b9cad0b8e46acacb76992a0fc96e30a7af950138a6546e8"
+        },
+        {
+          "stage": "previous-layout",
+          "seconds": 2.495,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "5dba08f56704d3fd1a367a0ac995ab04624920461ea24308244518ac2681cce8",
+            "rid": "osx-arm64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "previous-after-interruption",
+          "seconds": 1.989,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "5dba08f56704d3fd1a367a0ac995ab04624920461ea24308244518ac2681cce8",
+            "rid": "osx-arm64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "candidate-upgrade",
+          "seconds": 2.478,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "2de9661833d596cef5687d84bc4e4f77cb40c12b",
+            "clientSha256": "ec72600b1c5fba7788ba77d43d2ec0ba1fac40c6762d51aaaef5ad4e46d023cc",
+            "rid": "osx-arm64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        {
+          "stage": "previous-after-removal",
+          "seconds": 2.586,
+          "receipt": {
+            "schemaVersion": 1,
+            "opened": true,
+            "closed": true,
+            "cancelled": true,
+            "exitCode": 0,
+            "clientCommit": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+            "clientSha256": "5dba08f56704d3fd1a367a0ac995ab04624920461ea24308244518ac2681cce8",
+            "rid": "osx-arm64",
+            "framework": ".NET 10.0.15"
+          },
+          "state": {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": {
+              "scope": {
+                "origin": "https://package-fixture.example.test",
+                "profile": "AD-07A fixture",
+                "actorUserId": 11
+              },
+              "documentKey": "sample-sales",
+              "rawContent": "  Phi\u1ebfu b\u00e1n ch\u01b0a xong\u2026\r\nS\u1ed1 l\u01b0\u1ee3ng: -1,\t",
+              "serverId": "42",
+              "serverVersion": "AQAAAAAAAAA="
+            },
+            "pending": {
+              "origin": "https://package-fixture.example.test",
+              "protocol": "web5-resolution-v1",
+              "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+              "actorUserId": 11,
+              "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+              "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "kind": "Sales.Create",
+              "method": "POST",
+              "routeScope": "/api/v1/sales-receipts",
+              "targetId": null
+            },
+            "wrongActorDraftAbsent": true,
+            "wrongProfileDraftAbsent": true,
+            "sameOriginMasterWriteBlocked": true,
+            "httpRequests": 0
+          },
+          "stateReceiptSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        }
+      ],
+      "artifactId": 15694320530,
+      "githubZipDigest": "sha256:488e8ecb4f5dfa62127090d58ce8aa4c21399e2fee78e4e18a217dc840023cff",
+      "manifestSha256": "dc96e86ed637ccb71a0042258f3495d3dc21de8343824ca4034af7ca5aa04893",
+      "verifiedArchiveFileCount": 292,
+      "verifiedRawReceiptsSha256": {
+        "previous-install": {
+          "apphostSha256": "fdabceef0e6b8e33766a89fc5dedf2d46679cd10009cea8a0d7cf674f6137bf6",
+          "stateSha256": "d3c198b52c858d342b9cad0b8e46acacb76992a0fc96e30a7af950138a6546e8"
+        },
+        "previous-layout": {
+          "apphostSha256": "fdabceef0e6b8e33766a89fc5dedf2d46679cd10009cea8a0d7cf674f6137bf6",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "previous-after-interruption": {
+          "apphostSha256": "fdabceef0e6b8e33766a89fc5dedf2d46679cd10009cea8a0d7cf674f6137bf6",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "candidate-upgrade": {
+          "apphostSha256": "a0aa10beb188fc09bc2ff72efc3e256c5fbc7e320b5fb634c15485893ada11e4",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        },
+        "previous-after-removal": {
+          "apphostSha256": "fdabceef0e6b8e33766a89fc5dedf2d46679cd10009cea8a0d7cf674f6137bf6",
+          "stateSha256": "2aa0a8e4c1bd25473d59ab10bfa11c2a6aa9fd7a21efa03a7e5088e631ed8e73"
+        }
+      }
+    }
+  ]
+}

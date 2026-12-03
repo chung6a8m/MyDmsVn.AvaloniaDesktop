@@ -168,9 +168,9 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-07B-01 | N/P | Tổng hợp exact artifact trên Windows x64, Linux x64 và macOS arm64; mỗi OS/session có claim khớp kết quả thực | NOT_STARTED |
-| G-AD-07B-02 | N | IME tiếng Việt, caret, lookup focus, dock, DPI/multi-monitor và platform dialogs chạy trên môi trường claim; Linux tách X11/XWayland/native Wayland | NOT_STARTED |
-| G-AD-07B-03 | I/N/P | Offline nhập/lưu, reconnect, manual send và recovery sau restart/upgrade chạy xuyên suốt; không dùng một binary khác để bù evidence thiếu | NOT_STARTED |
+| G-AD-07B-01 | N/P | Tổng hợp exact artifact trên Windows x64, Linux x64 và macOS arm64; mỗi OS/session có claim khớp kết quả thực | PASS phạm vi package/upgrade fixture trên 3 RID và launch Windows tương tác. [Hồ sơ candidate](evidence/ad-07b/README.md). |
+| G-AD-07B-02 | N | IME tiếng Việt, caret, lookup focus, dock, DPI/multi-monitor và platform dialogs chạy trên môi trường claim; Linux tách X11/XWayland/native Wayland | Windows đã chạy tab mẫu và Unicode literal. Qualification native đầy đủ còn mở. [Support matrix](evidence/ad-07b/support-matrix.md). |
+| G-AD-07B-03 | I/N/P | Offline nhập/lưu, reconnect, manual send và recovery sau restart/upgrade chạy xuyên suốt; không dùng một binary khác để bù evidence thiếu | Package fixture PASS. Luồng xuyên suốt với HTTPS/SQL trên candidate NOT_RUN. [Hồ sơ candidate](evidence/ad-07b/README.md). |
 
 ## AD-08 — Security Admin
 
