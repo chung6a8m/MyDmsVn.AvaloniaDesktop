@@ -1,0 +1,2 @@
+ENV|15.0.4382.1|Express Edition (64-bit)
+POOL|1|1|23.0002|57.5006

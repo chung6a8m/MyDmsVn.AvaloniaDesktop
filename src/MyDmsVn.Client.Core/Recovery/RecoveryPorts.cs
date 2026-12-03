@@ -28,11 +28,15 @@ public enum OperationOutcomeState { Unknown, Committed, CertifiedNotExecuted }
 
 public sealed record SalesPostReceipt(long SaleId, DateTimeOffset PostedAtUtc, string Version);
 
+public sealed record GoodsReceiptPostResult(long ReceiptId, DateTimeOffset PostedAtUtc);
+
 public sealed record OperationEvidence(PendingOperation Identity, OperationOutcomeState State,
     long? ResultId = null, RecoveryCertificate? Certificate = null)
 {
     public SaleDetail? Sale { get; init; }
     public SalesPostReceipt? SalesPost { get; init; }
+    public ReceiptDetail? Receipt { get; init; }
+    public GoodsReceiptPostResult? ReceiptPost { get; init; }
 }
 
 public interface IOperationRecoveryApi

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using MyDmsVn.Client.Api.Operations;
 using MyDmsVn.Client.Api.Reads;
 using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.Client.Core.Recovery;
@@ -25,7 +26,6 @@ internal static class SalesWriteCodec
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
-    private static readonly JsonSerializerOptions FingerprintJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     internal static WriteIntent Prepare(SessionSnapshot session, Guid deploymentEpoch, SalesSubmission submission)
     {
@@ -56,7 +56,7 @@ internal static class SalesWriteCodec
 
         var body = new { expectedVersion = originalVersion };
         return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [],
-            Fingerprint(body, PostKind, "POST", Post, saleId));
+            DocumentFingerprint.Compute(body, PostKind, "POST", Post, saleId));
     }
 
     private static WriteIntent Prepare(SessionSnapshot session, Guid deploymentEpoch, string kind, string method,
@@ -101,24 +101,7 @@ internal static class SalesWriteCodec
 
         var (kind, method, route) = Scope(submission.SaleId);
         return (includeRequest ? JsonSerializer.SerializeToUtf8Bytes(body, WireJson) : [],
-            Fingerprint(body, kind, method, route, submission.SaleId));
-    }
-
-    private static string Fingerprint<T>(T body, string kind, string method, string route, long? saleId)
-    {
-        // WEB5 uses the WEB4 canonical document fingerprint. In that form a missing
-        // note is always JSON null, while Create has no expectedVersion member.
-        var canonical = JsonSerializer.SerializeToElement(new
-        {
-            body,
-            contract = "web4-v1",
-            method,
-            operationKind = kind,
-            requestTargetId = saleId?.ToString(Invariant),
-            routeScope = route
-        }, FingerprintJson);
-
-        return Hash(canonical);
+            DocumentFingerprint.Compute(body, kind, method, route, submission.SaleId));
     }
 
     private static void ValidateHeader(SalesSubmission submission)
@@ -145,81 +128,6 @@ internal static class SalesWriteCodec
 
     private static (string Kind, string Method, string Route) Scope(long? target) =>
         target.HasValue ? ("Sales.Update", "PUT", UpdateDraft) : ("Sales.Create", "POST", Collection);
-
-    private static string Hash(JsonElement value)
-    {
-        using var stream = new MemoryStream();
-        try
-        {
-            using (var writer = new StreamWriter(stream, Utf8, leaveOpen: true))
-                AppendCanonicalJson(writer, value);
-            return Convert.ToHexStringLower(SHA256.HashData(stream.GetBuffer().AsSpan(0, (int)stream.Length)));
-        }
-        finally
-        {
-            CryptographicOperations.ZeroMemory(stream.GetBuffer().AsSpan(0, (int)stream.Length));
-        }
-    }
-
-    // Port of the pinned WEB4 conformance harness. Array order stays fixed,
-    // object keys sort ordinally and non-ASCII text stays literal.
-    private static void AppendCanonicalJson(TextWriter writer, JsonElement item)
-    {
-        switch (item.ValueKind)
-        {
-            case JsonValueKind.Object:
-                writer.Write('{');
-                bool first = true;
-                foreach (var property in item.EnumerateObject().OrderBy(property => property.Name, StringComparer.Ordinal))
-                {
-                    if (!first)
-                        writer.Write(',');
-                    first = false;
-                    AppendString(writer, property.Name);
-                    writer.Write(':');
-                    AppendCanonicalJson(writer, property.Value);
-                }
-                writer.Write('}');
-                break;
-            case JsonValueKind.Array:
-                writer.Write('[');
-                for (int index = 0; index < item.GetArrayLength(); index++)
-                {
-                    if (index != 0)
-                        writer.Write(',');
-                    AppendCanonicalJson(writer, item[index]);
-                }
-                writer.Write(']');
-                break;
-            case JsonValueKind.String:
-                AppendString(writer, item.GetString()!);
-                break;
-            default:
-                writer.Write(item.GetRawText());
-                break;
-        }
-    }
-
-    private static void AppendString(TextWriter writer, string value)
-    {
-        writer.Write('"');
-        foreach (char character in value)
-        {
-            switch (character)
-            {
-                case '"': writer.Write("\\\""); break;
-                case '\\': writer.Write("\\\\"); break;
-                case '\b': writer.Write("\\b"); break;
-                case '\f': writer.Write("\\f"); break;
-                case '\n': writer.Write("\\n"); break;
-                case '\r': writer.Write("\\r"); break;
-                case '\t': writer.Write("\\t"); break;
-                case < ' ': writer.Write("\\u" + ((int)character).ToString("x4", Invariant)); break;
-                default: writer.Write(character); break;
-            }
-        }
-        writer.Write('"');
-    }
 
     private sealed record WireLine(string SaleLineId, int ProductId, string Qty, string UnitPrice, bool IsGift);
 

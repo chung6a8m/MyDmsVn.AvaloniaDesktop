@@ -164,6 +164,17 @@ Chạy [probe AD-04B](../../tools/ad-04b-live/README.md) trên HTTPS Development
 4. Với chứng nhận máy chủ cho biết yêu cầu chưa thực hiện, đọc quyết định và chọn **Xác nhận đã xem quyết định**. Ứng dụng kiểm tra lại quyền, bản máy chủ và chứng nhận. Sau khi kết thúc yêu cầu cũ, mở lại bản máy chủ, kiểm tra nội dung và chủ động xác nhận ghi sổ mới nếu phiếu còn ở trạng thái nháp.
 5. Nếu thấy lỗi nghiệp vụ tồn kho, giữ mã lỗi máy chủ và đối soát yêu cầu đã gửi. Người vận hành kiểm tra dữ liệu kho trên máy chủ theo quyền hiện tại. Xử lý hỗ trợ theo Owner nếu kết quả vẫn chưa xác định.
 
+## AD-05A — Goods Receipt
+
+Chạy validator, whitespace, AD-00A, AD-00D Headless, AD-01A và AD-02A/02B. Chạy Core, API, Platform và Desktop Headless trong solution Release đã locked restore. Kiểm zero skip và số test thực chạy. Package smoke ghi riêng theo RID.
+
+1. Đăng nhập đúng hồ sơ trong **Kết nối**, mở **Nhập hàng** rồi tải danh sách. Chuyển trang offset hoặc tìm theo số phiếu. Mở phiếu đã ghi sổ để xem chi tiết chỉ đọc.
+2. Lập nháp, chọn kho và nhân viên, chọn sản phẩm ngay trong ô và nhập số lượng cùng đơn giá vốn. Phiếu nhập chỉ chấp nhận một dòng cho mỗi sản phẩm. Nháp cục bộ giữ nội dung theo hồ sơ và tài khoản, kể cả khi mất mạng trong phiên đang có.
+3. Lưu nháp máy chủ và xác nhận riêng khi ghi sổ. Khi rowversion đã cũ, kiểm tra lại bản máy chủ trước khi sửa tiếp. Xem thay đổi tồn kho và giá trị từ máy chủ.
+4. Khi mất xác nhận, dùng đúng hồ sơ và tài khoản, mở nháp tương ứng rồi chọn đối soát. Kết quả chưa xác định giữ slot ghi của origin. Chứng nhận chưa thực hiện cần người dùng xác nhận sau khi kiểm tra baseline hiện tại. Với phiếu đã có ID máy chủ, mở lại bản máy chủ trong editor rồi chủ động thực hiện lần ghi mới. Yêu cầu này được giữ trong nháp qua lần mở kế tiếp.
+
+Chạy [probe AD-05A](../../tools/ad-05a-live/README.md) trên backend Development đúng pin và SQL fixture tổng hợp. Đối chiếu ba operation của phiếu, một dòng stock và một dòng valuation từ SQL. Ghi riêng kết quả native và [hồ sơ](../evidence/ad-05a/README.md).
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

@@ -1,6 +1,6 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MyDmsVn.AvaloniaDesktop.Features.Sales.SalesGridView" x:ClassModifier="internal">
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Shared.DocumentGridView" x:ClassModifier="internal">
   <DockPanel>
     <!-- Keep error feedback outside the scrolling viewport. Resizing the last visible row
          when validation fails would recycle the focused cell editor. -->
@@ -9,8 +9,7 @@
                  TextTrimming="CharacterEllipsis" ToolTip.Tip="{ReflectionBinding Text, RelativeSource={RelativeSource Self}}"
                  AutomationProperties.LiveSetting="Polite" />
     </Border>
-    <DataGrid x:Name="SalesGrid" AutoGenerateColumns="False" IsReadOnly="False"
-            AutomationProperties.AutomationId="SalesLines" AutomationProperties.Name="Dòng bán hàng"
+    <DataGrid x:Name="LinesGrid" AutoGenerateColumns="False" IsReadOnly="False"
             HeadersVisibility="Column" RowHeight="32" CanUserSortColumns="False" SelectionMode="Single" />
   </DockPanel>
 </UserControl>

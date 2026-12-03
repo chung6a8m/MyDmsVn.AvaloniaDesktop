@@ -202,9 +202,9 @@ public sealed class WriteRecoveryTests
             Coordinator = new(this, this, this, this, this);
         }
 
-        public WriteIntent NewIntent() => new("https://example.test", "web5-resolution-v1",
-            Guid.NewGuid(), 7, new string('a', 64), "Receipt.Update", "PUT",
-            "/api/v1/goods-receipts/{receiptId}/draft", 32, "{}"u8, OriginalVersion);
+        public WriteIntent NewIntent() => new("https://example.test", "master-write-v1",
+            Guid.NewGuid(), 7, new string('a', 64), "Catalog.products.Update", "PUT",
+            "/api/v1/catalog/products/{id}", 32, "{}"u8, OriginalVersion);
         public Task<RecoveryCheck> Send(WriteIntent? intent = null) => Coordinator.SubmitAsync(Snapshot, intent ?? Intent, this, default);
         public Task<RecoveryCheck> Check() => Coordinator.CheckAsync(Snapshot, default);
         public Task<RecoveryCheck> Confirm(RecoveryCheck check) => Coordinator.ConfirmNotExecutedAsync(Snapshot, check, this, default);

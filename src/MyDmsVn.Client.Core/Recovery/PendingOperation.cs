@@ -9,6 +9,10 @@ public sealed record PendingOperation(string Origin, string Protocol, Guid Deplo
 
     internal bool RequiresPairedSalesPost => Protocol == "web5-resolution-v1" && Kind == "Sales.Post";
 
+    internal bool RequiresReceiptDraft => Protocol == "web5-resolution-v1" && Kind is "Receipt.Create" or "Receipt.Update" or "Receipt.Post";
+
+    internal bool RequiresPairedDraft => RequiresPairedSalesPost || RequiresReceiptDraft;
+
     public bool IsCurrentProtocol => Protocol is "web5-resolution-v1" or "master-write-v1";
 
     public bool IsRecoverableProtocol => IsCurrentProtocol || Protocol == "web4-v1";

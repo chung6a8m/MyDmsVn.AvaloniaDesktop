@@ -18,6 +18,7 @@
                     <Button x:Name="ProductsButton" Command="{Binding OpenProductsCommand}" />
                     <Button x:Name="CatalogButton" Command="{Binding OpenCatalogCommand}" />
                     <Button x:Name="SalesButton" Content="Bán hàng" />
+                    <Button x:Name="ReceiptsButton" Content="Nhập hàng" />
                 </WrapPanel>
                 <ComboBox x:Name="ThemePicker" Grid.Column="2" MinWidth="116" SelectedIndex="{Binding SelectedTheme, Mode=TwoWay}" />
             </Grid>

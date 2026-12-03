@@ -10,6 +10,7 @@ using Dock.Model.Mvvm;
 using Dock.Model.Mvvm.Controls;
 using MyDmsVn.AvaloniaDesktop.Features.Shared;
 using MyDmsVn.AvaloniaDesktop.Features.Sales;
+using MyDmsVn.AvaloniaDesktop.Features.GoodsReceipts;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Core.Documents;
 using MyDmsVn.Client.Core.Drafts;
@@ -34,12 +35,13 @@ internal sealed partial class DocumentWorkspace : IDisposable
     private bool _disposed;
 
     public DocumentWorkspace(ShellWindow window, WorkspaceLayout? layout, ISessionClient session, ILocalDraftStore draftStore,
-        SalesWorkspaceViewModel? sales = null)
+        SalesWorkspaceViewModel? sales = null, ReceiptWorkspaceViewModel? receipts = null)
     {
         _window = window;
         _session = session;
         _draftStore = draftStore;
         _sales = sales;
+        _receipts = receipts;
 
         _factory = new WorkspaceFactory(this);
         _factory.DefaultHostWindowLocator = CreateHost;
@@ -90,7 +92,8 @@ internal sealed partial class DocumentWorkspace : IDisposable
 
     public event Action<bool>? OfflineDraftScopeChanged;
     public bool HasDirtyDocuments => HasOpenDirtyDrafts || _unsavedDrafts.HasDrafts ||
-        _salesTabs.Any(tab => tab.Editor.HasChanges || tab.Editor.Busy);
+        _salesTabs.Any(tab => tab.Editor.HasChanges || tab.Editor.Busy) ||
+        _receiptsTabs.Any(tab => tab.Editor.HasChanges || tab.Editor.Busy);
     private bool HasOpenDirtyDrafts => _tabs.Values.OfType<SampleDocument>().Any(tab => tab.Editor.IsDirty);
 
     private static bool IsSample(string id) => id is "sample-a" or "sample-b";
@@ -124,7 +127,8 @@ internal sealed partial class DocumentWorkspace : IDisposable
     {
         if (_disposed)
             return;
-        if (_session.Current is { } session)
+        var current = _session.Current;
+        if (current is { } session)
         {
             _draftGeneration = session.Generation;
             SetOfflineDraftScope(false);
@@ -141,6 +145,7 @@ internal sealed partial class DocumentWorkspace : IDisposable
             SetDraftScope(null);
         }
         UpdateSalesScope();
+        UpdateReceiptsScope(current?.Generation);
     }
 
     private void SetOfflineDraftScope(bool enabled)
@@ -167,6 +172,7 @@ internal sealed partial class DocumentWorkspace : IDisposable
         SetOfflineDraftScope(false);
         SetDraftScope(null);
         UpdateSalesScope();
+        UpdateReceiptsScope(null);
         return true;
     }
 
@@ -175,7 +181,7 @@ internal sealed partial class DocumentWorkspace : IDisposable
 
     private async Task<bool> SaveAllOpenDraftsAsync() =>
         await SaveOpenDraftsAsync(_tabs.Values.OfType<SampleDocument>().ToArray()) &&
-        await SaveSalesTabsAsync() && !HasOpenDirtyDrafts;
+        await SaveSalesTabsAsync() && await SaveReceiptsTabsAsync() && !HasOpenDirtyDrafts;
 
     private async Task<bool> SaveOpenDraftsAsync(IReadOnlyList<SampleDocument> samples)
     {
@@ -232,7 +238,7 @@ internal sealed partial class DocumentWorkspace : IDisposable
 
     public WorkspaceLayout Capture(WorkspaceBounds? bounds)
     {
-        var homeIds = Home.VisibleDockables!.Select(tab => tab.Id!).Where(id => id != "sales" && !id.StartsWith("sale-", StringComparison.Ordinal)).ToArray();
+        var homeIds = Home.VisibleDockables!.Select(tab => tab.Id!).Where(_tabs.ContainsKey).ToArray();
         var floating = _tabs.Values.OfType<SampleDocument>().Where(tab => tab.Owner != Home)
             .Select(tab => tab.Id!).ToArray();
         return new WorkspaceLayout([.. homeIds, .. floating], Home.ActiveDockable?.Id is { } active && homeIds.Contains(active) ? active : "workspace", bounds, floating);
@@ -322,6 +328,9 @@ internal sealed partial class DocumentWorkspace : IDisposable
             case Key.Tab when floating is null:
                 var tabs = Home.VisibleDockables!;
                 Activate((WorkspaceTab)tabs[(tabs.IndexOf(Home.ActiveDockable!) + 1) % tabs.Count]);
+                return true;
+            case Key.W when floating is null && Home.ActiveDockable is ReceiptDocument receipt:
+                _factory.CloseDockable(receipt);
                 return true;
             case Key.W when floating is null && Home.ActiveDockable is SalesDocument sale:
                 _factory.CloseDockable(sale);
@@ -427,6 +436,7 @@ internal sealed partial class DocumentWorkspace : IDisposable
         foreach (var sample in _tabs.Values.OfType<SampleDocument>())
             sample.Editor.Dispose();
         DisposeSales();
+        DisposeReceipts();
         Root.ExitWindows.Execute(null);
         _tabs.Clear();
         _unsavedDrafts.Clear();
@@ -443,6 +453,8 @@ internal sealed partial class DocumentWorkspace : IDisposable
 
         public override bool OnDockableClosing(IDockable? dockable)
         {
+            if (dockable is ReceiptDocument receipt)
+                return workspace.CanCloseReceipts(receipt) && base.OnDockableClosing(receipt);
             if (dockable is SalesDocument sale)
                 return workspace.CanCloseSales(sale) && base.OnDockableClosing(sale);
             if (dockable is not SampleDocument sample)
@@ -468,6 +480,8 @@ internal sealed partial class DocumentWorkspace : IDisposable
             }
             if (dockable is SalesDocument sale)
                 workspace.RemoveSalesTab(sale);
+            if (dockable is ReceiptDocument receipt)
+                workspace.RemoveReceiptsTab(receipt);
             base.OnDockableClosed(dockable);
         }
 

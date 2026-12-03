@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections;
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -11,36 +12,43 @@ using Avalonia.Layout;
 using Avalonia.VisualTree;
 using MyDmsVn.Client.Core.Reads;
 
-namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
+namespace MyDmsVn.AvaloniaDesktop.Features.Shared;
 
-internal sealed partial class SalesGridView : UserControl
+internal partial class DocumentGridView : UserControl
 {
     private TextBox? _editor;
     private TextPresenter? _presenter;
-    private SalesNumberEditor? _cell;
-    private SalesLineViewModel? _row;
-    private SalesNumberEditor? _endingCell;
+    private DocumentNumberEditor? _cell;
+    private IDocumentGridLine? _row;
+    private DocumentNumberEditor? _endingCell;
     private ScrollViewer? _selectionScroll;
     private Window? _selectionWindow;
     private Thumb? _verticalThumb;
     private (int Start, int End, int Caret) _scrollSelection;
-    private readonly ObservableCollection<SalesLineViewModel> _lines;
+    private readonly IList _lines;
     private readonly IProductReader _products;
+    private readonly INotifyCollectionChanged _lineChanges;
+    private readonly string _automationPrefix;
     private bool _committingFromToolbar;
 
-    public DataGrid Grid => SalesGrid;
-    public SalesLineViewModel? SelectedLine => SalesGrid.SelectedItem as SalesLineViewModel;
+    public DataGrid Grid => LinesGrid;
+    public IDocumentGridLine? SelectedLine => LinesGrid.SelectedItem as IDocumentGridLine;
 
-    public SalesGridView(ObservableCollection<SalesLineViewModel> lines, IProductReader products)
+    public DocumentGridView(IList lines, INotifyCollectionChanged lineChanges, IProductReader products,
+        Action<DataGrid> configure, string automationPrefix, string automationName)
     {
         _lines = lines;
         _products = products;
+        _lineChanges = lineChanges;
+        _automationPrefix = automationPrefix;
         InitializeComponent();
-        SalesGridRendering.Configure(SalesGrid);
-        SalesGrid.ItemsSource = lines;
-        SalesGrid.PreparingCellForEdit += Prepare;
-        SalesGrid.CellEditEnding += ValidateEdit;
-        SalesGrid.CellEditEnded += EndEdit;
+        configure(LinesGrid);
+        AutomationProperties.SetAutomationId(LinesGrid, automationPrefix + "Lines");
+        AutomationProperties.SetName(LinesGrid, automationName);
+        LinesGrid.ItemsSource = lines;
+        LinesGrid.PreparingCellForEdit += Prepare;
+        LinesGrid.CellEditEnding += ValidateEdit;
+        LinesGrid.CellEditEnded += EndEdit;
         // Dock can detach this view before a recycled TextBox resets to its old display binding.
         DetachedFromVisualTree += (_, _) => DisconnectEditor();
         AddHandler(Thumb.DragStartedEvent, OnThumbDragStarted, handledEventsToo: true);
@@ -50,22 +58,22 @@ internal sealed partial class SalesGridView : UserControl
         AddHandler(KeyDownEvent, OnEditorKey, RoutingStrategies.Tunnel);
     }
 
-    public void SelectLine(SalesLineViewModel row)
+    public void SelectLine(IDocumentGridLine row)
     {
-        SalesGrid.SelectedItem = row;
-        if (SalesGrid.CurrentColumn is { } column)
-            SalesGrid.ScrollIntoView(row, column);
+        LinesGrid.SelectedItem = row;
+        if (LinesGrid.CurrentColumn is { } column)
+            LinesGrid.ScrollIntoView(row, column);
     }
 
-    public void BeginProductEdit(SalesLineViewModel row)
+    public void BeginProductEdit(IDocumentGridLine row)
     {
         if (!_lines.Contains(row))
             return;
-        SalesGrid.CurrentColumn = SalesGrid.Columns[0];
+        LinesGrid.CurrentColumn = LinesGrid.Columns[0];
         SelectLine(row);
-        SalesGrid.Focus();
-        SalesGrid.UpdateLayout();
-        SalesGrid.BeginEdit();
+        LinesGrid.Focus();
+        LinesGrid.UpdateLayout();
+        LinesGrid.BeginEdit();
     }
 
     public bool TryCommitEditing()
@@ -79,18 +87,18 @@ internal sealed partial class SalesGridView : UserControl
             return false;
         }
         // Navigation may have already released the visual editor. Raw text remains in the row,
-        // and the Sales use case validates it before submitting.
-        if (_lines.Any(row => row.Qty.IsComposing || row.UnitPrice.IsComposing))
+        // and the document use case validates it before submitting.
+        if (_lines.Cast<IDocumentGridLine>().Any(row => row.QuantityEditor.IsComposing || row.PriceEditor.IsComposing))
             return false;
         _committingFromToolbar = true;
         try
         {
-            if (!SalesGrid.CommitEdit(DataGridEditingUnit.Row, true))
+            if (!LinesGrid.CommitEdit(DataGridEditingUnit.Row, true))
                 return false;
-            foreach (var row in _lines)
+            foreach (IDocumentGridLine row in _lines)
             {
-                row.Qty.FinishIfValid();
-                row.UnitPrice.FinishIfValid();
+                row.QuantityEditor.FinishIfValid();
+                row.PriceEditor.FinishIfValid();
             }
             return true;
         }
@@ -100,30 +108,38 @@ internal sealed partial class SalesGridView : UserControl
         }
     }
 
+    public void FinishLocalSnapshot()
+    {
+        // Keep unfinished numeric text and the caret in the row. A lookup query
+        // that has not committed a product remains transient.
+        ReadEditor();
+        ResetEditing();
+    }
+
     public void ResetEditing()
     {
         DisconnectEditor();
         _endingCell = null;
-        SalesGrid.CancelEdit(DataGridEditingUnit.Row);
+        LinesGrid.CancelEdit(DataGridEditingUnit.Row);
     }
 
     private void Prepare(object? sender, DataGridPreparingCellForEditEventArgs e)
     {
         DisconnectEditor();
         _endingCell = null;
-        if (e.Row.DataContext is not SalesLineViewModel row) return;
+        if (e.Row.DataContext is not IDocumentGridLine row) return;
         AutomationProperties.SetName(e.EditingElement, $"{e.Column.Header} · {row.ProductId}");
-        AutomationProperties.SetAutomationId(e.EditingElement, $"Sales-{row.LineId:N}-{e.Column.DisplayIndex}");
+        AutomationProperties.SetAutomationId(e.EditingElement, $"{_automationPrefix}-{row.LineId:N}-{e.Column.DisplayIndex}");
 
-        if (ReferenceEquals(e.Column, SalesGrid.Columns[0]) && e.EditingElement is ProductLookupTextBox lookup)
+        if (ReferenceEquals(e.Column, LinesGrid.Columns[0]) && e.EditingElement is ProductLookupTextBox lookup)
         {
             PrepareProduct(row, lookup);
             return;
         }
-        if (!(ReferenceEquals(e.Column, SalesGrid.Columns[2]) || ReferenceEquals(e.Column, SalesGrid.Columns[3])) ||
+        if (!(ReferenceEquals(e.Column, LinesGrid.Columns[2]) || ReferenceEquals(e.Column, LinesGrid.Columns[3])) ||
             e.EditingElement is not TextBox editor) return;
         _row = row;
-        _cell = ReferenceEquals(e.Column, SalesGrid.Columns[2]) ? row.Qty : row.UnitPrice;
+        _cell = ReferenceEquals(e.Column, LinesGrid.Columns[2]) ? row.QuantityEditor : row.PriceEditor;
         _editor = editor;
         if (_cell.IsEditing)
         {
@@ -147,8 +163,8 @@ internal sealed partial class SalesGridView : UserControl
 
     private void OnEditorLosingFocus(object? sender, FocusChangingEventArgs e)
     {
-        if (e.NavigationMethod != NavigationMethod.Pointer || e.NewFocusedElement != SalesGrid ||
-            _editor?.FindAncestorOfType<ScrollViewer>() is not { } scroll || scroll.TemplatedParent != SalesGrid)
+        if (e.NavigationMethod != NavigationMethod.Pointer || e.NewFocusedElement != LinesGrid ||
+            _editor?.FindAncestorOfType<ScrollViewer>() is not { } scroll || scroll.TemplatedParent != LinesGrid)
             return;
         var bar = scroll.GetTemplateDescendants().OfType<ScrollBar>().FirstOrDefault(b => b.IsPointerOver);
         if (bar is null) return;
@@ -165,7 +181,7 @@ internal sealed partial class SalesGridView : UserControl
     private void OnThumbDragStarted(object? sender, VectorEventArgs e)
     {
         if (e.Source is not Thumb thumb || thumb.FindAncestorOfType<ScrollBar>() is not
-            { Orientation: Orientation.Vertical, TemplatedParent: ScrollViewer scroll } || scroll.TemplatedParent != SalesGrid)
+            { Orientation: Orientation.Vertical, TemplatedParent: ScrollViewer scroll } || scroll.TemplatedParent != LinesGrid)
             return;
         if (_selectionScroll is null && _editor?.IsFocused == true) RememberScrollSelection(scroll);
         if (_selectionScroll == scroll) _verticalThumb = thumb;
@@ -176,14 +192,14 @@ internal sealed partial class SalesGridView : UserControl
         if (_verticalThumb is null || e.Source != _verticalThumb) return;
         _verticalThumb = null;
         // Released thumbs also complete without an offset change (or on capture loss).
-        SalesGrid.UpdateLayout();
+        LinesGrid.UpdateLayout();
         RestoreScrollFocus();
     }
 
     private void OnGridWheel(object? sender, PointerWheelEventArgs e)
     {
         if (e.Delta.Y != 0 && e.KeyModifiers != KeyModifiers.Shift && _editor is { IsFocused: true } &&
-            _editor.FindAncestorOfType<ScrollViewer>() is { } scroll && scroll.TemplatedParent == SalesGrid)
+            _editor.FindAncestorOfType<ScrollViewer>() is { } scroll && scroll.TemplatedParent == LinesGrid)
         {
             RememberScrollSelection(scroll);
         }
@@ -194,7 +210,7 @@ internal sealed partial class SalesGridView : UserControl
         if (_selectionScroll is null) return;
         // Complete the input event before the next native character, also at scroll limits
         // where no ScrollChanged notification is raised.
-        SalesGrid.UpdateLayout();
+        LinesGrid.UpdateLayout();
         RestoreScrollFocus();
     }
 
@@ -207,7 +223,7 @@ internal sealed partial class SalesGridView : UserControl
             _selectionScroll = scroll;
             _selectionWindow = window;
             scroll.ScrollChanged += OnEditorScroll;
-            SalesGrid.LosingFocus += OnGridLosingFocus;
+            LinesGrid.LosingFocus += OnGridLosingFocus;
             window.Deactivated += OnWindowDeactivated;
         }
     }
@@ -215,7 +231,7 @@ internal sealed partial class SalesGridView : UserControl
     private void OnGridLosingFocus(object? sender, FocusChangingEventArgs e)
     {
         // The framework must clear focus when it hides/detaches the editing row.
-        if (e.NewFocusedElement is not null && e.NewFocusedElement != SalesGrid)
+        if (e.NewFocusedElement is not null && e.NewFocusedElement != LinesGrid)
             ClearScrollFocus();
     }
 
@@ -236,12 +252,12 @@ internal sealed partial class SalesGridView : UserControl
         {
             // Only move focus after the row actually left the viewport. A clamped or
             // small wheel step must leave native composition and selection untouched.
-            if (window.FocusManager?.GetFocusedElement() is null) SalesGrid.Focus();
+            if (window.FocusManager?.GetFocusedElement() is null) LinesGrid.Focus();
             return;
         }
         // A thumb can move in several increments while the editing row is still visible.
         // Keep ownership until pointer release, or until an intentional focus transfer.
-        if (_verticalThumb is not null || !SalesGrid.IsFocused || editor.DataContext != _row) return;
+        if (_verticalThumb is not null || !LinesGrid.IsFocused || editor.DataContext != _row) return;
         var selection = _scrollSelection;
         ClearScrollFocus();
         if (editor.Focus())
@@ -256,7 +272,7 @@ internal sealed partial class SalesGridView : UserControl
     {
         if (_selectionScroll is null) return;
         _selectionScroll.ScrollChanged -= OnEditorScroll;
-        SalesGrid.LosingFocus -= OnGridLosingFocus;
+        LinesGrid.LosingFocus -= OnGridLosingFocus;
         _selectionWindow!.Deactivated -= OnWindowDeactivated;
         _selectionScroll = null;
         _selectionWindow = null;
@@ -309,7 +325,7 @@ internal sealed partial class SalesGridView : UserControl
     {
         if (HandleProductKey(e)) return;
         if (e.Key is not (Key.Enter or Key.Tab or Key.Escape)) return;
-        SalesLineViewModel row;
+        IDocumentGridLine row;
         if (_editor is { IsKeyboardFocusWithin: true } && _row is not null && _cell is not null)
         {
             row = _row;
@@ -322,7 +338,7 @@ internal sealed partial class SalesGridView : UserControl
                 return;
             }
         }
-        else if (e.Source is CheckBox { DataContext: SalesLineViewModel giftRow })
+        else if (e.Source is CheckBox { DataContext: IDocumentGridLine giftRow })
         {
             row = giftRow;
         }
@@ -332,35 +348,35 @@ internal sealed partial class SalesGridView : UserControl
             e.Handled = MoveToAdjacentCell(row, e.KeyModifiers == KeyModifiers.Shift ? -1 : 1);
     }
 
-    private bool MoveToAdjacentCell(SalesLineViewModel currentRow, int step)
+    private bool MoveToAdjacentCell(IDocumentGridLine currentRow, int step)
     {
         // Top-level Tab traversal can otherwise leave this editor for the window toolbar.
         var lines = _lines;
         var row = lines.IndexOf(currentRow);
         if (row < 0)
             return false;
-        var columns = SalesGrid.Columns.Where(column => column.IsVisible && !column.IsReadOnly)
+        var columns = LinesGrid.Columns.Where(column => column.IsVisible && !column.IsReadOnly)
             .OrderBy(column => column.DisplayIndex).ToArray();
-        var next = Array.IndexOf(columns, SalesGrid.CurrentColumn) + step;
+        var next = Array.IndexOf(columns, LinesGrid.CurrentColumn) + step;
         if (next < 0 || next >= columns.Length)
         {
             row += step;
             if (row < 0 || row >= lines.Count) return false;
             next = step > 0 ? 0 : columns.Length - 1;
         }
-        if (SalesGrid.CommitEdit(DataGridEditingUnit.Cell, true))
+        if (LinesGrid.CommitEdit(DataGridEditingUnit.Cell, true))
         {
-            SalesGrid.SelectedItem = lines[row];
-            SalesGrid.CurrentColumn = columns[next];
-            SalesGrid.ScrollIntoView(lines[row], columns[next]);
-            SalesGrid.Focus();
+            LinesGrid.SelectedItem = lines[row]!;
+            LinesGrid.CurrentColumn = columns[next];
+            LinesGrid.ScrollIntoView(lines[row], columns[next]);
+            LinesGrid.Focus();
             // Realize the target cell before its cached editor requests focus.
-            SalesGrid.UpdateLayout();
-            if (SalesGrid.BeginEdit() && (_editor ?? _productEditor) is { } editor && SalesGrid.IsFocused)
+            LinesGrid.UpdateLayout();
+            if (LinesGrid.BeginEdit() && (_editor ?? _productEditor) is { } editor && LinesGrid.IsFocused)
             {
                 // Complete the focus transfer only while the grid still owns keyboard input.
-                SalesGrid.UpdateLayout();
-                if (SalesGrid.IsFocused && editor.DataContext == lines[row] && editor.Focus())
+                LinesGrid.UpdateLayout();
+                if (LinesGrid.IsFocused && editor.DataContext == lines[row] && editor.Focus())
                     editor.SelectAll();
             }
         }
@@ -369,7 +385,7 @@ internal sealed partial class SalesGridView : UserControl
 
     private void ValidateEdit(object? sender, DataGridCellEditEndingEventArgs e)
     {
-        if (ReferenceEquals(e.Column, SalesGrid.Columns[0])) return;
+        if (ReferenceEquals(e.Column, LinesGrid.Columns[0])) return;
         if (_cell is null || _row is null || !ReferenceEquals(e.EditingElement, _editor)) return;
         // Recycling a focused Nested row asks the grid to commit while the TextBox is
         // hidden. Preserve that same edit transaction until the row returns.
@@ -383,7 +399,7 @@ internal sealed partial class SalesGridView : UserControl
         ReadEditor();
         // Dock host activation fires the grid's LostFocus -> CommitEdit even for an incomplete
         // session. Let it release the visual editor while the line keeps its uncommitted draft.
-        if (!SalesGrid.IsKeyboardFocusWithin && !_committingFromToolbar)
+        if (!LinesGrid.IsKeyboardFocusWithin && !_committingFromToolbar)
         {
             DisconnectEditor();
             return;
@@ -402,14 +418,14 @@ internal sealed partial class SalesGridView : UserControl
 
     private void EndEdit(object? sender, DataGridCellEditEndedEventArgs e)
     {
-        if (ReferenceEquals(e.Column, SalesGrid.Columns[0]))
+        if (ReferenceEquals(e.Column, LinesGrid.Columns[0]))
         {
             EndProduct(e);
             return;
         }
-        if (e.Row.DataContext is not SalesLineViewModel row) return;
-        var cell = ReferenceEquals(e.Column, SalesGrid.Columns[2]) ? row.Qty :
-            ReferenceEquals(e.Column, SalesGrid.Columns[3]) ? row.UnitPrice : null;
+        if (e.Row.DataContext is not IDocumentGridLine row) return;
+        var cell = ReferenceEquals(e.Column, LinesGrid.Columns[2]) ? row.QuantityEditor :
+            ReferenceEquals(e.Column, LinesGrid.Columns[3]) ? row.PriceEditor : null;
         if (cell is null || !ReferenceEquals(cell, _endingCell)) return;
         _endingCell = null;
         cell.Finish(cancel: e.EditAction == DataGridEditAction.Cancel);
@@ -420,13 +436,13 @@ internal sealed partial class SalesGridView : UserControl
         if (_editor is null || _row is null || _cell is null) return;
         if (_cell.HasValidationError)
         {
-            var quantity = ReferenceEquals(_cell, _row.Qty);
-            var field = quantity ? "Số lượng" : "Đơn giá";
+            var quantity = ReferenceEquals(_cell, _row.QuantityEditor);
+            var field = quantity ? "Số lượng" : _row.PriceLabel;
             var rule = quantity ? "lớn hơn 0 và tối đa 99999999999999" : "từ 0 đến 999999999999999";
             var separator = _row.Culture.NumberFormat.NumberDecimalSeparator;
             var index = _lines.IndexOf(_row) + 1;
             CellError.Text = $"Dòng {index} · {field}: nhập số {rule}{separator}9999, tối đa 4 chữ số thập phân.";
-            AutomationProperties.SetAutomationId(CellError, $"Error-{_row.LineId:N}-{(quantity ? "Qty" : "UnitPrice")}");
+            AutomationProperties.SetAutomationId(CellError, $"Error-{_row.LineId:N}-{(quantity ? "Qty" : _row.PriceField)}");
             AutomationProperties.SetHelpText(_editor, CellError.Text);
             CellError.IsVisible = true;
         }

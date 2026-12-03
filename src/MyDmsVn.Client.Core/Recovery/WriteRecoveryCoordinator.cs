@@ -16,6 +16,8 @@ public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
     public Guid? OperationId { get; init; }
     public SaleDetail? Sale { get; internal init; }
     public SalesPostReceipt? SalesPost { get; internal init; }
+    public ReceiptDetail? Receipt { get; internal init; }
+    public GoodsReceiptPostResult? ReceiptPost { get; internal init; }
     public string? Kind { get; internal init; }
     public long? TargetId { get; internal init; }
     public RecoveryCertificate? Certificate => Certification?.Certificate;
@@ -41,8 +43,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 
     internal Task<RecoveryCheck> SubmitPairedAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
         CancellationToken cancellationToken, WriteReservation? reservation, WriteSettlementHandoff? settlement,
-        IPairedWritePersistence paired) =>
-        SubmitCoreAsync(session, intent, admission, cancellationToken, reservation, settlement, null, null, paired);
+        IPairedWritePersistence paired, Func<OperationEvidence, bool>? matchesSubmission = null) =>
+        SubmitCoreAsync(session, intent, admission, cancellationToken, reservation, settlement, null, matchesSubmission, paired);
 
     private async Task<RecoveryCheck> SubmitCoreAsync(SessionSnapshot session, WriteIntent intent, IWriteAdmission admission,
         CancellationToken cancellationToken, WriteReservation? reservation, WriteSettlementHandoff? settlement,
@@ -57,8 +59,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         {
             if (!IsActive(session) || !Owns(session, pending))
                 return new(RecoveryStatus.AdmissionRejected);
-            if ((pending.RequiresSalesSnapshot && matchesSubmission is null) ||
-                (pending.RequiresPairedSalesPost && paired is null))
+            if ((RequiresSubmittedSnapshot(pending) && matchesSubmission is null) ||
+                (pending.RequiresPairedDraft && paired is null))
                 return Identify(new(RecoveryStatus.OutsideFeature), pending);
 
             if (await journal.ReadAsync(pending.Origin, cancellationToken).ConfigureAwait(false) is not null)
@@ -142,8 +144,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             {
                 return new(RecoveryStatus.Incompatible);
             }
-            if ((pending.RequiresSalesSnapshot && matchesSubmission is null) ||
-                (pending.RequiresPairedSalesPost && paired is null) || (includes is not null && !includes(pending)))
+            if ((RequiresSubmittedSnapshot(pending) && matchesSubmission is null) ||
+                (pending.RequiresPairedDraft && paired is null) || (includes is not null && !includes(pending)))
                 return Identify(new(RecoveryStatus.OutsideFeature), pending);
             var outcome = await recovery.ReadOutcomeAsync(session, pending, cancellationToken).ConfigureAwait(false);
             return await ObserveAsync(session, pending, outcome, cancellationToken, settlement, matchesSubmission, paired).ConfigureAwait(false);
@@ -176,12 +178,13 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             return new(RecoveryStatus.PendingUnknown);
 
         var pending = certified.Identity;
-        if (pending.RequiresPairedSalesPost && paired is null)
+        if (pending.RequiresPairedDraft && paired is null)
             return Identify(new(RecoveryStatus.OutsideFeature), pending);
         try
         {
             var stored = await journal.ReadAsync(pending.Origin, cancellationToken).ConfigureAwait(false);
-            if (stored != pending && (!allowAlreadySettled || stored?.OperationId == pending.OperationId))
+            if (stored != pending && (pending.RequiresReceiptDraft || !allowAlreadySettled ||
+                stored?.OperationId == pending.OperationId))
                 return new(RecoveryStatus.PendingUnknown);
 
             var admitted = await AdmitAsync(session, pending, admission, originalVersion: null,
@@ -235,7 +238,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
                 var observed = await recovery.ReadOutcomeAsync(admitted, pending, cancellationToken).ConfigureAwait(false);
                 if (observed is not null && SameEvidence(observed, expected) && IsActive(admitted))
                     return Identify(expected.State == OperationOutcomeState.Committed
-                        ? new(RecoveryStatus.Committed, expected.ResultId) { Sale = expected.Sale, SalesPost = expected.SalesPost }
+                        ? Committed(expected)
                         : new(RecoveryStatus.ClearedForNewIntent), pending);
             }
             catch (ClientApiException)
@@ -264,13 +267,18 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             return new(RecoveryStatus.Incompatible);
         }
 
-        if (expected.RequiresPairedSalesPost && paired is null)
+        if (expected.RequiresPairedDraft && paired is null)
             return Identify(new(RecoveryStatus.OutsideFeature), expected);
 
         var pending = await CheckCoreAsync(session, candidate => candidate == expected, cancellationToken, settlement, matchesSubmission, paired)
             .ConfigureAwait(false);
         if (pending.Status is not (RecoveryStatus.Clear or RecoveryStatus.OutsideFeature) || pending.OperationId == expected.OperationId)
             return pending;
+
+        // A receipt stage and its fence are reserved and settled together. A
+        // missing or different slot cannot authorize settlement of this draft.
+        if (expected.RequiresReceiptDraft)
+            return Identify(new(RecoveryStatus.PendingUnknown), expected);
 
         // The draft still owns this exact reference after a crash between a journal
         // commit and the editor saving its new baseline. This path is read-only.
@@ -280,7 +288,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             if (observed is null || observed.Identity != expected || !IsActive(session))
                 return new(RecoveryStatus.SettledResultUnavailable);
             if (IsCommittedEvidence(expected, observed, matchesSubmission))
-                return Identify(new(RecoveryStatus.Committed, observed.ResultId) { Sale = observed.Sale, SalesPost = observed.SalesPost }, expected);
+                return Identify(Committed(observed), expected);
             if (observed is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
                 && IsCertificate(expected, certificate))
                 return Identify(new(RecoveryStatus.CertifiedNotExecuted)
@@ -297,13 +305,20 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
 
     private static bool SameEvidence(OperationEvidence observed, OperationEvidence expected)
     {
-        if (observed with { Sale = null } != expected with { Sale = null })
+        if (observed with { Sale = null, Receipt = null } != expected with { Sale = null, Receipt = null })
             return false;
-        if (observed.Sale is not { } observedSale || expected.Sale is not { } expectedSale)
-            return observed.Sale is null && expected.Sale is null;
-        return observedSale with { Lines = Array.Empty<SaleLine>() } == expectedSale with { Lines = Array.Empty<SaleLine>() }
-            && observedSale.Lines.SequenceEqual(expectedSale.Lines);
+        return SameSale(observed.Sale, expected.Sale) && SameReceipt(observed.Receipt, expected.Receipt);
     }
+
+    private static bool SameSale(SaleDetail? observed, SaleDetail? expected) =>
+        observed is null || expected is null ? observed == expected :
+            observed with { Lines = Array.Empty<SaleLine>() } == expected with { Lines = Array.Empty<SaleLine>() }
+            && observed.Lines.SequenceEqual(expected.Lines);
+
+    private static bool SameReceipt(ReceiptDetail? observed, ReceiptDetail? expected) =>
+        observed is null || expected is null ? observed == expected :
+            observed with { Lines = Array.Empty<ReceiptLine>() } == expected with { Lines = Array.Empty<ReceiptLine>() }
+            && observed.Lines.SequenceEqual(expected.Lines);
 
     private async Task<SessionSnapshot?> AdmitAsync(SessionSnapshot session, PendingOperation pending,
         IWriteAdmission admission, string? originalVersion, bool confirming, CancellationToken cancellationToken)
@@ -345,7 +360,7 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         if (IsCommittedEvidence(pending, outcome, matchesSubmission)
             && await SettleIfCurrentAsync(session, outcome, settlement, cancellationToken, paired).ConfigureAwait(false)
             && IsActive(session))
-            return Identify(new(RecoveryStatus.Committed, outcome.ResultId) { Sale = outcome.Sale, SalesPost = outcome.SalesPost }, pending);
+            return Identify(Committed(outcome), pending);
 
         if (outcome is { State: OperationOutcomeState.CertifiedNotExecuted, ResultId: null, Certificate: { } certificate }
             && IsCertificate(pending, certificate))
@@ -361,9 +376,22 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         Func<OperationEvidence, bool>? matchesSubmission) =>
         outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
         && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
-        && (!pending.RequiresSalesSnapshot || matchesSubmission?.Invoke(outcome) == true)
+        && (!RequiresSubmittedSnapshot(pending) || matchesSubmission?.Invoke(outcome) == true)
         && (pending.Kind != "Sales.Post" || outcome.SalesPost is { } post && post.SaleId == pending.TargetId
-            && WriteIntent.IsRowVersion(post.Version));
+            && WriteIntent.IsRowVersion(post.Version))
+        && (!pending.RequiresReceiptDraft || pending.Kind != "Receipt.Post" ||
+            outcome.ReceiptPost is { PostedAtUtc.Offset.Ticks: 0 } receipt && receipt.ReceiptId == pending.TargetId);
+
+    private static bool RequiresSubmittedSnapshot(PendingOperation pending) =>
+        pending.RequiresSalesSnapshot || (pending.RequiresReceiptDraft && pending.Kind != "Receipt.Post");
+
+    private static RecoveryCheck Committed(OperationEvidence evidence) => new(RecoveryStatus.Committed, evidence.ResultId)
+    {
+        Sale = evidence.Sale,
+        SalesPost = evidence.SalesPost,
+        Receipt = evidence.Receipt,
+        ReceiptPost = evidence.ReceiptPost
+    };
 
     private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, OperationEvidence evidence,
         WriteSettlementHandoff? settlement, CancellationToken cancellationToken, IPairedWritePersistence? paired)

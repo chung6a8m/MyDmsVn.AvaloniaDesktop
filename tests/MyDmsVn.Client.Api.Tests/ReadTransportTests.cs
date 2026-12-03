@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Collections.Concurrent;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -92,6 +93,35 @@ public sealed class ReadTransportTests
             (api, token) => api.ListProductsAsync(new CatalogQuery(PageNumber: 2, PageSize: 2), token));
     }
 
+    [Fact]
+    public async Task Receipt_list_sends_offset_and_filters_and_reads_the_full_document_rows()
+    {
+        const string route = "/api/v1/goods-receipts?pageNumber=2&pageSize=25&warehouseId=1&status=Draft&search=P7";
+        var payload = JsonNode.Parse(FixtureJson("web3-v1", "receipt-list-response.json"))!;
+        payload["data"]!["pageNumber"] = 2;
+        payload["data"]!["totalCount"] = "26";
+        var requests = new ConcurrentQueue<SessionClientTests.ObservedRequest>();
+        using var client = new SessionClient(_ => new SessionClientTests.Script((_, path) =>
+            Task.FromResult(path == route ? SessionClientTests.Json(payload.ToJsonString()) : SessionClientTests.Default(path)), requests));
+        var token = TestContext.Current.CancellationToken;
+        await client.LoginAsync(ConnectionProfile.Create("Test", "https://dev.example"), "synthetic", "inert", token);
+        requests.Clear();
+
+        var page = await client.ListReceiptsAsync(new ReceiptQuery(PageNumber: 2, WarehouseId: 1,
+            Status: DocumentStatus.Draft, Search: "P7"), token);
+
+        var sent = Assert.Single(requests);
+        Assert.Equal("GET", sent.Method);
+        Assert.Equal(route, sent.Path);
+        Assert.Null(sent.Body);
+        Assert.Equal(2, page.PageNumber);
+        Assert.Equal(26, page.TotalCount);
+        var receipt = Assert.Single(page.Items);
+        Assert.Equal("AAAAAAAAAAI=", receipt.Version);
+        Assert.Equal(new[] { 8, 7 }, receipt.Lines.Select(line => line.ProductId));
+        Assert.Equal(12.3456m, receipt.Lines[1].UnitCost);
+    }
+
     [Theory]
     [InlineData(1, 2)]
     [InlineData(2, 3)]
@@ -139,7 +169,7 @@ public sealed class ReadTransportTests
     private static async Task AssertInvalidReadAsync(
         string expectedPath, string payload, Func<IReadApi, CancellationToken, Task> read)
     {
-        var requests = new System.Collections.Concurrent.ConcurrentQueue<SessionClientTests.ObservedRequest>();
+        var requests = new ConcurrentQueue<SessionClientTests.ObservedRequest>();
         using var client = new SessionClient(_ => new SessionClientTests.Script((_, path) => Task.FromResult(
             path == expectedPath ? SessionClientTests.Json(payload) : SessionClientTests.Default(path)), requests));
         var token = TestContext.Current.CancellationToken;

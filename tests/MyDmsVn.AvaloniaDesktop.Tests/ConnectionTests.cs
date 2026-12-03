@@ -325,8 +325,8 @@ public sealed class ConnectionTests
         var session = new TestSession();
         session.Connect(actor: 2);
         var origin = "https://example.test";
-        var identity = new PendingOperation(origin, "web5-resolution-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
-            new string('a', 64), "Receipt.Create", "POST", "/api/v1/goods-receipts", null);
+        var identity = new PendingOperation(origin, "master-write-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
+            new string('a', 64), "Security.User.Create", "POST", "/api/v1/security/mutations", null);
         var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
         Assert.True(await journal.TryReserveAsync(identity, default));
         var transport = new RecoveryTransport();
@@ -370,6 +370,7 @@ public sealed class ConnectionTests
     [AvaloniaTheory]
     [InlineData("Sales.Update")]
     [InlineData("Sales.Post")]
+    [InlineData("Receipt.Post")]
     [InlineData("Catalog.products.Update")]
     public async Task ConnectionRecoveryRoutesDraftAndCatalogToTheirEditorsWithoutSettlingTheJournal(string kind)
     {
@@ -381,6 +382,7 @@ public sealed class ConnectionTests
         {
             "Sales.Update" => ("web5-resolution-v1", "PUT", "/api/v1/sales-receipts/{saleId}/draft"),
             "Sales.Post" => ("web5-resolution-v1", "POST", "/api/v1/sales-receipts/{saleId}/post"),
+            "Receipt.Post" => ("web5-resolution-v1", "POST", "/api/v1/goods-receipts/{receiptId}/post"),
             _ => ("master-write-v1", "PUT", "/api/v1/catalog/products/{id}"),
         };
         var identity = new PendingOperation(origin, protocol, Guid.NewGuid(), 1, Guid.NewGuid(),
@@ -396,7 +398,13 @@ public sealed class ConnectionTests
 
         await recovery.CheckCommand.ExecuteAsync(null);
 
-        Assert.Equal(kind.StartsWith("Sales.", StringComparison.Ordinal) ? "Mở nháp tương ứng trong Bán hàng để đối soát." : ShellText.Get("RecoveryOpenProducts"), recovery.Message);
+        var expected = kind switch
+        {
+            "Sales.Update" or "Sales.Post" => "Mở nháp tương ứng trong Bán hàng để đối soát.",
+            "Receipt.Post" => ShellText.Get("RecoveryOpenReceipts"),
+            _ => ShellText.Get("RecoveryOpenProducts")
+        };
+        Assert.Equal(expected, recovery.Message);
         Assert.Equal(0, transport.Reads);
         Assert.Equal(identity, await journal.ReadAsync(origin, default));
     }

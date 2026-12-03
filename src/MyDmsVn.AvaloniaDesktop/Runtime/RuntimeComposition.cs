@@ -4,6 +4,8 @@ using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Features.Sales;
+using MyDmsVn.AvaloniaDesktop.Features.GoodsReceipts;
+using MyDmsVn.Client.Core.Features.GoodsReceipts;
 using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Shell;
 using MyDmsVn.Client.Api.Session;
@@ -58,6 +60,11 @@ internal sealed class RuntimeComposition : IDisposable
             .AddSingleton<SalesDrafts>()
             .AddSingleton<SalesDraftService>()
             .AddScoped<SalesWorkspaceViewModel>()
+            .AddSingleton<IReceiptWriteApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<IReceiptDraftWriteStore, SqliteReceiptDraftWriteStore>()
+            .AddSingleton<ReceiptDrafts>()
+            .AddSingleton<ReceiptWriteService>()
+            .AddScoped<ReceiptWorkspaceViewModel>()
             .AddScoped<ShellLifetime>()
             .AddScoped<RecoveryViewModel>()
             .AddScoped<ShellViewModel>()

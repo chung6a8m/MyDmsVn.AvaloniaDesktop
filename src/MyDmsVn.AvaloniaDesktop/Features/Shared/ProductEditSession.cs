@@ -1,16 +1,16 @@
 ﻿using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Session;
 
-namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
+namespace MyDmsVn.AvaloniaDesktop.Features.Shared;
 
 // This session is bound to one realized editor and one row. A query may finish
 // after cancellation, so publish its results only if the generation still matches.
-internal sealed class ProductEditSession(SalesLineViewModel row, IProductReader reader)
+internal sealed class ProductEditSession(IDocumentGridLine row, IProductReader reader)
 {
     private CancellationTokenSource? _request;
     private bool _hasCompleteResults;
 
-    public SalesLineViewModel Row { get; } = row;
+    public IDocumentGridLine Row { get; } = row;
     public Guid LineId => Row.LineId;
     public string PendingText { get; private set; } = row.ProductText;
     public Product? Highlighted { get; private set; }
