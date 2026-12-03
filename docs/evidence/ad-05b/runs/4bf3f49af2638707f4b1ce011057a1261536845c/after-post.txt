@@ -1,0 +1,3 @@
+PASS writer retains both inventory read capabilities after the synthetic receipt post
+PASS fresh balance after synthetic receipt post matches SQL deltas and server average
+PASS fresh stock card adds exactly one receipt movement at the SQL posting instant

@@ -1,0 +1,6 @@
+PASS writer receives independent inventory read capabilities
+PASS balance warehouse, product and search filters preserve SQL quantity, value and average
+PASS balance maximum-size and offset pages match SQL order and count
+PASS stock card maximum-size and offset pages match ledger and valuation SQL
+PASS stock card date bounds are inclusive to seven digits and accept equivalent local instants
+PASS switching to an unprivileged actor rejects both inventory reads

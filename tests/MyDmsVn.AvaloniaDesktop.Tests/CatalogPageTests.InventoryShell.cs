@@ -71,7 +71,7 @@ public sealed partial class CatalogPageTests
         finally
         {
             late.TrySetResult(fresh);
-            sample.Editor.Text = "";
+            await sample.Editor.SaveAsync();
             window.Close();
             await window.Startup;
         }

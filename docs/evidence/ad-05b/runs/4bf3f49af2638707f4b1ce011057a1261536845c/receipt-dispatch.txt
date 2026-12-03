@@ -1,0 +1,10 @@
+PASS duplicate-product-before-dispatch
+CREATE f1ee960a-c9b3-4e10-ab99-45b7c705133a 0e083e3424ce5d5322b170604a3cb444cda70f334c72a31f0beb3c3142328261 10
+PASS trusted-https-create-and-exact-readback
+UPDATE 08f6fa8f-c580-4eaa-af84-129abaab508b 61026a2ba29362b9917f4725d020926c467af027ec2efa4fce44dc538e5cbc6f 10
+PASS trusted-https-update-keeps-four-place-wire-precision
+PASS stale-original-rowversion-never-dispatches
+PASS receipt-offset-list-and-detail
+POST dcdc336e-ea3a-492f-af00-f8f9e6bde39b 083e355b69b7a2acf5c1c39f37e38924d9e3d49d1f2f7fb2dce36ee755c8f5ec 10
+PASS persist-exact-identity-before-post-and-drop-https-ack
+PASS same-origin-pending-fence-blocks-new-write

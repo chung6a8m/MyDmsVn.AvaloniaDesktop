@@ -1,0 +1,65 @@
+{
+  "sourceSha": "4bf3f49af2638707f4b1ce011057a1261536845c",
+  "backendSha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendArchiveSha256": "c7f92b18f43f8ab30766173924074c4f4b5bb968f16ed7d370e0611e62f11158",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "probeDllSha256": "13b55d8419ad3909d90abe7f9c00f72fcd7c9a0b33ca1120bbb084176df32891",
+  "receiptSetupProbeDllSha256": "e0afd7d69f601dc6e62a8d538cbc42e8f66edf2e144b02398bd7d4502555eed2",
+  "startedUtc": "2026-12-03T01:43:05.4188432+00:00",
+  "endedUtc": "2026-12-03T01:43:19.2284243+00:00",
+  "os": "Microsoft Windows 11 Home Single Language 10.0.26300 X64",
+  "sdk": "10.0.404",
+  "runtime": "10.0.15",
+  "backendTransport": "Trusted HTTPS localhost, Kestrel Development, WEB5 + Desktop API, WEB6 disabled",
+  "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1, schema13, existing isolated AD-04B synthetic fixture",
+  "syntheticReceiptTag": "AD05A-C4E3C4FDA0",
+  "fixtureKeys": {
+    "warehouseId": 1,
+    "productId": 1
+  },
+  "commands": [
+    "dotnet restore tools/ad-05b-live --locked-mode --configfile NuGet.config --artifacts-path <out05b>",
+    "dotnet build tools/ad-05b-live -c Release --no-restore --artifacts-path <out05b>",
+    "dotnet restore tools/ad-05a-live --locked-mode --configfile NuGet.config --artifacts-path <out05a>",
+    "dotnet build tools/ad-05a-live -c Release --no-restore --artifacts-path <out05a>",
+    "dotnet MyDmsVn.Ad05b.Live.dll baseline",
+    "dotnet MyDmsVn.Ad05a.Live.dll dispatch",
+    "dotnet MyDmsVn.Ad05a.Live.dll recover",
+    "dotnet MyDmsVn.Ad05b.Live.dll after-post",
+    "dotnet MyDmsVn.Ad05b.Live.dll card-only",
+    "dotnet MyDmsVn.Ad05b.Live.dll revoked",
+    "sqlcmd <SELECT-only fixture connection> -i tools/ad-05b-live/oracle.sql -v WarehouseId=1 ProductId=1",
+    "sqlcmd <isolated Windows admin connection> -Q <single synthetic grant, then revoke>"
+  ],
+  "executedInventoryMarkers": 11,
+  "counts": {
+    "discovered": 11,
+    "executed": 11,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "cases": [
+    "writer receives independent inventory read capabilities",
+    "balance warehouse, product and search filters preserve SQL quantity, value and average",
+    "balance maximum-size and offset pages match SQL order and count",
+    "stock card maximum-size and offset pages match ledger and valuation SQL",
+    "stock card date bounds are inclusive to seven digits and accept equivalent local instants",
+    "switching to an unprivileged actor rejects both inventory reads",
+    "writer retains both inventory read capabilities after the synthetic receipt post",
+    "fresh balance after synthetic receipt post matches SQL deltas and server average",
+    "fresh stock card adds exactly one receipt movement at the SQL posting instant",
+    "stock-card grant is independent of balance, receipt and product access",
+    "after revocation the same fixture actor again receives HTTP 403 on both reads"
+  ],
+  "sha256": {
+    "oracle-before.txt": "f2c6e04b5e186789ae63ae7461f8b6c8fd5434dbb4b29c423f53a3ccd706e91e",
+    "baseline.txt": "c9b8115b9bad3d17bea0580a5ede279bfda4f9e507aaf92a17a90dcc6f890c94",
+    "receipt-dispatch.txt": "054325ec94d40ae691d4425a2a557e195237746cbe2577bda7a6fa6f246cec0e",
+    "receipt-recover.txt": "47533aa14c2b29132a8f796a40e5a7cf88941a022545f19db00aaf16cb9a2e73",
+    "oracle-after.txt": "aa467d5706ba6e76067553963196e53609edfcb9dd74d91aae964929a47a01db",
+    "after-post.txt": "0eb6d3395cafef37bb9ecfd68968efafbe2183384d8d87ba62cf92f07173db10",
+    "card-only.txt": "fa96949cbb10a1bdf2bb78e9c739295672eda12ea7de604cf2a3421d4a1f62af",
+    "revoked.txt": "4f1cb49657ca44f2ca94fa8a7957e4db758a8c9566984f4edc26585a1bc9e2eb"
+  }
+}
