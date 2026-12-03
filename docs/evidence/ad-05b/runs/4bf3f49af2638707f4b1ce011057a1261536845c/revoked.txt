@@ -1,0 +1,1 @@
+PASS after revocation the same fixture actor again receives HTTP 403 on both reads

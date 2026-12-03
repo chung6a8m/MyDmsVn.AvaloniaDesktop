@@ -11,6 +11,7 @@ using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Features.GoodsReceipts;
+using MyDmsVn.AvaloniaDesktop.Features.Inventory;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
 using MyDmsVn.Client.Core.Documents;
@@ -26,6 +27,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
     private readonly ConnectionViewModel _connection;
     private readonly ProductsViewModel? _products;
     private readonly CatalogWorkspaceViewModel? _catalog;
+    private readonly InventoryViewModel? _inventory;
     private bool _confirmingCatalog;
     private WorkspaceBounds? _normalBounds;
     private bool _approvedExit;
@@ -36,7 +38,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
     public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
         ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore, ProductsViewModel? products = null,
         CatalogWorkspaceViewModel? catalog = null, SalesWorkspaceViewModel? sales = null,
-        ReceiptWorkspaceViewModel? receipts = null)
+        ReceiptWorkspaceViewModel? receipts = null, InventoryViewModel? inventory = null)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
@@ -52,6 +54,10 @@ internal sealed partial class ShellWindow : Window, IDisposable
         CatalogHost.DataContext = catalog;
         CatalogButton.IsVisible = catalog is not null;
         CatalogButton.Content = ShellText.Get("Catalog");
+        _inventory = inventory;
+        InventoryHost.DataContext = inventory;
+        InventoryButton.IsVisible = inventory is not null;
+        InventoryButton.Content = ShellText.Get("Inventory");
         Title = Brand.Text = ShellText.Get("AppTitle");
         WorkspaceButton.Content = ShellText.Get("Workspace");
         SettingsButton.Content = ShellText.Get("Settings");
@@ -62,6 +68,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         ToolTip.SetTip(ConnectionButton, "Ctrl+5");
         ToolTip.SetTip(ProductsButton, "Ctrl+6");
         ToolTip.SetTip(CatalogButton, "Ctrl+7");
+        ToolTip.SetTip(InventoryButton, "Ctrl+8");
         AutomationProperties.SetName(ThemePicker, ShellText.Get("Theme"));
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
@@ -124,7 +131,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     internal DocumentWorkspace Documents { get; }
     public string? ActivePageTitle => ProductsHost.IsVisible ? ShellText.Get("Products")
-        : CatalogHost.IsVisible ? ShellText.Get("Catalog") : ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
+        : CatalogHost.IsVisible ? ShellText.Get("Catalog") : InventoryHost.IsVisible ? ShellText.Get("Inventory")
+        : ConnectionHost.IsVisible ? ShellText.Get("Connection") : Documents.Home.ActiveDockable?.Title;
     public bool HasActiveDockPage => Documents.Home.ActiveDockable is WorkspaceTab page &&
         this.GetVisualDescendants().Any(visual => ReferenceEquals(visual, page.View));
 
@@ -137,15 +145,19 @@ internal sealed partial class ShellWindow : Window, IDisposable
     private void ShowPage(ShellPageKind page)
     {
         if (IsConfirming || (page == ShellPageKind.Products && _products is null)
-            || (page == ShellPageKind.Catalog && _catalog is null))
+            || (page == ShellPageKind.Catalog && _catalog is null)
+            || (page == ShellPageKind.Inventory && _inventory is null))
             return;
         if (ConnectionHost.IsVisible && page != ShellPageKind.Connection)
             ConnectionHost.Deactivate();
+        if (InventoryHost.IsVisible && page != ShellPageKind.Inventory)
+            _inventory?.Deactivate();
 
         ConnectionHost.IsVisible = page == ShellPageKind.Connection;
         ProductsHost.IsVisible = page == ShellPageKind.Products;
         CatalogHost.IsVisible = page == ShellPageKind.Catalog;
-        WorkspaceHost.IsVisible = !ConnectionHost.IsVisible && !ProductsHost.IsVisible && !CatalogHost.IsVisible;
+        InventoryHost.IsVisible = page == ShellPageKind.Inventory;
+        WorkspaceHost.IsVisible = page is ShellPageKind.Workspace or ShellPageKind.Settings;
 
         if (ConnectionHost.IsVisible)
             ConnectionHost.FocusInitialInput();
@@ -153,6 +165,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
             _products?.Activate();
         else if (CatalogHost.IsVisible)
             _catalog?.Activate();
+        else if (InventoryHost.IsVisible)
+            _inventory?.Activate();
         else
             Documents.ShowPage(page);
     }
@@ -206,6 +220,10 @@ internal sealed partial class ShellWindow : Window, IDisposable
                     return;
                 case Key.D7 when _catalog is not null:
                     ShowPage(ShellPageKind.Catalog);
+                    args.Handled = true;
+                    return;
+                case Key.D8 when _inventory is not null:
+                    ShowPage(ShellPageKind.Inventory);
                     args.Handled = true;
                     return;
                 case Key.D1 or Key.D2 or Key.D3 or Key.D4 when !WorkspaceHost.IsVisible:
@@ -309,6 +327,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         ConnectionHost.Deactivate();
         _products?.Dispose();
         _catalog?.Dispose();
+        _inventory?.Dispose();
         Documents.OfflineDraftScopeChanged -= UpdateOfflineDraftScope;
         _connection.PrepareActorChangeAsync = null;
         _connection.LockOfflineDraftsAsync = null;

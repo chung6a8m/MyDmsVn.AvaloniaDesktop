@@ -145,6 +145,104 @@ public sealed class ReadTransportTests
     }
 
     [Fact]
+    public async Task Inventory_balances_preserves_server_values_and_int64_count_for_filtered_offset_GET()
+    {
+        const string route = "/api/v1/inventory/balances?pageNumber=2&pageSize=200&warehouseId=1&productId=7&search=Kho%20%2B";
+        var payload = JsonNode.Parse(FixtureJson("web3-v1", "balances-response.json"))!;
+        payload["data"]!["pageNumber"] = 2;
+        payload["data"]!["pageSize"] = 200;
+        payload["data"]!["totalCount"] = "9223372036854775807";
+        var requests = new ConcurrentQueue<SessionClientTests.ObservedRequest>();
+        using var client = new SessionClient(_ => new SessionClientTests.Script((_, path) => Task.FromResult(
+            path == route ? SessionClientTests.Json(payload.ToJsonString()) : SessionClientTests.Default(path)), requests));
+        var token = TestContext.Current.CancellationToken;
+        await client.LoginAsync(ConnectionProfile.Create("Test", "https://dev.example"), "synthetic", "inert", token);
+        requests.Clear();
+
+        var page = await client.ListBalancesAsync(new BalanceQuery(2, 200, 1, 7, "Kho +"), token);
+
+        var sent = Assert.Single(requests);
+        Assert.Equal("GET", sent.Method);
+        Assert.Equal(route, sent.Path);
+        Assert.Equal("token-a", sent.Bearer);
+        Assert.Null(sent.Body);
+        Assert.Equal(long.MaxValue, page.TotalCount);
+        var balance = Assert.Single(page.Items);
+        Assert.Equal((16.0000m, 240.0000m, 15.00000000m), (balance.Quantity, balance.InventoryValue, balance.AverageUnitCost));
+        Assert.False(balance.Product.IsActive);
+    }
+
+    [Theory]
+    [InlineData("warehouseId", 2)]
+    [InlineData("productId", 8)]
+    public Task Inventory_balances_rejects_a_row_from_outside_the_requested_scope(string field, int value)
+    {
+        var payload = JsonNode.Parse(FixtureJson("web3-v1", "balances-response.json"))!;
+        payload["data"]!["items"]![0]![field] = value;
+        return AssertInvalidReadAsync("/api/v1/inventory/balances?pageNumber=1&pageSize=25&warehouseId=1&productId=7",
+            payload.ToJsonString(), (api, token) => api.ListBalancesAsync(new BalanceQuery(WarehouseId: 1, ProductId: 7), token));
+    }
+
+    [Theory]
+    [InlineData("warehouseId", 2)]
+    [InlineData("productId", 8)]
+    public Task Inventory_stock_card_rejects_a_row_from_outside_the_requested_scope(string field, int value)
+    {
+        var payload = JsonNode.Parse(FixtureJson("web3-v1", "stock-card-response.json"))!;
+        payload["data"]!["items"]![0]![field] = value;
+        return AssertInvalidReadAsync("/api/v1/inventory/stock-card?pageNumber=1&pageSize=25&warehouseId=1&productId=7",
+            payload.ToJsonString(), (api, token) => api.ListStockCardAsync(new StockCardQuery(1, 7), token));
+    }
+
+    [Theory]
+    [InlineData(0, "2026-11-01T02:03:03.9999999Z")]
+    [InlineData(1, "2026-11-01T02:03:05.1234568Z")]
+    public Task Inventory_stock_card_rejects_a_movement_one_tick_outside_the_inclusive_window(int row, string instant)
+    {
+        var payload = JsonNode.Parse(FixtureJson("web3-v1", "stock-card-response.json"))!;
+        payload["data"]!["items"]![row]!["postedAtUtc"] = instant;
+        return AssertInvalidReadAsync("/api/v1/inventory/stock-card?pageNumber=1&pageSize=25&warehouseId=1&productId=7"
+            + "&fromUtc=2026-11-01T02%3A03%3A04Z&toUtc=2026-11-01T02%3A03%3A05.1234567Z",
+            payload.ToJsonString(), (api, token) => api.ListStockCardAsync(CardWindow(), token));
+    }
+
+    [Fact]
+    public async Task Inventory_stock_card_preserves_window_boundaries_and_honors_server_denial_after_admission()
+    {
+        const string route = "/api/v1/inventory/stock-card?pageNumber=1&pageSize=25&warehouseId=1&productId=7"
+            + "&fromUtc=2026-11-01T02%3A03%3A04Z&toUtc=2026-11-01T02%3A03%3A05.1234567Z";
+        var requests = new ConcurrentQueue<SessionClientTests.ObservedRequest>();
+        var denied = false;
+        using var client = new SessionClient(_ => new SessionClientTests.Script((_, path) => Task.FromResult(path switch
+        {
+            route when denied => SessionClientTests.Json("""{"error":{"code":"Auth.Forbidden","message":"Denied","details":[]}}""",
+                HttpStatusCode.Forbidden),
+            route => SessionClientTests.Json(FixtureJson("web3-v1", "stock-card-response.json")),
+            _ => SessionClientTests.Default(path)
+        }), requests));
+        var token = TestContext.Current.CancellationToken;
+        var snapshot = await client.LoginAsync(ConnectionProfile.Create("Test", "https://dev.example"), "synthetic", "inert", token);
+        Assert.True(snapshot.Capabilities["inventory-stock-card"].CanRead);
+        requests.Clear();
+
+        var page = await client.ListStockCardAsync(CardWindow(), token);
+        Assert.Collection(page.Items,
+            row => Assert.Equal(("2026-11-01T02:03:04Z", 20m), (row.PostedAtUtc, row.QuantityChange)),
+            row => Assert.Equal(("2026-11-01T02:03:05.1234567Z", -4m), (row.PostedAtUtc, row.QuantityChange)));
+        denied = true;
+        var error = await Assert.ThrowsAsync<ClientApiException>(() => client.ListStockCardAsync(CardWindow(), token));
+        Assert.Equal(ApiFailure.Forbidden, error.Failure);
+        Assert.Equal(2, requests.Count);
+        Assert.All(requests, request => Assert.Equal(("GET", route), (request.Method, request.Path)));
+    }
+
+    private static StockCardQuery CardWindow()
+    {
+        var from = new DateTimeOffset(2026, 11, 1, 9, 3, 4, TimeSpan.FromHours(7));
+        return new StockCardQuery(1, 7, FromUtc: from, ToUtc: from.AddTicks(11_234_567));
+    }
+
+    [Fact]
     public Task Sales_rejects_more_rows_than_the_keyset_request_allows()
     {
         var payload = JsonNode.Parse(FixtureJson("web2-v1", "sales-list-response.json"))!;

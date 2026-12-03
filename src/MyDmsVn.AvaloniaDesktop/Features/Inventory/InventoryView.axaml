@@ -1,0 +1,81 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inventory="using:MyDmsVn.AvaloniaDesktop.Features.Inventory"
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Inventory.InventoryView"
+             x:DataType="inventory:InventoryViewModel" x:CompileBindings="True">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10" Margin="16">
+        <StackPanel Spacing="8">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                <Button Content="Số dư tồn kho" Command="{Binding ShowBalancesCommand}" IsEnabled="{Binding IsStockCard}" />
+                <Button Content="Thẻ kho" Command="{Binding ShowStockCardCommand}" IsEnabled="{Binding IsBalances}" />
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="ID kho" />
+                    <TextBox Width="108" MaxLength="10" AutomationProperties.Name="ID kho"
+                             Text="{Binding WarehouseId, Mode=TwoWay}" IsUndoEnabled="False" />
+                </StackPanel>
+                <StackPanel Spacing="3">
+                    <TextBlock Text="ID sản phẩm" />
+                    <TextBox Width="108" MaxLength="10" AutomationProperties.Name="ID sản phẩm"
+                             Text="{Binding ProductId, Mode=TwoWay}" IsUndoEnabled="False" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsBalances}" Spacing="3">
+                    <TextBlock Text="Mã hoặc tên kho, sản phẩm" />
+                    <TextBox Width="224" MaxLength="256" AutomationProperties.Name="Mã hoặc tên kho, sản phẩm"
+                             Text="{Binding Search, Mode=TwoWay}" IsUndoEnabled="False" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsStockCard}" Spacing="3">
+                    <TextBlock Text="Từ ngày (UTC+07)" />
+                    <TextBox Width="135" MaxLength="10" PlaceholderText="yyyy-MM-dd" AutomationProperties.Name="Từ ngày theo UTC+07"
+                             Text="{Binding FromDate, Mode=TwoWay}" IsUndoEnabled="False" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsStockCard}" Spacing="3">
+                    <TextBlock Text="Đến ngày (UTC+07)" />
+                    <TextBox Width="135" MaxLength="10" PlaceholderText="yyyy-MM-dd" AutomationProperties.Name="Đến ngày theo UTC+07"
+                             Text="{Binding ToDate, Mode=TwoWay}" IsUndoEnabled="False" />
+                </StackPanel>
+                <Button Content="Tra cứu" Command="{Binding RefreshCommand}" VerticalAlignment="Bottom" />
+            </WrapPanel>
+            <TextBlock Text="Thẻ kho yêu cầu ID kho và ID sản phẩm." IsVisible="{Binding IsStockCard}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+
+        <DataGrid x:Name="BalanceGrid" Grid.Row="1" IsVisible="{Binding IsBalances}" ItemsSource="{Binding Balances}"
+                  IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" HeadersVisibility="Column"
+                  AutomationProperties.Name="Số dư tồn kho từ máy chủ">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID kho" Binding="{ReflectionBinding Warehouse.Id}" />
+                <DataGridTextColumn Header="Mã kho" Binding="{ReflectionBinding Warehouse.Code}" />
+                <DataGridTextColumn Header="Tên kho" Binding="{ReflectionBinding Warehouse.Name}" />
+                <DataGridTextColumn Header="ID sản phẩm" Binding="{ReflectionBinding Product.Id}" />
+                <DataGridTextColumn Header="Mã sản phẩm" Binding="{ReflectionBinding Product.Code}" />
+                <DataGridTextColumn Header="Tên sản phẩm" Binding="{ReflectionBinding Product.Name}" />
+                <DataGridTextColumn Header="Số lượng tồn" Binding="{ReflectionBinding Quantity}" />
+                <DataGridTextColumn Header="Giá trị tồn" Binding="{ReflectionBinding InventoryValue}" />
+                <DataGridTextColumn Header="Giá vốn bình quân" Binding="{ReflectionBinding AverageUnitCost, TargetNullValue='Chưa xác định'}" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <DataGrid x:Name="StockCardGrid" Grid.Row="1" IsVisible="{Binding IsStockCard}" ItemsSource="{Binding Movements}"
+                  IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" HeadersVisibility="Column"
+                  AutomationProperties.Name="Biến động thẻ kho từ máy chủ">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Ghi sổ (UTC)" Binding="{ReflectionBinding PostedAtUtc}" />
+                <DataGridTextColumn Header="Loại chứng từ" Binding="{ReflectionBinding DocumentType}" />
+                <DataGridTextColumn Header="Số chứng từ" Binding="{ReflectionBinding DocumentNumber}" />
+                <DataGridTextColumn Header="Thay đổi số lượng" Binding="{ReflectionBinding QuantityChange}" />
+                <DataGridTextColumn Header="Thay đổi giá trị" Binding="{ReflectionBinding ValueChange}" />
+                <DataGridTextColumn Header="Mã kho" Binding="{ReflectionBinding Warehouse.Code}" />
+                <DataGridTextColumn Header="Mã sản phẩm" Binding="{ReflectionBinding Product.Code}" />
+                <DataGridTextColumn Header="ID dòng sổ" Binding="{ReflectionBinding LedgerId}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="6">
+            <Button Content="Trang trước" Command="{Binding PreviousCommand}" />
+            <Button Content="Trang sau" Command="{Binding NextCommand}" />
+            <TextBlock Text="{Binding PageStatus}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding DataTime}" VerticalAlignment="Center" />
+        </WrapPanel>
+    </Grid>
+</UserControl>
