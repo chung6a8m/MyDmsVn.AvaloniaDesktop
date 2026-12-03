@@ -8,7 +8,8 @@ namespace MyDmsVn.Client.Core.Features.GoodsReceipts;
 public sealed record ReceiptEdit(DateOnly? ReceiptDate, int? WarehouseId, int? EmployeeId, string? Note,
     string CultureName, IReadOnlyList<ReceiptRawLine> Lines, long? ReceiptId = null, string? OriginalVersion = null,
     string? ReceiptNumber = null, PendingOperation? PendingIdentity = null, ReceiptSubmission? PendingSubmission = null,
-    bool IsPosted = false, string? WarehouseDisplay = null, string? EmployeeDisplay = null, string? PostedAtUtc = null)
+    bool IsPosted = false, string? WarehouseDisplay = null, string? EmployeeDisplay = null, string? PostedAtUtc = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool NeedsServerReview = false)
 {
     [JsonIgnore]
     public Guid? PendingOperationId => PendingIdentity?.OperationId;

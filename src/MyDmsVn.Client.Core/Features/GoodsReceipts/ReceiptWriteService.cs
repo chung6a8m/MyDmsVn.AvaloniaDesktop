@@ -23,6 +23,8 @@ public sealed class ReceiptWriteService(IReceiptWriteApi api, WriteRecoveryCoord
         if (!MatchesScope(session, draft) || edit.PendingIdentity is not null || draft.Expected?.PendingIdentity is not null ||
             (draft.Expected is { } expected && (edit.ReceiptId, edit.OriginalVersion) != (expected.ReceiptId, expected.OriginalVersion)))
             return Rejected("GoodsReceipt.DraftUnavailable");
+        if (edit.NeedsServerReview || draft.Expected?.NeedsServerReview == true)
+            return Rejected("GoodsReceipt.ServerReviewRequired");
 
         var errors = edit.Validate(out var submission);
         if (submission is null)

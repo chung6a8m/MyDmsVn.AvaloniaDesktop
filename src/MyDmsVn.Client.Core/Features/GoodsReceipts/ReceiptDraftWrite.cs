@@ -49,7 +49,12 @@ internal sealed class ReceiptDraftPersistence(IReceiptDraftWriteStore store, Rec
         var settled = evidence.State switch
         {
             OperationOutcomeState.CertifiedNotExecuted =>
-                expected with { PendingIdentity = null, PendingSubmission = null },
+                expected with
+                {
+                    PendingIdentity = null,
+                    PendingSubmission = null,
+                    NeedsServerReview = expected.ReceiptId.HasValue
+                },
             OperationOutcomeState.Committed when evidence.Receipt is { } receipt && expected.PendingSubmission is { } sent =>
                 ReceiptEdit.ApplyCommitted(expected, sent, receipt),
             OperationOutcomeState.Committed when evidence.ReceiptPost is { } post && evidence.Identity.Kind == "Receipt.Post" =>

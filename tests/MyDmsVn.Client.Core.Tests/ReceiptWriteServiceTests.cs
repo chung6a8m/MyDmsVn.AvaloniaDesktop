@@ -152,12 +152,18 @@ public sealed class ReceiptWriteServiceTests
         Assert.Equal(RecoveryStatus.ClearedForNewIntent,
             (await rig.Service.ConfirmNotExecutedAsync(rig.Session, confirmation, checkedResult, Cancel)).Status);
         Assert.Null(rig.Pending);
-        Assert.Equal(staged.OriginalVersion, confirmation.Saved!.OriginalVersion);
-        Assert.False(confirmation.Saved.IsPosted);
+        var reopened = await new ReceiptDrafts(rig).ReadAsync(rig.Scope, "receipt:15", Cancel);
+        Assert.Equal(staged.OriginalVersion, reopened!.OriginalVersion);
+        Assert.True(reopened.NeedsServerReview);
+        Assert.False(reopened.IsPosted);
         Assert.Equal(1, rig.Dispatches);
 
-        var replay = await rig.Service.PostAsync(rig.Session, rig.Draft(confirmation.Saved), Cancel);
-        Assert.Equal("GoodsReceipt.ConcurrencyConflict", Assert.Single(replay.Errors).Code);
+        var localEdit = reopened with { Note = "Sửa sau khi xác nhận" };
+        Assert.True(await rig.Drafts.TrySaveAsync(rig.Scope, "receipt:15", reopened, localEdit, Cancel));
+        var replay = await rig.Service.PostAsync(rig.Session, rig.Draft(localEdit), Cancel);
+        Assert.Equal("GoodsReceipt.ServerReviewRequired", Assert.Single(replay.Errors).Code);
+        var save = await rig.Service.SubmitAsync(rig.Session, rig.Draft(localEdit), Cancel);
+        Assert.Equal("GoodsReceipt.ServerReviewRequired", Assert.Single(save.Errors).Code);
         Assert.Null(rig.Pending);
         Assert.Equal(1, rig.Dispatches);
     }
