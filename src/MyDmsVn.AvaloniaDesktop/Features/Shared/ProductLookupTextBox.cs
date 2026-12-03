@@ -9,7 +9,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using MyDmsVn.Client.Core.Reads;
 
-namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
+namespace MyDmsVn.AvaloniaDesktop.Features.Shared;
 
 internal sealed class ProductLookupColumn : DataGridTextColumn
 {

@@ -353,8 +353,12 @@ public sealed partial class CatalogPageTests
         public Func<long, Task<SaleDetail>>? ReadSale { get; init; }
         public Task<SaleDetail> GetSaleAsync(long id, CancellationToken token) =>
             ReadSale?.Invoke(id) ?? throw new NotSupportedException();
-        public Task<ReadPage<ReceiptDetail>> ListReceiptsAsync(ReceiptQuery query, CancellationToken token) => throw new NotSupportedException();
-        public Task<ReceiptDetail> GetReceiptAsync(long id, CancellationToken token) => throw new NotSupportedException();
+        public Func<ReceiptQuery, Task<ReadPage<ReceiptDetail>>>? ReadReceipts { get; init; }
+        public Func<long, Task<ReceiptDetail>>? ReadReceipt { get; init; }
+        public Task<ReadPage<ReceiptDetail>> ListReceiptsAsync(ReceiptQuery query, CancellationToken token) =>
+            ReadReceipts?.Invoke(query) ?? throw new NotSupportedException();
+        public Task<ReceiptDetail> GetReceiptAsync(long id, CancellationToken token) =>
+            ReadReceipt?.Invoke(id) ?? throw new NotSupportedException();
         public Task<ReadPage<StockBalance>> ListBalancesAsync(BalanceQuery query, CancellationToken token) => throw new NotSupportedException();
         public Task<ReadPage<StockMovement>> ListStockCardAsync(StockCardQuery query, CancellationToken token) => throw new NotSupportedException();
     }

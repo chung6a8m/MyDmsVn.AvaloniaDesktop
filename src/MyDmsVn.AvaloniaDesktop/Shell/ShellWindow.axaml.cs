@@ -10,6 +10,7 @@ using MyDmsVn.AvaloniaDesktop.Features.Catalog;
 using MyDmsVn.AvaloniaDesktop.Features.Connection;
 using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Features.Sales;
+using MyDmsVn.AvaloniaDesktop.Features.GoodsReceipts;
 using MyDmsVn.AvaloniaDesktop.Runtime;
 using MyDmsVn.AvaloniaDesktop.Workspace;
 using MyDmsVn.Client.Core.Documents;
@@ -34,7 +35,8 @@ internal sealed partial class ShellWindow : Window, IDisposable
 
     public ShellWindow(ShellLifetime lifetime, ShellViewModel viewModel, IWorkspaceLayoutStore layoutStore,
         ConnectionViewModel connectionViewModel, ILocalDraftStore draftStore, ProductsViewModel? products = null,
-        CatalogWorkspaceViewModel? catalog = null, SalesWorkspaceViewModel? sales = null)
+        CatalogWorkspaceViewModel? catalog = null, SalesWorkspaceViewModel? sales = null,
+        ReceiptWorkspaceViewModel? receipts = null)
     {
         _viewModel = viewModel;
         _layoutStore = layoutStore;
@@ -64,7 +66,7 @@ internal sealed partial class ShellWindow : Window, IDisposable
         ThemePicker.ItemsSource = new[] { ShellText.Get("System"), ShellText.Get("Light"), ShellText.Get("Dark") };
 
         var layout = _layoutStore.Load();
-        Documents = new DocumentWorkspace(this, layout, _connection.Session, draftStore, sales);
+        Documents = new DocumentWorkspace(this, layout, _connection.Session, draftStore, sales, receipts);
         SalesButton.IsVisible = sales is not null;
         SalesButton.Click += (_, _) =>
         {
@@ -72,6 +74,14 @@ internal sealed partial class ShellWindow : Window, IDisposable
                 return;
             ShowPage(ShellPageKind.Workspace);
             Documents.ShowSales();
+        };
+        ReceiptsButton.IsVisible = receipts is not null;
+        ReceiptsButton.Click += (_, _) =>
+        {
+            if (IsConfirming)
+                return;
+            ShowPage(ShellPageKind.Workspace);
+            Documents.ShowReceipts();
         };
         _connection.PrepareActorChangeAsync = PrepareActorChangeAsync;
         _connection.LockOfflineDraftsAsync = Documents.LockOfflineDraftsAsync;

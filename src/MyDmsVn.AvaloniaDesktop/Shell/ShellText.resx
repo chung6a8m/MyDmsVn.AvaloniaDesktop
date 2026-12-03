@@ -57,7 +57,8 @@
     <data name="RecoveryDifferentActor" xml:space="preserve"><value>Địa chỉ này có thao tác chờ đối soát. Hãy đăng nhập bằng tài khoản đã gửi.</value></data>
     <data name="RecoveryIncompatible" xml:space="preserve"><value>Phiên bản hiện tại không thể đối soát thao tác đã lưu. Bản ghi vẫn được giữ.</value></data>
     <data name="RecoveryOpenCatalog" xml:space="preserve"><value>Mở Danh mục (Ctrl+7) và chọn Khách hàng, Kho hoặc Nhân viên để đối soát.</value></data>
-    <data name="RecoveryOpenProducts" xml:space="preserve"><value>Mở Sản phẩm (Ctrl+6) để kiểm tra thao tác đang chờ đối soát.</value></data>
+    <data name="RecoveryOpenReceipts" xml:space="preserve"><value>Mở nháp tương ứng trong Nhập hàng để đối soát.</value></data>
+  <data name="RecoveryOpenProducts" xml:space="preserve"><value>Mở Sản phẩm (Ctrl+6) để kiểm tra thao tác đang chờ đối soát.</value></data>
     <data name="RecoveryStorageUnavailable" xml:space="preserve"><value>Không thể mở kho đối soát. Việc ghi lên máy chủ vẫn bị khóa.</value></data>
     <data name="RecoveryCommitted" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác.</value></data>
     <data name="RecoveryCommittedWithResult" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác. Mã kết quả {0}.</value></data>
@@ -65,6 +66,10 @@
     <data name="RecoveryUnknown" xml:space="preserve"><value>Chưa xác định được kết quả. Bản ghi vẫn chờ đối soát.</value></data>
   <data name="PostSale" xml:space="preserve"><value>Ghi sổ phiếu bán</value></data>
   <data name="PostSaleQuestion" xml:space="preserve"><value>Ghi sổ phiên bản nháp đã lưu trên máy chủ? Máy chủ sẽ kiểm tra tồn kho và xác định giá vốn.</value></data>
+  <data name="PostReceipt" xml:space="preserve"><value>Ghi sổ phiếu nhập</value></data>
+  <data name="PostReceiptQuestion" xml:space="preserve"><value>Ghi sổ phiên bản nháp đã lưu trên máy chủ? Máy chủ sẽ cập nhật tồn kho và giá vốn.</value></data>
+  <data name="ReloadReceiptQuestion" xml:space="preserve"><value>Mở bản phiếu nhập hiện tại trên máy chủ sẽ thay nội dung đang nhập trong tab. Tiếp tục?</value></data>
+  <data name="ReloadReceipt" xml:space="preserve"><value>Mở phiếu nhập máy chủ</value></data>
   <data name="ReloadSaleQuestion" xml:space="preserve"><value>Mở lại phiên bản hiện tại trên máy chủ sẽ thay nội dung đang nhập trong tab. Tiếp tục?</value></data>
   <data name="ReloadSale" xml:space="preserve"><value>Mở bản máy chủ</value></data>
 </root>

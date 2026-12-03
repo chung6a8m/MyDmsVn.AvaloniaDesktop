@@ -6,9 +6,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using MyDmsVn.Client.Core.Reads;
 
-namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
+namespace MyDmsVn.AvaloniaDesktop.Features.Shared;
 
-internal sealed partial class SalesGridView
+internal partial class DocumentGridView
 {
     private ProductLookupTextBox? _productEditor;
     private ProductEditSession? _explicitCommit;
@@ -19,15 +19,15 @@ internal sealed partial class SalesGridView
         if (ActiveProductEdit is null)
             return;
         DisconnectProduct();
-        SalesGrid.CancelEdit(DataGridEditingUnit.Cell);
+        LinesGrid.CancelEdit(DataGridEditingUnit.Cell);
     }
 
-    private void PrepareProduct(SalesLineViewModel row, ProductLookupTextBox editor)
+    private void PrepareProduct(IDocumentGridLine row, ProductLookupTextBox editor)
     {
         if (!_lines.Contains(row)) return;
         var edit = new ProductEditSession(row, _products);
         ActiveProductEdit = edit;
-        _lines.CollectionChanged += ProductLinesChanged;
+        _lineChanges.CollectionChanged += ProductLinesChanged;
         _productEditor = editor;
         editor.Text = edit.PendingText;
         editor.PropertyChanged += OnProductTextChanged;
@@ -100,7 +100,7 @@ internal sealed partial class SalesGridView
                     editor.Text = edit.PendingText;
                     editor.SelectAll();
                 }
-                else SalesGrid.CancelEdit(DataGridEditingUnit.Cell);
+                else LinesGrid.CancelEdit(DataGridEditingUnit.Cell);
                 break;
             case Key.Enter:
                 CompleteProduct(null, 0);
@@ -124,7 +124,7 @@ internal sealed partial class SalesGridView
         _explicitCommit = edit;
         try
         {
-            return step != 0 && MoveToAdjacentCell(edit.Row, step) || SalesGrid.CommitEdit(DataGridEditingUnit.Cell, true);
+            return step != 0 && MoveToAdjacentCell(edit.Row, step) || LinesGrid.CommitEdit(DataGridEditingUnit.Cell, true);
         }
         finally
         {
@@ -142,7 +142,7 @@ internal sealed partial class SalesGridView
     {
         if (ActiveProductEdit is not { } edit || _productEditor is not { } editor) return;
         ActiveProductEdit = null;
-        _lines.CollectionChanged -= ProductLinesChanged;
+        _lineChanges.CollectionChanged -= ProductLinesChanged;
         _productEditor = null;
         edit.Changed -= RefreshProductResults;
         editor.PropertyChanged -= OnProductTextChanged;

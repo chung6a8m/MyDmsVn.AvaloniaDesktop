@@ -1,11 +1,12 @@
 ﻿using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MyDmsVn.Client.Core.Features.Sales;
+using MyDmsVn.AvaloniaDesktop.Features.Shared;
 using MyDmsVn.Client.Core.Reads;
 
 namespace MyDmsVn.AvaloniaDesktop.Features.Sales;
 
-internal sealed class SalesLineViewModel : ObservableObject
+internal sealed class SalesLineViewModel : ObservableObject, IDocumentGridLine
 {
     private SalesRawLine _raw;
 
@@ -13,8 +14,10 @@ internal sealed class SalesLineViewModel : ObservableObject
     {
         _raw = raw;
         Culture = culture;
-        Qty = new SalesNumberEditor(this, isQuantity: true);
-        UnitPrice = new SalesNumberEditor(this, isQuantity: false);
+        Qty = new DocumentNumberEditor(() => QtyText, text => SetNumber(true, text),
+            text => SalesEdit.TryParseQuantity(text, Culture, out _), () => RefreshNumber(true));
+        UnitPrice = new DocumentNumberEditor(() => UnitPriceText, text => SetNumber(false, text),
+            text => SalesEdit.TryParseUnitPrice(text, Culture, out _), () => RefreshNumber(false));
     }
 
     public SalesRawLine Raw => _raw;
@@ -26,8 +29,12 @@ internal sealed class SalesLineViewModel : ObservableObject
     public string ProductText => ProductCode.Length > 0 ? ProductCode :
         ProductId?.ToString(CultureInfo.InvariantCulture) ?? "";
     public CultureInfo Culture { get; }
-    public SalesNumberEditor Qty { get; }
-    public SalesNumberEditor UnitPrice { get; }
+    public DocumentNumberEditor Qty { get; }
+    public DocumentNumberEditor UnitPrice { get; }
+    DocumentNumberEditor IDocumentGridLine.QuantityEditor => Qty;
+    DocumentNumberEditor IDocumentGridLine.PriceEditor => UnitPrice;
+    string IDocumentGridLine.PriceLabel => "Đơn giá";
+    string IDocumentGridLine.PriceField => "UnitPrice";
     public string QtyText => _raw.Quantity;
     public string UnitPriceText => _raw.UnitPrice;
     public bool Gift
@@ -62,56 +69,4 @@ internal sealed class SalesLineViewModel : ObservableObject
     internal void RefreshNumber(bool quantity) => OnPropertyChanged(quantity ? nameof(QtyText) : nameof(UnitPriceText));
 
     private bool Change(SalesRawLine next) => SetProperty(ref _raw, next, nameof(Raw));
-}
-
-// Keep the text and caret through visual recycling. The raw snapshot is updated on input,
-// while the grid's display binding is refreshed only after releasing the TextBox.
-internal sealed class SalesNumberEditor(SalesLineViewModel row, bool isQuantity)
-{
-    private string? _original;
-    private int _originalCaret;
-    public string RawText => isQuantity ? row.QtyText : row.UnitPriceText;
-    public int Caret { get; private set; }
-    public bool IsEditing => _original is not null;
-    public bool IsComposing { get; private set; }
-    public bool HasValidationError { get; private set; }
-
-    public void Begin(int caret)
-    {
-        _original = RawText;
-        Caret = _originalCaret = Math.Clamp(caret, 0, RawText.Length);
-    }
-
-    public void UpdateRaw(string text, int caret, bool composing)
-    {
-        Caret = Math.Clamp(caret, 0, text.Length);
-        IsComposing = composing;
-        row.SetNumber(isQuantity, text);
-    }
-
-    public bool CheckCommit()
-    {
-        if (IsComposing)
-            return false;
-        HasValidationError = isQuantity
-            ? !SalesEdit.TryParseQuantity(RawText, row.Culture, out _)
-            : !SalesEdit.TryParseUnitPrice(RawText, row.Culture, out _);
-        return !HasValidationError;
-    }
-
-    internal void FinishIfValid()
-    {
-        if (IsEditing && CheckCommit())
-            Finish(cancel: false);
-    }
-
-    public void Finish(bool cancel)
-    {
-        if (cancel && _original is { } previous)
-            UpdateRaw(previous, _originalCaret, composing: false);
-        _original = null;
-        IsComposing = false;
-        HasValidationError = false;
-        row.RefreshNumber(isQuantity);
-    }
 }
