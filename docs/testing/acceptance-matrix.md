@@ -132,9 +132,11 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-05A-01 | U/C/H | quantity/unitCost dùng đúng field và validation; duplicate product bị chặn đúng hành vi GoodsReceipt | Đã kiểm chứng theo SHA và lớp trong [hồ sơ AD-05A](../evidence/ad-05a/README.md). |
-| G-AD-05A-02 | C/H/I | List dùng offset, edit giữ rowversion; quyền/concurrency/error snapshot không kế thừa nhầm Sales DTO | Đã kiểm chứng theo SHA và lớp trong [hồ sơ AD-05A](../evidence/ad-05a/README.md). |
-| G-AD-05A-03 | C/I | Post/recovery giữ bất biến persist-before-dispatch, exact identity và không auto resend; tác động stock/cost kiểm chứng ở server | Đã kiểm chứng theo SHA và lớp trong [hồ sơ AD-05A](../evidence/ad-05a/README.md). |
+| G-AD-05A-01 | U/C/H | quantity/unitCost dùng đúng field và validation; duplicate product bị chặn đúng hành vi GoodsReceipt | **PASS (A)** U/C/H: wire quantity/unitCost, duplicate-product validation, Nested editor, stable LineId; Core F01 kiểm overflow một dòng/tổng và exact limit, không chặn lưu nháp. |
+| G-AD-05A-02 | C/H/I | List dùng offset, edit giữ rowversion; quyền/concurrency/error snapshot không kế thừa nhầm Sales DTO | **PASS (A)** C/H/I: offset, original rowversion, session/actor/profile/origin fence, lỗi theo submitted LineId; HTTPS kiểm stale baseline và read-only actor. |
+| G-AD-05A-03 | C/I | Post/recovery giữ bất biến persist-before-dispatch, exact identity và không auto resend; tác động stock/cost kiểm chứng ở server | **PASS (A)** theo lớp C/I; Core/Platform kiểm paired SQLite draft/journal, persist-before-dispatch, exact recovery và no auto resend; SQL kiểm stock/valuation tăng một lần sau lost ACK/restart. |
+
+[Closeout AD-05A](../evidence/ad-05a/README.md#closeout-2026-12-03): DONE phạm vi A; main 10/10 jobs tại `ae48da0d87848048210277dc47b5b9ab61790fcb`, 10/10 HTTPS/SQL trên source `3eef0b45d2ace12ac809feb00b6b7992faf96c8f`, 5/5 raw log hashes khớp receipt. F01 resolved; native Goods Receipt interaction/IME NOT_RUN, B NOT_REQUESTED. Không suy rộng kết quả package smoke thành qualification native.
 
 ## AD-05B — Inventory
 
