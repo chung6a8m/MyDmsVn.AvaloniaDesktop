@@ -120,8 +120,10 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
     prior_version, _, _, prior_hashes = baseline
     if "third-party-notices/INVENTORY.json" not in hashes:
         raise ValueError("The candidate is missing the resolved dependency inventory")
-    if version == prior_version or commit == previous_commit:
-        raise ValueError("The baseline and candidate must have separate version and source identities")
+    if version == prior_version:
+        raise ValueError(f"Baseline and candidate both report version {version} in their dependency manifests")
+    if commit == previous_commit:
+        raise ValueError("The baseline and candidate must have separate source identities")
     name = f"{APP}-{version}-{rid}-{commit[:12]}.tar.gz"
     with tempfile.TemporaryDirectory(prefix="mydmsvn-ad07a-") as folder:
         work = Path(folder).resolve()

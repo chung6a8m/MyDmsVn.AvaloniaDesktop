@@ -47,7 +47,8 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       AVALONIA_TELEMETRY_OPTOUT: '1'
       APP: src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj
-      VERSION: 1.1.0-ad07a.1
+      CANDIDATE_VERSION: 1.1.0-ad07a.1
+      BASELINE_VERSION: 1.0.0
       BASELINE_SHA: 13dfb93b9a31f6c512b6b18d17980010ff0fdb49
       BASELINE_PACKAGE: artifacts/ad-07a/${{ github.event.pull_request.head.sha || github.sha }}/${{ matrix.rid }}/previous
       PACKAGE: artifacts/ad-07a/${{ github.event.pull_request.head.sha || github.sha }}/${{ matrix.rid }}/publish
@@ -80,14 +81,14 @@ jobs:
           git archive "$BASELINE_SHA" | tar -x -C "$previous_source"
           (
             cd "$previous_source"
-            dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true
-            dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:SourceRevisionId="$BASELINE_SHA" -o "$previous_output"
+            dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true -p:Version="$BASELINE_VERSION"
+            dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:Version="$BASELINE_VERSION" -p:SourceRevisionId="$BASELINE_SHA" -o "$previous_output"
             python spikes/ad-00b/package-notices.py "$previous_output" --project "$APP"
           )
       - name: Build the locked self-contained candidate
         run: |
-          dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true -p:Version="$VERSION"
-          dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:Version="$VERSION" -o "$PACKAGE"
+          dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true -p:Version="$CANDIDATE_VERSION"
+          dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:Version="$CANDIDATE_VERSION" -o "$PACKAGE"
           python spikes/ad-00b/package-notices.py "$PACKAGE" --project "$APP" --inventory
       - name: Install Linux X11 smoke dependencies
         if: matrix.rid == 'linux-x64'
