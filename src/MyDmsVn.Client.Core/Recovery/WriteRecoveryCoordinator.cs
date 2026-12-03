@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Security.Cryptography;
+using MyDmsVn.Client.Core.Features.Security;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Session;
 
@@ -18,6 +19,8 @@ public sealed record RecoveryCheck(RecoveryStatus Status, long? ResultId = null)
     public SalesPostReceipt? SalesPost { get; internal init; }
     public ReceiptDetail? Receipt { get; internal init; }
     public GoodsReceiptPostResult? ReceiptPost { get; internal init; }
+    public SecurityWriteResult? Security { get; internal init; }
+    public SecurityIssue? SecurityIssue { get; internal init; }
     public string? Kind { get; internal init; }
     public long? TargetId { get; internal init; }
     public RecoveryCertificate? Certificate => Certification?.Certificate;
@@ -95,7 +98,10 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
             }
             catch (ClientApiException error)
             {
-                return Identify(new(RecoveryStatus.PendingUnknown) { SubmissionError = error.Error }, pending);
+                var unknown = SecurityOperations.Includes(pending)
+                    ? new RecoveryCheck(RecoveryStatus.PendingUnknown) { SecurityIssue = SecurityAdministrationService.SubmittedIssue(error) }
+                    : new RecoveryCheck(RecoveryStatus.PendingUnknown) { SubmissionError = error.Error };
+                return Identify(unknown, pending);
             }
             catch (OperationCanceledException)
             {
@@ -376,6 +382,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         Func<OperationEvidence, bool>? matchesSubmission) =>
         outcome is { State: OperationOutcomeState.Committed, ResultId: > 0, Certificate: null }
         && (!pending.TargetId.HasValue || pending.TargetId == outcome.ResultId)
+        && (!SecurityOperations.Includes(pending) || outcome.Security is { } security
+            && SecurityOperations.MatchesResult(pending.Kind, security))
         && (!RequiresSubmittedSnapshot(pending) || matchesSubmission?.Invoke(outcome) == true)
         && (pending.Kind != "Sales.Post" || outcome.SalesPost is { } post && post.SaleId == pending.TargetId
             && WriteIntent.IsRowVersion(post.Version))
@@ -390,7 +398,8 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         Sale = evidence.Sale,
         SalesPost = evidence.SalesPost,
         Receipt = evidence.Receipt,
-        ReceiptPost = evidence.ReceiptPost
+        ReceiptPost = evidence.ReceiptPost,
+        Security = evidence.Security
     };
 
     private Task<bool> SettleIfCurrentAsync(SessionSnapshot session, OperationEvidence evidence,

@@ -181,6 +181,12 @@ Chạy gate [AD-00A](#baseline-hiện-tại), [runtime](#ad-01a--runtime-shell) 
 
 Chạy [probe AD-05B](../../tools/ad-05b-live/README.md) qua HTTPS đúng backend pin với fixture SQL Development cô lập. Đối chiếu SQL trước/sau Post tổng hợp, hai trang liền nhau, trang rỗng, kích thước trang tối đa và quyền chỉ đọc thẻ kho. Ghi nguồn, lệnh, đếm case và hash trong [hồ sơ AD-05B](../evidence/ad-05b/README.md), riêng với package smoke và CI.
 
+## AD-08 — Security administration
+
+Chạy validator, AD-00A, AD-01A và các suite API/Core của AD-02A/AD-02B trên cùng candidate. Suite API kiểm tra 12 kind, numeric revision, import preview và resolution. Suite Core kiểm tra admission, khóa theo origin và xác nhận kết quả. Suite Headless kiểm tra hành vi của trang Security.
+
+Probe HTTPS/SQL dùng backend Development đúng pin, schema18, TLS tin cậy và các actor tổng hợp với quyền giới hạn. Xem [hồ sơ AD-08](../evidence/ad-08/README.md) để đối chiếu quyền và kết quả theo SHA. GUI Security native là lớp kiểm chứng riêng.
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

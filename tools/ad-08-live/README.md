@@ -1,0 +1,38 @@
+﻿# AD-08 — Probe Security qua HTTPS và SQL
+
+Dùng Host Kestrel Development đúng [backend pin](../../backend-contract.lock.json) với chứng thư đáng tin cậy trên HTTPS localhost và SQL schema18 tổng hợp riêng. Theo [hướng dẫn chuẩn bị fixture schema18](../ad-03a-live/README.md#chuẩn-bị-fixture-từ-backend-pin). Bật Desktop API, WEB5, master-write-v1 bắt buộc và catalog-rowversion-v1, giữ WEB6 tắt. Host cần HMAC key riêng của fixture để công bố đủ 12 kind Security. Đặt permission cache ở chế độ disabled cho ca thu hồi quyền dưới cùng session. Chạy Host bằng SQL runtime principal hạn chế. Dùng SQL oracle principal riêng chỉ đọc.
+
+| Biến | Giá trị |
+| --- | --- |
+| AD08_LIVE_FIXTURE | isolated-development-sql |
+| AD08_LIVE_ORIGIN | HTTPS localhost với cổng riêng |
+| AD08_LIVE_TAG | AD08- và đúng 10 ký tự hex viết hoa mới |
+| AD08_LIVE_JOURNAL | Thư mục tuyệt đối mới, dùng chung giữa hai tiến trình dispatch và recover |
+| AD08_LIVE_ACTOR_PASSWORD | Mật khẩu thử dùng chung cho bốn tài khoản tổng hợp ở bảng dưới |
+| AD08_LIVE_TARGET_PASSWORD | Mật khẩu thử mới cho tài khoản mà probe tạo, giữ cùng giá trị giữa dispatch và recover |
+
+| Tài khoản bootstrap | Quyền cho kịch bản |
+| --- | --- |
+| vps106b_ci_read | Security.Permissions.Read để đọc danh mục quyền |
+| vps106b_ci_role | Security.Roles.Manage để đọc và sửa vai trò |
+| vps106b_ci_user | Security.Users.Manage để đọc và sửa người dùng |
+| vps04a_ci_writer | Actor tổng hợp với cả Security.Users.Manage và Security.Roles.Manage để đọc hai revision và sửa membership |
+
+Endpoint check xem quyền của actor hiện tại. Người quản lý một loại vẫn có thể dùng preview/apply theo loại đó. Cấp thêm Security.Permissions.Read khi cần khám phá danh mục quyền. Cần cả hai quyền Manage để load danh sách người dùng và vai trò cho membership trong desktop. Dùng biến môi trường được bảo vệ cho các mật khẩu, HMAC và JWT key.
+
+    dotnet restore tools/ad-08-live --locked-mode --configfile NuGet.config
+    dotnet build tools/ad-08-live -c Release --no-restore
+    dotnet run --project tools/ad-08-live -c Release --no-build --no-restore -- dispatch
+    dotnet run --project tools/ad-08-live -c Release --no-build --no-restore -- recover
+    dotnet run --project tools/ad-08-live -c Release --no-build --no-restore -- revoke
+    dotnet run --project tools/ad-08-live -c Release --no-build --no-restore -- race
+
+Chạy oracle ở baseline trước dispatch với ExpectedWrites=0, sau dispatch, recover, revoke và race với ExpectedWrites=12. Cấp oracle SELECT trên Users, Roles, UserRoles, UserPermissions, RolePermissions, SecurityAuditEvents, MasterWriteJournal, MasterWriteSecurityResult và MasterWriteTerminalAudit trong fixture. Chỉ lưu kết quả truy vấn tối giản gồm loại operation, ID tổng hợp, revision, trạng thái và số đếm. So tập 12 dòng OPERATION của probe với 12 dòng OUTCOME của oracle theo kind, UUID và result ID. So bytes đầu ra oracle sau dispatch, recover, revoke và race để chứng minh các pha này giữ nguyên journal nghiệp vụ.
+
+    sqlcmd -S "(localdb)\<instance>" -d "<fixture-db>" -U vps04a_ci_oracle -C -b -W -h -1 -s "|" -f 65001 -i tools/ad-08-live/oracle.sql -v RunTag="<tag>" ExpectedWrites="12" -o "<oracle-file>"
+
+Probe dispatch dùng cả bốn route đọc và đủ 12 kind. Hai preview đọc revision và danh mục của máy chủ trước khi tạo ý định apply. Ca revision cũ bị từ chối trước dispatch. Handler bỏ ACK của Role.Import và SetPassword sau HTTPS 2xx. Probe kiểm tra hàng pending và bytes SQLite để xác minh dữ liệu import và mật khẩu thử không có trong journal. Pha recover mở pending SetPassword từ tiến trình mới, thử actor khác rồi proof không khớp trước khi đọc chính xác COMMITTED. Tài khoản tổng hợp đăng nhập bằng mật khẩu mới và có hai kết quả kiểm quyền mong đợi ngay sau đối soát.
+
+Ở pha revoke, chờ READY rồi thu hồi đúng grant Security.Roles.Manage của vps106b_ci_role trong SQL fixture bằng tài khoản quản trị fixture. Tạo tệp rỗng permission.revoked trong thư mục journal. Probe dùng tiếp session đang mở và kiểm tra không có HTTP mutation, pending hay vai trò mới. Khôi phục grant trong khối cleanup của lần chạy. Chỉ áp dụng thao tác SQL này cho fixture tổng hợp đã cô lập.
+
+Pha race dùng AD08_LIVE_JOURNAL mới và giữ nguyên tag. Chờ READY rồi dùng tài khoản quản trị fixture để tăng đúng một AssignmentRevision của vai trò tổng hợp khớp ID, tên theo tag và revision trên dòng READY. Tạo tệp rỗng revision.advanced trong thư mục journal mới. Probe kiểm HTTP 409 sau dispatch, giữ pending và không gửi lại. Dùng SQL oracle kiểm UUID trên dòng REJECTED_OPERATION có đúng 0 dòng trong cả MasterWriteJournal và MasterWriteTerminalAudit. Giữ pending thử nghiệm để đối chiếu, rồi thu dọn fixture cô lập sau lần chạy.

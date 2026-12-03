@@ -41,6 +41,7 @@ internal sealed partial class RecoveryViewModel : ObservableObject, IDisposable
         {
             var result = await _coordinator.CheckMatchingAsync(session,
                 pending => !ProductCatalog.IsProductOperation(pending) && !CatalogOperations.IsManagedOperation(pending) &&
+                    !pending.Kind.StartsWith("Security.", StringComparison.Ordinal) &&
                     pending is not { Protocol: "web5-resolution-v1", Kind: "Sales.Post" }, request.Token);
             if (IsCurrent(request, session))
                 Message = result switch
@@ -51,6 +52,8 @@ internal sealed partial class RecoveryViewModel : ObservableObject, IDisposable
                         "Mở nháp tương ứng trong Bán hàng để đối soát.",
                     { Status: RecoveryStatus.OutsideFeature, Kind: "Receipt.Create" or "Receipt.Update" or "Receipt.Post" } =>
                         ShellText.Get("RecoveryOpenReceipts"),
+                    { Status: RecoveryStatus.OutsideFeature, Kind: { } kind } when kind.StartsWith("Security.", StringComparison.Ordinal)
+                        => ShellText.Get("RecoveryOpenSecurity"),
                     { Status: RecoveryStatus.OutsideFeature, Kind: { } kind } when !kind.StartsWith("Catalog.products.", StringComparison.Ordinal)
                         => ShellText.Get("RecoveryOpenCatalog"),
                     { Status: RecoveryStatus.OutsideFeature } => ShellText.Get("RecoveryOpenProducts"),

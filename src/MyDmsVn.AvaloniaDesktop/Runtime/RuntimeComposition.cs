@@ -6,6 +6,7 @@ using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Features.GoodsReceipts;
 using MyDmsVn.AvaloniaDesktop.Features.Inventory;
+using MyDmsVn.AvaloniaDesktop.Features.Security;
 using MyDmsVn.Client.Core.Features.GoodsReceipts;
 using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Shell;
@@ -15,6 +16,7 @@ using MyDmsVn.Client.Core.Documents;
 using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Features.Catalog;
 using MyDmsVn.Client.Core.Features.Products;
+using MyDmsVn.Client.Core.Features.Security;
 using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
@@ -73,6 +75,9 @@ internal sealed class RuntimeComposition : IDisposable
             .AddScoped<ProductsViewModel>()
             .AddScoped<CatalogWorkspaceViewModel>()
             .AddScoped<InventoryViewModel>()
+            .AddSingleton<ISecurityApi>(services => services.GetRequiredService<SessionClient>())
+            .AddSingleton<SecurityAdministrationService>()
+            .AddScoped<SecurityViewModel>()
             .AddScoped<ShellWindow>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }

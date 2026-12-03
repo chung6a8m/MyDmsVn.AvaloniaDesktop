@@ -24,7 +24,7 @@ AD-00A có corpus, harness contract và capture HTTPS từ build pin. Kết qu�
 | AD-06 | In và xuất tài liệu | AD-04B, AD-05A | NOT_STARTED | — |
 | AD-07A | Đóng gói và nâng cấp an toàn | AD-04B, AD-05A | NOT_STARTED | — |
 | AD-07B | Xác nhận các nền tảng được công bố | AD-05B, AD-06, AD-07A | NOT_STARTED | — |
-| AD-08 | Security administration | AD-03B, AD-04B | NOT_STARTED | — |
+| AD-08 | Security administration | AD-03B, AD-04B | IN_PROGRESS | [Hồ sơ AD-08](../evidence/ad-08/README.md). |
 | AD-09 | Cải tiến có số đo | AD-07B | NOT_STARTED | — |
 
 [Blueprint triển khai](implementation-roadmap.md) định nghĩa scope, đường dẫn dự kiến và điều kiện ra khỏi từng increment. [Kế hoạch AD-00A/AD-00B](../superpowers/plans/2026-12-01-ad-00-foundation.md) là kế hoạch chi tiết cho bước mở đầu. [Acceptance matrix](../testing/acceptance-matrix.md) ánh xạ các tình huống cần chứng minh.
