@@ -61,7 +61,7 @@ def collect(publish: Path, project: Path) -> None:
         if (name in {"PDFsharp", "PDFsharp-MigraDoc"} and version == "6.2.4"
                 and declared_license == "MIT" and repository is not None
                 and repository.get("url") == "https://github.com/empira/PDFsharp"):
-            pdf_source_files = ["PDFsharp-MIT.txt", "BigGustave-MIT.txt"]
+            pdf_source_files = ["PDFsharp-MIT.txt", "BigGustave-Unlicense.txt"]
         bundled = sorted(path for path in folder.iterdir()
                          if path.is_file() and any(word in path.name.lower() for word in ("notice", "license", "copying")))
         if not (bundled or source_files or pdf_source_files):
