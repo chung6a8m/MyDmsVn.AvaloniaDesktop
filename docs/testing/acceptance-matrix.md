@@ -132,9 +132,9 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-05A-01 | U/C/H | quantity/unitCost dùng đúng field và validation; duplicate product bị chặn đúng hành vi GoodsReceipt | NOT_STARTED |
-| G-AD-05A-02 | C/H/I | List dùng offset, edit giữ rowversion; quyền/concurrency/error snapshot không kế thừa nhầm Sales DTO | NOT_STARTED |
-| G-AD-05A-03 | C/I | Post/recovery giữ bất biến persist-before-dispatch, exact identity và không auto resend; tác động stock/cost kiểm chứng ở server | NOT_STARTED |
+| G-AD-05A-01 | U/C/H | quantity/unitCost dùng đúng field và validation; duplicate product bị chặn đúng hành vi GoodsReceipt | Đã kiểm chứng theo SHA và lớp trong [hồ sơ AD-05A](../evidence/ad-05a/README.md). |
+| G-AD-05A-02 | C/H/I | List dùng offset, edit giữ rowversion; quyền/concurrency/error snapshot không kế thừa nhầm Sales DTO | Đã kiểm chứng theo SHA và lớp trong [hồ sơ AD-05A](../evidence/ad-05a/README.md). |
+| G-AD-05A-03 | C/I | Post/recovery giữ bất biến persist-before-dispatch, exact identity và không auto resend; tác động stock/cost kiểm chứng ở server | Đã kiểm chứng theo SHA và lớp trong [hồ sơ AD-05A](../evidence/ad-05a/README.md). |
 
 ## AD-05B — Inventory
 

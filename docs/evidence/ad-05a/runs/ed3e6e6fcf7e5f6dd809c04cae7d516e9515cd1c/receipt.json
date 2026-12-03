@@ -1,0 +1,49 @@
+{
+  "sourceSha": "ed3e6e6fcf7e5f6dd809c04cae7d516e9515cd1c",
+  "baseSha": "e59406410f22dbf435d0fd7ca23cc0e7046aea2a",
+  "backendSha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "probeDllSha256": "9914d2bcefb08956e93d5078c49bec93f880221f2999cc5826e3b1a4351e9632",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "backendSourceArchiveSha256": "c7f92b18f43f8ab30766173924074c4f4b5bb968f16ed7d370e0611e62f11158",
+  "startedUtc": "2026-12-03T00:09:57.9712999+00:00",
+  "endedUtc": "2026-12-03T00:10:09.0693650+00:00",
+  "syntheticTag": "AD05A-4A0F228459",
+  "os": "Windows 11 Home Single Language x64 build 26300",
+  "sdk": "10.0.404",
+  "runtime": "10.0.15",
+  "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1 schema13",
+  "transport": "Trusted HTTPS localhost, Kestrel Development, WEB5 + Desktop API, WEB6 disabled",
+  "commands": [
+    "dotnet restore tools/ad-05a-live --locked-mode --configfile NuGet.config --artifacts-path <out>",
+    "dotnet build tools/ad-05a-live -c Release --no-restore --artifacts-path <out>",
+    "dotnet MyDmsVn.Ad05a.Live.dll dispatch",
+    "dotnet MyDmsVn.Ad05a.Live.dll recover",
+    "sqlcmd <SELECT-only fixture connection> -i tools/ad-05a-live/oracle.sql -v RunTag=<tag> WarehouseId=<id> ProductId=<id>"
+  ],
+  "counts": {
+    "discovered": 10,
+    "executed": 10,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "cases": [
+    "duplicate-product-before-dispatch",
+    "trusted-https-create-and-exact-readback",
+    "trusted-https-update-keeps-four-place-wire-precision",
+    "stale-original-rowversion-never-dispatches",
+    "receipt-offset-list-and-detail",
+    "persist-exact-identity-before-post-and-drop-https-ack",
+    "same-origin-pending-fence-blocks-new-write",
+    "read-only-actor-cannot-dispatch-and-preserves-writer-intent",
+    "restart-recovers-exact-post-without-resend",
+    "authorized-readback-confirms-posted-receipt-and-ledger"
+  ],
+  "logsSha256": {
+    "dispatch.txt": "c851bb5c00956ac67bb1ea403f6521d4cf3e1225c57631a930a393e471c24451",
+    "recover.txt": "d84630b794913264af7d51ff1c294553e528d9b6e8e76ea25bd1d7cc59e0ef60",
+    "oracle-before.txt": "69a5dd2a11232541a14482bac7e0751fd8c77a7a040cdff1c2da5877fcb86a20",
+    "oracle-dispatch.txt": "5461f350195d3a22350f3062aff8b9e9400f7ebb509d73eeb41c4217e5513129",
+    "oracle-recover.txt": "5461f350195d3a22350f3062aff8b9e9400f7ebb509d73eeb41c4217e5513129"
+  }
+}
