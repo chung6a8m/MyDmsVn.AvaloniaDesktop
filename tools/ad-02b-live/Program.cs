@@ -11,13 +11,29 @@ var phase = args.Length == 1 ? args[0] : "";
 var scenario = "fixture-admission";
 try
 {
-    if (phase is not ("blocked" or "dispatch" or "abort" or "recover") || Required("AD02B_LIVE_FIXTURE") != "isolated-development-sql")
+    if (phase is not ("blocked" or "dispatch" or "abort" or "recover" or "web4-dispatch" or "web4-recover")
+        || Required("AD02B_LIVE_FIXTURE") != "isolated-development-sql")
         throw new InvalidOperationException("Use a disposable Development SQL fixture.");
     var profile = ConnectionProfile.Create("fixture", Required("AD02B_LIVE_ORIGIN"));
     if (profile.Origin.Host != "localhost" || profile.Origin.IsDefaultPort)
         throw new InvalidOperationException("Expected a dedicated loopback HTTPS port.");
 
     var journalPath = Required("AD02B_LIVE_JOURNAL");
+    if (phase == "web4-dispatch")
+    {
+        scenario = "web4-fixture-persist-before-one-https-post";
+        await LegacyWeb4Probe.DispatchAsync(profile, journalPath, DraftWire(), Required("VPS04A_LIVE_PASSWORD"));
+        Pass(scenario);
+        return 0;
+    }
+    if (phase == "web4-recover")
+    {
+        scenario = "web4-candidate-authorized-exact-readback";
+        await LegacyWeb4Probe.RecoverAsync(profile, journalPath, Required("VPS04A_LIVE_PASSWORD"),
+            Required("VPS04A_LIVE_DENIED_PASSWORD"));
+        return 0;
+    }
+
     var journal = new SqlitePendingOperationStore(journalPath);
     var counters = new WireCounters();
     using var client = new SessionClient(cookies => new LostAckHandler(counters, phase,
@@ -113,9 +129,7 @@ static void Require(bool condition)
 
 static (SalesSubmission Submission, string Fingerprint) DraftFixture()
 {
-    var draft = new SalesDocumentWire(new DateOnly(2024, 2, 29), Id("CUSTOMER"), Id("WAREHOUSE"),
-        Id("EMPLOYEE"), "AD-02B disposable HTTPS exercise",
-        [new(0, Id("PRODUCT"), 1.25m, 2m, false), new(0, Id("PRODUCT"), 2m, 3m, true)]);
+    var draft = DraftWire();
     var submittedLines = draft.Lines.Select((line, index) => new SalesSubmittedLine(
         new Guid(index + 1, 0, 0, new byte[8]), null, line.ProductId, line.Qty, line.UnitPrice, line.Gift)).ToArray();
     var submission = new SalesSubmission(draft.SaleDate, draft.CustomerId, draft.WarehouseId,
@@ -126,6 +140,10 @@ static (SalesSubmission Submission, string Fingerprint) DraftFixture()
     var proof = CanonicalIntent.Hash(new("Sales.Create", "POST", "/api/v1/sales-receipts", null, new SalesPayload(draft)));
     return (submission, proof);
 }
+
+static SalesDocumentWire DraftWire() => new(new DateOnly(2024, 2, 29), Id("CUSTOMER"), Id("WAREHOUSE"),
+    Id("EMPLOYEE"), "AD-02B disposable HTTPS exercise",
+    [new(0, Id("PRODUCT"), 1.25m, 2m, false), new(0, Id("PRODUCT"), 2m, 3m, true)]);
 
 file sealed class WireCounters
 {
