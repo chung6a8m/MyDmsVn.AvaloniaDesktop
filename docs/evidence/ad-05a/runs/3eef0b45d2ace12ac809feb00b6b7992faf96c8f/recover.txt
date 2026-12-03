@@ -1,0 +1,4 @@
+PASS read-only-actor-cannot-dispatch-and-preserves-writer-intent
+PASS restart-recovers-exact-post-without-resend
+POSTED 7 0000000000048C11 11 14
+PASS authorized-readback-confirms-posted-receipt-and-ledger
