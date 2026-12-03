@@ -58,3 +58,5 @@ Các lần chạy tự động theo SHA, package smoke và CI nằm trong [PR #1
 - **F16-02.** Màn hình hiển thị loại thao tác, ID đối tượng hoặc thao tác tạo mới, mã thao tác, mã quyết định, mã hồ sơ và giờ UTC trước khi xác nhận giải phóng. Ca Headless dựng màn hình cho cả create và update, sau đó kiểm chứng nhận thay đổi và đổi actor đều giữ pending, với 0 lần gửi lại.
 
 Lượt HTTPS/SQL **20/20 PASS** trên HEAD lúc review `b11d2e2e2675147d6773a40748536b22c436ae32` hiện có 10 log đã đối chiếu SHA-256 trong repository. [Receipt và log](runs/b11d2e2e2675147d6773a40748536b22c436ae32/receipt.json). Kết quả ở HEAD sau sửa được ghi trong [PR #16](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16).
+
+Lượt HTTPS/SQL sau sửa cũng **20/20 PASS** tại source `e152279d7c91fc653ea833ececc93beaa73e89dc`, 0 failed/skipped. Oracle khớp cả 12 kind/UUID/result ID và 12 audit rows. Ca HTTP 409 giữ pending với 0 committed và 0 terminal cho đúng UUID. Đã đối chiếu SHA-256 của 10/10 log. [Receipt và log sau sửa](runs/e152279d7c91fc653ea833ececc93beaa73e89dc/receipt.json).

@@ -1,0 +1,28 @@
+PASS independent-permissions-and-capability
+OPERATION Security.Role.Create f934660e-7576-48cd-8bb9-7f9d817246ea 1
+PASS Security.Role.Create
+OPERATION Security.Role.Update 441bfa15-02c5-4195-8ba4-695019757dc7 1
+PASS Security.Role.Update
+OPERATION Security.Role.SetActive 20292d01-116e-4940-b19a-f9c14b538b4e 1
+PASS Security.Role.SetActive
+OPERATION Security.Role.SetPermission fb1d7472-a327-43f4-b42b-ed9846a87597 1
+PASS Security.Role.SetPermission
+PASS read-only-role-import-preview
+OPERATION Security.Role.Import f424daf7-3120-4daf-9aac-b8a56f4ee7b4 1
+PASS import-ack-loss-excludes-body-and-recovers-exact-commit
+OPERATION Security.User.Create a444d615-91ba-4fc8-9c6c-dbc2df7edf7e 10
+PASS Security.User.Create
+OPERATION Security.User.Update 0d20ed31-5c0d-4adb-8550-c48e8902e623 10
+PASS Security.User.Update
+OPERATION Security.User.SetActive 3da05467-7508-43cb-a1a7-68c59ec169c3 10
+PASS Security.User.SetActive
+OPERATION Security.User.SetMembership 671cd0d7-19fc-4e81-a884-41aaa64e0b70 10
+PASS Security.User.SetMembership
+OPERATION Security.User.SetPermission 5278c8e2-2d8b-4762-b715-9521f4193aa2 10
+PASS Security.User.SetPermission
+PASS read-only-user-import-preview
+OPERATION Security.User.Import a207a43d-0a0c-4ea3-933e-fee7d33a2e07 10
+PASS Security.User.Import
+PASS stale-user-revision-is-rejected-before-journal
+OPERATION Security.User.SetPassword 9afca304-943e-456e-8123-eb419c110e88 10
+PASS password-mutation-lost-ack-is-fenced-with-no-secret
