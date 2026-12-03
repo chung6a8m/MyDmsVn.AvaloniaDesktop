@@ -78,6 +78,62 @@ public sealed class ReceiptWriteServiceTests
         Assert.Equal(0, rig.Dispatches);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OutOfRangeValuationBlocksPostingButAllowsDraftSaves(bool sumOnly)
+    {
+        var rig = new Rig();
+        rig.Baseline = rig.Baseline with
+        {
+            Lines = sumOnly
+                ? [rig.Baseline.Lines[0] with { Quantity = 500000000000m, UnitCost = 1000000000000m },
+                    new(10, 2, 8, 500000000000m, 1000000000000m, "Q - Second product", true)]
+                : [rig.Baseline.Lines[0] with { Quantity = 1000000000000m, UnitCost = 1000000000000m }]
+        };
+        var edit = ReceiptEdit.FromServer(rig.Baseline, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Empty(edit.Validate(out var submission));
+        Assert.Null(submission!.PreviewTotal);
+
+        var result = await rig.Service.PostAsync(rig.Session, rig.Draft(draft: edit), Cancel);
+
+        Assert.Equal(RecoveryStatus.AdmissionRejected, result.Recovery.Status);
+        Assert.Equal("GoodsReceipt.ValuationOutOfRange", Assert.Single(result.Errors).Code);
+        Assert.Null(rig.Pending);
+        Assert.Equal(0, rig.Reservations);
+        Assert.Equal(0, rig.Dispatches);
+        Assert.Null(await rig.Drafts.ReadAsync(rig.Scope, "receipt:15", Cancel));
+
+        Assert.True(await rig.Drafts.TrySaveAsync(rig.Scope, "receipt:15", null, edit, Cancel));
+        var save = await rig.Service.SubmitAsync(rig.Session, rig.Draft(edit), Cancel);
+        Assert.Equal(RecoveryStatus.PendingUnknown, save.Recovery.Status);
+        Assert.Equal("Receipt.Update", rig.Pending?.Kind);
+        Assert.Equal(1, rig.Reservations);
+        Assert.Equal(1, rig.Dispatches);
+    }
+
+    [Fact]
+    public async Task ValuationAtStorageLimitCanReserveAndDispatchPost()
+    {
+        var rig = new Rig();
+        rig.Baseline = rig.Baseline with
+        {
+            Lines = [rig.Baseline.Lines[0] with { Quantity = 999999999999m, UnitCost = 1000000000000m },
+                new(10, 2, 8, 1m, 999999999999.9999m, "Q - Second product", true)]
+        };
+        var edit = ReceiptEdit.FromServer(rig.Baseline, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(999999999999999999999999.9999m, edit.PreviewTotal);
+
+        var result = await rig.Service.PostAsync(rig.Session, rig.Draft(draft: edit), Cancel);
+
+        Assert.Equal(RecoveryStatus.PendingUnknown, result.Recovery.Status);
+        Assert.Empty(result.Errors);
+        Assert.Equal("Receipt.Post", rig.Pending?.Kind);
+        Assert.Equal(1, rig.Reservations);
+        Assert.Equal(1, rig.Dispatches);
+    }
+
+
     [Fact]
     public async Task MissingJournalDoesNotCertifyOrSettleAPendingReceipt()
     {
@@ -205,6 +261,7 @@ public sealed class ReceiptWriteServiceTests
         public PendingOperation? Pending { get; set; }
         public bool BaselineAuthorized { get; set; } = true;
         public OperationEvidence? Evidence { get; set; }
+        public int Reservations { get; private set; }
         public int Dispatches { get; private set; }
         public int Reads { get; private set; }
         public ReceiptDrafts Drafts { get; }
@@ -247,6 +304,7 @@ public sealed class ReceiptWriteServiceTests
         {
             if (Pending is not null || _draft != expected)
                 return Task.FromResult(false);
+            Reservations++;
             Pending = pending;
             _draft = staged;
             return Task.FromResult(true);

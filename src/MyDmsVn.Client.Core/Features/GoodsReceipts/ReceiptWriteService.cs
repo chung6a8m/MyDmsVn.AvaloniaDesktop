@@ -31,6 +31,8 @@ public sealed class ReceiptWriteService(IReceiptWriteApi api, WriteRecoveryCoord
             return new(new(RecoveryStatus.AdmissionRejected), errors);
         if (posting && submission.ReceiptId is null)
             return Rejected("GoodsReceipt.SaveDraftRequired");
+        if (posting && submission.PreviewTotal is null)
+            return Rejected("GoodsReceipt.ValuationOutOfRange");
 
         ReceiptWriteContext context;
         try

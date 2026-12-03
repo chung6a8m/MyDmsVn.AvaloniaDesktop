@@ -468,6 +468,8 @@ internal sealed partial class ReceiptEditorViewModel : ObservableObject, IDispos
             var problem = error.Code switch
             {
                 "GoodsReceipt.DuplicateProduct" => "Sản phẩm đã có trên phiếu.",
+                "GoodsReceipt.ValuationOutOfRange" =>
+                    "Giá trị phiếu hoặc tồn kho sau khi nhập vượt giới hạn. Kiểm tra số lượng và đơn giá vốn.",
                 "GoodsReceipt.ConcurrencyConflict" or "GoodsReceipt.AlreadyPosted" or "GoodsReceipt.DraftRequired"
                     or "GoodsReceipt.ServerReviewRequired" =>
                     "Phiếu trên máy chủ đã thay đổi. Hãy mở lại bản máy chủ.",
