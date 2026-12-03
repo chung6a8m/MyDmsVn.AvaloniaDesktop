@@ -3,6 +3,7 @@
         xmlns:dock="using:Dock.Avalonia.Controls"
         xmlns:connection="using:MyDmsVn.AvaloniaDesktop.Features.Connection"
         xmlns:catalog="using:MyDmsVn.AvaloniaDesktop.Features.Catalog"
+        xmlns:inventory="using:MyDmsVn.AvaloniaDesktop.Features.Inventory"
         xmlns:products="using:MyDmsVn.AvaloniaDesktop.Features.Products"
         xmlns:shell="using:MyDmsVn.AvaloniaDesktop.Shell"
         x:Class="MyDmsVn.AvaloniaDesktop.Shell.ShellWindow"
@@ -19,6 +20,7 @@
                     <Button x:Name="CatalogButton" Command="{Binding OpenCatalogCommand}" />
                     <Button x:Name="SalesButton" Content="Bán hàng" />
                     <Button x:Name="ReceiptsButton" Content="Nhập hàng" />
+                    <Button x:Name="InventoryButton" Command="{Binding OpenInventoryCommand}" />
                 </WrapPanel>
                 <ComboBox x:Name="ThemePicker" Grid.Column="2" MinWidth="116" SelectedIndex="{Binding SelectedTheme, Mode=TwoWay}" />
             </Grid>
@@ -27,6 +29,7 @@
         <connection:ConnectionView x:Name="ConnectionHost" Grid.Row="1" IsVisible="False" />
         <products:ProductsView x:Name="ProductsHost" Grid.Row="1" IsVisible="False" />
         <catalog:CatalogWorkspaceView x:Name="CatalogHost" Grid.Row="1" IsVisible="False" />
+        <inventory:InventoryView x:Name="InventoryHost" Grid.Row="1" IsVisible="False" />
         <Border Grid.Row="2" Padding="20,9" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0">
             <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
         </Border>

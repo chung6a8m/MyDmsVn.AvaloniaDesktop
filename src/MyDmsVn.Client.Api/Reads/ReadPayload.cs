@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using MyDmsVn.Client.Core.Reads;
 using static MyDmsVn.Client.Api.Reads.ReadFields;
 
@@ -84,8 +85,41 @@ internal static class ReadPayload
             status, fields.NullableText("note"), postedAt, fields.Version("version"), lines);
     });
 
-    internal static ReadPage<StockBalance> Balances(JsonElement data) => Web3Page(data, Balance);
-    internal static ReadPage<StockMovement> StockCards(JsonElement data) => Web3Page(data, StockMovement);
+    internal static ReadPage<StockBalance> Balances(JsonElement data, BalanceQuery? query = null)
+    {
+        var page = Web3Page(data, Balance);
+        var identities = new HashSet<(int Warehouse, int Product)>();
+        foreach (var row in page.Items)
+        {
+            if ((query?.WarehouseId is { } warehouse && row.Warehouse.Id != warehouse)
+                || (query?.ProductId is { } product && row.Product.Id != product))
+                throw new JsonException("Balance row is outside the requested filters.");
+            if (!identities.Add((row.Warehouse.Id, row.Product.Id)))
+                throw new JsonException("Duplicate balance identity in the page.");
+        }
+        return page;
+    }
+
+    internal static ReadPage<StockMovement> StockCards(JsonElement data, StockCardQuery? query = null)
+    {
+        var page = Web3Page(data, StockMovement);
+        var ledgerIds = new HashSet<long>();
+        DateTimeOffset previousTime = DateTimeOffset.MinValue;
+        long previousId = 0;
+        foreach (var row in page.Items)
+        {
+            var instant = DateTimeOffset.Parse(row.PostedAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+            if (query is not null && (row.Warehouse.Id != query.WarehouseId || row.Product.Id != query.ProductId
+                || instant < query.FromUtc || instant > query.ToUtc))
+                throw new JsonException("Stock movement is outside the requested filters.");
+            if (!ledgerIds.Add(row.LedgerId) || instant < previousTime
+                || (instant == previousTime && row.LedgerId <= previousId))
+                throw new JsonException("Duplicate or out-of-order stock movement in the page.");
+            previousTime = instant;
+            previousId = row.LedgerId;
+        }
+        return page;
+    }
 
     private static StockBalance Balance(JsonElement data) => Object(data, fields =>
     {

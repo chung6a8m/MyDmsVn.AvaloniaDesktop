@@ -263,6 +263,18 @@ public sealed partial class CatalogPageTests
         }
         public event Action? Changed;
 
+        public void ChangeInventoryCapability(bool canRead)
+        {
+            Current = Current! with
+            {
+                Capabilities = new Dictionary<string, SessionCapabilities>
+                {
+                    ["inventory-balances"] = new(canRead, false, false),
+                },
+            };
+            Changed?.Invoke();
+        }
+
         public void SwitchActor()
         {
             Current = Snapshot(2);
@@ -359,7 +371,11 @@ public sealed partial class CatalogPageTests
             ReadReceipts?.Invoke(query) ?? throw new NotSupportedException();
         public Task<ReceiptDetail> GetReceiptAsync(long id, CancellationToken token) =>
             ReadReceipt?.Invoke(id) ?? throw new NotSupportedException();
-        public Task<ReadPage<StockBalance>> ListBalancesAsync(BalanceQuery query, CancellationToken token) => throw new NotSupportedException();
-        public Task<ReadPage<StockMovement>> ListStockCardAsync(StockCardQuery query, CancellationToken token) => throw new NotSupportedException();
+        public Func<BalanceQuery, CancellationToken, Task<ReadPage<StockBalance>>>? ReadBalances { get; set; }
+        public Task<ReadPage<StockBalance>> ListBalancesAsync(BalanceQuery query, CancellationToken token) =>
+            ReadBalances?.Invoke(query, token) ?? throw new NotSupportedException();
+        public Func<StockCardQuery, CancellationToken, Task<ReadPage<StockMovement>>>? ReadStockCard { get; init; }
+        public Task<ReadPage<StockMovement>> ListStockCardAsync(StockCardQuery query, CancellationToken token) =>
+            ReadStockCard?.Invoke(query, token) ?? throw new NotSupportedException();
     }
 }

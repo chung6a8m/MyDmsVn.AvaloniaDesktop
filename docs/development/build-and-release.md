@@ -175,6 +175,12 @@ Chạy validator, whitespace, AD-00A, AD-00D Headless, AD-01A và AD-02A/02B. Ch
 
 Chạy [probe AD-05A](../../tools/ad-05a-live/README.md) trên backend Development đúng pin và SQL fixture tổng hợp. Đối chiếu ba operation của phiếu, một dòng stock và một dòng valuation từ SQL. Ghi riêng kết quả native và [hồ sơ](../evidence/ad-05a/README.md).
 
+## AD-05B — Inventory
+
+Chạy gate [AD-00A](#baseline-hiện-tại), [runtime](#ad-01a--runtime-shell) và Nested Headless theo AD-00D. Gate runtime chạy cả API và Headless trong CI. Test Inventory xác nhận filter/offset, quyền riêng theo route, ngày nghiệp vụ UTC+07:00, hủy truy vấn, đổi phiên và tải lại sau khi quay về từ tab chứng từ.
+
+Chạy [probe AD-05B](../../tools/ad-05b-live/README.md) qua HTTPS đúng backend pin với fixture SQL Development cô lập. Đối chiếu SQL trước/sau Post tổng hợp, hai trang liền nhau, trang rỗng, kích thước trang tối đa và quyền chỉ đọc thẻ kho. Ghi nguồn, lệnh, đếm case và hash trong [hồ sơ AD-05B](../evidence/ad-05b/README.md), riêng với package smoke và CI.
+
 ## AD-01A — Runtime shell
 
 Chạy từ repository root với SDK trong `global.json`. Shell khởi động ở Workspace. `Ctrl+1` và `Ctrl+2` mở Workspace và Cài đặt. Theme chọn Theo hệ thống, Sáng hoặc Tối cho phiên đang chạy. Các thao tác shell dùng giao diện tiếng Việt.

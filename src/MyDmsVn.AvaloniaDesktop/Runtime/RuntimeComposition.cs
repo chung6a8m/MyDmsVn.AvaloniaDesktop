@@ -5,6 +5,7 @@ using MyDmsVn.AvaloniaDesktop.Features.Products;
 using MyDmsVn.AvaloniaDesktop.Features.Recovery;
 using MyDmsVn.AvaloniaDesktop.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Features.GoodsReceipts;
+using MyDmsVn.AvaloniaDesktop.Features.Inventory;
 using MyDmsVn.Client.Core.Features.GoodsReceipts;
 using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.AvaloniaDesktop.Shell;
@@ -71,6 +72,7 @@ internal sealed class RuntimeComposition : IDisposable
             .AddScoped<ConnectionViewModel>()
             .AddScoped<ProductsViewModel>()
             .AddScoped<CatalogWorkspaceViewModel>()
+            .AddScoped<InventoryViewModel>()
             .AddScoped<ShellWindow>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }

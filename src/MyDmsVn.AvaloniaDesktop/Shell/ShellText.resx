@@ -7,6 +7,7 @@
     <data name="Settings" xml:space="preserve"><value>Cài đặt</value></data>
     <data name="Connection" xml:space="preserve"><value>Kết nối</value></data>
     <data name="Catalog" xml:space="preserve"><value>Danh mục</value></data>
+    <data name="Inventory" xml:space="preserve"><value>Tồn kho</value></data>
     <data name="Products" xml:space="preserve"><value>Sản phẩm</value></data>
     <data name="WorkspaceBody" xml:space="preserve"><value>Mở hai chứng từ mẫu để thử chuyển tab và tách cửa sổ.</value></data>
     <data name="SettingsBody" xml:space="preserve"><value>Dùng menu giao diện trên thanh công cụ để chọn chế độ hiển thị.</value></data>

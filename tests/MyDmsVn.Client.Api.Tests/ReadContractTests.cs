@@ -192,6 +192,40 @@ public sealed class ReadContractTests
     }
 
     [Fact]
+    public void WEB3_balance_rejects_duplicate_warehouse_product_identity()
+    {
+        var balances = Fixture("web3-v1", "balances-response.json");
+        Assert.Throws<JsonException>(() => ReadPayload.Balances(Edit(balances, obj =>
+        {
+            var items = obj["items"]!.AsArray();
+            items.Add(items[0]!.DeepClone());
+        })));
+    }
+
+    [Theory]
+    [InlineData("ledgerId", "9007199254740993")]
+    [InlineData("postedAtUtc", "2026-11-01T02:03:03.9999999Z")]
+    public void WEB3_stock_card_rejects_duplicate_ledger_identity_or_reversed_chronology(string field, string value)
+    {
+        var card = Fixture("web3-v1", "stock-card-response.json");
+        Assert.Throws<JsonException>(() => ReadPayload.StockCards(Edit(card, obj => obj["items"]![1]![field] = value)));
+    }
+
+    [Fact]
+    public void WEB3_stock_card_breaks_equal_time_ties_by_ledger_identity()
+    {
+        var card = Fixture("web3-v1", "stock-card-response.json");
+        void MatchInstants(JsonObject obj) => obj["items"]![1]!["postedAtUtc"] = "2026-11-01T02:03:04.0000000Z";
+
+        Assert.Equal(2, ReadPayload.StockCards(Edit(card, MatchInstants)).Items.Count);
+        Assert.Throws<JsonException>(() => ReadPayload.StockCards(Edit(card, obj =>
+        {
+            MatchInstants(obj);
+            obj["items"]![1]!["ledgerId"] = "10";
+        })));
+    }
+
+    [Fact]
     public void WEB3_rejects_oversized_pages_but_allows_inventory_counts_to_change()
     {
         var card = Fixture("web3-v1", "stock-card-response.json");

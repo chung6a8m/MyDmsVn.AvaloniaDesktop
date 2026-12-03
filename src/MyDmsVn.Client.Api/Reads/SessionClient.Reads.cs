@@ -53,10 +53,12 @@ public sealed partial class SessionClient : IReadApi
         GetDetailAsync(ReadRoutes.Receipt(receiptId), receiptId, ReadPayload.Receipt, static item => item.ReceiptId, cancellationToken);
 
     public Task<ReadPage<StockBalance>> ListBalancesAsync(BalanceQuery query, CancellationToken cancellationToken = default) =>
-        GetPageAsync(ReadRoutes.Balances(query), query.PageNumber, query.PageSize, ReadPayload.Balances, cancellationToken);
+        GetPageAsync(ReadRoutes.Balances(query), query.PageNumber, query.PageSize,
+            data => ReadPayload.Balances(data, query), cancellationToken);
 
     public Task<ReadPage<StockMovement>> ListStockCardAsync(StockCardQuery query, CancellationToken cancellationToken = default) =>
-        GetPageAsync(ReadRoutes.StockCards(query), query.PageNumber, query.PageSize, ReadPayload.StockCards, cancellationToken);
+        GetPageAsync(ReadRoutes.StockCards(query), query.PageNumber, query.PageSize,
+            data => ReadPayload.StockCards(data, query), cancellationToken);
 
     private Task<ReadPage<T>> ListCatalogAsync<T>(
         string plural, CatalogQuery query, Func<JsonElement, T> decodeItem, CancellationToken cancellationToken) =>
