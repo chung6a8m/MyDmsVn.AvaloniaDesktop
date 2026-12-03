@@ -7,6 +7,12 @@ public static class PdfFileExporter
     public static async Task<bool> SaveAsync(PdfExportDestination destination, byte[] pdf, Func<Action, bool> tryRelease,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        // Admitting the destination write is itself a handoff: a sync client or
+        // share can observe the staging file. Do I/O after leaving the session lock.
+        if (!tryRelease(static () => { }))
+            return false;
+
         string stagingPath = Path.Combine(destination.Directory, $".mydmsvn-pdf-{Guid.NewGuid():N}.tmp");
         await PdfOutputFile.WriteNewAsync(stagingPath, pdf, cancellationToken).ConfigureAwait(false);
 

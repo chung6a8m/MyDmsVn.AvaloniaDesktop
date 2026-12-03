@@ -10,7 +10,7 @@ Mỗi thao tác lấy chi tiết mới bằng `GET /api/v1/sales-receipts/{saleI
 
 PDF có nhãn **BẢN XEM TRƯỚC CỤC BỘ**, ngày chứng từ, trạng thái, phiên bản máy chủ, thời điểm máy khách đọc chi tiết (UTC+07), dòng theo thứ tự máy chủ và ID sản phẩm. Sales dùng đơn giá, thành tiền và tổng tiền đã trả về, gồm đánh dấu hàng tặng. Goods Receipt dùng đơn giá nhập từ chi tiết. Số lượng và tiền hiển thị theo `vi-VN` và giữ độ chính xác của số thập phân. Các trường tên phản ánh nội dung của lần đọc detail, gồm tên tham chiếu mà server trả về tại thời điểm đó. PDF canonical và quyền/cách tái in bản lịch sử nguyên gốc cần endpoint, snapshot bất biến và version mẫu in riêng ở backend.
 
-Khi mở viewer, bản sao mang tên ngẫu nhiên trong thư mục `pdf-previews` của người dùng hệ điều hành, cùng cấp với thư mục pending. Lần mở tiếp theo dọn bản sao đã quá 24 giờ. Nếu ứng dụng không mở PDF nữa, người dùng có thể xóa các bản sao sau khi đóng viewer. Khi lưu, tệp staging được ghi cạnh vị trí đã chọn rồi di chuyển nguyên tử. Tệp đích mới phát sinh bị chặn, đích đã tồn tại được kiểm lại kích thước, thời gian và thuộc tính trước khi thay. Hệ thống tệp đa nền tảng vẫn có khoảng đua ngắn giữa kiểm metadata và thay tệp đã tồn tại. Luồng mặc định render cục bộ và dùng trình xem của hệ điều hành.
+Khi mở viewer, bản sao mang tên ngẫu nhiên trong thư mục `pdf-previews` của người dùng hệ điều hành, cùng cấp với thư mục pending. Lần mở tiếp theo dọn bản sao đã quá 24 giờ. Nếu ứng dụng không mở PDF nữa, người dùng có thể xóa các bản sao sau khi đóng viewer. Khi lưu, ứng dụng kiểm phiên và quyền đọc trước khi cho phép ghi tệp staging cạnh đích. Bước ghi chạy ngoài khóa phiên. Việc đổi tên nguyên tử sang tên đã chọn cần qua một lần kiểm phiên và quyền nữa. Một trình đồng bộ hoặc ổ mạng có thể thấy staging sau khi lần kiểm đầu đã cấp quyền ghi. Nếu quyền thay đổi sau đó, ứng dụng chặn lần đổi tên và dọn staging; bản sao đã được một tiến trình khác đọc nằm ngoài khả năng thu hồi của ứng dụng. Tệp đích mới phát sinh bị chặn, đích đã tồn tại được kiểm lại kích thước, thời gian và thuộc tính trước khi thay. Hệ thống tệp đa nền tảng vẫn có khoảng đua ngắn giữa kiểm metadata và thay tệp đã tồn tại. Luồng mặc định render cục bộ và dùng trình xem của hệ điều hành.
 
 ## Giấy phép và render
 
@@ -25,10 +25,15 @@ Review độc lập đã dẫn tới ba chỉnh sửa. Nút PDF cập nhật khi
 | Ca | Phạm vi bằng chứng |
 | --- | --- |
 | G-AD-06-01 | Record nguồn snapshot, phiên bản, engine, font và license. Core kiểm quyền, đổi generation, bản nháp server, số và thứ tự dòng. |
-| G-AD-06-02 | Sáu PDF tổng hợp, kiểm Unicode, 12 mm lề ngang, ngắt trang, khổ/chiều, số lớn, chuỗi dài, dòng cuối. Headless kiểm nút Sales/Receipt và đường trả lỗi quyền. |
+| G-AD-06-02 | Sáu PDF tổng hợp, 39 trang. Kiểm Unicode, 12 mm lề ngang, ngắt trang, khổ/chiều, số lớn, chuỗi dài, dòng cuối và từng đơn giá nhập theo ID. Headless kiểm nút Sales/Receipt và đường trả lỗi quyền. |
 | G-AD-06-03 | Kiểm riêng viewer, hộp thoại in, driver và bản giấy theo môi trường thực chạy. |
 
 Chi tiết lệnh và CI theo SHA nằm trong PR. [PR #17](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/17) · [Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/17/checks).
+
+### Xử lý finding PR #17
+
+- **F17-01.** Regression kiểm trong callback bị từ chối, ngay lúc chưa cleanup. Test cũ tái hiện việc plaintext staging đã có trong thư mục đích. Luồng mới yêu cầu cấp quyền ghi staging rồi kiểm lại trước khi đổi tên. Bộ test cũng kiểm hủy ở cả hai mốc, từ chối ở mốc thứ hai, giữ nguyên tệp gốc và dọn staging.
+- **F17-02.** Mẫu A5 dọc dùng 45 dòng Receipt có UnitCost. Trình kiểm tra đối chiếu ID, thứ tự và giá từng dòng, đầu bảng lặp, lề, số trang và sự vắng mặt của thành tiền/tổng tiền. Mẫu cũ thất bại ở kiểm tra nhiều trang. Mẫu mới qua kiểm tra và lưu hash cùng ảnh trang đầu/cuối. [Kết quả render](rendered/README.md).
 
 ### Windows native trên dữ liệu tổng hợp
 

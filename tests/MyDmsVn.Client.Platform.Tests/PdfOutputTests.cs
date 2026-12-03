@@ -15,27 +15,42 @@ public sealed class PdfOutputTests
         await File.WriteAllTextAsync(path, "previous", TestContext.Current.CancellationToken);
         var destination = PdfFileExporter.CaptureDestination(path);
 
+        int checks = 0;
         bool saved = await PdfFileExporter.SaveAsync(destination, Pdf, publish =>
         {
             Assert.Equal("previous", File.ReadAllText(path));
-            publish();
-            Assert.Equal(Pdf, File.ReadAllBytes(path));
+            if (++checks == 1)
+            {
+                Assert.Equal(new[] { path }, Directory.GetFiles(scratch.Path));
+                publish();
+            }
+            else
+            {
+                publish();
+                Assert.Equal(Pdf, File.ReadAllBytes(path));
+            }
             return true;
         }, TestContext.Current.CancellationToken);
 
         Assert.True(saved);
+        Assert.Equal(2, checks);
         Assert.Equal(new[] { path }, Directory.GetFiles(scratch.Path));
     }
 
     [Fact]
-    public async Task DeniedExportKeepsOriginalAndRemovesStagingFile()
+    public async Task DeniedExportNeverStagesPlaintextInDestination()
     {
         using var scratch = new ScratchDirectory();
         string path = Path.Combine(scratch.Path, "existing.pdf");
         await File.WriteAllTextAsync(path, "previous", TestContext.Current.CancellationToken);
         var destination = PdfFileExporter.CaptureDestination(path);
 
-        bool saved = await PdfFileExporter.SaveAsync(destination, Pdf, _ => false, TestContext.Current.CancellationToken);
+        bool saved = await PdfFileExporter.SaveAsync(destination, Pdf, _ =>
+        {
+            Assert.Equal(new[] { path }, Directory.GetFiles(scratch.Path));
+            Assert.Equal("previous", File.ReadAllText(path));
+            return false;
+        }, TestContext.Current.CancellationToken);
 
         Assert.False(saved);
         Assert.Equal("previous", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
@@ -43,20 +58,53 @@ public sealed class PdfOutputTests
     }
 
     [Fact]
-    public async Task CancelledExportAtHandoffLeavesNoFile()
+    public async Task DeniedPublicationAfterAdmittedStagingKeepsOriginal()
+    {
+        using var scratch = new ScratchDirectory();
+        string path = Path.Combine(scratch.Path, "existing.pdf");
+        var cancellation = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(path, "previous", cancellation);
+        var destination = PdfFileExporter.CaptureDestination(path);
+        int checks = 0;
+
+        bool saved = await PdfFileExporter.SaveAsync(destination, Pdf, publish =>
+        {
+            Assert.Equal("previous", File.ReadAllText(path));
+            if (++checks == 1)
+            {
+                publish();
+                return true;
+            }
+            string staging = Assert.Single(Directory.GetFiles(scratch.Path, "*.tmp"));
+            Assert.Equal(Pdf, File.ReadAllBytes(staging));
+            return false;
+        }, cancellation);
+
+        Assert.False(saved);
+        Assert.Equal(2, checks);
+        Assert.Equal(new[] { path }, Directory.GetFiles(scratch.Path));
+        Assert.Equal("previous", File.ReadAllText(path));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task CancelledExportAtHandoffLeavesNoFile(int cancelAt)
     {
         using var scratch = new ScratchDirectory();
         using var cancellation = new CancellationTokenSource();
         string path = Path.Combine(scratch.Path, "cancelled.pdf");
         var destination = PdfFileExporter.CaptureDestination(path);
 
+        int checks = 0;
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PdfFileExporter.SaveAsync(destination, Pdf, publish =>
         {
-            cancellation.Cancel();
+            if (++checks == cancelAt) cancellation.Cancel();
             publish();
             return true;
         }, cancellation.Token));
 
+        Assert.Equal(cancelAt, checks);
         Assert.Empty(Directory.GetFiles(scratch.Path));
     }
 

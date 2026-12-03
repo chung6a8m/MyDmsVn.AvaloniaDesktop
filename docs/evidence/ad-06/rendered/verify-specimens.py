@@ -39,7 +39,17 @@ def verify(pdf: Path, width: float, height: float) -> None:
             assert "Đốitác-" + "V" * 100 in joined
             assert "Sảnphẩm" + "X" * 110 in joined
         elif receipt:
-            assert "19,7501" in txt and "Đơn giá" not in txt and "Tổng tiền" not in txt
+            assert len(document) > 1, (pdf, len(document))
+            assert all("Đơn giá" in page for page in content)
+            assert "Thành tiền" not in txt and "Tổng tiền" not in txt
+            rows = re.findall(r"(\d+)\. ID SP (\d+)\n[^\n]+\n19,7501\n([\d.,]+)\n", txt)
+            expected = [
+                (str(number), str(17000 + number),
+                 "999.999.999.999.999,9999" if number == 1 else f"{120 + number},0001")
+                for number in range(1, 46)
+            ]
+            assert rows == expected, (pdf, rows)
+            assert re.findall(r"\d+\. ID SP (\d+)", txt) == [row[1] for row in expected]
             assert "Phiếunhậphàng" in "".join(txt.split())
         else:
             assert "Cửa hàng Nguyễn Huệ" in txt

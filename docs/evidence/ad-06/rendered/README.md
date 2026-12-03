@@ -8,10 +8,10 @@ PDF được sinh từ [fixture tổng hợp](../../../../tests/MyDmsVn.Client.P
 | [Sales A4 ngang](sales-A4-landscape.pdf) | 8 | [Trang 1](sales-A4-landscape-p1.png) |
 | [Sales A5 dọc](sales-A5-portrait.pdf) | 8 | [Trang 1](sales-A5-portrait-p1.png), [trang 2](sales-A5-portrait-p2.png) |
 | [Sales A5 ngang](sales-A5-landscape.pdf) | 13 | [Trang 1](sales-A5-landscape-p1.png), [trang cuối](sales-A5-landscape-p13.png) |
-| [Receipt A5 dọc](receipt-A5-portrait.pdf) | 1 | [Trang 1](receipt-A5-portrait-p1.png) |
+| [Receipt A5 dọc](receipt-A5-portrait.pdf) | 4 | [Trang 1](receipt-A5-portrait-p1.png), [trang cuối](receipt-A5-portrait-p4.png) |
 | [A5 dọc với trường dài liền mạch](long-header-A5-portrait.pdf) | 1 | [Trang 1](long-header-A5-portrait-p1.png) |
 
-PyMuPDF 1.24.14 kiểm tra sáu tài liệu và 36 trang. Kết quả xác nhận kích thước, font TrueType nhúng Noto Sans, giới hạn văn bản theo lề ngang 12 mm, tiêu đề cột và nhãn bản xem trước trên mỗi trang. Bốn mẫu Sales giữ đủ 85 dòng theo thứ tự, bốn chữ số thập phân đầu vào, số tiền của dòng tặng và tổng tiền theo snapshot. Mẫu Receipt giữ trống giá khi snapshot thiếu giá. Mẫu trường dài trích xuất đầy đủ tiêu đề, số chứng từ, kho, đối tác và tên sản phẩm qua nhiều dòng. [Kết quả và SHA-256 các PDF](verification.txt).
+PyMuPDF 1.24.14 kiểm tra sáu tài liệu và 39 trang. Kết quả xác nhận kích thước, font TrueType nhúng Noto Sans, giới hạn văn bản theo lề ngang 12 mm, tiêu đề cột và nhãn bản xem trước trên mỗi trang. Bốn mẫu Sales giữ đủ 85 dòng theo thứ tự, bốn chữ số thập phân đầu vào, số tiền của dòng tặng và tổng tiền theo snapshot. Mẫu Receipt có 45 dòng theo thứ tự, giữ từng đơn giá nhập với bốn chữ số thập phân, gồm 999.999.999.999.999,9999. Đầu bảng lặp cột Đơn giá trên cả bốn trang. Phép trích xuất xác nhận PDF không có thành tiền hoặc tổng tiền. Mẫu trường dài trích xuất đầy đủ tiêu đề, số chứng từ, kho, đối tác và tên sản phẩm qua nhiều dòng. [Kết quả và SHA-256 các PDF](verification.txt).
 
 Ảnh Poppler 26.11.0 ở 108 DPI đã xem trực tiếp để đối chiếu dấu tiếng Việt, độ rộng số, độ rõ tiêu đề, ngắt hàng và lặp đầu bảng. Đây là bằng chứng PDF render. Kiểm chứng viewer OS, hộp thoại, driver và giấy thật có hồ sơ riêng tại [AD-06](../README.md).
 

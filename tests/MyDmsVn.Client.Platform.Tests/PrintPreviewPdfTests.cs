@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 using MyDmsVn.Client.Core.Documents.Printing;
+using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Platform.Printing;
 using PdfSharp.Pdf.IO;
 
@@ -34,12 +35,17 @@ public sealed class PrintPreviewPdfTests
     }
 
     [Fact]
-    public void ReceiptWithoutAuthorizedPricesOrTotalsStillRenders()
+    public void ReceiptWithUnitCostsSpansMultipleA5Pages()
     {
         byte[] pdf = new PreviewPdfRenderer().Render(ReceiptFixture(), new(PaperSize.A5, false));
         using var stream = new MemoryStream(pdf);
         using var document = PdfReader.Open(stream, PdfDocumentOpenMode.Import);
-        Assert.Equal(1, document.PageCount);
+        Assert.True(document.PageCount > 1);
+        foreach (var page in document.Pages)
+        {
+            Assert.InRange(page.Width.Point, 419, 420);
+            Assert.InRange(page.Height.Point, 595, 596);
+        }
     }
 
     internal static int WriteFixtures(string directory)
@@ -81,5 +87,11 @@ public sealed class PrintPreviewPdfTests
     private static PrintSnapshot ReceiptFixture() => new(
         "Phiếu nhập hàng", "PN-00324", "Đã ghi sổ", new DateOnly(2026, 12, 3), "Kho Đà Nẵng", null,
         "AAAAAAAAAEE=", new DateTimeOffset(2026, 12, 3, 8, 30, 0, TimeSpan.Zero),
-        [new PrintLine("17001", "Bột nghệ nguyên chất", null, 19.7501m, null, false)]);
+        Enumerable.Range(1, 45)
+            .Select(number => new ReceiptLine(number, number, 17000 + number, 19.7501m,
+                number == 1 ? 999999999999999.9999m : 120m + number + 0.0001m,
+                $"Bột nghệ nguyên chất số {number:D2}", true))
+            .Select(line => new PrintLine(line.ProductId.ToString(CultureInfo.InvariantCulture),
+                line.ProductDisplayName!, null, line.Quantity, line.UnitCost, false))
+            .ToArray());
 }
