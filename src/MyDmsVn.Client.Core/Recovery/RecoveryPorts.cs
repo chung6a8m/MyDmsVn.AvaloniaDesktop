@@ -1,4 +1,5 @@
-﻿using MyDmsVn.Client.Core.Reads;
+﻿using MyDmsVn.Client.Core.Features.Security;
+using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Core.Recovery;
@@ -37,6 +38,7 @@ public sealed record OperationEvidence(PendingOperation Identity, OperationOutco
     public SalesPostReceipt? SalesPost { get; init; }
     public ReceiptDetail? Receipt { get; init; }
     public GoodsReceiptPostResult? ReceiptPost { get; init; }
+    public SecurityWriteResult? Security { get; init; }
 }
 
 public interface IOperationRecoveryApi

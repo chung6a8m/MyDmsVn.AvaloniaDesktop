@@ -1,4 +1,5 @@
-﻿using MyDmsVn.Client.Core.Session;
+﻿using MyDmsVn.Client.Core.Features.Security;
+using MyDmsVn.Client.Core.Session;
 
 namespace MyDmsVn.Client.Core.Recovery;
 
@@ -90,16 +91,7 @@ public sealed record PendingOperation(string Origin, string Protocol, Guid Deplo
             };
         }
 
-        return Kind switch
-        {
-            "Security.User.Create" or "Security.Role.Create" => ("POST", "/api/v1/security/mutations", false),
-            "Security.User.Import" or "Security.Role.Import" => ("POST", "/api/v1/security/import/apply", true),
-            "Security.User.Update" or "Security.User.SetActive" or "Security.User.SetPassword"
-                or "Security.User.SetMembership" or "Security.User.SetPermission"
-                or "Security.Role.Update" or "Security.Role.SetActive" or "Security.Role.SetPermission" =>
-                ("POST", "/api/v1/security/mutations", true),
-            _ => null
-        };
+        return SecurityOperations.Scope(Kind);
     }
 
     internal static bool IsUuidV4(Guid value) => value.Version == 4 && "89ab".Contains(value.ToString("D")[19]);

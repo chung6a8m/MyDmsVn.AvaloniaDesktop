@@ -1,0 +1,182 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:security="using:MyDmsVn.AvaloniaDesktop.Features.Security"
+             x:Class="MyDmsVn.AvaloniaDesktop.Features.Security.SecurityView"
+             x:DataType="security:SecurityViewModel" x:CompileBindings="True">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Margin="16">
+        <StackPanel Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button Content="Tải lại dữ liệu" Command="{Binding RefreshCommand}" />
+                <Button Content="Đối soát thao tác" Command="{Binding CheckRecoveryCommand}" />
+            </WrapPanel>
+            <StackPanel IsVisible="{Binding HasCertificate}" Spacing="5">
+                <TextBlock Text="Chứng nhận thao tác chưa thực hiện" FontWeight="SemiBold" />
+                <TextBlock x:Name="SecurityCertificateDetails" Text="{Binding CertificateDetails}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button x:Name="SecurityConfirmCertificate" Content="Xác nhận giải phóng bản ghi"
+                        Command="{Binding ConfirmNotExecutedCommand}" />
+            </StackPanel>
+        </StackPanel>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Người dùng và vai trò">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="14" Margin="0,8,0,0">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" IsEnabled="{Binding FormEnabled}">
+                        <StackPanel Spacing="4">
+                            <WrapPanel ItemSpacing="8" LineSpacing="5">
+                                <Button Content="Người dùng" Command="{Binding ShowUsersCommand}"
+                                        IsEnabled="{Binding RoleSubject}" />
+                                <Button Content="Vai trò" Command="{Binding ShowRolesCommand}"
+                                        IsEnabled="{Binding UserSubject}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding SubjectStatus}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <DataGrid x:Name="SecurityUsers" Grid.Row="1" IsVisible="{Binding UserSubject}"
+                                  ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                                  IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
+                                  HeadersVisibility="Column" AutomationProperties.Name="Người dùng máy chủ">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{ReflectionBinding UserId}" />
+                                <DataGridTextColumn Header="Tên đăng nhập" Binding="{ReflectionBinding Username}" />
+                                <DataGridTextColumn Header="Tên hiển thị" Binding="{ReflectionBinding DisplayName}" />
+                                <DataGridCheckBoxColumn Header="Hoạt động" Binding="{ReflectionBinding IsActive}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <DataGrid x:Name="SecurityRoles" Grid.Row="1" IsVisible="{Binding RoleSubject}"
+                                  ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole, Mode=TwoWay}"
+                                  IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
+                                  HeadersVisibility="Column" AutomationProperties.Name="Vai trò máy chủ">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{ReflectionBinding RoleId}" />
+                                <DataGridTextColumn Header="Tên vai trò" Binding="{ReflectionBinding Name}" />
+                                <DataGridCheckBoxColumn Header="Hoạt động" Binding="{ReflectionBinding IsActive}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <ScrollViewer Grid.Row="2" MaxHeight="96">
+                            <TextBlock Text="{Binding SelectionDetails}" TextWrapping="Wrap" />
+                        </ScrollViewer>
+                    </Grid>
+
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="10" Margin="0,0,8,0">
+                            <StackPanel Spacing="8" IsEnabled="{Binding FormEnabled}">
+                                <ComboBox x:Name="SecurityActions" PlaceholderText="Chọn thao tác" MinWidth="155"
+                                          AutomationProperties.Name="Thao tác quản trị"
+                                          ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{ReflectionBinding Label}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <StackPanel Spacing="3" IsVisible="{Binding EditName}">
+                                    <TextBlock Text="{Binding NameLabel}" />
+                                    <TextBox Text="{Binding Name, Mode=TwoWay}" MaxLength="100" IsUndoEnabled="False"
+                                             AutomationProperties.Name="{Binding NameLabel}" />
+                                </StackPanel>
+                                <StackPanel Spacing="3" IsVisible="{Binding EditUserInfo}">
+                                    <TextBlock Text="Tên hiển thị" />
+                                    <TextBox Text="{Binding DisplayName, Mode=TwoWay}" MaxLength="100" IsUndoEnabled="False"
+                                             AutomationProperties.Name="Tên hiển thị" />
+                                    <TextBlock Text="Email" />
+                                    <TextBox Text="{Binding Email, Mode=TwoWay}" MaxLength="254" IsUndoEnabled="False"
+                                             AutomationProperties.Name="Email" />
+                                </StackPanel>
+                                <StackPanel Spacing="3" IsVisible="{Binding EditPassword}">
+                                    <TextBlock Text="Mật khẩu" />
+                                    <TextBox x:Name="SecurityPassword" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●"
+                                             MaxLength="72" IsUndoEnabled="False" AutomationProperties.Name="Mật khẩu" />
+                                </StackPanel>
+                                <StackPanel Spacing="3" IsVisible="{Binding EditMembership}">
+                                    <TextBlock Text="Vai trò liên quan" />
+                                    <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding RelatedRole, Mode=TwoWay}"
+                                              AutomationProperties.Name="Vai trò liên quan">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{ReflectionBinding Name}" /></DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock IsVisible="{Binding MembershipRolesUnavailable}" TextWrapping="Wrap"
+                                               Text="Cần quyền đọc danh sách vai trò để chọn phiên bản vai trò liên quan." />
+                                </StackPanel>
+                                <StackPanel Spacing="3" IsVisible="{Binding EditPermission}">
+                                    <ComboBox IsVisible="{Binding HasPermissionCatalog}" PlaceholderText="Chọn từ danh mục quyền"
+                                              ItemsSource="{Binding Permissions}"
+                                              SelectedItem="{Binding SelectedPermission, Mode=TwoWay}"
+                                              AutomationProperties.Name="Quyền từ danh mục">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{ReflectionBinding Key}" /></DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Text="Khóa quyền" />
+                                    <TextBox Text="{Binding PermissionKey, Mode=TwoWay}" MaxLength="100" IsUndoEnabled="False"
+                                             AutomationProperties.Name="Khóa quyền cần thay đổi" />
+                                    <ComboBox IsVisible="{Binding EditUserDecision}" ItemsSource="{Binding UserDecisions}"
+                                              SelectedIndex="{Binding UserDecision, Mode=TwoWay}"
+                                              AutomationProperties.Name="Quyết định cấp quyền" />
+                                </StackPanel>
+                                <CheckBox IsVisible="{Binding EditEnabled}" Content="{Binding EnabledLabel}"
+                                          IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                                <StackPanel Spacing="3" IsVisible="{Binding IsImport}">
+                                    <TextBlock Text="JSON cấp quyền cho đối tượng đã chọn" TextWrapping="Wrap" />
+                                    <TextBox x:Name="SecurityImportJson" Text="{Binding ImportJson, Mode=TwoWay}"
+                                             AcceptsReturn="True" Height="105" TextWrapping="Wrap" MaxLength="1048576"
+                                             IsUndoEnabled="False" AutomationProperties.Name="JSON cấp quyền" />
+                                </StackPanel>
+                                <Button Content="{Binding ReviewLabel}" Command="{Binding ReviewCommand}"
+                                        IsVisible="{Binding HasAction}" />
+                            </StackPanel>
+
+                            <Border IsVisible="{Binding HasReview}" BorderThickness="1" CornerRadius="4" Padding="10"
+                                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock FontWeight="SemiBold" Text="Xác nhận nội dung ghi" />
+                                    <TextBlock Text="{Binding ReviewSummary}" TextWrapping="Wrap" />
+                                    <ListBox IsVisible="{Binding HasImportReview}" ItemsSource="{Binding ImportAdditions}"
+                                             MaxHeight="140" AutomationProperties.Name="Các quyền dự kiến thêm">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Text="{ReflectionBinding PermissionKey}" />
+                                                    <TextBlock Text="{ReflectionBinding Decision}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <Button x:Name="SecurityConfirm" Content="{Binding ConfirmLabel}"
+                                                Command="{Binding ConfirmCommand}" />
+                                        <Button Content="Quay lại" Command="{Binding CancelReviewCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Danh mục và kiểm tra quyền">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="7" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding CatalogStatus}" />
+                    <DataGrid x:Name="SecurityCatalog" Grid.Row="1" IsReadOnly="True" AutoGenerateColumns="False"
+                              ItemsSource="{Binding Permissions}" SelectionMode="Single" HeadersVisibility="Column"
+                              SelectedItem="{Binding SelectedCatalogEntry, Mode=TwoWay}"
+                              AutomationProperties.Name="Danh mục quyền máy chủ">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Khóa quyền" Binding="{ReflectionBinding Key}" />
+                            <DataGridTextColumn Header="Phân hệ" Binding="{ReflectionBinding Module}" />
+                            <DataGridTextColumn Header="Mô tả" Binding="{ReflectionBinding Description}" />
+                            <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Grid.Row="2" Spacing="5">
+                        <TextBlock Text="Kiểm tra quyền của tài khoản hiện tại" />
+                        <WrapPanel ItemSpacing="6" LineSpacing="4">
+                            <TextBox Text="{Binding CheckKey, Mode=TwoWay}" Width="248" MaxLength="100" IsUndoEnabled="False"
+                                     AutomationProperties.Name="Khóa quyền cần kiểm tra" />
+                            <Button Content="Kiểm tra quyền" Command="{Binding CheckPermissionCommand}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding CheckResult}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</UserControl>

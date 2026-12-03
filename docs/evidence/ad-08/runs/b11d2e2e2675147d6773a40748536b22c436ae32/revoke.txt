@@ -1,0 +1,2 @@
+READY revoke Security.Roles.Manage from vps106b_ci_role in this isolated fixture.
+PASS mid-session-role-revocation-refuses-new-intent

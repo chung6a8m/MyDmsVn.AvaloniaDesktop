@@ -1,0 +1,31 @@
+{
+  "sourceSha": "b55eca32e06df794c53d715dea1994422d454cd1",
+  "source": "External supplemental prototype using the exact candidate API/Core/LocalStorage assemblies, not the tracked AD-08 probe.",
+  "prototypeSourceSha256": "ac7bd21805c527674b6b8eea48ae6def2fe06cd878daecc329690cf0c4b1782c",
+  "prototypeBinarySha256": "ba5fde55e38f97ee6713ac8fd02bfe6c6fcf40922736a5c6ea02cebccce31877",
+  "backendSha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "environment": {
+    "os": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.26300.0",
+    "architecture": "X64",
+    "sdk": "10.0.404",
+    "runtime": "10.0.15",
+    "serverRuntime": "10.0.15",
+    "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1",
+    "schema": "schema18 copied with checksums into dedicated LocalDB instance; coordinated Host startup succeeded",
+    "transport": "trusted HTTPS localhost Development",
+    "webOperation": "Desktop API enabled, WEB5, master-write-v1 required, catalog-rowversion-v1, WEB6 and permission cache disabled",
+    "syntheticTag": "AD08-E572FD3C6E"
+  },
+  "caseId": "ad08-fixture-263d0da117684dac80e7e937a141eeb7",
+  "outcome": "VerifiedPreDispatchStop, exact NOT_EXECUTED reinspection, fresh authorized baseline confirmation, zero resend, unchanged fixture role",
+  "sha256": {
+    "confirm.txt": "865c1087e3e3192643926105e3a2d1b104ed058e474fb4a5dc6c3eab3b0fc975",
+    "operator-inspect-after.txt": "e187d9e78661405fae606eb185a0782ae7c83d254b7e4c4202e44fce041cb517",
+    "operator-inspect-before.txt": "9207615eff556d1760e20705880471978a669a5f81394200c85c2291e83d5563",
+    "oracle-after.txt": "2a4f403e0f3245442461c82003ffcea71f80f30ae5a48bb0b9f6b88752847208",
+    "oracle-before.txt": "e08ce66a9248441d60d1b24c6444a16764af9d4d739e5ed7760442c8e78c0f45",
+    "pre-dispatch.txt": "dfc2b496e5c3c0271666d9066f779322e7083731c4d3dc4f1f340c97846e30e5"
+  }
+}

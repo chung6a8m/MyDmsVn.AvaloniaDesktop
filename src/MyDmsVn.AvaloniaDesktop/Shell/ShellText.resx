@@ -59,6 +59,8 @@
     <data name="RecoveryIncompatible" xml:space="preserve"><value>Phiên bản hiện tại không thể đối soát thao tác đã lưu. Bản ghi vẫn được giữ.</value></data>
     <data name="RecoveryOpenCatalog" xml:space="preserve"><value>Mở Danh mục (Ctrl+7) và chọn Khách hàng, Kho hoặc Nhân viên để đối soát.</value></data>
     <data name="RecoveryOpenReceipts" xml:space="preserve"><value>Mở nháp tương ứng trong Nhập hàng để đối soát.</value></data>
+    <data name="RecoveryOpenSecurity" xml:space="preserve"><value>Mở Quản trị quyền (Ctrl+9) để kiểm tra thao tác đang chờ đối soát.</value></data>
+    <data name="Security" xml:space="preserve"><value>Quản trị quyền</value></data>
   <data name="RecoveryOpenProducts" xml:space="preserve"><value>Mở Sản phẩm (Ctrl+6) để kiểm tra thao tác đang chờ đối soát.</value></data>
     <data name="RecoveryStorageUnavailable" xml:space="preserve"><value>Không thể mở kho đối soát. Việc ghi lên máy chủ vẫn bị khóa.</value></data>
     <data name="RecoveryCommitted" xml:space="preserve"><value>Máy chủ xác nhận đã thực hiện thao tác.</value></data>

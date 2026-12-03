@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using Microsoft.Data.Sqlite;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -318,17 +319,29 @@ public sealed class ConnectionTests
     }
 
     [AvaloniaFact]
-    public async Task RecoveryActionFencesOldActorAndOnlyReadsOrSettles()
+    public async Task LegacyRecoveryActionFencesOldActorAndOnlyReadsOrSettles()
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
         using var lifetime = new ShellLifetime(new SafeDiagnostics(folder.Paths));
         var session = new TestSession();
         session.Connect(actor: 2);
         var origin = "https://example.test";
-        var identity = new PendingOperation(origin, "master-write-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
-            new string('a', 64), "Security.User.Create", "POST", "/api/v1/security/mutations", null);
+        var identity = new PendingOperation(origin, "web4-v1", Guid.NewGuid(), 1, Guid.NewGuid(),
+            new string('a', 64), "Sales.Create", "POST", "/api/v1/sales-receipts", null);
         var journal = new SqlitePendingOperationStore(folder.Paths.PendingOperationsDirectory);
-        Assert.True(await journal.TryReserveAsync(identity, default));
+        // An older client left this WEB4 record. The current store can recover it and only reserves current protocols.
+        Assert.True(await journal.TryReserveAsync(identity with { Protocol = "web5-resolution-v1" }, default));
+        using (var sqlite = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(folder.Paths.PendingOperationsDirectory, "pending-operations.sqlite3"),
+            Pooling = false
+        }.ToString()))
+        {
+            sqlite.Open();
+            using var markLegacy = sqlite.CreateCommand();
+            markLegacy.CommandText = "UPDATE pending_operations SET protocol = 'web4-v1'";
+            Assert.Equal(1, markLegacy.ExecuteNonQuery());
+        }
         var transport = new RecoveryTransport();
         var coordinator = new WriteRecoveryCoordinator(session, journal, transport, transport, transport);
         using var recovery = new RecoveryViewModel(session, coordinator);
@@ -372,7 +385,8 @@ public sealed class ConnectionTests
     [InlineData("Sales.Post")]
     [InlineData("Receipt.Post")]
     [InlineData("Catalog.products.Update")]
-    public async Task ConnectionRecoveryRoutesDraftAndCatalogToTheirEditorsWithoutSettlingTheJournal(string kind)
+    [InlineData("Security.Role.Update")]
+    public async Task ConnectionRecoveryRoutesFeatureOperationsWithoutSettlingTheJournal(string kind)
     {
         using var folder = new TestDirectory(Directory.CreateTempSubdirectory("mydmsvn-recovery-"));
         var session = new TestSession();
@@ -383,6 +397,7 @@ public sealed class ConnectionTests
             "Sales.Update" => ("web5-resolution-v1", "PUT", "/api/v1/sales-receipts/{saleId}/draft"),
             "Sales.Post" => ("web5-resolution-v1", "POST", "/api/v1/sales-receipts/{saleId}/post"),
             "Receipt.Post" => ("web5-resolution-v1", "POST", "/api/v1/goods-receipts/{receiptId}/post"),
+            "Security.Role.Update" => ("master-write-v1", "POST", "/api/v1/security/mutations"),
             _ => ("master-write-v1", "PUT", "/api/v1/catalog/products/{id}"),
         };
         var identity = new PendingOperation(origin, protocol, Guid.NewGuid(), 1, Guid.NewGuid(),
@@ -402,6 +417,7 @@ public sealed class ConnectionTests
         {
             "Sales.Update" or "Sales.Post" => "Mở nháp tương ứng trong Bán hàng để đối soát.",
             "Receipt.Post" => ShellText.Get("RecoveryOpenReceipts"),
+            "Security.Role.Update" => ShellText.Get("RecoveryOpenSecurity"),
             _ => ShellText.Get("RecoveryOpenProducts")
         };
         Assert.Equal(expected, recovery.Message);

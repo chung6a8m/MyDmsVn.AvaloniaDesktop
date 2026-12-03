@@ -1,4 +1,6 @@
-﻿namespace MyDmsVn.Client.Core.Capabilities;
+﻿using MyDmsVn.Client.Core.Features.Security;
+
+namespace MyDmsVn.Client.Core.Capabilities;
 
 public enum WriteCapabilityProfile { ReadOnly, DocumentWeb5, MasterWriteV1 }
 
@@ -27,14 +29,6 @@ public static class WriteCapabilityPolicy
 {
     private static readonly string[] CatalogKinds = ["products", "warehouses", "employees", "customers"];
     private static readonly string[] CatalogActions = ["Create", "Update", "SetActive"];
-    private static readonly string[] SecurityKinds =
-    [
-        "Security.User.Create", "Security.User.Update", "Security.User.SetActive",
-        "Security.User.SetPassword", "Security.User.SetMembership", "Security.User.SetPermission",
-        "Security.Role.Create", "Security.Role.Update", "Security.Role.SetActive", "Security.Role.SetPermission",
-        "Security.User.Import", "Security.Role.Import"
-    ];
-
     public static WriteCapabilityAssessment Evaluate(WriteCapabilityProfile profile, string kind, int sessionActor,
         OperationCapabilityContext? context, IReadOnlyDictionary<string, SessionCapabilities> features,
         bool masterFeatureWriteGranted = false, Guid? expectedEpoch = null, bool requireCatalogConcurrency = false)
@@ -79,7 +73,7 @@ public static class WriteCapabilityPolicy
         var isCatalog = parts.Length == 3 && parts[0] == "Catalog" &&
             CatalogKinds.Contains(parts[1], StringComparer.Ordinal) &&
             CatalogActions.Contains(parts[2], StringComparer.Ordinal);
-        if ((!isCatalog && !SecurityKinds.Contains(kind, StringComparer.Ordinal)) ||
+        if ((!isCatalog && !SecurityOperations.Kinds.Contains(kind, StringComparer.Ordinal)) ||
             context.SupportedKinds?.Contains(kind, StringComparer.Ordinal) != true)
             return WriteCapabilityAssessment.UnsupportedKind;
 

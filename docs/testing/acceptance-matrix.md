@@ -176,9 +176,11 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-08-01 | C/H/I | Từng typed Security kind được triển khai trong 12 kind của master-write-v1 có supportedKinds/quyền/concurrency đúng; không ép generic DTO | NOT_STARTED |
-| G-AD-08-02 | U/C/I | Security revision numeric và capability generation giữ đúng; thu hồi quyền khi editor mở chặn ý định mới, dispatched write vẫn theo recovery | NOT_STARTED |
-| G-AD-08-03 | C/I | Exact identity, origin/process fence và recovery giữ nguyên cho admin; không coi thay quyền là quyền tự resend | NOT_STARTED |
+| G-AD-08-01 | C/H/I | Từng typed Security kind được triển khai trong 12 kind của master-write-v1 có supportedKinds/quyền/concurrency đúng; không ép generic DTO | **PASS (A)** C/H/I. Kind/capability và payload trên API, thao tác xác nhận trên Headless và 12 kind đối chiếu SQL. |
+| G-AD-08-02 | U/C/I | Security revision numeric và capability generation giữ đúng; thu hồi quyền khi editor mở chặn ý định mới, dispatched write vẫn theo recovery | **PASS (A)** U/C/I. Numeric Int64, epoch đã duyệt, thu hồi quyền giữa phiên và HTTP 409 tại backend giữ pending. |
+| G-AD-08-03 | C/I | Exact identity, origin/process fence và recovery giữ nguyên cho admin; không coi thay quyền là quyền tự resend | **PASS (A)** C/I. Mất ACK, isolate theo actor, so proof/identity và recovery qua tiến trình mới. |
+
+[Hồ sơ AD-08](../evidence/ad-08/README.md) ghi ca kiểm chứng, nguồn và phạm vi.
 
 ## AD-09 — Measured Improvements
 

@@ -1,0 +1,60 @@
+{
+  "sourceSha": "b11d2e2e2675147d6773a40748536b22c436ae32",
+  "backendSha": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendCompressedArchiveSha256": "c7f92b18f43f8ab30766173924074c4f4b5bb968f16ed7d370e0611e62f11158",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "clientProbeDllSha256": "330b8a900ab5712686fe980c475b3fd76e866b00e979e163384dbf7d9e517dd2",
+  "startedUtc": "2026-12-03T02:26:40.4736738+00:00",
+  "endedUtc": "2026-12-03T02:26:49.5020311+00:00",
+  "environment": {
+    "os": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.26300.0",
+    "architecture": "X64",
+    "sdk": "10.0.404",
+    "runtime": "10.0.15",
+    "serverRuntime": "10.0.15",
+    "sql": "SQL Server 2019 Express LocalDB x64 15.0.4382.1",
+    "schema": "schema18 copied with checksums into dedicated LocalDB instance; coordinated Host startup succeeded",
+    "transport": "trusted HTTPS localhost Development",
+    "webOperation": "Desktop API enabled, WEB5, master-write-v1 required, catalog-rowversion-v1, WEB6 and permission cache disabled",
+    "syntheticTag": "AD08-2D231A968A"
+  },
+  "commands": [
+    "dotnet restore tools/ad-08-live --locked-mode --configfile NuGet.config --artifacts-path <isolated-build>",
+    "dotnet build tools/ad-08-live -c Release --no-restore --artifacts-path <isolated-build>",
+    "dotnet <built-probe>/MyDmsVn.Ad08.Live.dll dispatch|recover|revoke|race",
+    "sqlcmd -S <dedicated-localdb> -d <isolated-db> -U vps04a_ci_oracle -C -b -W -h -1 -s \"|\" -f 65001 -i tools/ad-08-live/oracle.sql -v RunTag=<tag> ExpectedWrites=0|12",
+    "sqlcmd exact rejected UUID SELECT counts from MasterWriteJournal and MasterWriteTerminalAudit using the same oracle principal"
+  ],
+  "cases": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "phases": {
+      "dispatch": 16,
+      "recover": 2,
+      "revoke": 1,
+      "race": 1
+    }
+  },
+  "reconciliation": {
+    "exactCommittedClientKinds": 12,
+    "exactCommittedSqlKinds": 12,
+    "exactPassMatch": true,
+    "journalUnchangedThroughRecoveryRevokeAndRace": true,
+    "rejectedUuidCommittedRows": 0,
+    "rejectedUuidTerminalRows": 0
+  },
+  "sha256": {
+    "dispatch.txt": "2a5f735e3431283845a4a909d651ab1967b7aca67e2ab3f5b4dbc29f3a2e5e8a",
+    "oracle-before.txt": "f0c160993a123da753f552666848effd5bce631025b60132a06f7a1caea46ff0",
+    "oracle-dispatch.txt": "d1e23f10da0b8ac9d66b4be74e111578608f51d873642055968bd8df6ac90769",
+    "oracle-race-exact.txt": "9cdf2dad9b4414a1b97a2ac0c95c12d3a09b96e65542a2c4077697f4715e9c12",
+    "oracle-race.txt": "d1e23f10da0b8ac9d66b4be74e111578608f51d873642055968bd8df6ac90769",
+    "oracle-recover.txt": "d1e23f10da0b8ac9d66b4be74e111578608f51d873642055968bd8df6ac90769",
+    "oracle-revoke.txt": "d1e23f10da0b8ac9d66b4be74e111578608f51d873642055968bd8df6ac90769",
+    "race.txt": "12bdba073ec6bd1485359a37afaa4b1b6de4574d62b34ae6423625dc80adb3cb",
+    "recover.txt": "c35a17d92c83e373d10af5a5057f4d2618271a4631332b3597f3c8e171ab7505",
+    "revoke.txt": "ea5c191d7d849903425416a279a0dd39bcc16e7e1596c27f7f2f6ef079261524"
+  }
+}

@@ -1,6 +1,8 @@
 ﻿using System.Globalization;
 using System.Text.Json;
 using MyDmsVn.Client.Api.Reads;
+using MyDmsVn.Client.Api.Security;
+using MyDmsVn.Client.Core.Features.Security;
 using MyDmsVn.Client.Core.Recovery;
 
 namespace MyDmsVn.Client.Api.Operations;
@@ -53,7 +55,11 @@ internal static class OperationEvidenceCodec
                 return new OperationEvidence(pending, OperationOutcomeState.Unknown);
 
             var document = master ? null : OriginalDocumentResult.Read(kind, outcome);
-            long? resultId = master ? MasterResult(kind, result, security) : document?.Id;
+            var securityResult = master && kind.StartsWith("Security.", StringComparison.Ordinal)
+                ? SecurityResult(kind, security) : null;
+            bool validMasterResult = securityResult is not null ||
+                (kind.StartsWith("Catalog.", StringComparison.Ordinal) && IsAbsent(security));
+            long? resultId = master ? (validMasterResult ? result : null) : document?.Id;
             if (resultId is not > 0 || (target.HasValue && resultId != target))
                 return new OperationEvidence(pending, OperationOutcomeState.Unknown);
 
@@ -62,7 +68,8 @@ internal static class OperationEvidenceCodec
                 Sale = document?.Sale,
                 SalesPost = document?.SalesPost,
                 Receipt = document?.Receipt,
-                ReceiptPost = document?.ReceiptPost
+                ReceiptPost = document?.ReceiptPost,
+                Security = securityResult
             };
         });
     }
@@ -95,23 +102,23 @@ internal static class OperationEvidenceCodec
             return new RecoveryCertificate(decision, caseId, utc, rejectionCode);
         });
 
-    private static int? MasterResult(string kind, int? id, JsonElement security)
-    {
-        if (kind.StartsWith("Catalog.", StringComparison.Ordinal))
-            return IsAbsent(security) ? id : null;
-
-        return ReadFields.Object(security, fields =>
+    private static SecurityWriteResult? SecurityResult(string kind, JsonElement security) =>
+        ReadFields.Object(security, fields =>
         {
-            _ = fields.NumericCount("revision");
-            _ = fields.Boolean("changed");
-            _ = OptionalCount(fields.Optional("relatedRevision"));
-            var addedCount = OptionalCount(fields.Optional("addedCount"));
-            bool isImport = kind.EndsWith(".Import", StringComparison.Ordinal);
-            return isImport == addedCount.HasValue && addedCount is not > int.MaxValue ? id : null;
+            long revision = SecurityReadCodec.NonnegativeInt64(fields.Required("revision"));
+            bool changed = fields.Boolean("changed");
+            long? relatedRevision = OptionalCount(fields.Optional("relatedRevision"));
+            long? addedCount = OptionalCount(fields.Optional("addedCount"));
+            if (addedCount is > int.MaxValue)
+                return null;
+            var result = new SecurityWriteResult(revision, changed, relatedRevision, (int?)addedCount);
+            return MatchesSecurityShape(kind, result) ? result : null;
         });
-    }
 
-    private static long? OptionalCount(JsonElement value) => IsAbsent(value) ? null
-        : value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out long count) && count >= 0
-            ? count : throw new JsonException("Invalid Security revision or count.");
+    private static bool MatchesSecurityShape(string kind, SecurityWriteResult result) =>
+        kind.EndsWith(".Import", StringComparison.Ordinal) == result.AddedCount.HasValue
+        && (kind == "Security.User.SetMembership") == result.RelatedRevision.HasValue;
+
+    private static long? OptionalCount(JsonElement value) =>
+        IsAbsent(value) ? null : SecurityReadCodec.NonnegativeInt64(value);
 }
