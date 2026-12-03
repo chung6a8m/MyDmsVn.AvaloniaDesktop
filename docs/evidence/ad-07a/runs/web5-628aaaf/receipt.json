@@ -1,0 +1,100 @@
+{
+  "scenarios": [
+    "G-AD-07A-03"
+  ],
+  "result": "PASS",
+  "previousSource": "13dfb93b9a31f6c512b6b18d17980010ff0fdb49",
+  "candidateSource": "628aaaf29a7dd7ea9f87ce0695095687d1b639f0",
+  "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "previousProbeDllSha256": "a5263b593743953db988adb8672e494e1d5b36474e5ddf5c1947f51fab28d33b",
+  "candidateProbeDllSha256": "d47533f6b28b3bf112bb7f9ebd0d04a36c66fd9e655db2763d387ac03514959f",
+  "startedUtc": "2026-12-03T05:51:22.3117494+00:00",
+  "endedUtc": "2026-12-03T05:51:29.2785461+00:00",
+  "environment": {
+    "platform": "Microsoft Windows 11 Home Single Language",
+    "osVersion": "10.0.26300.0",
+    "architecture": "X64",
+    "sdk": "10.0.404",
+    "runtimeInventory": [
+      "Microsoft.AspNetCore.App 6.0.12",
+      "Microsoft.AspNetCore.App 6.0.36",
+      "Microsoft.AspNetCore.App 7.0.20",
+      "Microsoft.AspNetCore.App 8.0.34",
+      "Microsoft.AspNetCore.App 9.0.23",
+      "Microsoft.AspNetCore.App 10.0.15",
+      "Microsoft.NETCore.App 6.0.12",
+      "Microsoft.NETCore.App 6.0.36",
+      "Microsoft.NETCore.App 7.0.20",
+      "Microsoft.NETCore.App 8.0.34",
+      "Microsoft.NETCore.App 9.0.23",
+      "Microsoft.NETCore.App 10.0.15",
+      "Microsoft.WindowsDesktop.App 6.0.12",
+      "Microsoft.WindowsDesktop.App 6.0.36",
+      "Microsoft.WindowsDesktop.App 7.0.20",
+      "Microsoft.WindowsDesktop.App 8.0.34",
+      "Microsoft.WindowsDesktop.App 9.0.23",
+      "Microsoft.WindowsDesktop.App 10.0.15"
+    ],
+    "sql": "SQL Server 2019 Express LocalDB 15.0.4382.1 schema13",
+    "transport": "Trusted HTTPS on dedicated loopback, WEB5 and Desktop API enabled, WEB6 disabled"
+  },
+  "commands": [
+    "git archive --format=tar --output=<archive> <previous-or-candidate-commit>",
+    "tar -xf <archive> -C <scratch-source>",
+    "dotnet restore tools/ad-02b-live --locked-mode --configfile NuGet.config",
+    "dotnet build tools/ad-02b-live -c Release --no-restore -p:SourceRevisionId=<exact-commit>",
+    "dotnet <previous-probe.dll> dispatch",
+    "dotnet <candidate-probe.dll> recover",
+    "dotnet <candidate-probe.dll> blocked",
+    "sqlcmd -S <dedicated-localdb> -d MyDmsVnVps_Ci -U <read-only> -C -b -h -1 -W -w 1000 -Q <count-and-exact-identity query>"
+  ],
+  "counts": {
+    "discovered": 6,
+    "executed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "passed": 6
+  },
+  "passedMarkers": [
+    "PASS test-starts-with-empty-fence",
+    "PASS lost-ack-leaves-durable-exact-identity-after-one-post",
+    "PASS reopened-profile-under-different-actor-holds-fence-without-resolution-read",
+    "PASS reopened-original-actor-reads-committed-and-settles-with-zero-posts",
+    "PASS unobserved-prepared-intent-keeps-fence",
+    "PASS unreadable-journal-refuses-write-before-https-dispatch"
+  ],
+  "sqlOracle": {
+    "countOrder": [
+      "SalesReceipts",
+      "SalesReceiptLines",
+      "WebOperationJournal",
+      "StockLedger"
+    ],
+    "before": "COUNTS|19|38|49|17",
+    "afterDispatch": "COUNTS|20|40|50|17",
+    "afterRecover": "COUNTS|20|40|50|17",
+    "afterBlocked": "COUNTS|20|40|50|17",
+    "delta": [
+      1,
+      2,
+      1,
+      0
+    ],
+    "exactCommittedIdentityMatched": true,
+    "exactResultDocumentId": 20,
+    "exactOutcomeIdenticalAfterRecoverAndBlocked": true
+  },
+  "logsSha256": {
+    "dispatch.txt": "527dc312662284cba5e78a5857baf37300c5fc9261de1294097c7a312e951b28",
+    "recover.txt": "e044d5f1bc97edf0c911a04c2d32a6916a08126f07112017c3a2e5e61d32ab91",
+    "blocked.txt": "b73e7686537f1ad605cc47466950be4b4671d3d78a2824cd2fd0b0d654756f09"
+  },
+  "limits": [
+    "Existing AD-02B harness uses source-built probes and SQLite across separate processes",
+    "No installer, GUI, live master-write, or backend production claim"
+  ],
+  "sourceReceiptSha256": "cc48973dec9ed075f641c9b500d2a8a4b44380ebc2c3b6bd86bbdecf71132e50",
+  "oracleSummarySha256": "480a74d2e04d1f2b835d04eaf17d7c85028b75af60bcd74402ba5ad96791efec",
+  "recording": "Original receipt verified before LF normalization. Oracle summary reproduces captured values from the original receipt."
+}

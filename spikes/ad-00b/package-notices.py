@@ -26,13 +26,14 @@ SQLITE_PCL_RAW_2_1_13 = {
     "SQLitePCLRaw.lib.e_sqlite3", "SQLitePCLRaw.provider.e_sqlite3",
 }
 
-def collect(publish: Path, project: Path) -> None:
+def collect(publish: Path, project: Path, *, inventory=False) -> None:
     deps = json.loads((publish / f"{project.stem}.deps.json").read_bytes())
     assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     target = deps["runtimeTarget"]["name"]
     notices = publish / "third-party-notices"
     notices.mkdir(exist_ok=True)
     index = []
+    dependencies = []
     runtime_packs = []
     target_libraries = deps["targets"][target]
     for key, files in sorted(target_libraries.items()):
@@ -78,6 +79,19 @@ def collect(publish: Path, project: Path) -> None:
         for filename in pdf_source_files:
             shutil.copyfile(PDF_NOTICES / filename, notices / filename)
             copied.append(filename)
+        if inventory:
+            digest = (folder / f"{name.lower()}.{version.lower()}.nupkg.sha512").read_text(encoding="ascii").strip()
+            dependencies.append({
+                "id": name,
+                "version": version,
+                "type": kind,
+                "nugetContentSha512": digest,
+                "license": declared_license,
+                "licenseUrl": metadata.findtext("{*}licenseUrl"),
+                "source": repository.attrib if repository is not None else None,
+                "notices": list(copied),
+                "nativeAssets": sorted(files.get("native", {})),
+            })
         copyright_text = metadata.findtext("{*}copyright")
         if copyright_text:
             copied.append(copyright_text)
@@ -87,6 +101,12 @@ def collect(publish: Path, project: Path) -> None:
     if not runtime_packs:
         raise ValueError("The publish folder must contain a self-contained runtime")
     (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + "\n", encoding="utf-8", newline="\n")
+    if inventory:
+        (notices / "INVENTORY.json").write_text(json.dumps({
+            "schemaVersion": 1,
+            "runtimeTarget": target,
+            "dependencies": dependencies,
+        }, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Collected notices for {len(index)} published packages including {', '.join(runtime_packs)}")
 
 
@@ -94,5 +114,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("publish", type=Path)
     parser.add_argument("--project", type=Path, default=SPIKE / "GridLookupDock.Spike/GridLookupDock.Spike.csproj")
+    parser.add_argument("--inventory", action="store_true")
     options = parser.parse_args()
-    collect(options.publish, options.project)
+    collect(options.publish, options.project, inventory=options.inventory)

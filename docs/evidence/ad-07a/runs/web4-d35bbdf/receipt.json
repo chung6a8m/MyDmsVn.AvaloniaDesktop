@@ -1,0 +1,93 @@
+{
+  "scenarios": [
+    "G-AD-07A-03"
+  ],
+  "result": "PASS",
+  "legacyJournalSchemaSource": "741f9caf2c2531804f1316e18f992c4acc647feb",
+  "testedSource": "d35bbdfa69ac435b895241d821abda6fe28628f1",
+  "clientSourceArchiveSha256": "2e06709e1cd4c29ede69cac2e8406a1ffe1cb651721e38dc69a25b7ab0af576a",
+  "probeHarnessSha256": {
+    "Program": "26ff3905a89b300163d69b9852a35a03317cbe7498c581a30de2c7c361b17007",
+    "LegacyWeb4Probe": "721f3e53e4b38f09c1181183963f782801d1e275163eff72d8bc24a19c3a5c41"
+  },
+  "oracleQuerySha256": "c73b5640856991631f1b3a5484f2090c8ca83faa9093210cb03fe76e13e93812",
+  "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "backendHostDllSha256": "e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af",
+  "fixtureWriterProbeDllSha256": "d6f14061045b86c87fdfb159c1f9c80bb05fa427a35921464be5c5cc7ba7bbb4",
+  "candidateProbeDllSha256": "d6f14061045b86c87fdfb159c1f9c80bb05fa427a35921464be5c5cc7ba7bbb4",
+  "startedUtc": "2026-12-03T06:12:23.1194267+00:00",
+  "endedUtc": "2026-12-03T06:12:31.0971519+00:00",
+  "environment": {
+    "platform": "Microsoft Windows 11 Home Single Language",
+    "osVersion": "10.0.26300.0",
+    "architecture": "X64",
+    "sdk": "10.0.404",
+    "runtimeInventory": [
+      "Microsoft.AspNetCore.App 10.0.15",
+      "Microsoft.NETCore.App 10.0.15"
+    ],
+    "sql": "SQL Server 2019 Express LocalDB 15.0.4382.1 schema13",
+    "transport": "Trusted HTTPS on dedicated loopback, WEB5 and Desktop API enabled, WEB6 disabled"
+  },
+  "commands": [
+    "git archive --format=tar --output=<archive> d35bbdfa69ac435b895241d821abda6fe28628f1",
+    "tar -xf <archive> -C <scratch-source>",
+    "dotnet restore tools/ad-02b-live --locked-mode --configfile NuGet.config",
+    "dotnet build tools/ad-02b-live -c Release --no-restore -p:SourceRevisionId=d35bbdfa69ac435b895241d821abda6fe28628f1",
+    "dotnet dev-certs https --check --trust",
+    "SqlLocalDB start <dedicated-fixture-instance>",
+    "dotnet <pinned-host.dll> (Development, localhost HTTPS, WEB5 and Desktop API enabled, WEB6 disabled)",
+    "curl.exe --silent --max-time 2 --output NUL https://localhost:<fixture-port>/",
+    "dotnet <probe.dll> web4-dispatch",
+    "dotnet <probe.dll> web4-recover",
+    "sqlcmd -S <dedicated-localdb> -d MyDmsVnVps_Ci -U <read-only> -C -b -h -1 -W -w 1000 -i tools/ad-02b-live/upgrade-oracle.sql -v Operation=<operation-uuid>"
+  ],
+  "counts": {
+    "passed": 6,
+    "failed": 0,
+    "discovered": 6,
+    "executed": 6,
+    "skipped": 0
+  },
+  "passedMarkers": [
+    "PASS web4-fixture-persist-before-one-https-post",
+    "PASS web4-wrong-actor-keeps-migrated-fence-without-read",
+    "PASS web4-fence-blocks-master-write-same-origin",
+    "PASS web4-wrong-fingerprint-keeps-fence-after-real-status",
+    "PASS web4-exact-v1-context-and-status-settle-without-business-post",
+    "PASS master-write-reserves-fence-only-after-exact-settlement"
+  ],
+  "sqlOracle": {
+    "countOrder": [
+      "SalesReceipts",
+      "SalesReceiptLines",
+      "WebOperationJournal",
+      "StockLedger"
+    ],
+    "before": "COUNTS|22|44|52|17",
+    "afterDispatch": "COUNTS|23|46|53|17",
+    "afterRecover": "COUNTS|23|46|53|17",
+    "delta": [
+      1,
+      2,
+      1,
+      0
+    ],
+    "exactCommittedIdentityMatched": true,
+    "exactResultDocumentId": 23,
+    "exactOutcomeIdenticalAfterRecover": true
+  },
+  "logsSha256": {
+    "dispatch.txt": "cf6020847d24fae7a71ffa8b21cba392f5307fa1486b2584da1f9236d55ce556",
+    "recover.txt": "450a5402d9112b7d8b3a87651a0e2b1db8ef1ee6607c3a7a988f898dc59f49f7",
+    "oracle-before.txt": "878e2c79dd31a85e9d9b3491d6d6a63c2867c8a4f67977ef7dcd5ea1da67d09b",
+    "oracle-after-dispatch.txt": "de1f07417fc9e8e10af9fb34c251ace38816dbc501e97f5be4931c87857cef3a",
+    "oracle-after-recover.txt": "de1f07417fc9e8e10af9fb34c251ace38816dbc501e97f5be4931c87857cef3a"
+  },
+  "limits": [
+    "Legacy wire writer is a test fixture and uses persisted schema 1; no historical AvaloniaDesktop writer emitted new WEB4 mutations",
+    "Candidate uses production SessionClient and WriteRecoveryCoordinator; the master-write probe exercises journal reservation only"
+  ],
+  "sourceReceiptSha256": "fddec9f66df6e3c9aa7ae4d3ff9194eab3059fa1794136dd4618f4de0af21e7f",
+  "recording": "Marker and read-only SQL outputs normalized to LF. Probe source hashes are the extracted Git archive bytes used to build. The oracle query hash uses LF bytes."
+}
