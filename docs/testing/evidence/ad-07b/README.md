@@ -48,3 +48,31 @@ Scope đã đăng xuất. Nút lưu nháp bị khóa theo yêu cầu đăng nh�
 Windows x64 build 26300, Python 3.14.1, SDK 10.0.404. Lệnh AD-00A theo [build/release](../../../development/build-and-release.md): validator, whitespace, tooling 48/48, verify 187 tệp frozen, 57 route pairs với 0 thiếu/thừa/trùng, locked restore và contract 75/75. Runtime boundaries đạt 5 project, 7 edges. Tooling/contract có 0 lỗi và 0 skip.
 
 Candidate source đã qua [foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47052686291), [contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47052686305), [Nested editor](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47052686410) và [runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47052686340). Mỗi RID có 142/142 Nested, API 317/317, Core 95/95, Platform 57/57, Desktop Headless 125/125. Release build 0 warning/0 error. Các suite trên 0 fail/skip. Runtime startup/shutdown của workflow AD-01A là lượt riêng với artifact riêng.
+
+## Main CI verification 2026-12-03
+
+**SOURCE_MERGED / MAIN_CI_VERIFIED** cho phạm vi tài liệu và evidence candidate của [PR #19](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/19). AD-07B vẫn **IN_PROGRESS**, B **NOT_REQUESTED**. Merge lúc 07:51:35 UTC ngày 2026-12-03. Final PR HEAD `155ae51f807d811a9613c2bf39ee4f6daf76c063`; main merge `4d425b132e45e53d28a2dcfba0f23f6969432a5e`. Compare hai SHA không có file thay đổi. [Review vòng 3](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/19#pullrequestreview-6165605027): F19-01..04 VERIFIED FIXED, không finding mới, MERGE READY trong phạm vi tài liệu/evidence. Final PR CI 10/10; Main CI được xác nhận riêng theo push tại merge SHA.
+
+### Main Full CI
+
+| Workflow | Kết quả |
+| --- | --- |
+| [Foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426391) | 1/1 |
+| [Contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426275) | 3/3 |
+| [Nested editor](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426304) | 3/3 |
+| [Runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328) | 3/3 |
+
+**10/10 jobs success** trên đúng merge SHA. Đã đọc log cả 10 job: repository validator và whitespace PASS; mỗi OS tooling 48/48, contract 75/75, API 317/317, Core 95/95, Platform 57/57, Desktop Headless 125/125, Nested spike 142/142. Tổng 859/859 mỗi OS, 2577/2577 lượt test trên ba OS, 0 lỗi/failed/skipped/not-run trong các suite .NET, Python tooling OK. Corpus 187 tệp, 57 method/path pairs, 0 missing/extra/duplicates; Release build 0 warning/error, runtime boundaries 5 projects/7 edges. Ubuntu tái lập HTTPS OpenAPI capture khớp bytes. Runtime startup/shutdown smoke PASS 3/3 RID; không coi đây là qualification desktop tương tác.
+
+| RID | Main runtime job | Runtime artifact (ZIP SHA-256 từ metadata GitHub) |
+| --- | --- | --- |
+| win-x64 | [Log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328/job/144097609410) | [15696393948](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328/artifacts/15696393948) — `b34dd05b2ce08a08effd2f2ccbf6fac8dad61c57cf3eccf25dc5d32acc7af41b` |
+| linux-x64 | [Log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328/job/144097608836) | [15696848397](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328/artifacts/15696848397) — `e2716692005fd7f07f2538a783f84e1df2cd37f602624da71ad3e608788bb08d` |
+| osx-arm64 | [Log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328/job/144097609393) | [15695979051](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47061426328/artifacts/15695979051) — `7270a9c59296e34c22834bc6e64e6ca2b6c38cb7b460ac5a60a8adf828c3292a` |
+
+### Candidate và phạm vi còn mở
+
+- Candidate qualification vẫn là source `2de9661833d596cef5687d84bc4e4f77cb40c12b`, backend contract `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`, [package run 47053341369](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47053341369) 3/3 RID. Kiểm lại metadata 3/3 artifact ID, ZIP digest và source SHA khớp [package-evidence.json](package-evidence.json), artifact chưa expired tại thời điểm kiểm tra. Hồ sơ giữ 878 file count và 30 raw receipt hashes của lượt candidate. Lượt xác nhận main này không tải lại archive để tái hash raw bytes, không chạy lại native/HTTPS-SQL; không chuyển các số liệu package sang merge SHA. Runtime artifacts trong bảng trên là lượt khác.
+- G-AD-07B-01: package/upgrade fixture và launch Windows trong phạm vi hồ sơ candidate. G-AD-07B-02: native IME composition, lookup nghiệp vụ, mixed DPI, accessibility, picker/viewer/printing và Linux/macOS desktop tương tác vẫn còn mở. G-AD-07B-03: offline/reconnect/manual send/recovery xuyên suốt trên cùng candidate với HTTPS/SQL vẫn NOT_RUN. Checklist a1/a2 đã được review đúng session lifecycle, không phải bằng chứng native PASS.
+- Giữ archive và receipts ở nơi lưu trữ được phép trước khi hết hạn retention 14 ngày, hoặc tạo lượt candidate mới với provenance riêng; metadata/hashes không thay thế raw bytes. Signing/notarization, clean-machine và performance qualification chưa chạy.
+- [AD-06](../../../evidence/ad-06/README.md) qualification và AD-01B mixed DPI vẫn IN_PROGRESS. AD-09 vẫn NOT_STARTED. Không tuyên bố hỗ trợ desktop/production, không publish release, không kích hoạt B. Tiếp tục theo [support matrix](support-matrix.md) với exact artifact và fixture Development có kiểm soát.
