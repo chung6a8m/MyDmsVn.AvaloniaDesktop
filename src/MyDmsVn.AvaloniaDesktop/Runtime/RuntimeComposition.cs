@@ -24,6 +24,9 @@ using MyDmsVn.Client.LocalStorage;
 using MyDmsVn.Client.LocalStorage.Drafts;
 using MyDmsVn.Client.LocalStorage.PendingOperations;
 using MyDmsVn.Client.Platform;
+using MyDmsVn.Client.Platform.Printing;
+using MyDmsVn.Client.Core.Documents.Printing;
+using MyDmsVn.AvaloniaDesktop.Features.Printing;
 
 namespace MyDmsVn.AvaloniaDesktop.Runtime;
 
@@ -62,6 +65,11 @@ internal sealed class RuntimeComposition : IDisposable
             .AddSingleton<SalesPostService>()
             .AddSingleton<SalesDrafts>()
             .AddSingleton<SalesDraftService>()
+            .AddSingleton<IDocumentDetailReader>(services => services.GetRequiredService<IReadApi>())
+            .AddSingleton<PrintPreviewService>()
+            .AddSingleton<IPreviewPdfRenderer, PreviewPdfRenderer>()
+            .AddSingleton<PdfPreviewLauncher>()
+            .AddSingleton<DocumentPreviewWorkflow>()
             .AddScoped<SalesWorkspaceViewModel>()
             .AddSingleton<IReceiptWriteApi>(services => services.GetRequiredService<SessionClient>())
             .AddSingleton<IReceiptDraftWriteStore, SqliteReceiptDraftWriteStore>()

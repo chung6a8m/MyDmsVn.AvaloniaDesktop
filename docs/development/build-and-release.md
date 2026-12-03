@@ -350,6 +350,15 @@ Velopack là candidate tùy chọn ở AD-07A, chưa là dependency hoặc cam k
 
 Không activation/restart bằng updater khi có unresolved write cho đến khi compatibility với protocol/storage đã được chứng minh và có đường xử lý an toàn. Tải package không được dẫn tới auto resend. Nếu chưa chứng minh, giữ update ở trạng thái chờ, bảo toàn draft/pending và cho người dùng xử lý recovery.
 
+## AD-06 — In và xuất PDF
+
+Chạy gate AD-00A và runtime AD-01A, gồm API, Core, Platform, Avalonia Headless và package smoke. Platform runner có ca PDF, tệp đích đổi giữa chọn và lưu, hủy và viewer không khả dụng. Bộ render tổng hợp và checklist native nằm trong [hồ sơ AD-06](../evidence/ad-06/README.md).
+
+### Kiểm chứng PDF và in native
+
+Trên từng OS mục tiêu, đăng nhập fixture tổng hợp, chọn lần lượt phiếu bán và phiếu nhập, đổi khổ A4/A5 và chiều giấy, lưu rồi mở lại PDF. Kiểm hủy picker và lỗi vị trí ghi. Mở PDF để in qua viewer mặc định. Kiểm thiếu viewer, thiếu máy in, mở và hủy hộp thoại in. Khi có máy in thử nghiệm, ghi tên driver, khổ, hướng, lề và ngắt trang quan sát trên giấy. Dùng đúng mẫu tổng hợp, không đưa chứng từ thật vào hồ sơ.
+
+
 ## In, PDF và license candidate
 
 AD-06 bắt đầu bằng tạo/mở PDF qua viewer OS phù hợp. Canonical PDF do server sinh là deliverable backend **mới**, chưa có trong baseline; cần contract và quyết định riêng trước khi desktop dựa vào nó. Quyền in lại historical snapshot và nguồn dữ liệu của bản in cần chốt rõ, không render lại dữ liệu hiện tại rồi gọi đó là chứng từ lịch sử.

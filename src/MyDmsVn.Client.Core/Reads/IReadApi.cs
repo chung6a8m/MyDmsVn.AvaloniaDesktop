@@ -12,7 +12,13 @@ public interface IManagedCatalogDetailReader
     Task<Employee> GetEmployeeAsync(int id, CancellationToken cancellationToken = default);
 }
 
-public interface IReadApi : IProductReader, IManagedCatalogDetailReader
+public interface IDocumentDetailReader
+{
+    Task<SaleDetail> GetSaleAsync(long saleId, CancellationToken cancellationToken = default);
+    Task<ReceiptDetail> GetReceiptAsync(long receiptId, CancellationToken cancellationToken = default);
+}
+
+public interface IReadApi : IProductReader, IManagedCatalogDetailReader, IDocumentDetailReader
 {
     Task<Product> GetProductAsync(int id, CancellationToken cancellationToken = default);
     Task<ReadPage<Customer>> ListCustomersAsync(CatalogQuery query, CancellationToken cancellationToken = default);
@@ -22,9 +28,7 @@ public interface IReadApi : IProductReader, IManagedCatalogDetailReader
         CatalogKind kind, LookupQuery query, CancellationToken cancellationToken = default);
 
     Task<SalesPage> ListSalesAsync(SalesQuery query, CancellationToken cancellationToken = default);
-    Task<SaleDetail> GetSaleAsync(long saleId, CancellationToken cancellationToken = default);
     Task<ReadPage<ReceiptDetail>> ListReceiptsAsync(ReceiptQuery query, CancellationToken cancellationToken = default);
-    Task<ReceiptDetail> GetReceiptAsync(long receiptId, CancellationToken cancellationToken = default);
     Task<ReadPage<StockBalance>> ListBalancesAsync(BalanceQuery query, CancellationToken cancellationToken = default);
     Task<ReadPage<StockMovement>> ListStockCardAsync(StockCardQuery query, CancellationToken cancellationToken = default);
 }

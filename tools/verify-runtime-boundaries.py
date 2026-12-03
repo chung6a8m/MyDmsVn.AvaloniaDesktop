@@ -37,7 +37,11 @@ def verify():
             "The solution must include the five runtime projects")
     require(set((ROOT / "src").rglob("*.csproj")) == runtime_projects,
             "The src project inventory differs from the runtime architecture")
-    expected_packages = {DESKTOP: DESKTOP_PACKAGES, "MyDmsVn.Client.LocalStorage": {"Microsoft.Data.Sqlite"}}
+    expected_packages = {
+        DESKTOP: DESKTOP_PACKAGES,
+        "MyDmsVn.Client.LocalStorage": {"Microsoft.Data.Sqlite"},
+        "MyDmsVn.Client.Platform": {"PDFsharp-MigraDoc", "System.Security.Cryptography.Pkcs"},
+    }
     for name, allowed in GRAPH.items():
         format_items = "ProjectReference,PackageReference,FrameworkReference,Reference"
         output = subprocess.check_output(

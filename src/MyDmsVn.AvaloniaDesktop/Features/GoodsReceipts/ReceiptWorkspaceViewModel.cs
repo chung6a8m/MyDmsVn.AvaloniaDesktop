@@ -2,6 +2,9 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Controls;
+using MyDmsVn.AvaloniaDesktop.Features.Printing;
+using MyDmsVn.Client.Core.Documents.Printing;
 using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Features.GoodsReceipts;
 using MyDmsVn.Client.Core.Reads;
@@ -24,7 +27,7 @@ internal sealed record SavedReceipt(string Key, string Label);
 
 internal sealed partial class ReceiptWorkspaceViewModel(
     ISessionClient session, IReadApi reads, ReceiptDrafts drafts, ILocalDraftIndex index,
-    ReceiptWriteService writes) : ObservableObject, IDisposable
+    ReceiptWriteService writes, DocumentPreviewWorkflow? preview = null) : ObservableObject, IDisposable
 {
     internal const string Prefix = ReceiptDrafts.KeyPrefix;
     private DraftScope? _scope;
@@ -52,10 +55,20 @@ internal sealed partial class ReceiptWorkspaceViewModel(
         current.Identity.UserId == scope.ActorUserId && current.Profile.Name == scope.Profile &&
         PendingOperation.CanonicalOrigin(current.Profile.Origin) == scope.Origin;
 
+    public bool CanPreview => !_disposed && IsOnline && !Busy && SelectedReceipt is not null
+        && preview?.CanBegin(PrintDocument.Receipt, _generation) == true;
+
+    internal Task ShowPreviewAsync(Window owner) => CanPreview && SelectedReceipt is { } selected
+        ? preview!.ShowAsync(owner, PrintDocument.Receipt, selected.ReceiptId, _generation)
+        : Task.CompletedTask;
+
     internal void SetScope(DraftScope? scope, long? generation)
     {
         if (_scope == scope && _generation == generation)
+        {
+            OnPropertyChanged(nameof(CanPreview));
             return;
+        }
         CancelRequest();
         if (_scope != scope)
         {
@@ -208,7 +221,11 @@ internal sealed partial class ReceiptWorkspaceViewModel(
 
     private bool CanOpenReceipt() => IsOnline && !Busy && SelectedReceipt is not null;
     private bool CanOpenDraft() => CanEditLocal && !Busy && SelectedDraft is not null;
-    partial void OnSelectedReceiptChanged(ReceiptListItem? value) => OpenReceiptCommand.NotifyCanExecuteChanged();
+    partial void OnSelectedReceiptChanged(ReceiptListItem? value)
+    {
+        OpenReceiptCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanPreview));
+    }
     partial void OnSelectedDraftChanged(SavedReceipt? value) => OpenDraftCommand.NotifyCanExecuteChanged();
     partial void OnBusyChanged(bool value) => NotifyCommands();
 
@@ -289,6 +306,7 @@ internal sealed partial class ReceiptWorkspaceViewModel(
     {
         OnPropertyChanged(nameof(IsOnline));
         OnPropertyChanged(nameof(CanEditLocal));
+        OnPropertyChanged(nameof(CanPreview));
         SearchCommand.NotifyCanExecuteChanged();
         NextCommand.NotifyCanExecuteChanged();
         PreviousCommand.NotifyCanExecuteChanged();

@@ -2,6 +2,9 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Controls;
+using MyDmsVn.AvaloniaDesktop.Features.Printing;
+using MyDmsVn.Client.Core.Documents.Printing;
 using MyDmsVn.Client.Core.Drafts;
 using MyDmsVn.Client.Core.Features.Sales;
 using MyDmsVn.Client.Core.Reads;
@@ -13,7 +16,7 @@ internal sealed record SavedSale(string Key, string Label);
 
 internal sealed partial class SalesWorkspaceViewModel(
     ISessionClient session, IReadApi reads, SalesDrafts drafts, ILocalDraftIndex index,
-    SalesDraftService writes, SalesPostService posts) : ObservableObject, IDisposable
+    SalesDraftService writes, SalesPostService posts, DocumentPreviewWorkflow? preview = null) : ObservableObject, IDisposable
 {
     internal const string Prefix = "sales/";
     private DraftScope? _scope;
@@ -36,10 +39,20 @@ internal sealed partial class SalesWorkspaceViewModel(
     public bool IsOnline => _scope is not null && session.Current?.Generation == _generation && _generation.HasValue;
     public bool CanEditLocal => _scope is not null;
 
+    public bool CanPreview => !_disposed && IsOnline && !Busy && SelectedSale is not null
+        && preview?.CanBegin(PrintDocument.Sale, _generation) == true;
+
+    internal Task ShowPreviewAsync(Window owner) => CanPreview && SelectedSale is { } selected
+        ? preview!.ShowAsync(owner, PrintDocument.Sale, selected.SaleId, _generation)
+        : Task.CompletedTask;
+
     internal void SetScope(DraftScope? scope, long? generation)
     {
         if (_scope == scope && _generation == generation)
+        {
+            OnPropertyChanged(nameof(CanPreview));
             return;
+        }
         CancelRequest();
         if (_scope != scope)
         {
@@ -187,7 +200,11 @@ internal sealed partial class SalesWorkspaceViewModel(
 
     private bool CanOpenSale() => IsOnline && !Busy && SelectedSale is not null;
     private bool CanOpenDraft() => CanEditLocal && !Busy && SelectedDraft is not null;
-    partial void OnSelectedSaleChanged(SaleSummary? value) => OpenSaleCommand.NotifyCanExecuteChanged();
+    partial void OnSelectedSaleChanged(SaleSummary? value)
+    {
+        OpenSaleCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanPreview));
+    }
     partial void OnSelectedDraftChanged(SavedSale? value) => OpenDraftCommand.NotifyCanExecuteChanged();
     partial void OnBusyChanged(bool value) => NotifyCommands();
 
@@ -258,6 +275,7 @@ internal sealed partial class SalesWorkspaceViewModel(
     {
         OnPropertyChanged(nameof(IsOnline));
         OnPropertyChanged(nameof(CanEditLocal));
+        OnPropertyChanged(nameof(CanPreview));
         SearchCommand.NotifyCanExecuteChanged();
         NextCommand.NotifyCanExecuteChanged();
         PreviousCommand.NotifyCanExecuteChanged();

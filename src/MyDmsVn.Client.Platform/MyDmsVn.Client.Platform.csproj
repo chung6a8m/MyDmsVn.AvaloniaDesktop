@@ -6,7 +6,14 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="[10.0.15]" />
     <ProjectReference Include="../MyDmsVn.Client.Core/MyDmsVn.Client.Core.csproj" />
     <InternalsVisibleTo Include="MyDmsVn.Client.Platform.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Printing/Fonts/*.ttf" />
+    <None Update="Printing/Notices/*.txt" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" TargetPath="ThirdPartyLicenses/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
