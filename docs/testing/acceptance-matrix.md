@@ -142,8 +142,10 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-05B-01 | C/H/I | Filter/offset pagination và response generation đúng; số tồn/giá vốn hiển thị từ server và đúng phạm vi quyền | NOT_STARTED |
-| G-AD-05B-02 | U/H/I | Offline hoặc read lỗi không tạo số liệu authoritative giả; refresh sau post không áp response từ query/actor cũ | NOT_STARTED |
+| G-AD-05B-01 | C/H/I | Filter/offset pagination và response generation đúng; số tồn/giá vốn hiển thị từ server và đúng phạm vi quyền | **PASS (A)** C/H/I: strict decimal/Int64/UTC, ID/search/date filters, offset paging, independent route permissions; SQL so với server balances/ledger và tick boundaries. Request page size 200 đã kiểm, fixture dưới 200 dòng. |
+| G-AD-05B-02 | U/H/I | Offline hoặc read lỗi không tạo số liệu authoritative giả; refresh sau post không áp response từ query/actor cũ | **PASS (A)** U/API/H/I: stale response và cancellation khi đổi filter/actor/quyền/rời trang, read denial/network, Dock input không bị khóa; SQL fresh reads sau Post đối chiếu số lượng, giá trị và đúng một ledger movement. |
+
+[Closeout AD-05B](../evidence/ad-05b/README.md#closeout-2026-12-03): DONE phạm vi A; main 10/10 jobs tại `65222b8c0cb92ddfdeb95d56151ee6e0d7d599a4`, 11/11 HTTPS/SQL trên source `4bf3f49af2638707f4b1ce011057a1261536845c` và 8/8 raw log hashes khớp receipt. Live revoke dùng đăng nhập lại; denial trong phiên và late response có API/Headless tests. Native Inventory interaction/IME NOT_RUN, B NOT_REQUESTED. Không suy rộng package smoke thành qualification native.
 
 ## AD-06 — Printing và export
 
