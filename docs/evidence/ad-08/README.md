@@ -60,3 +60,54 @@ Các lần chạy tự động theo SHA, package smoke và CI nằm trong [PR #1
 Lượt HTTPS/SQL **20/20 PASS** trên HEAD lúc review `b11d2e2e2675147d6773a40748536b22c436ae32` hiện có 10 log đã đối chiếu SHA-256 trong repository. [Receipt và log](runs/b11d2e2e2675147d6773a40748536b22c436ae32/receipt.json). Kết quả ở HEAD sau sửa được ghi trong [PR #16](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16).
 
 Lượt HTTPS/SQL sau sửa cũng **20/20 PASS** tại source `e152279d7c91fc653ea833ececc93beaa73e89dc`, 0 failed/skipped. Oracle khớp cả 12 kind/UUID/result ID và 12 audit rows. Ca HTTP 409 giữ pending với 0 committed và 0 terminal cho đúng UUID. Đã đối chiếu SHA-256 của 10/10 log. [Receipt và log sau sửa](runs/e152279d7c91fc653ea833ececc93beaa73e89dc/receipt.json).
+
+## Closeout 2026-12-03
+
+**AD-08: DONE trong phạm vi A.** [PR #16 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16) ngày 03/12/2026 (10:42 ICT); final PR HEAD `e7c0d0cfb130d0061b4a61b899f8cd98c4c21bdf`, main merge SHA `a60aef0b95b0398cf378e99d8e1e4f617be4976c`. [Review vòng 2](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16#pullrequestreview-6163314743) kết luận MERGE READY, F16-01/F16-02 đã resolve, không có finding mới. [Compare PR HEAD với merge SHA](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/compare/e7c0d0cfb130d0061b4a61b899f8cd98c4c21bdf...a60aef0b95b0398cf378e99d8e1e4f617be4976c) có 0 file thay đổi.
+
+### Main Full CI — push/main, exact merge SHA
+
+| Workflow | Kết quả | Attempt |
+| --- | --- | --- |
+| [Foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704657) | 1/1 | 1 |
+| [Contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704700) | 3/3 | 1 |
+| [Nested editor](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704685) | 3/3 | 1 |
+| [Runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709) | 3/3 | 1 |
+
+**10/10 jobs success**. Metadata của cả bốn workflow xác nhận event push, branch main, đúng merge SHA và attempt 1. Đọc log cả 10 jobs; Foundation validator PASS (854 files, 515 text files, 520 local links, 18 increments). Số liệu theo runner:
+
+| Suite | Windows x64 | Linux x64 | macOS arm64 |
+| --- | ---: | ---: | ---: |
+| Tooling | 45/45 | 45/45 | 45/45 |
+| Contract | 75/75 | 75/75 | 75/75 |
+| Nested spike Headless | 142/142 | 142/142 | 142/142 |
+| API | 317/317 | 317/317 | 317/317 |
+| Core | 90/90 | 90/90 | 90/90 |
+| Platform | 40/40 | 40/40 | 40/40 |
+| Desktop Headless | 123/123 | 123/123 | 123/123 |
+| **Tổng** | **832/832** | **832/832** | **832/832** |
+
+Runtime 570/570 mỗi RID; xUnit 787/787 mỗi RID, 0 failed/skipped theo log. 2.496 lượt test qua ba runner, không phải 2.496 test ID khác nhau. Runtime Release build 0 warning/0 error; boundary 5 net10.0 projects, 7 directed edges. Contract route parity 57 method/path, missing=0, extra=0, duplicates=0. Package startup/shutdown smoke PASS trên ba RID.
+
+| RID | Runtime job | Artifact ID — SHA-256 ZIP theo metadata và upload log |
+| --- | --- | --- |
+| win-x64 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709/job/143991238917) | [15682518100](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709/artifacts/15682518100) — `501abf66723f62e3ff44439df5a226e41677718ed6c81f8ce5b77dad31fd98f3` |
+| linux-x64 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709/job/143991238641) | [15682518033](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709/artifacts/15682518033) — `6189bda830299a222ee8f5acd615b94f002da51302ec3e0fc132b59d79311263` |
+| osx-arm64 | [log](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709/job/143991239055) | [15683966491](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/47029704709/artifacts/15683966491) — `1fb51641c6f88b8172815c215511da63de2fd475e55ffdc1fb0d9ad11ff73a42` |
+
+Metadata artifact và upload log khớp digest, tên artifact và workflow_run.head_sha/head_branch đúng merge SHA/main; artifacts chưa hết hạn tại closeout. Không tải/giải nén ZIP, không tự hash ZIP hoặc kiểm đếm từng raw XML test; số đếm lấy từ runner logs.
+
+### HTTPS/SQL — provenance và raw oracle
+
+[Receipt sau sửa](runs/e152279d7c91fc653ea833ececc93beaa73e89dc/receipt.json): **20/20 PASS** (dispatch 16, recover 2, revoke 1, race 1), 0 failed/skipped. Source thực chạy `e152279d7c91fc653ea833ececc93beaa73e89dc`; backend pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`, Host DLL SHA-256 `e40e161c856f127c44b9dc43314947b23b6fbc9c16d5d7e847c47aff8e9372af`, fixture `AD08-9E154F4894`. Kestrel trusted HTTPS Development, Desktop API + WEB5, master-write-v1 required, WEB6 và permission cache disabled; Windows 11 x64 build 26300, SDK 10.0.404, runtime 10.0.15, SQL Server 2019 Express LocalDB 15.0.4382.1 schema18.
+
+Review vòng 2 tính lại SHA-256 từ raw bytes của 10/10 log, đếm độc lập các PASS markers và đối chiếu 12/12 tuple kind/UUID/result ID với SQL. Baseline 0 journal/0 audit; sau dispatch 12 journal/12 audit, không đổi qua recover/revoke/race. UUID race `46ec04d9-7d0a-444b-a9a5-4ce251be9c35` khớp [oracle exact](runs/e152279d7c91fc653ea833ececc93beaa73e89dc/oracle-race-exact.txt): 0 committed, 0 terminal; client giữ pending sau HTTP 409. [Compare SQL source với merge SHA](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/compare/e152279d7c91fc653ea833ececc93beaa73e89dc...a60aef0b95b0398cf378e99d8e1e4f617be4976c) chỉ có 12 file docs/evidence, không đổi runtime, probe, test code hoặc backend pin. Không gọi lượt SQL là chạy trực tiếp tại merge SHA; closeout không tự chạy lại Host/LocalDB.
+
+[Supplemental operator evidence](runs/b55eca32e06df794c53d715dea1994422d454cd1-operator-supplemental/receipt.json) thuộc source cũ `b55eca32`, dùng prototype ngoài tracked probe; giữ phạm vi riêng, không tính thêm vào 20/20. Final Headless regression kiểm rõ chứng nhận Create/Update, đổi decision/actor vẫn giữ pending, xác nhận đúng mới giải phóng, zero resend.
+
+### Ranh giới closeout và handoff
+
+- G-AD-08-01/02/03 đạt phạm vi A theo các lớp đã ghi: 12 typed Security kinds, server-authoritative permission/capability, numeric revision (membership có cả related revision), deployment epoch đã review, import preview/apply đúng JSON/revision/digest, confirmation, invalidate quyết định quyền cũ, shared pending fence, exact actor/proof/operation recovery và explicit certified NOT_EXECUTED confirmation. Không tự resend hoặc ghi password/import JSON vào journal.
+- Native Security GUI NOT_RUN; package smoke chỉ xác nhận startup/shutdown. Native Sales/Goods Receipt/Inventory interaction và active IME vẫn NOT_RUN. AD-01B vẫn IN_PROGRESS cho mixed DPI/đổi màn hình vật lý. B NOT_REQUESTED; không công bố production readiness, phát hành hoặc qualification native đầy đủ.
+- Bước tiếp theo không đổi: AD-06 — In và xuất tài liệu (NOT_STARTED). Cần chốt nguồn snapshot, local preview/canonical PDF và license; canonical PDF cần endpoint/backend deliverable mới, không giả định 57 routes hiện có hỗ trợ in. AD-07A/07B/09 vẫn NOT_STARTED; không triển khai các increment này trong closeout.
+- Closeout chỉ sửa docs/evidence, roadmap và acceptance matrix; không sửa runtime, backend pin, package lock hoặc frozen corpus. Main Full CI trên thuộc merge SHA của PR #16, không phải commit closeout tài liệu.

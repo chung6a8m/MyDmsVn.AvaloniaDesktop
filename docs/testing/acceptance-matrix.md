@@ -180,7 +180,7 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 | G-AD-08-02 | U/C/I | Security revision numeric và capability generation giữ đúng; thu hồi quyền khi editor mở chặn ý định mới, dispatched write vẫn theo recovery | **PASS (A)** U/C/I. Numeric Int64, epoch đã duyệt, thu hồi quyền giữa phiên và HTTP 409 tại backend giữ pending. |
 | G-AD-08-03 | C/I | Exact identity, origin/process fence và recovery giữ nguyên cho admin; không coi thay quyền là quyền tự resend | **PASS (A)** C/I. Mất ACK, isolate theo actor, so proof/identity và recovery qua tiến trình mới. |
 
-[Hồ sơ AD-08](../evidence/ad-08/README.md) ghi ca kiểm chứng, nguồn và phạm vi.
+[Hồ sơ AD-08](../evidence/ad-08/README.md) ghi ca kiểm chứng, nguồn và phạm vi. [Closeout 2026-12-03](../evidence/ad-08/README.md#closeout-2026-12-03): DONE phạm vi A; main merge `a60aef0b95b0398cf378e99d8e1e4f617be4976c`, 10/10 jobs, 570/570 runtime tests mỗi RID (Headless 123/123 gồm 3 regression F16-01/F16-02); HTTPS/SQL 20/20 tại source `e152279d7c91fc653ea833ececc93beaa73e89dc`, 10/10 raw log hashes khớp receipt và 12/12 kind/UUID/result ID khớp SQL. Native Security GUI NOT_RUN, B NOT_REQUESTED; smoke startup/shutdown không thay native qualification.
 
 ## AD-09 — Measured Improvements
 
