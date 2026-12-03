@@ -86,7 +86,7 @@ jobs:
           )
       - name: Build the locked self-contained candidate
         run: |
-          dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true
+          dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true -p:Version="$VERSION"
           dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:Version="$VERSION" -o "$PACKAGE"
           python spikes/ad-00b/package-notices.py "$PACKAGE" --project "$APP" --inventory
       - name: Install Linux X11 smoke dependencies

@@ -5,7 +5,7 @@ Workflow [AD-07A package candidates](../../.github/workflows/ad-07a-packaging.ym
 ## Cài và mở
 
 1. Đối chiếu `candidate.json` với commit và RID dự định dùng. Tính SHA256 của archive bằng `Get-FileHash -Algorithm SHA256 <archive>` trên Windows, `sha256sum <archive>` trên Linux hoặc `shasum -a 256 <archive>` trên macOS. Đối chiếu với file `.sha256` và manifest từ workflow run đã xác thực. Checksum kiểm tra tính toàn vẹn tải xuống. Candidate hiện được ghi nhận unsigned và macOS chưa notarize.
-2. Giải nén bằng `tar -xf <archive> -C <thư-mục-mới>` vào thư mục chương trình mới, ngoài checkout và các đường dẫn dữ liệu bên dưới. Giữ cả thư mục tài nguyên/native cạnh executable. Nếu giải nén dở hoặc hết dung lượng, bỏ thư mục giải nén dở rồi thử lại vào một thư mục trống khác.
+2. Tạo một thư mục staging trống cạnh thư mục chương trình dự định, ngoài checkout và các đường dẫn dữ liệu bên dưới. Chạy `tar -xf <archive> -C <staging>`. Chỉ khi lệnh thành công, đổi tên staging thành tên thư mục phiên bản mới. Giữ cả thư mục tài nguyên/native cạnh executable. Nếu giải nén dở hoặc hết dung lượng, bỏ thư mục staging dở rồi thử lại vào một thư mục trống khác.
 3. Mở `MyDmsVn.AvaloniaDesktop.exe` trên Windows hoặc chạy `./MyDmsVn.AvaloniaDesktop` từ thư mục chương trình trên Linux/macOS. Linux smoke dùng X11 qua Xvfb. Các thư viện hệ thống và desktop session vẫn do hệ điều hành cung cấp. Nhập origin HTTPS của deployment được phép trong màn hình Kết nối.
 
 ## Nâng cấp, rollback và gỡ
@@ -23,7 +23,7 @@ Workflow [AD-07A package candidates](../../.github/workflows/ad-07a-packaging.ym
 
 ## Tạo và kiểm chứng candidate
 
-Xem các bước locked restore/publish trong [workflow](../../.github/workflows/ad-07a-packaging.yml). Dùng checkout sạch và output publish mới theo SHA/RID. Baseline lấy bằng `git archive` ở SHA đã ghim, với `SourceRevisionId` giữ provenance. Chạy script notices cho cả hai publish, thêm `--inventory` cho candidate. Sau đó:
+Xem các bước locked restore/publish trong [workflow](../../.github/workflows/ad-07a-packaging.yml). Dùng checkout sạch và output publish mới theo SHA/RID. Truyền cùng `-p:Version=1.1.0-ad07a.1` cho cả locked restore và publish của candidate để version trong assets, manifest và assembly khớp nhau. Baseline lấy bằng `git archive` ở SHA đã ghim, với `SourceRevisionId` giữ provenance. Chạy script notices cho cả hai publish, thêm `--inventory` cho candidate. Sau đó:
 
 ```text
 python build/packaging/verify_candidate.py --package <publish> --previous-package <baseline-publish> --output <candidate-output-mới> --rid <RID> --commit <full-client-sha> --previous-commit 13dfb93b9a31f6c512b6b18d17980010ff0fdb49

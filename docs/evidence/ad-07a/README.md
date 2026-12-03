@@ -25,4 +25,4 @@ SHA256 snapshot pristine ghi từ fixture trên Windows x64, do test tính lại
 
 ## Kết quả theo HEAD
 
-Kết quả chi tiết và link artifact được ghi theo SHA trên PR. Native candidate smoke chỉ bao gồm cài, khởi chạy/thoát, chuyển binary, lỗi gói dở, round-trip layout và gỡ thư mục chương trình. HTTPS/SQL, OS signing, clean-machine và AD-07B dùng hồ sơ riêng theo môi trường thực chạy.
+Kết quả chi tiết, lệnh và link artifact được ghi theo SHA trên [PR #18](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/18). Native candidate smoke chỉ bao gồm cài, khởi chạy/thoát, chuyển binary, lỗi gói dở, round-trip layout và gỡ thư mục chương trình. HTTPS/SQL, OS signing, clean-machine và AD-07B dùng hồ sơ riêng theo môi trường thực chạy.
