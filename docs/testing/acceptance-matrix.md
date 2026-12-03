@@ -151,9 +151,9 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
-| G-AD-06-01 | D/U | Pin engine/version/font/license trước phân phối; xác định rõ PDF local preview hay canonical PDF cần backend mới; historical snapshot có quyết định dữ liệu | NOT_STARTED |
-| G-AD-06-02 | U/N | PDF tiếng Việt, A4/A5, portrait/landscape, margin và page break được xem thật; mở viewer OS trên từng OS được claim | NOT_STARTED |
-| G-AD-06-03 | N | Print dialog/driver và bản giấy đúng ở printer/OS đã chạy; lưu evidence, không dùng PDF render làm PASS in vật lý | NOT_STARTED |
+| G-AD-06-01 | D/U | Pin engine/version/font/license trước phân phối; xác định rõ PDF local preview hay canonical PDF cần backend mới; historical snapshot có quyết định dữ liệu | PASS D/U — [nguồn, quyền và giấy phép](../evidence/ad-06/README.md). |
+| G-AD-06-02 | U/N | PDF tiếng Việt, A4/A5, portrait/landscape, margin và page break được xem thật; mở viewer OS trên từng OS được claim | PASS U — [PDF và hình học](../evidence/ad-06/rendered/verification.txt). Windows viewer có lượt riêng; Linux/macOS NOT_RUN. |
+| G-AD-06-03 | N | Print dialog/driver và bản giấy đúng ở printer/OS đã chạy; lưu evidence, không dùng PDF render làm PASS in vật lý | Windows Edge print preview/cancel đã chạy với PDF mẫu. Driver/bản giấy NOT_RUN. |
 
 ## AD-07A — Packaging và upgrade
 

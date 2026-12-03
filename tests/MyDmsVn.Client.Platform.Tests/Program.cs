@@ -7,6 +7,9 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args is ["--write-print-preview-fixtures", var pdfDirectory])
+            return PrintPreviewPdfTests.WriteFixtures(pdfDirectory);
+
         if (args is ["--sales-post-worker", var salesDirectory, _])
             return await HoldSalesPostBoundary(salesDirectory);
 

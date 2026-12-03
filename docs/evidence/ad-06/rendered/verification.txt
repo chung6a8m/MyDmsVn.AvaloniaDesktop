@@ -1,0 +1,7 @@
+PyMuPDF 1.24.14
+PASS sales-A4-portrait.pdf  5 pages  595.276x841.890 pt  sha256=8e1d6026d79aa635b0feac06170d1b152be88eda51ad0fd04bbd2e33568067f6
+PASS sales-A4-landscape.pdf  8 pages  841.890x595.276 pt  sha256=dbcc6b8525b458a8d7ad05d4b69ab29a739b060cefe276828dd74d81d41ccbe4
+PASS sales-A5-portrait.pdf  8 pages  419.528x595.276 pt  sha256=7b5de4bdeff0c9fb907ee5d4467234ba06df5b61c3b09bd2155b712ffa76c7ce
+PASS sales-A5-landscape.pdf  13 pages  595.276x419.528 pt  sha256=c82bb19c8561c343bab1c50d32a419febd9ed9f000a16da18d676769db524866
+PASS receipt-A5-portrait.pdf  4 pages  419.528x595.276 pt  sha256=245bc8e4d9fb53d13fa006eba3e571d16d8d4b10a7f688f3e034c59546734e84
+PASS long-header-A5-portrait.pdf  1 pages  419.528x595.276 pt  sha256=164b4893ef30ec74aa0d36f06f8af299075e7c2499ae07197e93852dd1317a05

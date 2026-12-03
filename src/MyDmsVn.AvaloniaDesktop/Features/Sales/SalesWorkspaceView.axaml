@@ -41,6 +41,7 @@
         </ListBox>
         <WrapPanel Grid.Row="3" ItemSpacing="6" LineSpacing="6">
             <Button Content="Mở phiếu" Command="{Binding OpenSaleCommand}" />
+            <Button Name="PreviewPdfButton" Content="Bản xem trước PDF" IsEnabled="{Binding CanPreview}" Click="ShowPreview" />
             <Button Content="Trang trước" Command="{Binding PreviousCommand}" />
             <Button Content="Trang sau" Command="{Binding NextCommand}" />
         </WrapPanel>

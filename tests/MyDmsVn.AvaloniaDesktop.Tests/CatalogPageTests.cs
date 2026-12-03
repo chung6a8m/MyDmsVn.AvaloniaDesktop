@@ -263,6 +263,16 @@ public sealed partial class CatalogPageTests
         }
         public event Action? Changed;
 
+        public void SetDocumentRead(string feature, bool canRead)
+        {
+            Current = Current! with
+            {
+                Capabilities = new Dictionary<string, SessionCapabilities> { [feature] = new(canRead, false, false) }
+            };
+            Changed?.Invoke();
+        }
+
+
         public void ChangeInventoryCapability(bool canRead)
         {
             Current = Current! with
