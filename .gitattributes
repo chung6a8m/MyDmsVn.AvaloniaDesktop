@@ -50,6 +50,7 @@ contracts/captures/openapi/v1-native.json -text -whitespace
 # AD-05A SQL evidence digests use LF on all checkouts.
 docs/evidence/ad-05a/runs/**/*.txt text eol=lf
 docs/evidence/ad-05b/runs/**/*.txt text eol=lf
+docs/evidence/ad-08/runs/**/*.txt text eol=lf
 
 # Frozen upstream fixtures must retain exact bytes and hashes on every OS.
 # Keep this rule last; imported nested attributes must be audited at AD-00A.

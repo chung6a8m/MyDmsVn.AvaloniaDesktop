@@ -31,3 +31,23 @@ Mật khẩu và JSON nhập quyền chỉ dùng trong phiên nhập liệu và 
 Các bước tái lập fixture HTTPS/SQL và cách chạy oracle ở [probe AD-08](../../../tools/ad-08-live/README.md).
 
 B **NOT REQUESTED**. Kiểm chứng thao tác GUI Security native **NOT RUN**. Smoke gói chỉ kiểm chứng khởi động và thoát.
+
+## Kiểm chứng HTTPS và SQL
+
+Lượt chuẩn **20/20 PASS**, 0 failed/skipped, tại source `b55eca32e06df794c53d715dea1994422d454cd1`. Backend Kestrel Development chạy HTTPS localhost tin cậy trên Windows 11 Home Single Language x64 build 26300, SDK 10.0.404, .NET 10.0.15, SQL Server 2019 Express LocalDB 15.0.4382.1, schema18. Desktop API và WEB5 bật, yêu cầu `master-write-v1`, WEB6 tắt. [Lệnh, source, hash backend và probe, 10 raw log hashes](runs/b55eca32e06df794c53d715dea1994422d454cd1/receipt.json).
+
+| Phần | Kết quả |
+| --- | --- |
+| Dispatch | 16/16. Cả 12 kind ghi và trả revision, hai preview đọc, xung đột revision trước dispatch, mất ACK cho import và mật khẩu. Hàng và bytes SQLite không có hai mật khẩu thử hoặc JSON import dạng gốc/escape. [Log](runs/b55eca32e06df794c53d715dea1994422d454cd1/dispatch.txt) |
+| Recover | 2/2. Actor hoặc proof khác giữ pending. Tiến trình mới chỉ đọc cùng kết quả đã commit và giải phóng đúng record. [Log](runs/b55eca32e06df794c53d715dea1994422d454cd1/recover.txt) |
+| Revoke | 1/1. Thu hồi quyền quản trị trong phiên đang mở chặn ý định mới trước khi gửi. [Log](runs/b55eca32e06df794c53d715dea1994422d454cd1/revoke.txt) |
+| Race | 1/1. Bump revision sau admission làm server trả HTTP 409. Client giữ pending. Oracle tìm đúng UUID thấy 0 committed và 0 terminal. [Log](runs/b55eca32e06df794c53d715dea1994422d454cd1/race.txt) · [Oracle UUID](runs/b55eca32e06df794c53d715dea1994422d454cd1/oracle-race-exact.txt) |
+| Oracle | 12/12 khớp kind, UUID và result ID. 12 dòng audit. Số liệu bất biến qua recover, revoke và race. [Baseline](runs/b55eca32e06df794c53d715dea1994422d454cd1/oracle-before.txt) · [Sau dispatch](runs/b55eca32e06df794c53d715dea1994422d454cd1/oracle-dispatch.txt) |
+
+Một probe tạm chạy riêng trên cùng source runtime, ngoài bộ 20 ca, dừng một thao tác thử trước khi gửi HTTP. SQL oracle riêng kiểm baseline và số hàng. Operator kiểm `INDETERMINATE`, ghi chứng nhận `VerifiedPreDispatchStop` gắn với hash của trace dừng trước khi gửi, rồi kiểm lại đúng `NOT_EXECUTED`. Một tiến trình client khác nhận đúng chứng nhận, lấy baseline có quyền và giải phóng pending với 0 mutation gửi lại. [Receipt và 6 raw log hashes](runs/b55eca32e06df794c53d715dea1994422d454cd1-operator-supplemental/receipt.json).
+
+## Review và kiểm chứng tự động
+
+Review độc lập đối chiếu source backend đã pin và kiểm soát secret. Đã giữ deployment epoch đến bước xác nhận, siết numeric revision trong resolution và kiểm tra POST preview vẫn đọc được khi capability tắt. Gate Headless đầu tiên phát hiện ca Connection dùng kind Security cũ trong khi AD-08 chuyển xử lý sang trang Quản trị quyền. Ca này giờ dùng record legacy WEB4 để kiểm hành vi Connection và bổ sung ca định tuyến Security giữ nguyên pending.
+
+Các lần chạy tự động theo SHA, package smoke và CI nằm trong [PR #16](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/16).
