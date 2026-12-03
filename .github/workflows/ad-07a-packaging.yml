@@ -1,0 +1,111 @@
+name: AD-07A package candidates
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ad-07a-packaging.yml'
+      - 'build/packaging/**'
+      - 'src/**'
+      - 'tests/MyDmsVn.Client.Platform.Tests/**'
+      - 'tests/tooling/**'
+      - 'tools/verify-runtime-smoke.py'
+      - 'spikes/ad-00b/package-notices.py'
+      - 'spikes/ad-00b/notices/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.config'
+      - 'global.json'
+      - 'backend-contract.lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ad-07a-packaging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    name: Portable package and native verification (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      RID: ${{ matrix.rid }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      AVALONIA_TELEMETRY_OPTOUT: '1'
+      APP: src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj
+      VERSION: 1.1.0-ad07a.1
+      BASELINE_SHA: 13dfb93b9a31f6c512b6b18d17980010ff0fdb49
+      BASELINE_PACKAGE: artifacts/ad-07a/${{ github.event.pull_request.head.sha || github.sha }}/${{ matrix.rid }}/previous
+      PACKAGE: artifacts/ad-07a/${{ github.event.pull_request.head.sha || github.sha }}/${{ matrix.rid }}/publish
+      EVIDENCE: artifacts/ad-07a/${{ github.event.pull_request.head.sha || github.sha }}/${{ matrix.rid }}/candidate
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: src/**/packages.lock.json
+      - name: Confirm source and pinned SDK
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          python -c "import json,subprocess; assert subprocess.check_output(['dotnet','--version'], text=True).strip() == json.load(open('global.json'))['sdk']['version']"
+          python -c "import shutil,tempfile; print('Checkout free bytes:', shutil.disk_usage('.').free); print('Temporary directory free bytes:', shutil.disk_usage(tempfile.gettempdir()).free)"
+      - name: Build the pinned previous version from a source archive
+        run: |
+          if ! git cat-file -e "$BASELINE_SHA^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$BASELINE_SHA"
+          fi
+          previous_source=$(mktemp -d)
+          previous_output="$PWD/$BASELINE_PACKAGE"
+          git archive "$BASELINE_SHA" | tar -x -C "$previous_source"
+          (
+            cd "$previous_source"
+            dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true
+            dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:SourceRevisionId="$BASELINE_SHA" -o "$previous_output"
+            python spikes/ad-00b/package-notices.py "$previous_output" --project "$APP"
+          )
+      - name: Build the locked self-contained candidate
+        run: |
+          dotnet restore "$APP" --locked-mode --configfile NuGet.config -p:SelfContained=true
+          dotnet publish "$APP" -c Release -r "$RID" --self-contained true --no-restore -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false -p:Version="$VERSION" -o "$PACKAGE"
+          python spikes/ad-00b/package-notices.py "$PACKAGE" --project "$APP" --inventory
+      - name: Install Linux X11 smoke dependencies
+        if: matrix.rid == 'linux-x64'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth
+      - name: Assemble and verify the candidate outside the checkout
+        run: |
+          args=(build/packaging/verify_candidate.py --package "$PACKAGE" --output "$EVIDENCE" --rid "$RID" --commit "$SOURCE_SHA" --previous-package "$BASELINE_PACKAGE" --previous-commit "$BASELINE_SHA")
+          if [[ "$RID" == linux-x64 ]]; then
+            xvfb-run -a -s '-screen 0 1366x768x24' python "${args[@]}"
+          else
+            python "${args[@]}"
+          fi
+      - name: Upload verified candidate and evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ad-07a-${{ matrix.rid }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ env.EVIDENCE }}/
+          retention-days: 14
+          if-no-files-found: error
