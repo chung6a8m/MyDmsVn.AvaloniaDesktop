@@ -10,6 +10,29 @@ PACKAGE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "build/packag
 
 
 class CandidateTests(unittest.TestCase):
+    def test_storage_receipt_cannot_admit_requests_or_field_changes(self):
+        expected = {
+            "schemaVersion": 1,
+            "mode": "read",
+            "draft": PACKAGE["FIXTURE_DRAFT"],
+            "pending": PACKAGE["FIXTURE_PENDING"],
+            "wrongActorDraftAbsent": True,
+            "wrongProfileDraftAbsent": True,
+            "sameOriginMasterWriteBlocked": True,
+            "httpRequests": 0,
+        }
+        validate = PACKAGE["validate_state_receipt"]
+        validate(expected, "read")
+        for overrides in (
+            {"httpRequests": 1}, {"httpRequests": False},
+            {"sameOriginMasterWriteBlocked": False}, {"sameOriginMasterWriteBlocked": 1},
+            {"pending": {"protocol": "master-write-v1"}},
+            {"draft": {"rawContent": "hàng"}},
+            {"draft": {**expected["draft"], "unexpected": "extra"}},
+        ):
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                validate({**expected, **overrides}, "read")
+
     def test_extraction_preserves_files_and_refuses_to_install_over_existing_version(self):
         with tempfile.TemporaryDirectory() as work:
             work = Path(work)

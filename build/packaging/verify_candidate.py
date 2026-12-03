@@ -21,7 +21,22 @@ ROOT = Path(__file__).resolve().parents[2]
 SMOKE = runpy.run_path(str(ROOT / "tools/verify-runtime-smoke.py"))
 APP = SMOKE["APP"]
 RUNTIMES = SMOKE["RUNTIME_LIBRARIES"]
-APP_ROOT = ROOT / "src" / APP
+PROBE_PROJECT = Path(__file__).with_name("StateProbe") / "StateProbe.csproj"
+FIXTURE_ORIGIN = "https://package-fixture.example.test"
+FIXTURE_DRAFT = {
+    "scope": {"origin": FIXTURE_ORIGIN, "profile": "AD-07A fixture", "actorUserId": 11},
+    "documentKey": "sample-sales",
+    "rawContent": "  Phiếu bán chưa xong…\r\nSố lượng: -1,\t",
+    "serverId": "42",
+    "serverVersion": "AQAAAAAAAAA=",
+}
+FIXTURE_PENDING = {
+    "origin": FIXTURE_ORIGIN, "protocol": "web5-resolution-v1",
+    "deploymentEpoch": "804fd101-8a2c-4c71-b676-550f4afdd970",
+    "actorUserId": 11, "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
+    "fingerprint": "a" * 64, "kind": "Sales.Create", "method": "POST",
+    "routeScope": "/api/v1/sales-receipts", "targetId": None,
+}
 
 
 def tree_hashes(folder, *, omit_symbols=False):
@@ -86,22 +101,59 @@ def package_details(package, rid):
     return versions[0], exe, SMOKE["included_runtime"](package), hashes
 
 
-def launch(installed, work, rid, commit, details, stage):
+def validate_state_receipt(state, mode):
+    flags = ("wrongActorDraftAbsent", "wrongProfileDraftAbsent", "sameOriginMasterWriteBlocked")
+    fields = {"schemaVersion", "mode", "draft", "pending", "httpRequests", *flags}
+    if (not isinstance(state, dict) or state.keys() != fields
+            or type(state["schemaVersion"]) is not int or state["schemaVersion"] != 1
+            or state["mode"] != mode or type(state["httpRequests"]) is not int or state["httpRequests"] != 0
+            or any(state[flag] is not True for flag in flags)):
+        raise ValueError("Invalid package state receipt or HTTP request observed")
+    if state["draft"] != FIXTURE_DRAFT or state["pending"] != FIXTURE_PENDING:
+        raise ValueError("The installed version observed different draft or pending state")
+
+
+def build_state_probe(package, work):
+    build = work / "probe-build"
+    output = work / "probe"
+    subprocess.run(
+        ["dotnet", "build", str(PROBE_PROJECT), "-c", "Release", "--artifacts-path", str(build),
+         "-o", str(output), "--configfile", str(ROOT / "NuGet.config"),
+         "-p:RestoreLockedMode=true", f"-p:PackageRoot={package}"],
+        cwd=ROOT, check=True, timeout=120,
+    )
+    return output / "StateProbe.dll"
+
+
+def launch(installed, work, rid, commit, details, stage, probe, *, mode="read"):
     _, exe, runtime, hashes = details
     receipt = work / f"{stage}.json"
-    env = {key: value for key, value in os.environ.items() if not key.startswith("DOTNET_ROOT")}
-    env["AVALONIA_TELEMETRY_OPTOUT"] = "1"
+    state_receipt = work / f"{stage}.json.state.json"
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("DOTNET_ROOT")
+           and key.upper() != "DOTNET_STARTUP_HOOKS"}
+    env.update(AVALONIA_TELEMETRY_OPTOUT="1", DOTNET_STARTUP_HOOKS=str(probe),
+               MYDMSVN_PACKAGE_STATE_PROBE=mode)
     started = time.monotonic()
     result = subprocess.run([str(installed / exe), "--smoke", str(receipt)],
                             cwd=work, env=env, timeout=60,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if result.returncode or not receipt.is_file() or not 0 < receipt.stat().st_size <= 4096:
+    if (result.returncode or any(not path.is_file() or not 0 < path.stat().st_size <= 4096
+                                 for path in (receipt, state_receipt))):
         raise ValueError(f"Native smoke failed during {stage} (exit {result.returncode})")
     data = json.loads(receipt.read_bytes(), object_pairs_hook=SMOKE["unique_fields"])
     SMOKE["validate"](data, rid, commit, hashes[f"{APP}.dll"], *runtime)
+    state = json.loads(state_receipt.read_bytes(), object_pairs_hook=SMOKE["unique_fields"])
+    validate_state_receipt(state, mode)
     if tree_hashes(installed) != hashes:
         raise ValueError("Native smoke changed the installed files")
-    return {"stage": stage, "seconds": round(time.monotonic() - started, 3), "receipt": data}
+    return {"stage": stage, "seconds": round(time.monotonic() - started, 3), "receipt": data,
+            "state": state, "stateReceiptSha256": SMOKE["file_hash"](state_receipt)}
+
+
+def state_hashes(work):
+    root = work / "smoke-data"
+    paths = ("drafts/drafts.sqlite3", "pending/pending-operations.sqlite3")
+    return {path: SMOKE["file_hash"](root / path) for path in paths}
 
 
 def layout_identity(layout):
@@ -130,6 +182,9 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
         if work.is_relative_to(ROOT):
             raise ValueError("Native validation requires a temporary directory outside the checkout")
         temporary_free = shutil.disk_usage(work).free
+        # The same hook must load into both runtimes. Compile against the older
+        # contract assembly, since an app may bind to a newer assembly version.
+        probe = build_state_probe(previous, work)
         archive = work / name
         old_archive = work / "previous.tar.gz"
         archive_package(package, archive, hashes)
@@ -141,14 +196,15 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
         old = versions / prior_version
         new = versions / version
         install_package(old_archive, old, prior_hashes)
-        runs = [launch(old, work, rid, previous_commit, baseline, "previous-install")]
+        runs = [launch(old, work, rid, previous_commit, baseline, "previous-install", probe, mode="seed")]
+        original_state_hashes = state_hashes(work)
 
         # The old executable creates the layout. Select a nondefault tab so a reset is detectable.
         layout = work / "smoke-data/settings/workspace-layout.json"
         data = json.loads(layout.read_bytes())
         data["activeTab"] = "settings"
         write_json(layout, data)
-        runs.append(launch(old, work, rid, previous_commit, baseline, "previous-layout"))
+        runs.append(launch(old, work, rid, previous_commit, baseline, "previous-layout", probe))
         identity = layout_identity(layout)
         if identity[0] != 1 or identity[2] != "settings":
             raise ValueError("The old binary did not round-trip the nondefault layout")
@@ -163,22 +219,22 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
             pass
         else:
             raise ValueError("An incomplete archive unexpectedly installed")
-        if new.exists() or SMOKE["file_hash"](layout) != layout_hash:
+        if new.exists() or SMOKE["file_hash"](layout) != layout_hash or state_hashes(work) != original_state_hashes:
             raise ValueError("Interrupted install activated a version or modified user data")
-        runs.append(launch(old, work, rid, previous_commit, baseline, "previous-after-interruption"))
+        runs.append(launch(old, work, rid, previous_commit, baseline, "previous-after-interruption", probe))
 
         install_package(archive, new, hashes)
-        runs.append(launch(new, work, rid, commit, candidate, "candidate-upgrade"))
-        if layout_identity(layout) != identity:
-            raise ValueError("Upgrade lost the previous layout selection")
+        runs.append(launch(new, work, rid, commit, candidate, "candidate-upgrade", probe))
+        if layout_identity(layout) != identity or state_hashes(work) != original_state_hashes:
+            raise ValueError("Upgrade changed the previous layout selection, draft or pending database")
         # Uninstall only the candidate version folder allocated to this smoke test.
         before_removal = tree_hashes(work / "smoke-data")
         shutil.rmtree(new)
         if new.exists() or tree_hashes(work / "smoke-data") != before_removal:
             raise ValueError("Removing the candidate changed user data")
-        runs.append(launch(old, work, rid, previous_commit, baseline, "previous-after-removal"))
-        if layout_identity(layout) != identity:
-            raise ValueError("Isolated rollback lost the previous layout selection")
+        runs.append(launch(old, work, rid, previous_commit, baseline, "previous-after-removal", probe))
+        if layout_identity(layout) != identity or state_hashes(work) != original_state_hashes:
+            raise ValueError("Isolated rollback changed the previous layout selection, draft or pending database")
 
         lock_files = sorted((ROOT / "src").glob("*/packages.lock.json"))
         backend = json.loads((ROOT / "backend-contract.lock.json").read_bytes())["source"]["commit"]
@@ -210,6 +266,8 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
                          "archiveSha256": previous_hash, "archiveBytes": old_archive.stat().st_size},
             "layout": {"schemaVersion": identity[0], "beforeUpgradeSha256": layout_hash,
                        "preservedThroughUpgradeAndRollback": True},
+            "packageStateProbe": {"assemblySha256": SMOKE["file_hash"](probe),
+                                  "retainedDatabaseSha256": original_state_hashes},
             "interruption": "truncated archive with separate staging and unchanged previous version",
             "nativeLaunches": runs,
         }
@@ -222,6 +280,12 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
                 raise ValueError("The final archive copy failed checksum validation")
             (staged / f"{name}.sha256").write_text(f"{archive_hash}  {name}\n", encoding="ascii", newline="\n")
             write_json(staged / "candidate.json", report)
+            receipts = staged / "receipts"
+            receipts.mkdir()
+            for run in runs:
+                for suffix in (".json", ".json.state.json"):
+                    receipt = run["stage"] + suffix
+                    shutil.copyfile(work / receipt, receipts / receipt)
             staged.rename(output)
 
 
