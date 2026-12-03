@@ -7,4 +7,4 @@
 - [x] Khóa SHA candidate, chạy workflow đóng gói hiện có cho ba RID, tải và đối chiếu manifest, archive, receipts và checksum.
 - [x] Chạy validator, whitespace, AD-00A và CI runtime/editor. Đối chiếu report theo SHA và đọc số ca thực.
 - [x] Thử những ca tương tác an toàn bằng archive đúng SHA. Ghi OS/CPU/desktop session và giới hạn thiết bị hoặc backend. Giữ các ca chưa chạy mở.
-- [ ] Đối chiếu support matrix, hướng dẫn và roadmap với evidence; review độc lập, chạy gate lại trên HEAD cuối và mở PR để review.
+- [x] Đối chiếu support matrix, hướng dẫn và roadmap với evidence; review độc lập và mở [PR #19](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/19). Kiểm tra gate trên HEAD cuối ở trang Checks của PR.

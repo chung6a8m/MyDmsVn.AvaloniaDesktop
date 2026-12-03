@@ -32,14 +32,14 @@ Mỗi RID chạy 5 lượt apphost thành công với fixture tổng hợp và *
 
 ## Windows 11 tương tác
 
-2026-12-03 từ 06:56:16 đến 06:59:37 UTC theo log startup/shutdown. Windows 11 Home Single Language x64 build 26300 trên laptop, phiên Win32 tương tác một màn hình, input en-US. Chạy `MyDmsVn.AvaloniaDesktop.exe` từ thư mục tạm ngoài checkout sau khi giải nén và xác minh toàn bộ 294 tệp từ archive `win-x64` trong bảng. Các đường dẫn settings/drafts/pending/logs của ứng dụng desktop chưa có trước lượt chạy. Dùng shell thông thường, cửa sổ giao diện thật và ghi chú tổng hợp. Backend **N/A** cho lượt này.
+2026-12-03 từ 06:56:16 đến 06:59:37 UTC theo log startup/shutdown. Windows 11 Home Single Language 26H2 x64 build 26300.9974 trên laptop, desktop Win32 tương tác, một màn hình 1920 × 1080, DPI hệ thống 96 (100%), input en-US. Chạy `MyDmsVn.AvaloniaDesktop.exe` từ thư mục tạm ngoài checkout sau khi giải nén và xác minh toàn bộ 294 tệp từ archive `win-x64` trong bảng. Các đường dẫn settings/drafts/pending/logs của ứng dụng desktop chưa có trước lượt chạy. Khởi chạy bằng PowerShell Start-Process từ thư mục cài, thao tác chuột/phím qua Computer Use và đọc focus/value qua UI Automation. Backend **N/A** cho lượt này. SHA-256 record vòng đời là `8349febe87e6699bcba98e52f366aa5f6aa3c959c1d1e960795128609c2de430`. [Record startup/shutdown](windows-lifecycle.json).
 
 | Ca | Quan sát |
 | --- | --- |
-| G-AD-07B-01 · launch | Cửa sổ MyDmsVn mở và hiện Không gian làm việc cùng trạng thái Sẵn sàng. Sau khi trả ô mẫu về rỗng, Alt+F4 đóng cửa sổ và log ghi shutdown. |
+| G-AD-07B-01 · launch | Cửa sổ MyDmsVn mở và hiện Không gian làm việc cùng trạng thái Sẵn sàng. Sau khi trả ô mẫu về rỗng, Alt+F4 đóng cửa sổ và log ghi shutdown. Lượt mở lại 07:00:50–07:01:54 UTC phục hồi tab mẫu đang active với ô nhập rỗng. |
 | G-AD-07B-02 · workspace | Ctrl+3 mở Chứng từ mẫu A. **Tách cửa sổ** mở một cửa sổ riêng. Tab từ ô nhập chuyển focus đến **Đưa về thanh tab**. Enter ghép lại, tab active và giữ nguyên nội dung. |
 | G-AD-07B-02 · text/UIA | Chèn chuỗi literal `Tiếng Việt có dấu – AD-07B` vào ô ghi chú mẫu. Chữ hiển thị đủ dấu, giá trị và focus đọc được qua UI Automation. Native IME composition, TextPattern selection và screen reader vẫn NOT_RUN. |
-| G-AD-07B-02 · hủy thoát | Alt+F4 hiện hộp thoại xác nhận cho nội dung chưa lưu. Lần thử gửi Escape tới cửa sổ shell khi hộp thoại đang mở không xác nhận được hành vi Escape khi focus ở hộp thoại. Nút **Tiếp tục nhập** đóng hộp thoại và giữ nguyên ghi chú. |
+| G-AD-07B-02 · hủy thoát | Alt+F4 hiện hộp thoại xác nhận cho nội dung chưa lưu. Lần thử gửi Escape tới cửa sổ shell khi hộp thoại đang mở không xác nhận được hành vi Escape khi focus ở hộp thoại. Công cụ chỉ liệt kê cửa sổ shell là đích độc lập, vì vậy ca Escape tại modal vẫn chưa xác minh. Nút **Tiếp tục nhập** đóng hộp thoại và giữ nguyên ghi chú. |
 
 Scope đã đăng xuất. Nút lưu nháp bị khóa theo yêu cầu đăng nhập. Máy có LocalDB và chứng thư localhost Development. Lượt này chạy khi chưa có deployment Development đã xác minh với fixture phù hợp, nên HTTPS/SQL end-to-end là NOT_RUN. Linux chỉ có Xvfb ở lượt package, macOS chỉ có job CI. X11 tương tác, XWayland, native Wayland và macOS desktop đều còn mở. Các probe HTTPS/SQL, lookup và PDF trên SHA trước được dẫn trong [support matrix](support-matrix.md).
 
