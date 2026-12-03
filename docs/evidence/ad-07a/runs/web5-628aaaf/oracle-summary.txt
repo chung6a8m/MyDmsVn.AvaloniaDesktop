@@ -1,0 +1,9 @@
+Counts: SalesReceipts / SalesReceiptLines / WebOperationJournal / StockLedger
+Before: COUNTS|19|38|49|17
+After dispatch: COUNTS|20|40|50|17
+After recover: COUNTS|20|40|50|17
+After blocked: COUNTS|20|40|50|17
+Delta: 1 / 2 / 1 / 0
+Exact committed SQL identity matched the durable pre-dispatch SQLite identity.
+Exact result document (synthetic): 20
+SQL result and counts were unchanged after recover and blocked.

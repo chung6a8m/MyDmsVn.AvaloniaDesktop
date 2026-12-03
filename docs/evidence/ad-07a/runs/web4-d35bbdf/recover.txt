@@ -1,0 +1,5 @@
+PASS web4-wrong-actor-keeps-migrated-fence-without-read
+PASS web4-fence-blocks-master-write-same-origin
+PASS web4-wrong-fingerprint-keeps-fence-after-real-status
+PASS web4-exact-v1-context-and-status-settle-without-business-post
+PASS master-write-reserves-fence-only-after-exact-settlement

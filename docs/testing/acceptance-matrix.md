@@ -160,8 +160,8 @@ UIA TextPattern selection, phát âm screen reader, native IME đang composition
 | ID | Lớp | Điều kiện đạt | Trạng thái |
 | --- | --- | --- | --- |
 | G-AD-07A-01 | P/N | Artifact có version/RID/SHA256, cài và launch ngoài checkout; paths, native dependencies, signature/notarization đúng phạm vi phân phối | NOT_STARTED |
-| G-AD-07A-02 | S/P | Snapshot phiên bản cũ có draft/raw text/layout/pending đọc được sau upgrade; migration fail/rollback giữ dữ liệu gốc và fence | NOT_STARTED |
-| G-AD-07A-03 | C/I/P | Pending readback protocol cũ còn được resolve sau upgrade; master-write kind mới không làm mất parser/identity cũ | NOT_STARTED |
+| G-AD-07A-02 | S/P | Snapshot phiên bản cũ có draft/raw text/layout/pending đọc được sau upgrade; migration fail/rollback giữ dữ liệu gốc và fence | PASS S/P trong phạm vi fixture. Storage test bao phủ snapshot schema 1 và rollback transaction. Apphost từ hai package giữ draft/raw text, layout, pending và fence qua cài dở, nâng cấp và quay về bản cũ trên ba RID. [Hồ sơ](../evidence/ad-07a/README.md). |
+| G-AD-07A-03 | C/I/P | Pending readback protocol cũ còn được resolve sau upgrade; master-write kind mới không làm mất parser/identity cũ | PASS C/I cho resolver WEB4 và WEB5 qua HTTPS/SQL tổng hợp, P cho storage fixture và fence. Master Write được kiểm giữ slot trong SQLite, chưa chạy live dispatch. [Receipt và oracle](../evidence/ad-07a/README.md#https-và-sql). |
 | G-AD-07A-04 | U/P | Nếu chọn updater: unresolved write chặn activation/restart tới khi tương thích được chứng minh; không auto update/resend để thoát pending | NOT_STARTED |
 
 ## AD-07B — Cross-platform qualification

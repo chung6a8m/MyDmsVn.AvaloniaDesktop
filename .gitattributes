@@ -56,6 +56,9 @@ docs/evidence/ad-08/runs/**/*.txt text eol=lf
 src/MyDmsVn.Client.Platform/Printing/Notices/*.txt text eol=lf
 docs/evidence/ad-06/rendered/verification.txt text eol=lf
 
+# Keep the AD-07A SQL oracle query hash stable across checkouts.
+tools/ad-02b-live/upgrade-oracle.sql text eol=lf
+
 # Frozen upstream fixtures must retain exact bytes and hashes on every OS.
 # Keep this rule last; imported nested attributes must be audited at AD-00A.
 contracts/backend/** -text
