@@ -176,10 +176,14 @@ class RuntimeSmokeTests(unittest.TestCase):
 
             with (mock.patch.object(self.smoke, "ROOT", source),
                   mock.patch.dict(self.smoke.os.environ, {"DOTNET_ROOT": "fixture-dotnet-root"}),
-                  mock.patch.object(self.smoke.subprocess, "run", side_effect=launch),
-                  mock.patch.object(self.smoke.subprocess, "check_output", return_value="10.0.404\n")):
+                  mock.patch.object(self.smoke, "subprocess", wraps=self.smoke.subprocess) as process):
+                # Isolate the verifier's process calls; platform.platform() can
+                # itself call subprocess.check_output (notably on macOS).
+                process.run.side_effect = launch
+                process.check_output.return_value = "10.0.404\n"
                 self.smoke.run_smoke(package, archive, report, "win-x64", "a" * 40,
                                      deployment_mode="framework-dependent")
+                process.check_output.assert_called_once_with(["dotnet", "--version"], cwd=source, text=True)
             data = json.loads(report.read_text())
             self.assertEqual("framework-dependent-window-startup-shutdown", data["scenario"])
             self.assertEqual("framework-dependent", data["deploymentMode"])
@@ -208,9 +212,11 @@ class RuntimeSmokeTests(unittest.TestCase):
 
             with (mock.patch.object(self.smoke, "ROOT", source),
                   mock.patch.dict(self.smoke.os.environ, {"DOTNET_ROOT": "fixture-dotnet-root"}),
-                  mock.patch.object(self.smoke.subprocess, "run", side_effect=launch_self_contained),
-                  mock.patch.object(self.smoke.subprocess, "check_output", return_value="10.0.404\n")):
+                  mock.patch.object(self.smoke, "subprocess", wraps=self.smoke.subprocess) as process):
+                process.run.side_effect = launch_self_contained
+                process.check_output.return_value = "10.0.404\n"
                 self.smoke.run_smoke(package, archive, report, "win-x64", "a" * 40)
+                process.check_output.assert_called_once_with(["dotnet", "--version"], cwd=source, text=True)
             default_data = json.loads(report.read_text())
             self.assertEqual("self-contained-window-startup-shutdown", default_data["scenario"])
             self.assertEqual(set(data) - {"deploymentMode", "verificationProfile", "requiredRuntime", "packageSize"},
