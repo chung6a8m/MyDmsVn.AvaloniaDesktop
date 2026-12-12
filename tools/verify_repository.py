@@ -29,7 +29,7 @@ REQUIRED = (
     "docs/testing/test-policy.md", "docs/testing/acceptance-matrix.md",
     "docs/superpowers/plans/2026-12-01-ad-00-foundation.md",
 )
-WINDOWS_TEXT = {".cs", ".axaml", ".xaml", ".csproj", ".props", ".targets",
+WINDOWS_TEXT = {".cs", ".axaml", ".xaml", ".csproj", ".pubxml", ".props", ".targets",
                 ".sln", ".slnx", ".resx", ".ps1", ".cmd", ".bat", ".md"}
 PORTABLE_TEXT = {".json", ".yml", ".yaml", ".toml", ".py", ".sh", ".config"}
 DOTFILES = {".gitignore", ".gitattributes", ".editorconfig"}

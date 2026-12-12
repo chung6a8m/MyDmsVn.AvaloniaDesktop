@@ -8,7 +8,7 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{cs,axaml,xaml,csproj,props,targets,sln,slnx,resx,ps1,cmd,bat,md}]
+[*.{cs,axaml,xaml,csproj,pubxml,props,targets,sln,slnx,resx,ps1,cmd,bat,md}]
 charset = utf-8-bom
 end_of_line = crlf
 

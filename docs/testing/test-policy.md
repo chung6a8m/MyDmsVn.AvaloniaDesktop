@@ -25,6 +25,12 @@ Các scenario và increment sở hữu nằm trong [ma trận nghiệm thu](acce
 
 Một scenario có thể cần nhiều lớp. Log headless không thay thế ô N; kết quả compile không thay thế ô P. Máy ảo, display ảo và máy vật lý phải được ghi đúng loại, không đổi tên thành bằng chứng phần cứng thật.
 
+## LaptopWinX64 và phạm vi evidence
+
+[OWN-AD-03](../decisions/OWN-AD-03.md) quy định local Release publication dùng Windows x64 framework-dependent; [hướng dẫn](../development/laptop-release.md) có command và record cần lưu. Các lớp U/C/H/S/I vẫn theo impact của thay đổi, không hạ mức kiểm thử do đổi profile. Package/native evidence ghi thêm `publishProfile`, deployment mode và required/actual runtime.
+
+`LOCAL VERIFIED` có nghĩa command/scenario đã thực thi trên laptop tại tested SHA; không áp nhãn này cho Python fixture tests hoặc cross-publish. CI Default, self-contained, candidate/upgrade và OS khác có kết quả riêng. Smoke mở/đóng không chứng minh workflow nghiệp vụ hoặc qualification tương tác. Chưa chạy là `NOT_RUN`, disk chưa đo là `NOT_MEASURED`; B vẫn `NOT_REQUESTED` khi chưa có yêu cầu trial.
+
 ## Toolchain và tổ chức test tương lai
 
 .NET target là `net10.0`; SDK gốc là `10.0.404` theo `global.json`. Chọn xUnit v3; `Avalonia.Headless.XUnit` `12.2.0` phụ thuộc `xunit.v3.extensibility.core >= 3.2.2`. AD-00A phải pin phiên bản xUnit v3/runner tương thích và chứng minh discovery trước khi có gate .NET; không sao chép cấu hình xUnit v2 cũ. Xem [metadata package chính thức](https://www.nuget.org/packages/Avalonia.Headless.XUnit/12.2.0).

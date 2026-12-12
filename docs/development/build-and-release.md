@@ -1,5 +1,11 @@
 ﻿# Build, đóng gói và release
 
+## Profile cho laptop và CI
+
+Theo [OWN-AD-03](../decisions/OWN-AD-03.md), Release publication cục bộ của runtime/spike dùng **LaptopWinX64**, `RuntimeIdentifier=win-x64`, `SelfContained=false`. Chạy theo [hướng dẫn laptop](laptop-release.md), gồm fresh output, locked restore, notices FDD và native smoke theo môi trường thực tế. Build/test thường ngày giữ các lệnh hiện có.
+
+Các lệnh self-contained trong tài liệu này là **tham chiếu Default/CI hoặc candidate qualification**. CI tiếp tục không chọn `PublishProfile` và giữ matrix/package format hiện hữu. Evidence laptop FDD không thay gate self-contained, upgrade hoặc native OS khác.
+
 ## Baseline hiện tại
 
 AD-00A có corpus và harness contract độc lập. AD-00B có [spike](../../spikes/ad-00b/README.md) và các phép đo ban đầu. AD-00D dùng spike đó để kiểm chứng editor chứng từ Nested. AD-01A bổ sung shell sản phẩm và package smoke cho ba RID. Release ứng dụng thuộc increment sau.
@@ -79,7 +85,7 @@ $firstCapture.AddSeconds(30).ToString('HH:mm:ss')
 
 Mặc định là Nested, fixture Sales 100 dòng mỗi chứng từ và culture `vi-VN`. `--renderer nested` ghi rõ renderer bắt buộc. `--rows` nhận 1–10.000 dòng. Dùng `--fixture stress` để quan sát workload 40 cột và ghi số hàng/cột cùng scale thực.
 
-Để publish artifact spike self-contained trên Windows x64, dùng cấu hình như workflow:
+Tham chiếu Default/CI: publish artifact spike self-contained trên Windows x64 như workflow. Lượt publication laptop mới dùng [LaptopWinX64](laptop-release.md).
 
 ```powershell
 dotnet restore $app --locked-mode -p:SelfContained=true --configfile NuGet.config
@@ -205,7 +211,7 @@ python tools/verify-test-results.py "$e/shell.xml" --require-nonzero --allow-ski
 dotnet run --project $app -c Release --no-build --no-restore
 ```
 
-Dùng checkout sạch và desktop session tương tác cho packaged smoke. Ví dụ Windows x64 dưới đây publish runtime self-contained rồi chạy bản sao ngoài checkout. Verifier dùng vùng dữ liệu tạm, đợi ứng dụng đóng và đối chiếu revision, RID, runtime và SHA-256 DLL đang load.
+Dùng checkout sạch và desktop session tương tác cho packaged smoke. Ví dụ Default/CI Windows x64 dưới đây publish runtime self-contained rồi chạy bản sao ngoài checkout. Lượt publication laptop dùng [LaptopWinX64 và mode FDD](laptop-release.md). Verifier dùng vùng dữ liệu tạm, đợi ứng dụng đóng và đối chiếu revision, RID, runtime và SHA-256 DLL đang load.
 
 ```powershell
 dotnet restore $app --locked-mode -p:SelfContained=true --configfile NuGet.config

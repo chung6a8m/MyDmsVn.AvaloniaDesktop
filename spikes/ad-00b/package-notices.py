@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -25,11 +26,41 @@ SQLITE_PCL_RAW_2_1_13 = {
     "SQLitePCLRaw.bundle_e_sqlite3", "SQLitePCLRaw.core",
     "SQLitePCLRaw.lib.e_sqlite3", "SQLitePCLRaw.provider.e_sqlite3",
 }
+DEPLOYMENT_MODES = ("self-contained", "framework-dependent")
 
-def collect(publish: Path, project: Path, *, inventory=False) -> None:
+
+def validate_framework_dependent(publish, project, deps):
+    if deps.get("runtimeTarget", {}).get("name") != ".NETCoreApp,Version=v10.0/win-x64":
+        raise ValueError("Framework-dependent notices require the LaptopWinX64 dependency target")
+    options = json.loads((publish / f"{project.stem}.runtimeconfig.json").read_bytes()).get("runtimeOptions", {})
+    frameworks = options.get("frameworks", [options["framework"]] if "framework" in options else [])
+    if ("includedFrameworks" in options or ("framework" in options and "frameworks" in options)
+            or not isinstance(frameworks, list) or len(frameworks) != 1
+            or not isinstance(frameworks[0], dict) or frameworks[0].get("name") != "Microsoft.NETCore.App"
+            or not isinstance(frameworks[0].get("version"), str)
+            or not re.fullmatch(r"10\.0\.\d+", frameworks[0]["version"])
+            or options.get("tfm", "net10.0") != "net10.0"):
+        raise ValueError("Expected a framework-dependent .NET 10 build")
+    if any(value.get("type") == "runtimepack" or name.lower().startswith("runtimepack.")
+           for name, value in deps.get("libraries", {}).items()):
+        raise ValueError("Framework-dependent output must not contain a runtime pack")
+    runtime_files = {
+        "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "system.private.corelib.dll",
+        "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so",
+        "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib",
+    }
+    if any(path.name.lower() in runtime_files for path in publish.rglob("*")):
+        raise ValueError("Framework-dependent output contains bundled runtime files; use a fresh publish directory")
+
+
+def collect(publish: Path, project: Path, *, inventory=False, deployment_mode="self-contained") -> None:
+    if deployment_mode not in DEPLOYMENT_MODES:
+        raise ValueError("Unsupported deployment mode")
     deps = json.loads((publish / f"{project.stem}.deps.json").read_bytes())
     assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     target = deps["runtimeTarget"]["name"]
+    if deployment_mode == "framework-dependent":
+        validate_framework_dependent(publish, project, deps)
     notices = publish / "third-party-notices"
     notices.mkdir(exist_ok=True)
     index = []
@@ -98,16 +129,28 @@ def collect(publish: Path, project: Path, *, inventory=False) -> None:
         if name == "SQLitePCLRaw.lib.e_sqlite3":
             copied.append("SQLite source and public-domain notice: https://sqlite.org/copyright.html")
         index.append(f"{name} {version} ({declared_license})\n  " + "\n  ".join(copied))
-    if not runtime_packs:
+    if deployment_mode == "self-contained" and not runtime_packs:
         raise ValueError("The publish folder must contain a self-contained runtime")
-    (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + "\n", encoding="utf-8", newline="\n")
+    apphost_notice = ""
+    if deployment_mode == "framework-dependent":
+        # The generated executable still redistributes the .NET apphost. Keep
+        # the repository's pinned source notice without inventing a runtimepack
+        # dependency or claiming that the shared runtime is in this package.
+        shutil.copyfile(SPIKE / "notices/dotnet-LICENSE.txt", notices / "dotnet-LICENSE.txt")
+        apphost_notice = "\n\n.NET apphost (generated executable; shared runtime not bundled)\n  dotnet-LICENSE.txt"
+    (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + apphost_notice + "\n", encoding="utf-8", newline="\n")
     if inventory:
-        (notices / "INVENTORY.json").write_text(json.dumps({
+        manifest = {
             "schemaVersion": 1,
             "runtimeTarget": target,
             "dependencies": dependencies,
-        }, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"Collected notices for {len(index)} published packages including {', '.join(runtime_packs)}")
+        }
+        if deployment_mode == "framework-dependent":
+            manifest["deploymentMode"] = deployment_mode
+            manifest["appHostNotice"] = "dotnet-LICENSE.txt"
+        (notices / "INVENTORY.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    detail = f"including {', '.join(runtime_packs)}" if runtime_packs else "(framework-dependent, shared runtime not bundled)"
+    print(f"Collected notices for {len(index)} published packages {detail}")
 
 
 if __name__ == "__main__":
@@ -115,5 +158,6 @@ if __name__ == "__main__":
     parser.add_argument("publish", type=Path)
     parser.add_argument("--project", type=Path, default=SPIKE / "GridLookupDock.Spike/GridLookupDock.Spike.csproj")
     parser.add_argument("--inventory", action="store_true")
+    parser.add_argument("--deployment-mode", choices=DEPLOYMENT_MODES, default="self-contained")
     options = parser.parse_args()
-    collect(options.publish, options.project, inventory=options.inventory)
+    collect(options.publish, options.project, inventory=options.inventory, deployment_mode=options.deployment_mode)

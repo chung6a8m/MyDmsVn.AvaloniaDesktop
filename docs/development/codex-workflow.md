@@ -40,6 +40,12 @@ Validator kiểm tra cấu trúc/link tài liệu, source-lock metadata, roadmap
 
 Workflow `Repository foundation` kiểm tra tài liệu và Git policy. Xem [lệnh chạy contract gate AD-00A](build-and-release.md). AD-00D chạy locked restore, Headless và publish spike theo [hướng dẫn build](build-and-release.md#ad-00d--chạy-editor-nested-và-lookup-inline). AD-01A bổ sung runtime sản phẩm.
 
+### Release publication trên laptop
+
+Áp dụng [OWN-AD-03](../decisions/OWN-AD-03.md) và [lệnh LaptopWinX64](laptop-release.md): chọn profile tường minh, Release, `win-x64`, `SelfContained=false`; dùng output mới và notices/smoke mode `framework-dependent`. CI giữ Default hiện hữu. Không truyền RID/profile vào mọi lệnh build/test hoặc restore của solution, không thay SDK/lockfile để làm local publish chạy được.
+
+Ghi command/profile, tested SHA, SDK, required/actual shared runtime và phạm vi kiểm chứng. `LOCAL VERIFIED` chỉ áp dụng phần đã chạy thật trên laptop; thiếu SDK/native thì ghi `NOT_RUN`. Gate CI/candidate self-contained vẫn có evidence riêng.
+
 ## 5. Pin toolchain và package
 
 `global.json` ghim SDK 10.0.404 với roll-forward tắt; cài đúng SDK khi bắt đầu .NET work. `NuGet.config` hiện chỉ có feed công khai nuget.org. Khi thêm project, khai báo version tập trung, commit `packages.lock.json` và chạy restore locked mode trong CI. Không phụ thuộc feed local, ổ đĩa cá nhân hoặc binary trong sibling repo.

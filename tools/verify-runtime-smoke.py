@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Archive and open one self-contained AD-01A build from a temporary directory."""
+"""Archive and open a published build; self-contained is the default validation mode."""
 
 import argparse
 import hashlib
@@ -24,6 +24,12 @@ RUNTIME_LIBRARIES = {
     "osx-arm64": "libcoreclr.dylib",
 }
 RUNTIME_NAME = "Microsoft.NETCore.App"
+DEPLOYMENT_MODES = ("self-contained", "framework-dependent")
+SHARED_RUNTIME_FILES = {
+    "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "system.private.corelib.dll",
+    "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so",
+    "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib",
+}
 
 
 def file_hash(path):
@@ -42,9 +48,44 @@ def included_runtime(package):
     return RUNTIME_NAME, runtime[0]
 
 
-def validate(receipt, rid, commit, digest, runtime_name, version):
+def shared_runtime(package, rid):
+    """Validate the LaptopWinX64 output shape and return its required shared runtime."""
+    if rid != "win-x64":
+        raise ValueError("Framework-dependent smoke is limited to LaptopWinX64")
+    config = json.loads((package / f"{APP}.runtimeconfig.json").read_bytes())
+    options = config.get("runtimeOptions", {})
+    frameworks = options.get("frameworks", [options["framework"]] if "framework" in options else [])
+    if ("includedFrameworks" in options or ("framework" in options and "frameworks" in options)
+            or not isinstance(frameworks, list) or len(frameworks) != 1
+            or not isinstance(frameworks[0], dict) or frameworks[0].get("name") != RUNTIME_NAME
+            or not isinstance(frameworks[0].get("version"), str)
+            or not re.fullmatch(r"10\.0\.\d+", frameworks[0]["version"])
+            or options.get("tfm", "net10.0") != "net10.0"):
+        raise ValueError("Expected a framework-dependent .NET 10 build")
+    deps = json.loads((package / f"{APP}.deps.json").read_bytes())
+    target = ".NETCoreApp,Version=v10.0/win-x64"
+    if deps.get("runtimeTarget", {}).get("name") != target or target not in deps.get("targets", {}):
+        raise ValueError("Expected the Windows x64 .NET 10 dependency target")
+    if any(value.get("type") == "runtimepack" or name.lower().startswith("runtimepack.")
+           for name, value in deps.get("libraries", {}).items()):
+        raise ValueError("Framework-dependent output must not contain a runtime pack")
+    if any(Path(name).name.lower() in SHARED_RUNTIME_FILES for name in package_files(package)):
+        raise ValueError("Framework-dependent output contains bundled runtime files; use a fresh publish directory")
+    return RUNTIME_NAME, frameworks[0]["version"]
+
+
+def validate(receipt, rid, commit, digest, runtime_name, version, *, deployment_mode="self-contained"):
+    if deployment_mode not in DEPLOYMENT_MODES:
+        raise ValueError("Unsupported deployment mode")
     if runtime_name != RUNTIME_NAME:
         raise ValueError("Unsupported included runtime")
+    if deployment_mode == "framework-dependent":
+        actual = re.fullmatch(r"\.NET 10\.0\.(\d+)", receipt.get("framework", "")) if isinstance(receipt, dict) else None
+        required = re.fullmatch(r"10\.0\.(\d+)", version)
+        if (rid != "win-x64" or actual is None or required is None
+                or int(actual[1]) < int(required[1])):
+            raise ValueError("Expected a compatible shared .NET 10 runtime")
+        version = actual[0].removeprefix(".NET ")
     expected = {
         "schemaVersion": 1,
         "opened": True,
@@ -88,13 +129,20 @@ def portable_tar_metadata(entry):
     return entry
 
 
-def run_smoke(package, archive, report, rid, commit):
+def run_smoke(package, archive, report, rid, commit, *, deployment_mode="self-contained"):
+    if deployment_mode not in DEPLOYMENT_MODES:
+        raise ValueError("Unsupported deployment mode")
     source_files = list(package_files(package))
     exe = APP + (".exe" if rid == "win-x64" else "")
-    required = {exe, f"{APP}.dll", RUNTIME_LIBRARIES[rid]}
+    required = {exe, f"{APP}.dll"}
+    if deployment_mode == "self-contained":
+        required.add(RUNTIME_LIBRARIES[rid])
     if not required.issubset(source_files):
         raise ValueError("Publish output is missing the executable, client DLL or native runtime")
-    runtime = included_runtime(package)
+    runtime = (included_runtime(package) if deployment_mode == "self-contained"
+               else shared_runtime(package, rid))
+    package_size = {"fileCount": len(source_files),
+                    "bytes": sum((package / name).stat().st_size for name in source_files)}
     with tempfile.TemporaryDirectory(prefix="mydmsvn-ad01a-") as folder:
         work = Path(folder).resolve()
         if work.is_relative_to(ROOT):
@@ -106,8 +154,9 @@ def run_smoke(package, archive, report, rid, commit):
             bundle.add(staged, arcname=".", recursive=True, filter=portable_tar_metadata)
 
         receipt = work / "receipt.json"
-        # The app derives smoke paths from the receipt directory. Do not select a machine-wide .NET root.
-        env = {key: value for key, value in os.environ.items() if not key.startswith("DOTNET_ROOT")}
+        # SCD must use its bundled runtime; FDD uses the developer's installed runtime selection.
+        env = {key: value for key, value in os.environ.items()
+               if deployment_mode == "framework-dependent" or not key.startswith("DOTNET_ROOT")}
         env["AVALONIA_TELEMETRY_OPTOUT"] = "1"
         started = time.monotonic()
         process = subprocess.run(
@@ -121,7 +170,7 @@ def run_smoke(package, archive, report, rid, commit):
             raise ValueError("Packaged native smoke did not write a bounded receipt")
         raw = receipt.read_bytes()
         data = json.loads(raw, object_pairs_hook=unique_fields)
-        validate(data, rid, commit, hashes[f"{APP}.dll"], *runtime)
+        validate(data, rid, commit, hashes[f"{APP}.dll"], *runtime, deployment_mode=deployment_mode)
         if ({name: file_hash(staged / name) for name in package_files(staged)} != hashes):
             raise ValueError("Packaged native smoke changed the installed files")
         raw_path = report.with_suffix(".receipt.json")
@@ -130,10 +179,10 @@ def run_smoke(package, archive, report, rid, commit):
     backend = json.loads((ROOT / "backend-contract.lock.json").read_bytes())["source"]["commit"]
     sdk = subprocess.check_output(["dotnet", "--version"], cwd=ROOT, text=True).strip()
     lock = ROOT / "src" / APP / "packages.lock.json"
-    report.write_text(json.dumps({
+    result = {
         "schemaVersion": 1,
         "outcome": "PASS",
-        "scenario": "self-contained-window-startup-shutdown",
+        "scenario": f"{deployment_mode}-window-startup-shutdown",
         "clientCommit": commit,
         "backendContractCommit": backend,
         "rid": rid,
@@ -153,7 +202,16 @@ def run_smoke(package, archive, report, rid, commit):
         "archive": archive.name,
         "archiveSha256": file_hash(archive),
         "filesSha256": hashes,
-    }, indent=2) + "\n", encoding="utf-8", newline="\n")
+    }
+    if deployment_mode == "framework-dependent":
+        result.update({
+            "deploymentMode": deployment_mode,
+            "verificationProfile": "LaptopWinX64",
+            "requiredRuntime": {"name": runtime[0], "version": runtime[1]},
+            "packageSize": package_size,
+            "desktopSession": "Windows interactive desktop",
+        })
+    report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
@@ -163,6 +221,7 @@ def main():
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--rid", required=True, choices=RUNTIME_LIBRARIES)
     parser.add_argument("--commit", required=True, help="full SHA used to build the package")
+    parser.add_argument("--deployment-mode", choices=DEPLOYMENT_MODES, default="self-contained")
     args = parser.parse_args()
     package, archive, report = map(Path.resolve, (args.package, args.archive, args.report))
     paths = {archive, report, report.with_suffix(".receipt.json")}
@@ -174,13 +233,15 @@ def main():
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if args.commit != commit:
         parser.error("--commit differs from the checked-out source")
+    if args.deployment_mode == "framework-dependent" and args.rid != "win-x64":
+        parser.error("Framework-dependent smoke is limited to LaptopWinX64")
     if args.rid == "linux-x64" and not os.environ.get("DISPLAY"):
         parser.error("Linux native smoke requires an active X11 display or xvfb-run")
     for path in paths:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.unlink(missing_ok=True)
     try:
-        run_smoke(package, archive, report, args.rid, commit)
+        run_smoke(package, archive, report, args.rid, commit, deployment_mode=args.deployment_mode)
     except subprocess.TimeoutExpired:
         parser.exit(2, "Native smoke timed out waiting for the window to close.\n")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError, tarfile.TarError) as error:

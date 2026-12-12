@@ -13,6 +13,8 @@ Kiến trúc và lộ trình được Owner phê duyệt ngày **01/12/2026**. R
 
 Hướng dẫn thao tác: [Codex workflow](docs/development/codex-workflow.md). Không cần cài một plugin agent cụ thể để đọc hoặc thực hiện các kế hoạch này.
 
+Release publication trên laptop dùng [LaptopWinX64 — Windows x64 framework-dependent](docs/development/laptop-release.md). CI tiếp tục Default theo cấu hình hiện hữu. [Quyết định OWN-AD-03](docs/decisions/OWN-AD-03.md) · [Increment AD-10](docs/evidence/ad-10/README.md).
+
 ## Kiến trúc đã chọn
 
 - C#/.NET 10, Avalonia 12.2, CommunityToolkit.Mvvm; giao diện Fluent Compact và workspace Dock.

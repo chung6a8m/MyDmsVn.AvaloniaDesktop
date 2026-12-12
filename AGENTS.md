@@ -40,6 +40,12 @@ The repository has an offline contract corpus, a standalone contract harness, an
 - A is regular development, review, applicable CI and binary/documentation outputs when in scope. B is an Owner-requested product trial; otherwise B is NOT REQUESTED. C/D consume product and documentation; incidents return through the Owner. No automatic laptop trial, second human, 24-hour wait or operational deployment packet is a condition of ordinary A work.
 - Do not auto-merge, deploy, buy licenses, publish application releases, enable backend feature flags or send person-directed messages without the relevant authorization. A request to implement an increment authorizes its normal code/docs/tests and reviewable branch/PR work, not unrelated product rollout.
 
+## Laptop Release publications
+
+- Follow [OWN-AD-03](docs/decisions/OWN-AD-03.md) and the [laptop commands](docs/development/laptop-release.md): select `LaptopWinX64` explicitly for laptop Release publications of the runtime or spike, with `RuntimeIdentifier=win-x64` and `SelfContained=false`.
+- CI uses Default (no `PublishProfile`) and keeps its existing RID/self-contained matrix. Do not set laptop values globally or change pins/lockfiles to implement this rule.
+- Use fresh output, preserve the existing locked-restore graph, and select `framework-dependent` explicitly in notices/runtime-smoke tooling. Record command/profile and actual runtime separately. Laptop evidence applies only to the scenarios run; CI candidate/upgrade qualification remains separate.
+
 ## Repository hygiene
 
 - Respect [.gitattributes](.gitattributes) and [.editorconfig](.editorconfig): Windows-oriented sources/docs use UTF-8 BOM + CRLF working trees; portable tooling/JSON/YAML use UTF-8 without BOM + LF.

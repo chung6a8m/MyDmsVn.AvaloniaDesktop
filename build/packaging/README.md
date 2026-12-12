@@ -2,6 +2,8 @@
 
 Workflow [AD-07A package candidates](../../.github/workflows/ad-07a-packaging.yml) tạo candidate self-contained cho `win-x64`, `linux-x64`, `osx-arm64`. Kết quả có archive `.tar.gz`, SHA256 và `candidate.json`. Tải artifact đúng commit/RID từ Checks của PR hoặc workflow run. CI giữ artifact 14 ngày. Chỉ dùng candidate unsigned để kiểm chứng nội bộ khi có quyền truy cập. Xem [hồ sơ kiểm chứng](../../docs/evidence/ad-07a/README.md) để biết phạm vi từng môi trường đã chạy.
 
+Release publication thường ngày trên laptop dùng [LaptopWinX64](../../docs/development/laptop-release.md) theo [OWN-AD-03](../../docs/decisions/OWN-AD-03.md). Đó là gói framework-dependent cần runtime máy đích; không đưa gói này vào `verify_candidate.py`. Candidate/upgrade trong tài liệu này tiếp tục Default/self-contained; điều kiện gate hiện hữu không thay đổi.
+
 ## Cài và mở
 
 1. Đối chiếu `candidate.json` với commit và RID dự định dùng. Tính SHA256 của archive bằng `Get-FileHash -Algorithm SHA256 <archive>` trên Windows, `sha256sum <archive>` trên Linux hoặc `shasum -a 256 <archive>` trên macOS. Đối chiếu với file `.sha256` và manifest từ workflow run đã xác thực. Checksum kiểm tra tính toàn vẹn tải xuống. Candidate hiện được ghi nhận unsigned và macOS chưa notarize.
