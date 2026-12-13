@@ -17,19 +17,29 @@ def require(condition, description):
 
 
 index = read("manifest.json")
+original = index["originalSha256"]
 expected_files = {
     "router-commands.json", "provider-receipts.json", "host-lifecycle.json", "client-state.json",
     "verify-stop-resume.ps1", "client-state-lifecycle.py", "verify-retained-oracle.ps1", "verify-bundle.py",
 }
 require(set(index["files"]) == expected_files, "Bundle inventory mismatch")
+original_helpers = {"verify-stop-resume.ps1", "client-state-lifecycle.py", "verify-retained-oracle.ps1"}
+require({name for name, entry in index["files"].items() if "originalCrlf" in entry} == original_helpers,
+        "Original helper mapping inventory mismatch")
 for name, entry in index["files"].items():
     raw = (ROOT / name).read_bytes()
     if entry["hashFormat"] == "LF":
         raw = raw.replace(b"\r\n", b"\n")
     require(hashlib.sha256(raw).hexdigest() == entry["sha256"], f"Bundle digest mismatch: {name}")
+    if name in original_helpers:
+        mode = entry["originalCrlf"]
+        require(entry["hashFormat"] == "LF" and b"\r" not in raw and raw.endswith(b"\n")
+                and mode in {"all-lines", "last-line"}, f"Invalid original helper mapping: {name}")
+        restored = raw.replace(b"\n", b"\r\n") if mode == "all-lines" else raw[:-1] + b"\r\n"
+        require(hashlib.sha256(restored).hexdigest() == original["ad-dev01-backend-pin-parity/" + name],
+                f"Reconstructed original helper digest mismatch: {name}")
 
 published = read("../native-audit-verification.json")
-original = index["originalSha256"]
 live = "ad-dev01-native-audit-live-r2/"
 stop_resume = "ad-dev01-native-audit-stop-resume/"
 require(index["clientSource"] == published["clientSource"]
@@ -100,4 +110,4 @@ for name in ("before", "after"):
             "Client receipt digest or source mismatch")
 require(lifecycle["beforeClient"]["sqliteSha256"] == lifecycle["afterClient"]["sqliteSha256"],
         "The draft or pending SQLite digest changed")
-print("PASS review bundle manifest, 12 provider scenarios, read-only Oracle, four Host launches, Client scope and SQLite hashes.")
+print("PASS review bundle manifest, three original helper digests, 12 provider scenarios, read-only Oracle, four Host launches, Client scope and SQLite hashes.")

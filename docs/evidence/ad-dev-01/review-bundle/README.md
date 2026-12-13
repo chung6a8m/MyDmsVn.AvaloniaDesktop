@@ -12,7 +12,19 @@ Bundle xử lý [F23-01](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pu
 
 Report gốc chỉ lưu case status cho hai lần đọc Oracle, vì provider dùng kết quả `matchingRows` trong bộ nhớ. [Lượt đọc bổ sung](verify-retained-oracle.ps1) xác minh publication/fixture seal và danh tính DB từ đúng fixture còn giữ, tìm một sale synthetic, rồi chạy `ObserveSale` qua cùng SELECT-only principal. Receipt ghi `matchingRows=1` và exit 0. Lượt bổ sung chỉ đọc fixture, không chạy lại Create/Migrate/Seed hay lifecycle.
 
-Chạy từ repository root để kiểm tra hash bundle, nguồn, command outcomes và các liên kết receipt:
+## Khôi phục byte gốc của helper
+
+[F23-01a](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23#discussion_r4904519957) yêu cầu liên kết Git blob đã xuất với SHA-256 của source thực thi. Đã đối chiếu ba artifact gốc trên laptop với Git blob. Nội dung và BOM giống nhau sau khi chuẩn hóa CRLF thành LF. Manifest khai báo phép đảo bằng trường `originalCrlf`.
+
+| Helper | Dòng xuống hàng trong artifact gốc | Phép đảo từ Git blob LF |
+| --- | --- | --- |
+| `verify-stop-resume.ps1` | 78 dòng CRLF, UTF-8 BOM | `all-lines`. Đổi toàn bộ LF thành CRLF. |
+| `client-state-lifecycle.py` | 80 dòng LF, dòng 81 CRLF, UTF-8 không BOM | `last-line`. Đổi duy nhất LF cuối thành CRLF. |
+| `verify-retained-oracle.ps1` | 72 dòng LF, dòng 73 CRLF, UTF-8 BOM | `last-line`. Đổi duy nhất LF cuối thành CRLF. |
+
+Verifier chuẩn hóa checkout về LF trước khi kiểm export hash. Sau đó nó áp dụng phép đảo trên bytes, giữ BOM và so SHA-256 tái lập với `originalSha256`. Cả ba source tái lập khớp từng byte với artifact gốc tại laptop. Các giá trị original của hai helper lifecycle còn được đối chiếu với receipt closeout đã công bố.
+
+Chạy từ repository root để kiểm tra hash bundle, source helper, command outcomes và các liên kết receipt:
 
 ```sh
 python docs/evidence/ad-dev-01/review-bundle/verify-bundle.py

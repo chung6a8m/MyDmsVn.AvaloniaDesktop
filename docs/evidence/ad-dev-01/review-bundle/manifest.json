@@ -34,18 +34,21 @@
     },
     "verify-stop-resume.ps1": {
       "sha256": "d3034b9f3bd581f9308215600cc9dd797d9f0edd5ee5729b5251064240456ba8",
-      "hashFormat": "LF"
+      "hashFormat": "LF",
+      "originalCrlf": "all-lines"
     },
     "client-state-lifecycle.py": {
       "sha256": "108a8786629e98f0b2b2d305c1f5aa8a193056c97a529dcf8f7a60f4d90f25b5",
-      "hashFormat": "LF"
+      "hashFormat": "LF",
+      "originalCrlf": "last-line"
     },
     "verify-retained-oracle.ps1": {
       "sha256": "38d82f8f916e3b10a1e501d6e2146980f9bbb92739fa5e8fce150ac9cdb36870",
-      "hashFormat": "LF"
+      "hashFormat": "LF",
+      "originalCrlf": "last-line"
     },
     "verify-bundle.py": {
-      "sha256": "919e38c6bc7ed3c0a5354eab08631a68daff0f104fb47e752d214ac1566a6e06",
+      "sha256": "55c30067e3c0ae6edc00dbfcde09ec00a73830d7a8016e9601fd57d268f59fec",
       "hashFormat": "LF"
     }
   },
