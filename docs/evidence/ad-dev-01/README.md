@@ -48,3 +48,26 @@ Hash của `artifacts/ad-dev01-final-<task>/laptop-verification.json`. Sidecar g
 | host | `79bcbe7d3f98b727fe800e9bd3930b478cf2a529051c5ad0f12e5511f6b01c29` |
 | openapi | `7ae38c7cebd4b2c0a7e3979b2d1b4e939abc28ed6072c18215645c33ed514b68` |
 | live | `6aee8c4fa6fa80ca1a93b9fa9700074c4c337cce79c795d1d2257f2f06f41315` |
+
+## Closeout 2026-12-13
+
+**DONE / OWNER_ACCEPTED / SOURCE_MERGED / MAIN_CI_PENDING** — phạm vi A đã triển khai của AD-DEV-01. Owner phê duyệt ngày 2026-12-13 (Asia/Bangkok) tại exact reviewed HEAD `bb54291908773798759f54cb75ad641b56ec2cdb`. [Owner acceptance](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23#pullrequestreview-6320368109) · [Review vòng 3](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23#pullrequestreview-6320364133) · [PR #23 đã merge](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23). F23-01, F23-02 và F23-01a RESOLVED; không có finding mới. B NOT_REQUESTED.
+
+- Merge commit trên main: [`71de208dc247e3a463de17afdfc7b5a37fa5db12`](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/commit/71de208dc247e3a463de17afdfc7b5a37fa5db12); GitHub compare approved HEAD → merge không có file delta. Final PR CI 5/5 workflows, 13/13 jobs PASS. [PR checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23/checks) · [AD-07A package candidates 3/3 RID](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49120855715). CI Default không đổi; package candidate workflow không trigger trên push main.
+- Native qualification giữ Client tested SHA `33f17261be42dcd067302658034fe65b00f5ff08`; Backend product/tools `2f7dcb5519c3eea231dc6d703a6630a061e51b96`, tree `f4e22c9a659afacd56a8368bde79c013cc67f60f`. [Parity và native qualification](pin-parity.md) · [Receipt](native-audit-verification.json). Runtime/Host LaptopWinX64 Release win-x64 FDD; Windows .NET 10.0.16; SQL Server 2017 Developer 14.0.2160.6 Integration 12/12, SELECT-only oracle và Stop/Resume PASS. Lượt pin cũ ở trên vẫn giữ BLOCKED/NOT_RUN đúng thời điểm. Không gán native run cho merge SHA hoặc HEAD sau review.
+- F23-02: router tách BLOCKED khỏi FAIL và giữ partial provider progress; Windows contract CI của vòng 2 xác nhận 84 tooling tests gồm regression mới. [Vòng 2](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23#pullrequestreview-6320323090).
+- F23-01/F23-01a: [review bundle](review-bundle/README.md), manifest SHA-256 `f1159d10af39b95f0768272787b516c370e7b20eda3efe7fea78f5c29c64c3c2`. Review vòng 3 xác nhận độc lập 8/8 export hashes và 3/3 reconstructed original helper hashes, nguyên inventory gốc; mapping/content sai không khớp original hash. Lượt Oracle bổ sung chỉ đọc fixture retained. Delta vòng 3 chỉ README, manifest và verifier; không replay native SQL/Stop/Resume.
+- Owner exception EncryptedLoopback chỉ cho fixture Integration mới đã duyệt theo [OWN-AD-04](../../decisions/OWN-AD-04.md); Verified là mặc định, HTTPS xác thực chứng chỉ. Không mở rộng sang Dev/B/CI/production. Native spike, các scenario chưa chạy, Linux/macOS FDD và các qualification còn mở không chuyển thành PASS. Không phát hành/deploy hoặc mở increment khác.
+
+### Main CI tại merge SHA
+
+Tại thời điểm ghi closeout, Main CI đã khởi chạy đủ bốn workflow tại merge SHA; chưa hoàn tất. Không ghi MAIN_CI_VERIFIED hoặc Main Full CI PASS khi còn pending. Cần đối chiếu kết quả cuối theo các run dưới đây. Package evidence 3/3 RID giữ ở final PR HEAD, không tính vào Main CI.
+
+| Workflow | Run | Số jobs dự kiến | Trạng thái quan sát |
+| --- | --- | ---: | --- |
+| Repository foundation | [49121663174](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49121663174) | 1 | PASS |
+| AD-00A contracts | [49121663239](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49121663239) | 3 | PASS |
+| AD-00D Nested editor | [49121663184](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49121663184) | 3 | PENDING (in_progress) |
+| AD-01A runtime foundation | [49121663186](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49121663186) | 3 | PENDING (in_progress) |
+
+Closeout này chỉ cập nhật tài liệu, giữ nguyên runtime, Backend pin, SDK/lockfiles, workflow và native evidence.
