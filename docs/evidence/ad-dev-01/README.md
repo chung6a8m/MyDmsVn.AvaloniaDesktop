@@ -33,7 +33,7 @@ Mỗi lượt trên dùng output mới và lệnh Host/Live truyền rõ `-Backe
 
 - `python -m unittest discover -s tests/tooling` 82/82, 0 skip, gồm 13 ca tooling LaptopNative. `pwsh -NoProfile -File tests/tooling/laptop_workflow_contract.ps1` 12/12. Fake boundary xác nhận fixture/DB/TLS và pin sai không spawn provider. Ca âm publish kiểm lỗi profile/RID/FDD và không tạo output.
 - AD-00A corpus 187 file và route inventory 57 cặp PASS. xUnit Contract 75/75, Platform 58/58, Desktop Headless 125/125, mỗi suite 0 fail và 0 skip. Runtime boundaries 5 project net10.0 / 7 cạnh PASS.
-- Review độc lập đã xử lý config có thể bị thay giữa lượt chạy, profile Host override, provenance restore Host và trạng thái thiếu prerequisite. Kiểm lại các gate trên code SHA đã ghi.
+- Review độc lập đã xử lý config có thể bị thay giữa lượt chạy, profile Host override, provenance restore Host và trạng thái thiếu prerequisite. Kiểm lại các gate trên code SHA đã ghi. CI macOS sau đó phát hiện đường dẫn tạm trong test đi qua symlink. Chuẩn hóa đường dẫn fixture trong test và tái hiện bằng Windows junction. Thay đổi này chỉ tác động test.
 - Integration preflight SQL, Host Start, SQL engine/schema/roles, live HTTPS/oracle và Stop/Resume với Client draft/pending đều NOT_RUN. Không chạy mutation để thử một DB khác. Không có bằng chứng cho native spike hoặc riêng Linux/macOS FDD. B NOT_REQUESTED.
 
 ## Sidecar cục bộ

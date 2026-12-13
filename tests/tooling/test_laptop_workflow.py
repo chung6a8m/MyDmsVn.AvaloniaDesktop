@@ -42,7 +42,7 @@ class LaptopWorkflowTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             receipt = {"commands": []}
-            workflow.build("Solution", workflow.Runner(Path(tmp), receipt, run))
+            workflow.build("Solution", workflow.Runner(Path(tmp).resolve(), receipt, run))
         self.assertEqual([argv[:2] for argv in commands], [("dotnet", "restore"), ("dotnet", "build")])
         self.assertTrue(all("PublishProfile" not in str(argv) and "win-x64" not in argv for argv in commands))
 
@@ -54,11 +54,11 @@ class LaptopWorkflowTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             receipt = {"commands": []}
-            runner = workflow.Runner(Path(tmp), receipt, run)
+            runner = workflow.Runner(Path(tmp).resolve(), receipt, run)
             with self.assertRaisesRegex(workflow.Blocked, "CertificateNotTrusted"):
                 runner.call("native", ("powershell.exe", "-ConfigPath", "C:/private/secret.json"),
                             private=True)
-            self.assertEqual(list(Path(tmp).iterdir()), [])
+            self.assertEqual(list(Path(tmp).resolve().iterdir()), [])
         record = json.dumps(receipt)
         self.assertNotIn("never-save", record)
         self.assertNotIn("secret.json", record)
@@ -81,7 +81,7 @@ class LaptopWorkflowTests(unittest.TestCase):
 
     def test_artifact_inventory_rejects_forgery(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
+            folder = Path(tmp).resolve()
             (folder / "app.dll").write_bytes(b"original")
             files = workflow.inventory(folder)
             workflow.check_inventory(folder, files)
@@ -104,7 +104,7 @@ class LaptopWorkflowTests(unittest.TestCase):
             return subprocess.CompletedProcess(argv, 0, "")
 
         with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp)
+            output = Path(tmp).resolve()
             receipt = {"commands": []}
             source = output / "backend.git"
             workflow.capture_openapi(workflow.Runner(output, receipt, run), source, pin, tree)
@@ -117,7 +117,7 @@ class LaptopWorkflowTests(unittest.TestCase):
     def test_wrong_checkout_fails_before_backend_provider_can_run(self):
         for bad_role in ("source", "tools"):
             with self.subTest(bad_role=bad_role), tempfile.TemporaryDirectory() as tmp:
-                output = Path(tmp)
+                output = Path(tmp).resolve()
                 source, tools = output / "backend-product", output / "backend-tools"
                 source.mkdir()
                 tools.mkdir()
@@ -142,7 +142,7 @@ class LaptopWorkflowTests(unittest.TestCase):
 
     def test_provider_uses_explicit_powershell_7(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
+            folder = Path(tmp).resolve()
             script = folder / "scripts/dev/Test-LaptopEnvironment.ps1"
             script.parent.mkdir(parents=True)
             script.touch()
@@ -159,7 +159,7 @@ class LaptopWorkflowTests(unittest.TestCase):
 class LaptopNativeInputTests(unittest.TestCase):
     def test_host_profile_refuses_ignored_user_override(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp)
+            source = Path(tmp).resolve()
             profile = source / workflow.HOST / workflow.PROFILE
             profile.parent.mkdir(parents=True)
             profile.touch()
@@ -172,7 +172,7 @@ class LaptopNativeInputTests(unittest.TestCase):
     if os.name == "nt":
         def test_private_config_cannot_change_during_provider_invocation(self):
             with tempfile.TemporaryDirectory() as tmp:
-                config = Path(tmp) / "private.json"
+                config = Path(tmp).resolve() / "private.json"
                 contents = '{"mode": "private"}'
                 config.write_text(contents, encoding="utf-8")
                 with workflow.open_private_config(config) as stream:
@@ -187,7 +187,7 @@ class LaptopNativeInputTests(unittest.TestCase):
 
     def test_host_restore_receipt_must_match_assets_bytes_and_exact_project(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
+            folder = Path(tmp).resolve()
             project = folder / "product" / "Host.csproj"
             assets = folder / "project.assets.json"
             graph = {"targets": {"net10.0/win-x64": {}}, "project": {"restore": {"projectPath": str(project)}}}
@@ -203,7 +203,7 @@ class LaptopNativeInputTests(unittest.TestCase):
 
         pin, tree, tools_sha = "a" * 40, "b" * 40, "c" * 40
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
+            folder = Path(tmp).resolve()
             output, tools, source = (folder / name for name in ("output", "tools", "source"))
             output.mkdir()
             config_path = folder / "private.json"
