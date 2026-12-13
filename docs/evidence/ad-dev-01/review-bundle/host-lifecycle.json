@@ -1,0 +1,212 @@
+{
+  "integrationPreflight": {
+    "schemaVersion": 1,
+    "scope": "Integration",
+    "status": "PASS",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "sdk": "10.0.405",
+    "profileSha256": "f1ce1722ee6936ba3383b91165eca389d3aad281a05949b5f42579db3ebb67b5",
+    "lockSha256": "c991e6818a26afc1eef22530b15b5493060fd222360fe81a6d6554115a5fede4",
+    "sql": {
+      "status": "VERIFIED",
+      "productVersion": "14.0.2160.6",
+      "edition": "Developer Edition (64-bit)",
+      "collation": "SQL_Latin1_General_CP1_CI_AS",
+      "compatibility": 140,
+      "originalProfile": "schema13-live",
+      "originalSource": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "sqlTlsMode": "EncryptedLoopback",
+      "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+      "db": "db-1",
+      "dbCreated": "db-created-1",
+      "fixture": "fixture-1",
+      "epoch": "epoch-1"
+    }
+  },
+  "providerLaunches": [
+    {
+      "schemaVersion": 1,
+      "executionMode": "LaptopNative",
+      "status": "READY",
+      "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "fixtureSha256": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+      "publicationSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+      "audit": "WindowsProtected",
+      "hostProcess": "created",
+      "process": "host-1",
+      "fixture": "fixture-1",
+      "origin": "origin-1",
+      "sql": {
+        "status": "VERIFIED",
+        "productVersion": "14.0.2160.6",
+        "edition": "Developer Edition (64-bit)",
+        "collation": "SQL_Latin1_General_CP1_CI_AS",
+        "compatibility": 140,
+        "originalProfile": "schema13-live",
+        "originalSource": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+        "sqlTlsMode": "EncryptedLoopback",
+        "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+        "db": "db-1",
+        "dbCreated": "db-created-1",
+        "fixture": "fixture-1",
+        "epoch": "epoch-1"
+      },
+      "rawReceiptSha256": "221bb3ba532468b2194912b7d98ab6608eb9a01dba95c4b33a40dc626fec6e62"
+    },
+    {
+      "schemaVersion": 1,
+      "executionMode": "LaptopNative",
+      "status": "READY",
+      "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "fixtureSha256": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+      "publicationSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+      "audit": "WindowsProtected",
+      "hostProcess": "created",
+      "process": "host-2",
+      "fixture": "fixture-1",
+      "origin": "origin-1",
+      "sql": {
+        "status": "VERIFIED",
+        "productVersion": "14.0.2160.6",
+        "edition": "Developer Edition (64-bit)",
+        "collation": "SQL_Latin1_General_CP1_CI_AS",
+        "compatibility": 140,
+        "originalProfile": "schema13-live",
+        "originalSource": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+        "sqlTlsMode": "EncryptedLoopback",
+        "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+        "db": "db-1",
+        "dbCreated": "db-created-1",
+        "fixture": "fixture-1",
+        "epoch": "epoch-1"
+      },
+      "rawReceiptSha256": "5d9602a43297931f4648cea957859d36a8efe348b1bf2858ede1c1156897471a"
+    }
+  ],
+  "lifecycleLaunches": [
+    {
+      "schemaVersion": 1,
+      "executionMode": "LaptopNative",
+      "status": "READY",
+      "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "fixtureSha256": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+      "publicationSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+      "audit": "WindowsProtected",
+      "hostProcess": "created",
+      "process": "host-3",
+      "fixture": "fixture-1",
+      "origin": "origin-1",
+      "sql": {
+        "status": "VERIFIED",
+        "productVersion": "14.0.2160.6",
+        "edition": "Developer Edition (64-bit)",
+        "collation": "SQL_Latin1_General_CP1_CI_AS",
+        "compatibility": 140,
+        "originalProfile": "schema13-live",
+        "originalSource": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+        "sqlTlsMode": "EncryptedLoopback",
+        "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+        "db": "db-1",
+        "dbCreated": "db-created-1",
+        "fixture": "fixture-1",
+        "epoch": "epoch-1"
+      },
+      "rawReceiptSha256": "cef5b73d0b3baedca3a9fca6991bbe8e3833211e48668163684b8dd625a6dcea"
+    },
+    {
+      "schemaVersion": 1,
+      "executionMode": "LaptopNative",
+      "status": "READY",
+      "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "fixtureSha256": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+      "publicationSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+      "audit": "WindowsProtected",
+      "hostProcess": "created",
+      "process": "host-4",
+      "fixture": "fixture-1",
+      "origin": "origin-1",
+      "sql": {
+        "status": "VERIFIED",
+        "productVersion": "14.0.2160.6",
+        "edition": "Developer Edition (64-bit)",
+        "collation": "SQL_Latin1_General_CP1_CI_AS",
+        "compatibility": 140,
+        "originalProfile": "schema13-live",
+        "originalSource": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+        "sqlTlsMode": "EncryptedLoopback",
+        "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+        "db": "db-1",
+        "dbCreated": "db-created-1",
+        "fixture": "fixture-1",
+        "epoch": "epoch-1"
+      },
+      "rawReceiptSha256": "6844edd0c6f834dd12a60037afd89f555cf0ac7d740c574bac644e48f1151e1a"
+    }
+  ],
+  "lifecycle": {
+    "schemaVersion": 1,
+    "executionMode": "LaptopNative",
+    "scenario": "StopResumeWithClientState",
+    "status": "PASS",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "schemaTarget": 13,
+    "engine": "14.0.2160.6",
+    "edition": "Developer Edition (64-bit)",
+    "tls": "EncryptedLoopback",
+    "audit": "WindowsProtected",
+    "integrationPreflightSha256": "38a23140e9e596cb8721ab5627248803c56a4d35b58e631e9344961a101e7f56",
+    "launchReceiptsSha256": [
+      "6844edd0c6f834dd12a60037afd89f555cf0ac7d740c574bac644e48f1151e1a",
+      "cef5b73d0b3baedca3a9fca6991bbe8e3833211e48668163684b8dd625a6dcea"
+    ],
+    "hostCoreRuntimeVersions": [
+      "10.0.16",
+      "10.0.16"
+    ],
+    "sameDb": true,
+    "sameEpoch": true,
+    "sameOrigin": true,
+    "finalHostStopped": true,
+    "sameSqlServiceProcess": true,
+    "beforeClient": {
+      "status": "PASS",
+      "stage": "before",
+      "sqliteSha256": {
+        "drafts/drafts.sqlite3": "d8cd84141725267a770b8d797f70660c32015c3d7ca41f1b8520fb9c8f99a9f3",
+        "pending/pending-operations.sqlite3": "805c9974b1123bd3a0facc152c12690fa553a2312c485212c57f96106365ff29"
+      },
+      "clientSmokeSha256": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+      "stateReceiptSha256": "4db1860c507a4f5fa4de100c5c57968c36cf8c775d7fb2ebc68f1b12a3709b50",
+      "hookSourceSha256": "bad3949446754f8ea9ad28c406f2473cc63e0eec74562502ca5f536e585e3677",
+      "hookAssemblySha256": "91beb8f7b88e7deba4255ffe447b24e4860f76bca346d7e8c6483f1d33aaf06f",
+      "clientSourceSha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "httpRequests": 0
+    },
+    "afterClient": {
+      "status": "PASS",
+      "stage": "after",
+      "sqliteSha256": {
+        "drafts/drafts.sqlite3": "d8cd84141725267a770b8d797f70660c32015c3d7ca41f1b8520fb9c8f99a9f3",
+        "pending/pending-operations.sqlite3": "805c9974b1123bd3a0facc152c12690fa553a2312c485212c57f96106365ff29"
+      },
+      "clientSmokeSha256": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+      "stateReceiptSha256": "3bc4d5103af955505db76c18549ab905be7a941cfb5224e084b10dd38fbfa80f",
+      "hookSourceSha256": "bad3949446754f8ea9ad28c406f2473cc63e0eec74562502ca5f536e585e3677",
+      "hookAssemblySha256": "91beb8f7b88e7deba4255ffe447b24e4860f76bca346d7e8c6483f1d33aaf06f",
+      "clientSourceSha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "httpRequests": 0
+    }
+  },
+  "grantCleanup": {
+    "status": "PASS",
+    "temporaryServerGrantsRevoked": 3,
+    "fixtureRetained": true,
+    "finalHostStopped": true
+  }
+}

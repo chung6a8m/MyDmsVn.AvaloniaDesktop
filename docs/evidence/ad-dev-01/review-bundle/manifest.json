@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "clientSource": {
+    "sha": "33f17261be42dcd067302658034fe65b00f5ff08",
+    "tree": "2f10e1568451d1f089f15462356289ea0e95af2e",
+    "treeState": "clean"
+  },
+  "backendSource": {
+    "sha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "tree": "f4e22c9a659afacd56a8368bde79c013cc67f60f",
+    "treeState": "clean"
+  },
+  "backendTools": {
+    "sha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "tree": "f4e22c9a659afacd56a8368bde79c013cc67f60f",
+    "treeState": "clean"
+  },
+  "files": {
+    "router-commands.json": {
+      "sha256": "b7790fb5c34bfa58ccf35080e638c0c6985a2aa83d352beb52f4f39998383def",
+      "hashFormat": "bytes"
+    },
+    "provider-receipts.json": {
+      "sha256": "aa4cd858b2655a74f3640962ea5011eb20ab0db0e68626dbb398433defa09d8d",
+      "hashFormat": "bytes"
+    },
+    "host-lifecycle.json": {
+      "sha256": "3f3dc6ab5f1b7f60e4543900e4fcd3c3b51bdfb6ba6d78f2cb5d621398cf42a1",
+      "hashFormat": "bytes"
+    },
+    "client-state.json": {
+      "sha256": "8f91d6f4197034ef04cab55a974b44cb8f918c00bf179680d7556f05aa2ee3a0",
+      "hashFormat": "bytes"
+    },
+    "verify-stop-resume.ps1": {
+      "sha256": "d3034b9f3bd581f9308215600cc9dd797d9f0edd5ee5729b5251064240456ba8",
+      "hashFormat": "LF"
+    },
+    "client-state-lifecycle.py": {
+      "sha256": "108a8786629e98f0b2b2d305c1f5aa8a193056c97a529dcf8f7a60f4d90f25b5",
+      "hashFormat": "LF"
+    },
+    "verify-retained-oracle.ps1": {
+      "sha256": "38d82f8f916e3b10a1e501d6e2146980f9bbb92739fa5e8fce150ac9cdb36870",
+      "hashFormat": "LF"
+    },
+    "verify-bundle.py": {
+      "sha256": "919e38c6bc7ed3c0a5354eab08631a68daff0f104fb47e752d214ac1566a6e06",
+      "hashFormat": "LF"
+    }
+  },
+  "originalSha256": {
+    "ad-dev01-native-audit-live-r2/laptop-verification.json": "265df0bec2697ac9e3e7da76a76687bfdf0b2c4238545fc4d5023cb7b6bd87fc",
+    "ad-dev01-native-audit-client-r2/laptop-verification.json": "8792ae1b29a700371f158ccb1e420ee7535c975a44153ba12f5b4877d65466b9",
+    "ad-dev01-native-audit-live-r2/live/laptop-verification.json": "7cbdd89be928db85120fe7997c2be49140c47f62bc272642c05027f0a977208b",
+    "ad-dev01-native-audit-live-r2/live/publication/fixture.json": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+    "ad-dev01-native-audit-live-r2/live/publication/publication.json": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+    "ad-dev01-native-audit-live-r2/host-preflight/environment.json": "0bdf4af86750f0c4be55090d615fdfd56949bbc072ace685bb736dd0718a5ff6",
+    "ad-dev01-native-audit-stop-resume/integration-preflight/environment.json": "38a23140e9e596cb8721ab5627248803c56a4d35b58e631e9344961a101e7f56",
+    "ad-dev01-native-audit-stop-resume/laptop-verification.json": "85adfc6e8f65ef788e52e0c219330ac8be087e8e46087c2c1031cfd852423ebb",
+    "ad-dev01-backend-pin-parity/oracle-post-run-review.json": "59c0835767abfee9aea06f42af142a2db46493a66240aa6b56f2eb20a7464684",
+    "ad-dev01-native-audit-live-r2/live/publication/ready-<launch-1>.json": "221bb3ba532468b2194912b7d98ab6608eb9a01dba95c4b33a40dc626fec6e62",
+    "ad-dev01-native-audit-live-r2/live/publication/ready-<launch-2>.json": "5d9602a43297931f4648cea957859d36a8efe348b1bf2858ede1c1156897471a",
+    "ad-dev01-native-audit-live-r2/live/publication/ready-<launch-3>.json": "cef5b73d0b3baedca3a9fca6991bbe8e3833211e48668163684b8dd625a6dcea",
+    "ad-dev01-native-audit-live-r2/live/publication/ready-<launch-4>.json": "6844edd0c6f834dd12a60037afd89f555cf0ac7d740c574bac644e48f1151e1a",
+    "ad-dev01-backend-pin-parity/grant-cleanup.json": "403f7416acb9de6d92dfd9827431f3bfd48b8bb82e6eb4364007d4d7ff679201",
+    "ad-dev01-native-audit-stop-resume/before.json": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+    "ad-dev01-native-audit-stop-resume/before.json.state.json": "4db1860c507a4f5fa4de100c5c57968c36cf8c775d7fb2ebc68f1b12a3709b50",
+    "ad-dev01-native-audit-stop-resume/before-evidence.json": "9c3c817e77901589f701b48af6b62a0ac9bab2a70d09776e31446be13b9a073b",
+    "ad-dev01-native-audit-stop-resume/after.json": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+    "ad-dev01-native-audit-stop-resume/after.json.state.json": "3bc4d5103af955505db76c18549ab905be7a941cfb5224e084b10dd38fbfa80f",
+    "ad-dev01-native-audit-stop-resume/after-evidence.json": "0844f4f3b9b9be9e34c89b028e52a4aeef8ee93fa68bc05026ccbc4b41d42fc8",
+    "ad-dev01-backend-pin-parity/verify-stop-resume.ps1": "47d2f356147282eb7272f601c491763cb5cabe1d6f0cefad584b445235a859f9",
+    "ad-dev01-backend-pin-parity/client-state-lifecycle.py": "2fe3bd614668e06a310ff873abe06718492eb698a2f01285f895cc60d7a82526",
+    "ad-dev01-backend-pin-parity/verify-retained-oracle.ps1": "b35629a90c352c00bfe3b8c945ff66717909f4cd0fd45803eb93619345bc4723"
+  }
+}
