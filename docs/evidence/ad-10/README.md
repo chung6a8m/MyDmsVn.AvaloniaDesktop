@@ -26,7 +26,7 @@ Lượt Windows trên source `d37eb83` đạt locked restore, publish và startu
 | Laptop native | Apphost ngoài checkout và kiểm SHA/hash bằng receipt | PASS cho runtime mở/đóng/cancel và spike dựng lưới Nested Sales 100 dòng ở trạng thái idle |
 | Disk trước/sau | Cùng source, SDK, project, RID và notices trong output mới | MEASURED cho tổng độ dài tệp publish |
 
-`LOCAL VERIFIED` áp dụng cho các ca Windows trong hồ sơ này. B trial `NOT_REQUESTED`. AD-10 giữ `IN_PROGRESS` trong khi CI còn lỗi replay backend và PR chờ Owner.
+`LOCAL VERIFIED` áp dụng cho các ca Windows trong hồ sơ này. B trial `NOT_REQUESTED`. Trạng thái thực thi hiện hành và ngoại lệ Owner xem mục [Closeout 2026-12-13](#closeout-2026-12-13); các lượt chạy phía dưới giữ tested SHA và kết quả gốc.
 
 ## Cách bổ sung kết quả laptop
 
@@ -101,3 +101,29 @@ Source `ead766c7361058d624883bac1cd4eac20a23f96e` dùng chung một bộ kiểm 
 Trên Windows 11 x64 build 26300 với SDK 10.0.404, locked restore, publish mới và notices đạt cho cả runtime lẫn spike ở hai mode. Smoke runtime FDD và probe Nested Sales 100 dòng của spike FDD đạt trên .NET 10.0.16. Smoke Default runtime đạt trên .NET 10.0.15 đi kèm.
 
 Chép `System.Private.Xml.dll` thật từ gói Default vào `stale/` trong bản sao FDD sạch, giữ nguyên hai manifest. Notices thoát mã 1 và smoke thoát mã 2, cùng báo DLL ngoài khai báo. Smoke dừng trước khi tạo archive hoặc report. Kiểm chứng regression đạt 68/68 tooling và 75/75 contract, 0 lỗi, 0 skip. Corpus 187 tệp, inventory 57 cặp route và runtime boundaries 5 project, 7 edges đều đạt. [Kết quả, mã thoát và hashes](runs/ead766c7361058d624883bac1cd4eac20a23f96e/win-x64/f20-04-verification.json).
+
+## Closeout 2026-12-13
+
+**DONE / SOURCE_MERGED / OWNER_ACCEPTED_CI_EXCEPTION** — chỉ phạm vi A của AD-10 (tooling publication LaptopWinX64, Default CI giữ nguyên). Không phải FULL_CI_PASS, MAIN_CI_VERIFIED toàn bộ, production hoặc security acceptance. B trial `NOT_REQUESTED`.
+
+Owner ngày 2026-12-13 (Asia/Bangkok) thay lựa chọn Strict gate bằng ngoại lệ B, phê duyệt merge/closeout trên reviewed HEAD `a505c8884f50bc341a9ff3f4f1e114fb157ab93c`. Ngoại lệ giới hạn đúng lỗi CI do dependency backend pin ngoài phạm vi thay đổi AD-10; không phải xác nhận advisory vô hại. [Owner acceptance](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20#issuecomment-7664190348) · [Review vòng 2](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20#pullrequestreview-6316828234) · [PR #20](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20). F20-04 đã FIXED/RESOLVED; không còn finding mới của AD-10.
+
+- Base `e9fa8bee2092f348cf37786774a998fc5dd941c8`; PR reviewed HEAD `a505c8884f50bc341a9ff3f4f1e114fb157ab93c`; main merge `bc780646171609546577e420be35df30bcc1cee2`. GitHub compare reviewed HEAD → merge không có file delta. Không thay đổi workflow, package/SDK/backend pin, lockfile, NuGet audit hay branch protection.
+- Lượt Windows ban đầu giữ tested SHA `d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5` (65 tooling, 75 contract, API 317, Core 95, Headless 125, Platform 57 khi chạy riêng sau hai lần lỗi cleanup). Lượt kiểm lại F20-04 giữ tested SHA `ead766c7361058d624883bac1cd4eac20a23f96e`: 68 tooling, 75 contract, cả hai FDD publications/notices/native startup và Default runtime smoke PASS theo hồ sơ. Negative control bằng DLL thật được từ chối. Delta `ead766c7..a505c888` chỉ bổ sung hai file evidence. Không gán các test lịch sử sang SHA mới.
+- Tiết kiệm 80.497.607 byte mỗi publication (khoảng 161 MB cho hai project), tổng độ dài file, không phải peak disk/cache/allocated size. Native chỉ startup/shutdown/cancel và layout spike Nested Sales 100 dòng, không bao hàm nghiệp vụ, IME, mixed DPI hay OS khác.
+- PR CI tại exact HEAD: 12/13 jobs PASS, 1 FAIL. [Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20/checks) · [Ubuntu replay](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49051910367/job/150882722771). Raw CI xác nhận 68 tooling và 75 contract PASS trên cả ba OS; Ubuntu FAIL tại replay Kestrel HTTPS locked restore do NU1903, `Microsoft.Bcl.Cryptography 10.0.2`, pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125` ([High advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)).
+
+### Main CI trên merge SHA
+
+Snapshot tại lúc ghi closeout: **9/10 jobs PASS, 1 FAIL; 10/10 jobs đã kết thúc**. Ubuntu đã tái hiện cùng lỗi NU1903 tại [job main](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49055086652/job/150893070094); ngoại lệ không biến job thành PASS. Các run dưới đây giữ kết quả thật, không phải CI của commit tài liệu closeout. AD-07A candidate workflow không trigger trên push main; kết quả PR 3/3 RID giữ ở PR HEAD.
+
+| Workflow | Run | Trạng thái quan sát |
+| --- | --- | --- |
+| Repository foundation | [49055086762](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49055086762) | SUCCESS |
+| AD-01A runtime foundation | [49055086747](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49055086747) | SUCCESS |
+| AD-00D Nested editor | [49055086713](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49055086713) | SUCCESS |
+| AD-00A contracts | [49055086652](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49055086652) | FAILURE |
+
+### Technical debt còn mở
+
+[Issue #21 — backend dependency/baseline remediation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) theo dõi audit graph, remediation tối thiểu ở MyDmsVn-Vps nếu cần, qualification commit mới, cập nhật provenance/contract với review và tái lập HTTPS replay cùng các gate CI. Không suppress NU1903, không đổi pin mù, không tự mở rộng ngoại lệ cho increment khác. Không có thay đổi backend hoặc triển khai production trong closeout này.

@@ -1,6 +1,6 @@
 ﻿# OWN-AD-03 — Release publication trên laptop
 
-**Ngày:** 2026-12-12, Asia/Bangkok. **Trạng thái:** APPROVED cho phạm vi triển khai và tạo PR theo yêu cầu Owner. Merge và closeout được ghi riêng sau review.
+**Ngày:** 2026-12-12, Asia/Bangkok. **Trạng thái:** APPROVED; AD-10 đã merge và closeout phạm vi A theo Owner acceptance ngày 2026-12-13. Xem [closeout](../evidence/ad-10/README.md#closeout-2026-12-13).
 
 ## Quyết định
 
@@ -28,3 +28,7 @@ Các workflow, toolchain/package pins, contract corpus và nghiệp vụ giữ n
 - `LOCAL VERIFIED` chỉ được ghi cho command/scenario thực sự chạy trên laptop; chưa chạy thì `NOT_RUN`. B vẫn `NOT_REQUESTED` khi chưa có yêu cầu trial sản phẩm riêng.
 
 [Hướng dẫn chạy](../development/laptop-release.md) · [Kế hoạch](../superpowers/plans/2026-12-12-ad-10-laptop-winx64.md) · [Hồ sơ AD-10](../evidence/ad-10/README.md).
+
+## Owner disposition — 2026-12-13
+
+Owner phê duyệt phương án B thay Strict gate cho [PR #20](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20) tại `a505c8884f50bc341a9ff3f4f1e114fb157ab93c`. CI 12/13 PASS; Ubuntu replay backend pin FAIL với NU1903 (`Microsoft.Bcl.Cryptography 10.0.2`). Ngoại lệ một lần giới hạn AD-10 vì dependency nằm ngoài scope tooling, không phải miễn trừ security hay FULL_CI_PASS. CI Default, audit, pins và workflow giữ nguyên. [Owner acceptance](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20#issuecomment-7664190348) · [Follow-up #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21).
