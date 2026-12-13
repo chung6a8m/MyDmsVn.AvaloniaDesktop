@@ -80,7 +80,7 @@ public sealed class SecurityAdministrationService(ISecurityApi api, ISessionClie
     public Task<RecoveryCheck> ConfirmNotExecutedAsync(SessionSnapshot session, RecoveryCheck reviewed,
         CancellationToken cancellationToken) =>
         reviewed.Certification is { } certified && SecurityOperations.Includes(certified.Identity)
-            ? recovery.ConfirmNotExecutedAsync(session, reviewed, new Admission(api, edit: null), cancellationToken)
+            ? recovery.ConfirmNotExecutedAsync(session, reviewed, new Admission(api, edit: null, reviewed.RejectionCode), cancellationToken)
             : Task.FromResult(new RecoveryCheck(RecoveryStatus.PendingUnknown));
 
     private async Task<(WriteCapabilityAssessment Assessment, Guid? Epoch)> ReadCapabilityAsync(SessionSnapshot session,
@@ -155,7 +155,7 @@ public sealed class SecurityAdministrationService(ISecurityApi api, ISessionClie
         _ => null
     };
 
-    private sealed class Admission(ISecurityApi api, SecurityEdit? edit) : IWriteAdmission
+    private sealed class Admission(ISecurityApi api, SecurityEdit? edit, string? rejectionCode = null) : IWriteAdmission
     {
         public SecurityIssue? Issue { get; private set; }
 
@@ -196,6 +196,13 @@ public sealed class SecurityAdministrationService(ISecurityApi api, ISessionClie
                         return Reject(SecurityIssue.BaselineUnavailable);
                     if (role.AssignmentRevision != membership.RoleRevision)
                         return Reject(SecurityIssue.RevisionConflict);
+                }
+                if (rejectionCode == "Security.RevisionConflict" && pending.Kind == "Security.User.SetMembership")
+                {
+                    if (pending.RelatedSecurityRoleId is not { } roleId
+                        || !(await api.ReadRolesAsync(session, cancellationToken).ConfigureAwait(false))
+                            .Any(role => role.RoleId == roleId))
+                        return Reject(SecurityIssue.BaselineUnavailable);
                 }
                 if (edit is SecurityReviewedImport import)
                 {

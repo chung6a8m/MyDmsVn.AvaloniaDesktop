@@ -9,6 +9,7 @@ Dùng Host Kestrel Development đúng [backend pin](../../backend-contract.lock.
 | AD08_LIVE_TAG | AD08- và đúng 10 ký tự hex viết hoa mới |
 | AD08_LIVE_JOURNAL | Thư mục tuyệt đối mới, dùng chung giữa hai tiến trình dispatch và recover |
 | AD08_LIVE_ACTOR_PASSWORD | Mật khẩu thử dùng chung cho bốn tài khoản tổng hợp ở bảng dưới |
+| AD08_LIVE_WRITER_PASSWORD | Mật khẩu riêng của writer từ bootstrap nếu khác mật khẩu ba actor Security |
 | AD08_LIVE_TARGET_PASSWORD | Mật khẩu thử mới cho tài khoản mà probe tạo, giữ cùng giá trị giữa dispatch và recover |
 
 | Tài khoản bootstrap | Quyền cho kịch bản |
@@ -38,6 +39,8 @@ Probe dispatch dùng cả bốn route đọc và đủ 12 kind. Hai preview đ�
 Pha race dùng AD08_LIVE_JOURNAL mới và giữ nguyên tag. Chờ READY rồi dùng tài khoản quản trị fixture để tăng đúng một AssignmentRevision của vai trò tổng hợp khớp ID, tên theo tag và revision trên dòng READY. Tạo tệp rỗng revision.advanced trong thư mục journal mới. Probe kiểm HTTP 409 sau dispatch, giữ pending và không gửi lại. Dùng SQL oracle kiểm UUID trên dòng REJECTED_OPERATION có đúng 0 dòng trong cả MasterWriteJournal và MasterWriteTerminalAudit. Giữ pending thử nghiệm để đối chiếu, rồi thu dọn fixture cô lập sau lần chạy.
 
 ## Candidate AD-11 trên schema23
+
+Dùng SQL Server 2022 cô lập và TLS được xác minh. Từ fixture schema13 đã seed, dừng Host rồi chạy migration CLI từ candidate qua các đích schema18, 19, 20, 21, 22 và 23 theo thứ tự. Dùng migration principal SQL riêng với CONTROL trên fixture và visibility theo runbook. Trong lúc migrate để database ở RESTRICTED_USER và bỏ user fixture WITHOUT LOGIN dùng để cấp grants. Sau khi kiểm fingerprint schema23 và hai migration journal, trả MULTI_USER, phục hồi user cấp grants và áp dụng lại các script grants như hướng dẫn AD-03A. Cấu hình thêm `MYDMSVN_PERMISSION_GENERATION_SCHEMA=enabled` và `MYDMSVN_CATALOG_LOOKUP_GENERATION_SCHEMA=schema23` trên Host fixture. [CLI và case schema23](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/scripts/test-security-revision-ci.sh)
 
 Chạy `dispatch-revocation` thay cho `dispatch` để giữ phiên HTTPS của tài khoản tổng hợp qua lần SetPassword mất ACK. Probe kiểm access và refresh cũ bị từ chối, actor khác vẫn hoạt động và pending giữ nguyên. Sau đó chạy `recover` để xác nhận exact COMMITTED và đăng nhập bằng mật khẩu mới.
 

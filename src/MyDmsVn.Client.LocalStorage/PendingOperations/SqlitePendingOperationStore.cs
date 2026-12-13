@@ -15,7 +15,7 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
     // Inject a real quota failure without exhausting the test machine's disk.
     internal SqlitePendingOperationStore(string directory, int? maximumPageCount)
     {
-        Database = new(directory, "pending-operations.sqlite3", 0x4d59504e, 2, Migrate);
+        Database = new(directory, "pending-operations.sqlite3", 0x4d59504e, 3, Migrate);
         _maximumPageCount = maximumPageCount;
     }
 
@@ -70,8 +70,9 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         ValidateIntegrity(connection, transaction);
         using var insert = SqliteDatabase.Command(connection, transaction, """
             INSERT INTO main.pending_operations
-                (origin, protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id)
-            VALUES ($origin, $protocol, $epoch, $actor, $operation, $fingerprint, $kind, $method, $route, $target)
+                (origin, protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id,
+                 related_security_role_id)
+            VALUES ($origin, $protocol, $epoch, $actor, $operation, $fingerprint, $kind, $method, $route, $target, $role)
             ON CONFLICT (origin) DO NOTHING
             """);
         insert.Parameters.AddWithValue("$origin", pending.Origin);
@@ -84,6 +85,7 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         insert.Parameters.AddWithValue("$method", pending.Method);
         insert.Parameters.AddWithValue("$route", pending.RouteScope);
         insert.Parameters.AddWithValue("$target", (object?)pending.TargetId ?? DBNull.Value);
+        insert.Parameters.AddWithValue("$role", (object?)pending.RelatedSecurityRoleId ?? DBNull.Value);
         return insert.ExecuteNonQuery() == 1;
     }
 
@@ -105,7 +107,8 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
     private static PendingOperation? Read(SqliteConnection connection, SqliteTransaction? transaction, string origin)
     {
         using var select = SqliteDatabase.Command(connection, transaction, """
-            SELECT protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id
+            SELECT protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id,
+                related_security_role_id
             FROM main.pending_operations WHERE origin = $origin
             """);
         select.Parameters.AddWithValue("$origin", origin);
@@ -117,7 +120,10 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         {
             var pending = new PendingOperation(origin, row.GetString(0), ReadGuid(1), checked((int)row.GetInt64(2)),
                 ReadGuid(3), row.GetString(4), row.GetString(5), row.GetString(6), row.GetString(7),
-                row.IsDBNull(8) ? null : row.GetInt64(8));
+                row.IsDBNull(8) ? null : row.GetInt64(8))
+            {
+                RelatedSecurityRoleId = row.IsDBNull(9) ? null : checked((int)row.GetInt64(9))
+            };
             pending.ValidateMetadata();
             if (row.Read())
                 throw new IOException("The pending journal contains more than one record for the same origin.");
@@ -157,20 +163,21 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         if (fromVersion == 1)
             SqliteDatabase.Execute(connection, transaction, "ALTER TABLE pending_operations RENAME TO pending_operations_v1");
 
-        SqliteDatabase.Execute(connection, transaction, """
-            CREATE TABLE pending_operations (
-                origin TEXT PRIMARY KEY CHECK(length(origin) BETWEEN 1 AND 300),
-                protocol TEXT NOT NULL CHECK(length(protocol) BETWEEN 1 AND 48),
-                deployment_epoch TEXT NOT NULL CHECK(length(deployment_epoch) = 36),
-                actor_user_id INTEGER NOT NULL CHECK(actor_user_id BETWEEN 1 AND 2147483647),
-                operation_id TEXT NOT NULL CHECK(length(operation_id) = 36),
-                fingerprint TEXT NOT NULL CHECK(length(fingerprint) = 64),
-                kind TEXT NOT NULL CHECK(length(kind) BETWEEN 1 AND 64),
-                method TEXT NOT NULL CHECK(method IN ('POST', 'PUT', 'PATCH', 'DELETE')),
-                route_scope TEXT NOT NULL CHECK(length(route_scope) BETWEEN 1 AND 160),
-                target_id INTEGER CHECK(target_id > 0)
-            ) STRICT, WITHOUT ROWID
-            """);
+        if (fromVersion < 2)
+            SqliteDatabase.Execute(connection, transaction, """
+                CREATE TABLE pending_operations (
+                    origin TEXT PRIMARY KEY CHECK(length(origin) BETWEEN 1 AND 300),
+                    protocol TEXT NOT NULL CHECK(length(protocol) BETWEEN 1 AND 48),
+                    deployment_epoch TEXT NOT NULL CHECK(length(deployment_epoch) = 36),
+                    actor_user_id INTEGER NOT NULL CHECK(actor_user_id BETWEEN 1 AND 2147483647),
+                    operation_id TEXT NOT NULL CHECK(length(operation_id) = 36),
+                    fingerprint TEXT NOT NULL CHECK(length(fingerprint) = 64),
+                    kind TEXT NOT NULL CHECK(length(kind) BETWEEN 1 AND 64),
+                    method TEXT NOT NULL CHECK(method IN ('POST', 'PUT', 'PATCH', 'DELETE')),
+                    route_scope TEXT NOT NULL CHECK(length(route_scope) BETWEEN 1 AND 160),
+                    target_id INTEGER CHECK(target_id > 0)
+                ) STRICT, WITHOUT ROWID
+                """);
 
         if (fromVersion == 1)
         {
@@ -183,7 +190,12 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
                 """);
         }
 
+        SqliteDatabase.Execute(connection, transaction, """
+            ALTER TABLE pending_operations ADD COLUMN related_security_role_id INTEGER
+            CHECK(related_security_role_id IS NULL OR (protocol = 'master-write-v1'
+                AND kind = 'Security.User.SetMembership' AND related_security_role_id BETWEEN 1 AND 2147483647))
+            """);
         ValidateIntegrity(connection, transaction);
-        SqliteDatabase.Execute(connection, transaction, "PRAGMA user_version = 2");
+        SqliteDatabase.Execute(connection, transaction, "PRAGMA user_version = 3");
     }
 }

@@ -6,6 +6,8 @@ namespace MyDmsVn.Client.Core.Recovery;
 public sealed record PendingOperation(string Origin, string Protocol, Guid DeploymentEpoch, int ActorUserId,
     Guid OperationId, string Fingerprint, string Kind, string Method, string RouteScope, long? TargetId)
 {
+    public int? RelatedSecurityRoleId { get; init; }
+
     internal bool RequiresSalesSnapshot => Protocol == "web5-resolution-v1" && Kind is "Sales.Create" or "Sales.Update";
 
     internal bool RequiresPairedSalesPost => Protocol == "web5-resolution-v1" && Kind == "Sales.Post";
@@ -43,7 +45,9 @@ public sealed record PendingOperation(string Origin, string Protocol, Guid Deplo
             || Method is not ("POST" or "PUT" or "PATCH" or "DELETE")
             || RouteScope is not { Length: > 0 and <= 160 } || !RouteScope.StartsWith("/api/", StringComparison.Ordinal)
             || RouteScope.Any(c => !AsciiToken(c) && c is not ('/' or '{' or '}'))
-            || TargetId is <= 0)
+            || TargetId is <= 0
+            || RelatedSecurityRoleId is <= 0
+            || RelatedSecurityRoleId.HasValue && (Protocol != "master-write-v1" || Kind != "Security.User.SetMembership"))
             throw new ArgumentException("Invalid pending operation identity.");
     }
 

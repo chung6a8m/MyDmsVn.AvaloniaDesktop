@@ -34,7 +34,7 @@ public sealed partial class PendingStoreTests
         await AssertDraftAndLayoutPreserved(target);
         var migrated = new SqlitePendingOperationStore(target.PendingOperationsDirectory);
         Assert.Equal(LegacyWrite, await migrated.ReadAsync(Origin, Cancel));
-        Assert.Equal(2L, JournalVersion(target));
+        Assert.Equal(3L, JournalVersion(target));
 
         var masterWrite = Operation(12) with
         {

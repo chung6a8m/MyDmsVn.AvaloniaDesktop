@@ -35,8 +35,6 @@ public static class SecurityOperations
             !kind.EndsWith(".Create", StringComparison.Ordinal));
     }
 
-    public static bool IsVersionedMutation(string kind) => Scope(kind)?.Target == true;
-
     internal static bool Includes(PendingOperation pending) => pending.Protocol == "master-write-v1"
         && Kinds.Contains(pending.Kind, StringComparer.Ordinal);
 

@@ -163,7 +163,8 @@ file sealed class Probe
             && await _journal.ReadAsync(_origin, token) is null);
         Pass();
 
-        using var previousSession = Client(new Traffic());
+        var previousTraffic = new Traffic();
+        using var previousSession = Client(previousTraffic);
         if (exerciseRevocation)
         {
             Start("password-target-has-an-independent-live-session");
@@ -201,7 +202,8 @@ file sealed class Probe
             }
             catch (ClientApiException error) when (error.Failure == ApiFailure.Unauthorized && error.HttpStatus == 401)
             {
-                Require(previousSession.Current is null);
+                Require(previousSession.Current is null && previousTraffic.RejectedCustomerReads == 1
+                    && previousTraffic.Refreshes == 1 && previousTraffic.RefreshStatus == HttpStatusCode.Unauthorized);
             }
             Require(await catalogApi.CheckPermissionAsync(catalogReader, "Security.Permissions.Read", token)
                 && await _journal.ReadAsync(_origin, token) == pending);
@@ -397,7 +399,9 @@ file sealed class Probe
     }
 
     private Task<SessionSnapshot> LoginAsync(SessionClient client, string username, CancellationToken token) =>
-        client.LoginAsync(_profile, username, Required("AD08_LIVE_ACTOR_PASSWORD"), token);
+        client.LoginAsync(_profile, username, username == CombinedManager
+            ? Environment.GetEnvironmentVariable("AD08_LIVE_WRITER_PASSWORD") ?? Required("AD08_LIVE_ACTOR_PASSWORD")
+            : Required("AD08_LIVE_ACTOR_PASSWORD"), token);
 
     private static SessionClient Client(Traffic traffic) =>
         new(cookies => new ProbeHandler(traffic, new HttpClientHandler
@@ -446,6 +450,9 @@ file sealed class Traffic
     public int Resolutions { get; set; }
     public int DroppedAcks { get; set; }
     public int Conflicts { get; set; }
+    public int RejectedCustomerReads { get; set; }
+    public int Refreshes { get; set; }
+    public HttpStatusCode? RefreshStatus { get; set; }
     public bool DropNextAck { get; set; }
     public Func<CancellationToken, Task>? BeforeMutation { get; set; }
 }
@@ -467,6 +474,13 @@ file sealed class ProbeHandler(Traffic traffic, HttpMessageHandler inner) : Dele
             traffic.Resolutions++;
 
         var response = await base.SendAsync(request, token);
+        if (request.Method == HttpMethod.Get && path == "/api/v1/catalog/customers" && response.StatusCode == HttpStatusCode.Unauthorized)
+            traffic.RejectedCustomerReads++;
+        if (request.Method == HttpMethod.Post && path == "/api/v1/auth/refresh")
+        {
+            traffic.Refreshes++;
+            traffic.RefreshStatus = response.StatusCode;
+        }
         if (mutation && response.StatusCode == HttpStatusCode.Conflict)
             traffic.Conflicts++;
         if (!mutation || !response.IsSuccessStatusCode || !traffic.DropNextAck)

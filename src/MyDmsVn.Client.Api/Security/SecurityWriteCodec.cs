@@ -25,7 +25,8 @@ internal static class SecurityWriteCodec
             return new WriteIntent(PendingOperation.CanonicalOrigin(session.Profile.Origin), "master-write-v1",
                 epoch, session.Identity.UserId, "", edit.Kind, "POST",
                 edit is SecurityReviewedImport ? ImportApply : Mutations, edit.TargetId, body,
-                edit.ExpectedRevision?.ToString(CultureInfo.InvariantCulture));
+                edit.ExpectedRevision?.ToString(CultureInfo.InvariantCulture),
+                (edit as SetSecurityUserMembership)?.RoleId);
         }
         finally
         {

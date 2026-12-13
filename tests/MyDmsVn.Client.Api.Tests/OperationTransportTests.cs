@@ -425,15 +425,16 @@ public sealed class OperationTransportTests
     }
 
     [Theory]
-    [InlineData("Security.Role.SetActive", true, true, true)]
-    [InlineData("Security.Role.Import", true, true, true)]
-    [InlineData("Security.Role.SetActive", false, true, false)]
-    [InlineData("Security.Role.SetActive", true, false, false)]
-    [InlineData("Security.Role.Create", true, true, false)]
-    [InlineData("Security.Role.Unknown", true, true, false)]
-    [InlineData("Catalog.products.Update", true, true, false)]
+    [InlineData("Security.Role.SetActive", true, true, "Security.RevisionConflict", true)]
+    [InlineData("Security.Role.Import", true, true, "Security.RevisionConflict", true)]
+    [InlineData("Security.User.Update", true, true, null, false)]
+    [InlineData("Security.Role.SetActive", false, true, "Security.RevisionConflict", false)]
+    [InlineData("Security.Role.SetActive", true, false, "Security.RevisionConflict", false)]
+    [InlineData("Security.Role.Create", true, true, "Security.RevisionConflict", false)]
+    [InlineData("Security.Role.Unknown", true, true, "Security.RevisionConflict", false)]
+    [InlineData("Catalog.products.Update", true, true, "Security.RevisionConflict", false)]
     public void Security_conflict_requires_a_versioned_kind_and_exact_terminal_identity(
-        string kind, bool exactCase, bool exactProof, bool accepted)
+        string kind, bool exactCase, bool exactProof, string? rejectionCode, bool accepted)
     {
         var pending = MasterPending() with
         {
@@ -442,7 +443,7 @@ public sealed class OperationTransportTests
         };
         var payload = MasterPayload(pending, "NOT_EXECUTED");
         var data = payload["data"]!;
-        data["rejectionCode"] = "Security.RevisionConflict";
+        data["rejectionCode"] = rejectionCode;
         data["terminal"] = new JsonObject
         {
             ["decisionId"] = "77777777-7777-4777-8777-777777777777",

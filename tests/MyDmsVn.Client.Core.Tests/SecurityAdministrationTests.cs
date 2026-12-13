@@ -125,14 +125,18 @@ public sealed class SecurityAdministrationTests
         Assert.Null(rig.Stored);
     }
 
-    [Fact]
-    public async Task CertifiedDecisionRequiresFreshAuthorizationAndDoesNotRedispatch()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CertifiedDecisionRequiresFreshAuthorizationAndDoesNotRedispatch(bool securityConflict)
     {
         var rig = new Rig();
         Assert.Equal(RecoveryStatus.PendingUnknown, (await rig.Send()).Status);
         var pending = Assert.IsType<PendingOperation>(rig.Stored);
         rig.Evidence = new(pending, OperationOutcomeState.CertifiedNotExecuted,
-            Certificate: new(Guid.NewGuid().ToString("D"), "security-review", "2026-12-03T03:00:00.0000000Z"));
+            Certificate: new(Guid.NewGuid().ToString("D"),
+                securityConflict ? $"security-conflict-{pending.OperationId:D}" : "security-review",
+                "2026-12-03T03:00:00.0000000Z", securityConflict ? "Security.RevisionConflict" : null));
         var reviewed = await rig.Service.CheckAsync(rig.Current, Token);
         Assert.Equal(RecoveryStatus.CertifiedNotExecuted, reviewed.Status);
 
@@ -143,6 +147,29 @@ public sealed class SecurityAdministrationTests
         rig.GrantsBeforeDenial = 1;
         Assert.Equal(RecoveryStatus.ClearedForNewIntent, (await rig.Service.ConfirmNotExecutedAsync(rig.Current, reviewed, Token)).Status);
         Assert.Null(rig.Stored);
+        Assert.Equal(1, rig.Dispatches);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("Security.RevisionConflict", false)]
+    [InlineData("Security.RevisionConflict", true)]
+    public async Task MembershipCertificateRequiresBothBaselines(string? code, bool roleAvailable)
+    {
+        var rig = new Rig();
+        Assert.Equal(RecoveryStatus.PendingUnknown,
+            (await rig.Send(new SetSecurityUserMembership(2, Revision, 3, Revision, true))).Status);
+        var pending = Assert.IsType<PendingOperation>(rig.Stored);
+        Assert.Equal(3, pending.RelatedSecurityRoleId);
+        rig.Evidence = new(pending, OperationOutcomeState.CertifiedNotExecuted, Certificate:
+            new(Guid.NewGuid().ToString("D"), $"security-conflict-{pending.OperationId:D}",
+                "2026-12-03T03:00:00.0000000Z", code));
+        rig.RoleAvailable = roleAvailable;
+        var reviewed = await rig.Service.CheckAsync(rig.Current, Token);
+        Assert.Equal(code is null ? RecoveryStatus.PendingUnknown : RecoveryStatus.CertifiedNotExecuted, reviewed.Status);
+        var result = await rig.Service.ConfirmNotExecutedAsync(rig.Current, reviewed, Token);
+        Assert.Equal(roleAvailable ? RecoveryStatus.ClearedForNewIntent : RecoveryStatus.PendingUnknown, result.Status);
+        Assert.Equal(roleAvailable ? null : pending, rig.Stored);
         Assert.Equal(1, rig.Dispatches);
     }
 
@@ -160,6 +187,7 @@ public sealed class SecurityAdministrationTests
         public string[] Supported { get; set; } = SecurityOperations.Kinds.ToArray();
         public int GrantsBeforeDenial { get; set; } = int.MaxValue;
         public long RoleRevision { get; set; } = Revision;
+        public bool RoleAvailable { get; set; } = true;
         public string CatalogDigest { get; set; } = "first-digest";
         public string? LastPreviewText { get; private set; }
         public PendingOperation? Stored { get; private set; }
@@ -177,7 +205,8 @@ public sealed class SecurityAdministrationTests
         public Task<IReadOnlyList<SecurityUser>> ReadUsersAsync(SessionSnapshot session, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<SecurityUser>>([new(2, "user", "User", null, true, Revision, [], [], false)]);
         public Task<IReadOnlyList<SecurityRole>> ReadRolesAsync(SessionSnapshot session, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyList<SecurityRole>>([new(3, "role", true, RoleRevision, [], [])]);
+            Task.FromResult<IReadOnlyList<SecurityRole>>(RoleAvailable
+                ? [new(3, "role", true, RoleRevision, [], [])] : []);
         public Task<SecurityPermissionCatalog> ReadPermissionCatalogAsync(SessionSnapshot session, CancellationToken ct) =>
             throw new NotSupportedException();
         public Task<SecurityImportPreview> PreviewImportAsync(SessionSnapshot session, SecurityTarget target, int targetId, string json,
@@ -190,7 +219,7 @@ public sealed class SecurityAdministrationTests
             new("https://example.test", "master-write-v1", deploymentEpoch, 1, "", edit.Kind, "POST",
                 edit is SecurityReviewedImport ? "/api/v1/security/import/apply" : "/api/v1/security/mutations",
                 edit.TargetId, Encoding.UTF8.GetBytes("test-body"),
-                edit.ExpectedRevision?.ToString(CultureInfo.InvariantCulture));
+                edit.ExpectedRevision?.ToString(CultureInfo.InvariantCulture), (edit as SetSecurityUserMembership)?.RoleId);
         public bool TryRunIfCurrent(SessionSnapshot expected, Action commit)
         {
             if (expected != Current) return false;

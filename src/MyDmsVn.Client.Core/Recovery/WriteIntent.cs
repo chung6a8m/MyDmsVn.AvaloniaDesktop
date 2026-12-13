@@ -21,14 +21,17 @@ public sealed class WriteIntent
     private byte[]? _body;
 
     public WriteIntent(string origin, string protocol, Guid deploymentEpoch, int actorUserId, string fingerprint,
-        string kind, string method, string routeScope, long? targetId, ReadOnlySpan<byte> body, string? originalVersion)
+        string kind, string method, string routeScope, long? targetId, ReadOnlySpan<byte> body, string? originalVersion,
+        int? relatedSecurityRoleId = null)
     {
-        Identity = new(origin, protocol, deploymentEpoch, actorUserId, Guid.NewGuid(),
+        Identity = new PendingOperation(origin, protocol, deploymentEpoch, actorUserId, Guid.NewGuid(),
             kind.StartsWith("Security.", StringComparison.Ordinal)
                 ? Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32))
                 : fingerprint,
-            kind, method, routeScope, targetId);
+            kind, method, routeScope, targetId) { RelatedSecurityRoleId = relatedSecurityRoleId };
         Identity.Validate();
+        if (kind == "Security.User.SetMembership" && !relatedSecurityRoleId.HasValue)
+            throw new ArgumentException("Membership writes require the related role ID.", nameof(relatedSecurityRoleId));
         if (RequiresRowVersion(Identity) && !IsRowVersion(originalVersion))
             throw new ArgumentException("An existing row requires the original canonical rowversion.", nameof(originalVersion));
 
