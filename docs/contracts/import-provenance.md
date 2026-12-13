@@ -37,7 +37,7 @@ python tools/import-backend-contract.py --bundle artifacts/source/backend-contra
 
 Importer làm việc offline trong Git database tạm. Nó kiểm tra bundle, full commit, `git fsck --strict`, các bootstrap reference hashes và upstream manifest trước khi đưa thư mục staging vào vị trí đích. Nếu đích đã tồn tại, importer xác minh corpus tại đó và giữ nguyên bytes. Để so một bản khác, dùng đường dẫn output mới. Exit code 2 báo input hoặc corpus bị từ chối.
 
-Bundle dùng cho lần nhập AD-11 có SHA-256 `a85ebbd347d68f72e91947b5d05b0f9101ae435087662712333584c730c2d531`. [Lich su AD-00A](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/blob/2dd1bb9b6aa41d810b9a763fa278d21a933d5194/docs/contracts/import-provenance.md) giữ provenance lần nhập đầu. Git có thể đóng gói cùng commit thành bundle với bytes khác. Importer in digest của bundle nó vừa đọc. Khi tái lập, nó dùng digest lịch sử từ lock cho trường `bundleSha256` của biên nhận, dựng lại các trường còn lại từ Git objects rồi so khớp SHA-256 của **toàn bộ biên nhận** với lock. Đổi một mapping, blob, độ dài hoặc tree sẽ làm kiểm tra này thất bại.
+Bundle dùng cho lần nhập AD-11 có SHA-256 `a85ebbd347d68f72e91947b5d05b0f9101ae435087662712333584c730c2d531`. [Lịch sử AD-00A](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/blob/2dd1bb9b6aa41d810b9a763fa278d21a933d5194/docs/contracts/import-provenance.md) giữ provenance lần nhập đầu. Git có thể đóng gói cùng commit thành bundle với bytes khác. Importer in digest của bundle nó vừa đọc. Khi tái lập, nó dùng digest lịch sử từ lock cho trường `bundleSha256` của biên nhận, dựng lại các trường còn lại từ Git objects rồi so khớp SHA-256 của **toàn bộ biên nhận** với lock. Đổi một mapping, blob, độ dài hoặc tree sẽ làm kiểm tra này thất bại.
 
 ## Giấy phép tại pin
 

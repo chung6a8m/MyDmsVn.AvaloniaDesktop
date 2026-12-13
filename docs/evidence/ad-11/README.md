@@ -1,6 +1,6 @@
 ﻿# AD-11 — Hồ sơ kiểm chứng
 
-**Trạng thái IN_PROGRESS.** [PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22) · [Issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) · [Kế hoạch](../../superpowers/plans/2026-12-13-ad-11-backend-sdk.md). B NOT_REQUESTED.
+**Phạm vi A trước merge đã kiểm chứng. Roadmap IN_PROGRESS chờ Owner.** [PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22) · [Issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) · [Kế hoạch](../../superpowers/plans/2026-12-13-ad-11-backend-sdk.md). B NOT_REQUESTED.
 
 ## Candidate và rủi ro được đối chiếu
 
@@ -15,12 +15,47 @@ Client base `2dd1bb9b6aa41d810b9a763fa278d21a933d5194`, planning HEAD `ce567eff4
 | Route registration, DTO/scalars, capability/error và recovery corpus | Route source và registration, tất cả fixture WEB2–WEB6, master recovery runbook và manifest upstream khớp bytes. Không thấy thay đổi wire shape, retention hay quyền resend trong phần so sánh này. OpenAPI raw equality kiểm schema công bố, bao gồm methods, paths, status, type, required, nullability và security. |
 | `Directory.Packages.props` và active Default Host lock | `Microsoft.Bcl.Cryptography` chuyển từ transitive 10.0.2 sang central transitive 10.0.16 qua graph có IdentityModel.Tokens và SqlClient. Harness lock được NuGet tạo lại với đúng delta package này. [VPS #79](https://github.com/chung6a8m/MyDmsVn-Vps/pull/79) · [Advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) |
 
-## Kết quả bước triển khai
+## Kết quả trước merge
 
-- Full allowlist import qua `git cat-file`, self-contained bundle và importer. 187 files gồm 185 blob trùng, 2 đổi, 0 thêm, 0 xóa. Hai blob đổi là `AuthController.cs` và `SecurityWriteProtocol.cs`. Bốn license/notice blobs của vendor giữ nguyên. [Import receipt](../../../contracts/backend/import-manifest.json)
-- Windows 11 x64 build 26300, SDK 10.0.405, runtime 10.0.16. Default Host và harness restore locked với audit trực tiếp/bắc cầu và warnings-as-errors. Lượt `dotnet list <project> package --vulnerable --include-transitive --no-restore --format json` không báo gói dễ tổn thương từ nuget.org.
-- Kestrel loopback, Development 200, Production 404, 57/57 cặp method/path, missing/extra/duplicate 0/0/0. Raw SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192` khớp toàn bộ bytes lịch sử. [Build provenance](../../../contracts/captures/openapi/build-provenance.json) · [Capture manifest](../../../contracts/captures/openapi/capture-manifest.json)
-- Regression API về certificate Security chạy 7 ca. Trước sửa 2 fail ở hai positive cases, 5 pass. Sau sửa 7 pass, 0 fail, 0 skip. Thử sai proof, sai case ID, Create, kind lạ và Catalog.
-- Cổng Ubuntu byte replay, matrix candidate/package và HTTPS/SQL synthetic đang được kiểm trên PR. Các kết quả cuối và review sẽ gắn exact SHA.
+Mã thực thi sau review `62e0b7c3b225b5c2eaade62fe4953e94373c9d52`, tree `1582ea9c1135ec2c6ee947e1e3c6bf592b5c4961`. [Biên nhận máy đọc được](qualification.json) giữ SHA nguồn, công cụ, hashes, số lượng, các check marker và đối chiếu SQL tối thiểu. Commit ghi hồ sơ chỉ thay tài liệu/evidence. Final PR HEAD và checks của commit đó được ghi trên [PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22).
 
-Không áp dụng ngoại lệ AD-10. Owner nghiệm thu trước merge hoặc đóng issue.
+| Gate | Kết quả đã quan sát |
+| --- | --- |
+| AD11-01 | **PASS.** Exact backend commit/tree và active Default Host graph được xác nhận qua locked restore. Host và harness audit trực tiếp/bắc cầu trên nuget.org báo 0 gói dễ tổn thương. Microsoft.Bcl.Cryptography 10.0.16. |
+| AD11-02 | **PASS.** Importer kiểm self-contained bundle và 187 blob gồm 185 trùng, 2 sửa, 0 thêm/xóa. Bốn vendor license/notice blob trùng. Route và references khớp lock. [Import receipt](../../../contracts/backend/import-manifest.json) |
+| AD11-03 | **PASS.** SDK root và Host 10.0.405, runtime 10.0.16. Locked restore cho solution, standalone contract, spike, live probes, Host và harness. Chỉ đổi lockfile harness theo graph mới. |
+| AD11-04 | **PASS.** Kestrel Development 200, Production 404, 57/57 route, 0 thiếu/thừa/trùng. Windows capture, Windows replay mới và Ubuntu replay đều byte-equal với response AD-00A. Digest `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192`. [Build provenance](../../../contracts/captures/openapi/build-provenance.json) · [Ubuntu job](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497844/job/150933150845) |
+| AD11-05 | **PASS.** 13/13 job trên commit mã sau review. Trên mỗi RID, contract 75, Python 68, spike 142, API 325, Core 99, Platform 58, Avalonia Headless 125 đều pass, 0 fail/skip. AD-07A có 5 lần native launch/RID và 0 HTTP requests, gồm cài gián đoạn, nâng cấp, gỡ và rollback. [Foundation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497859) · [Contracts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497844) · [Spike](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497834) · [Runtime](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497840) · [Packages](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497838) |
+| AD11-06 | **PASS.** Hai disposable SQL Server 2022 fixtures chạy SQL TLS đã xác minh, Host Development Kestrel với HTTPS localhost tin cậy, principal runtime hạn chế và oracle chỉ đọc. Probe receipts và giới hạn bên dưới. |
+| AD11-07 | **Sẵn sàng cho Owner nghiệm thu trước merge.** Review và fixes tại PR #22, issue #21 mở. Owner approval, merge và CI main là các bước sau nghiệm thu. |
+
+Chạy validator, `git diff --check`, `git diff --cached --check`, tooling, offline import verify, route verify, runtime boundaries, locked restores và xUnit Release tại SDK 10.0.405. Windows 11 x64 build 26300 có shared runtime 10.0.16. Artifact CI Default trên Windows Server 2025 x64 build 26100, Ubuntu 24.04 x64 và macOS 15.8.3 arm64 chạy .NET 10.0.16. Các archive SHA-256 đã được tính lại từ ba artifact. LaptopWinX64 tiếp tục framework-dependent, còn matrix CI dùng Default. Không chạy publication FDD mới trong lượt AD-11.
+
+## HTTPS và SQL synthetic
+
+Host build từ Git archive candidate với `Vps04Server=true` và `Vps06bMediator=true`, chạy bằng SDK 10.0.405 và runtime 10.0.16 trên Windows. SQL Server 2022 Developer Linux x64 build 16.0.4305.5 chạy trong container loopback riêng. Bootstrap gốc dùng DbUp 001–013 và grants gốc. Bản sao tạm của bootstrap chỉ đổi cặp host/port bắt buộc sang cổng loopback của từng container. Không sửa nguồn hoặc assembly Host/migrator. Fixture schema23 nâng qua 18, 19, 20, 21, 22, 23 bằng CLI candidate từ principal migration riêng, giữ 2 journal được đối chiếu và schema23 fingerprint `1e33ecf44a7c1b5709022af00b42ee9649d8c59b3ab868c87db2f192964ae03f`. SQL oracle dùng TLS có xác thực và SELECT-only. WEB6 tắt.
+
+Lệnh cho mỗi probe là `dotnet restore tools/<id>-live --locked-mode --configfile NuGet.config`, `dotnet build tools/<id>-live -c Release --no-restore` và `dotnet run --project tools/<id>-live -c Release --no-build --no-restore -- <phase>`. Output marker, thứ tự pha và SQL checks nằm trong [qualification.json](qualification.json). Đây là số check marker của probes, tách với xUnit discovery.
+
+| Probe | Check markers PASS | Đối chiếu |
+| --- | ---: | --- |
+| AD-02A | 11 | Login, permissions, HTTPS cookie refresh qua hai GET sau hết hạn, đổi actor, 403 và logout trên schema13. |
+| AD-02B | 16 | WEB5 lost ACK, process exit 42, WEB4 upgrade và journal hỏng. Mỗi cặp dispatch/recover chỉ tăng 1 Sales, 2 dòng và 1 journal, stock delta 0. Exact recovery phía client, 0 resend. |
+| AD-03A/B | 9 + 33 | Product, Customer, Warehouse, Employee. Mỗi fixture tăng 4 commit, 1 terminal audit và 0 stock. Quyền WRITE bị thu hồi giữa session dưới permission generation cache. Thêm 3 check empty lookup trên Product, Warehouse và Customer quan sát SQL generation đổi khi active/inactive. |
+| AD-04A | 7 | Nháp, thứ tự line, Gift, rowversion, lost ACK và 409. Oracle sau recover trùng sau dispatch; winner giữ đúng record, UUID race không có terminal row. |
+| AD-04B | 11 | Pool 20/50 thành 17/42.5 sau một lần post. Recovery giữ nguyên SQL. Before-wire, insufficient stock, 401 và timeout có 0 journal row theo đúng UUID. Timeout có marker GATE_WAITER từ SQL. |
+| AD-05A/B | 10 + 11 | Receipt có 3 exact committed operations; stock tăng 3.0001, valuation tăng 7.5003 đúng một lần. Hai kho, paging, biên thời gian, quyền Inventory và StockCard đối chiếu SQL. |
+| AD-08 | 23 | 12/12 tuple kind/UUID/result khớp oracle. Password reset từ chối cả access và refresh cũ qua HTTP 401, actor khác vẫn dùng được. Process mới exact COMMITTED, permission revocation, 409 và exact conflict certificate. SQL ghi 1 terminal và 0 committed cho UUID xung đột. |
+
+Các lần chạy trung gian phát hiện lỗi chuẩn bị fixture, một ca rate limit khi dùng chung Host quá lâu và assertion version cũ khi thử journal v3. Đã sửa cách chuẩn bị và chạy lại các pha với Host mới giữ cấu hình limiter mặc định. Biên nhận dùng các lượt PASS. Các ca native IME, in, Wayland và B trial ngoài scope.
+
+## Review và xử lý findings
+
+Lượt review độc lập bằng agent tại `2531c9eef9f349cc36e77542b072b3d592583692` kiểm toàn bộ diff từ main. Core regression ở ca certificate mới tái hiện `PendingUnknown` trước sửa và qua sau sửa. Một vòng kiểm diff của các bản sửa và các gate thực thi theo exact SHA xác nhận:
+
+- Core và API dùng cùng quy tắc kiểu certificate, điều kiện scope và case ID. Security case dành riêng bị từ chối nếu thiếu rejection code. Recovery harness độc lập đã đồng bộ hợp đồng.
+- Membership giữ role ID dạng số trong reservation SQLite. Chỉ ghi cột nullable bổ sung cùng transaction khi reserve Membership thành công. Journal vẫn cho bản cũ đọc theo schema 2 và khóa tại cùng HTTPS origin. Nếu bản ghi cũ thiếu role ID khi đối soát Security conflict, confirmation giữ fence. Exact COMMITTED của record cũ vẫn theo đường đối soát hiện có.
+- Probe AD-08 tách HTTP 401 access và HTTP 401 refresh. Hướng dẫn fixture ghim 10.0.405 và mô tả migration schema23.
+- Lượt package trên cả ba RID đọc draft/pending trước và sau upgrade, giữ layout, giữ hash hai DB khi ca thử không thêm membership và rollback về package trước. Review bổ sung không phát hiện lỗi chặn còn lại trong các kịch bản đã chạy.
+
+Sources trước và sau fix ở `2531c9e`, `2eead8e`, `62e0b7c`. Lượt CI của commit trung gian bị hủy khi thay HEAD, không dùng làm acceptance. Không kế thừa ngoại lệ AD-10. B NOT_REQUESTED.
