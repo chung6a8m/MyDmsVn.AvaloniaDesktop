@@ -1,6 +1,6 @@
 ﻿# Capture OpenAPI từ backend Development
 
-Capture AD-00A được lấy trực tiếp qua Kestrel loopback HTTPS từ backend tại commit `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Development trả HTTP 200 và Production trả HTTP 404 cho cùng đường dẫn. Đối chiếu inventory nguồn cho kết quả 57 cặp method/path, 0 thiếu, 0 thừa, 0 trùng.
+Capture AD-11 được lấy trực tiếp qua Kestrel loopback HTTPS từ backend tại commit `69a50c73468fc4536fc203503412c89548d4a14b`. Development trả HTTP 200 và Production trả HTTP 404 cho cùng đường dẫn. Đối chiếu inventory nguồn cho kết quả 57 cặp method/path, 0 thiếu, 0 thừa, 0 trùng.
 
 - [Raw OpenAPI](../../contracts/captures/openapi/v1-native.json) và [capture manifest](../../contracts/captures/openapi/capture-manifest.json) ghi URL, thời điểm UTC và SHA-256 của bytes nhận được.
 - [Build provenance](../../contracts/captures/openapi/build-provenance.json) ghi commit và tree của nguồn, SHA-256 của Git archive và lockfiles, SDK, runtime, hệ điều hành, SHA-256 DLL Host và harness đã chạy, cùng hai HTTP status.
@@ -8,11 +8,11 @@ Capture AD-00A được lấy trực tiếp qua Kestrel loopback HTTPS từ back
 
 ## Kiểm chứng
 
-Lần capture được ghi nhận trên Windows 11 build 26300 x64, .NET SDK 10.0.404 và runtime 10.0.15. Raw response có SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192`. Ubuntu CI tái lập cùng digest, với Development 200 và Production 404. [Lượt CI của capture](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46633947637)
+Lần capture AD-11 chạy trên Windows 11 build 26300 x64, SDK 10.0.405 và runtime 10.0.16. Raw response có SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192` và trùng từng byte với AD-00A. [Hồ sơ AD-11](../evidence/ad-11/README.md) ghi lượt replay và CI. [Lượt CI lịch sử của AD-00A](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46633947637)
 
 ## Tái lập
 
-Chạy từ repository root với .NET SDK 10.0.404, Git và Python 3.13. Script lấy đúng commit từ source lock, kiểm tree theo import receipt, trích Git archive vào thư mục tạm trong `artifacts/` và restore với lockfiles cùng NuGet feed khai báo. Có thể thêm `--backend-git artifacts/source/backend-objects.git` để dùng Git objects đã tải.
+Chạy từ repository root với .NET SDK 10.0.405, Git và Python 3.13. Script lấy đúng commit từ source lock, kiểm tree theo import receipt, trích Git archive vào thư mục tạm trong `artifacts/` và kiểm cùng SDK tại thư mục Host. Locked restore dùng NuGet feed khai báo, audit trực tiếp và bắc cầu, warnings-as-errors. Có thể thêm `--backend-git artifacts/source/backend-objects.git` để dùng Git objects đã tải.
 
 ```sh
 python tools/capture-pinned-openapi.py --output artifacts/openapi-replay

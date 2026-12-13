@@ -6,7 +6,7 @@ Baseline dưới đây là quyết định cho các increment tiếp theo theo [
 
 | Thành phần | Baseline / trạng thái | Cách dùng |
 | --- | --- | --- |
-| .NET | Target `net10.0`; SDK `10.0.404` | SDK pin ở [global.json](../../global.json); không đặt target `net48` cho client mới. |
+| .NET | Target `net10.0`; SDK `10.0.405` | SDK pin ở [global.json](../../global.json); không đặt target `net48` cho client mới. |
 | Avalonia | `12.2.0` | Desktop native UI trên Windows, Linux, macOS. Giữ cùng version cho nhóm package Avalonia tương thích. |
 | MVVM | `CommunityToolkit.Mvvm` `8.4.2` | Observable state/commands; business logic và write state machine vẫn ở Core. |
 | Theme | Official Fluent, density Compact | Theme baseline. Fluent 2 có ở dòng 12.2 nhưng chưa được chọn. |

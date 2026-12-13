@@ -48,7 +48,7 @@ Ghi command/profile, tested SHA, SDK, required/actual shared runtime và phạm 
 
 ## 5. Pin toolchain và package
 
-`global.json` ghim SDK 10.0.404 với roll-forward tắt; cài đúng SDK khi bắt đầu .NET work. `NuGet.config` hiện chỉ có feed công khai nuget.org. Khi thêm project, khai báo version tập trung, commit `packages.lock.json` và chạy restore locked mode trong CI. Không phụ thuộc feed local, ổ đĩa cá nhân hoặc binary trong sibling repo.
+`global.json` ghim SDK 10.0.405 với roll-forward tắt; cài đúng SDK khi bắt đầu .NET work. `NuGet.config` hiện chỉ có feed công khai nuget.org. Khi thêm project, khai báo version tập trung, commit `packages.lock.json` và chạy restore locked mode trong CI. Không phụ thuộc feed local, ổ đĩa cá nhân hoặc binary trong sibling repo.
 
 Khi cập nhật version, ghi lý do/compatibility/license và kiểm tra các gates liên quan. Giữ Avalonia, themes, Headless và các control đúng dòng tương thích. Editor chứng từ dùng official NuGet `ProDataGrid [12.2.0]` với Nested theo [OWN-AD-02](../decisions/OWN-AD-02.md). Không thêm `LICENSE` cho mã nguồn project nếu Owner chưa chọn quyền cấp phép.
 

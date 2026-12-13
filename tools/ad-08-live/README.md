@@ -1,6 +1,6 @@
 ﻿# AD-08 — Probe Security qua HTTPS và SQL
 
-Dùng Host Kestrel Development đúng [backend pin](../../backend-contract.lock.json) với chứng thư đáng tin cậy trên HTTPS localhost và SQL schema18 tổng hợp riêng. Theo [hướng dẫn chuẩn bị fixture schema18](../ad-03a-live/README.md#chuẩn-bị-fixture-từ-backend-pin). Bật Desktop API, WEB5, master-write-v1 bắt buộc và catalog-rowversion-v1, giữ WEB6 tắt. Host cần HMAC key riêng của fixture để công bố đủ 12 kind Security. Đặt permission cache ở chế độ disabled cho ca thu hồi quyền dưới cùng session. Chạy Host bằng SQL runtime principal hạn chế. Dùng SQL oracle principal riêng chỉ đọc.
+Dùng Host Kestrel Development đúng [backend pin](../../backend-contract.lock.json) với chứng thư đáng tin cậy trên HTTPS localhost và SQL schema18 hoặc schema23 tổng hợp riêng tùy ca. Theo [hướng dẫn chuẩn bị fixture schema18](../ad-03a-live/README.md#chuẩn-bị-fixture-từ-backend-pin). Bật Desktop API, WEB5, master-write-v1 bắt buộc và catalog-rowversion-v1, giữ WEB6 tắt. Host cần HMAC key riêng của fixture để công bố đủ 12 kind Security. Đặt permission cache ở chế độ disabled cho ca thu hồi quyền dưới cùng session. Chạy Host bằng SQL runtime principal hạn chế. Dùng SQL oracle principal riêng chỉ đọc.
 
 | Biến | Giá trị |
 | --- | --- |
@@ -36,3 +36,11 @@ Probe dispatch dùng cả bốn route đọc và đủ 12 kind. Hai preview đ�
 Ở pha revoke, chờ READY rồi thu hồi đúng grant Security.Roles.Manage của vps106b_ci_role trong SQL fixture bằng tài khoản quản trị fixture. Tạo tệp rỗng permission.revoked trong thư mục journal. Probe dùng tiếp session đang mở và kiểm tra không có HTTP mutation, pending hay vai trò mới. Khôi phục grant trong khối cleanup của lần chạy. Chỉ áp dụng thao tác SQL này cho fixture tổng hợp đã cô lập.
 
 Pha race dùng AD08_LIVE_JOURNAL mới và giữ nguyên tag. Chờ READY rồi dùng tài khoản quản trị fixture để tăng đúng một AssignmentRevision của vai trò tổng hợp khớp ID, tên theo tag và revision trên dòng READY. Tạo tệp rỗng revision.advanced trong thư mục journal mới. Probe kiểm HTTP 409 sau dispatch, giữ pending và không gửi lại. Dùng SQL oracle kiểm UUID trên dòng REJECTED_OPERATION có đúng 0 dòng trong cả MasterWriteJournal và MasterWriteTerminalAudit. Giữ pending thử nghiệm để đối chiếu, rồi thu dọn fixture cô lập sau lần chạy.
+
+## Candidate AD-11 trên schema23
+
+Chạy `dispatch-revocation` thay cho `dispatch` để giữ phiên HTTPS của tài khoản tổng hợp qua lần SetPassword mất ACK. Probe kiểm access và refresh cũ bị từ chối, actor khác vẫn hoạt động và pending giữ nguyên. Sau đó chạy `recover` để xác nhận exact COMMITTED và đăng nhập bằng mật khẩu mới.
+
+Chạy `race-certified` thay cho `race` với cùng thao tác tăng revision trong fixture. Probe cần HTTP 409, exact `Security.RevisionConflict` certificate, fence giữ đến khi xác nhận tường minh, và zero resend. Xác nhận đọc lại baseline và certificate. Ý định dùng revision cũ tiếp tục bị từ chối trước dispatch.
+
+Với schema23, dùng `oracle.sql` cho các mốc trước `race-certified`. Sau race, đối chiếu UUID và case ID của probe với đúng một terminal audit row có `ReasonCode=Security.RevisionConflict`, zero committed rows cho UUID và 12 committed operations ban đầu giữ nguyên. Lưu số đếm, receipt đã lọc và hash theo [hồ sơ AD-11](../../docs/evidence/ad-11/README.md).

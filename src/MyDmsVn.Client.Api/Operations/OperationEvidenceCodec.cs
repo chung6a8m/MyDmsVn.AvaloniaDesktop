@@ -44,9 +44,7 @@ internal static class OperationEvidenceCodec
             if (!legacy && state == "NOT_EXECUTED" && IsAbsent(outcome) && result is null && IsAbsent(security))
             {
                 var certificate = Certificate(terminal, rejectionCode);
-                if (rejectionCode is not null && (rejectionCode != "Catalog.ConcurrencyConflict" || !master
-                    || !kind.StartsWith("Catalog.", StringComparison.Ordinal) || target is null
-                    || certificate.CaseId != $"rv-conflict-{pending.OperationId:D}"))
+                if (rejectionCode is not null && (!master || target is null || !MatchesRejection(pending, certificate)))
                     return null;
                 return new OperationEvidence(pending, OperationOutcomeState.CertifiedNotExecuted,
                     Certificate: certificate);
@@ -73,6 +71,16 @@ internal static class OperationEvidenceCodec
             };
         });
     }
+
+    private static bool MatchesRejection(PendingOperation pending, RecoveryCertificate certificate) =>
+        certificate.RejectionCode switch
+        {
+            "Catalog.ConcurrencyConflict" => pending.Kind.StartsWith("Catalog.", StringComparison.Ordinal)
+                && certificate.CaseId == $"rv-conflict-{pending.OperationId:D}",
+            "Security.RevisionConflict" => SecurityOperations.IsVersionedMutation(pending.Kind)
+                && certificate.CaseId == $"security-conflict-{pending.OperationId:D}",
+            _ => false
+        };
 
     private static bool IsAbsent(JsonElement value) => value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null;
 

@@ -10,7 +10,7 @@ Các lệnh self-contained trong tài liệu này là **tham chiếu Default/CI 
 
 AD-00A có corpus và harness contract độc lập. AD-00B có [spike](../../spikes/ad-00b/README.md) và các phép đo ban đầu. AD-00D dùng spike đó để kiểm chứng editor chứng từ Nested. AD-01A bổ sung shell sản phẩm và package smoke cho ba RID. Release ứng dụng thuộc increment sau.
 
-Workflow `AD-00A contracts` chạy từ repository root. Cần Python 3.11+, Git và .NET SDK 10.0.404. Tạo thư mục `artifacts/tests` trước khi chạy xUnit.
+Workflow `AD-00A contracts` chạy từ repository root. Cần Python 3.11+, Git và .NET SDK 10.0.405. Tạo thư mục `artifacts/tests` trước khi chạy xUnit.
 
 ```sh
 python tools/verify_repository.py
@@ -238,7 +238,7 @@ Chạy toàn bộ gate AD-01A ở trên và `python tools/verify-runtime-boundar
 | Hạng mục | Baseline | Cách áp dụng |
 | --- | --- | --- |
 | Target framework | `net10.0` | Giữ đồng nhất các project; không kéo net48 desktop library vào runtime |
-| SDK | `10.0.404` | `global.json` ở root là nguồn chọn SDK; CI đọc cùng file |
+| SDK | `10.0.405` | `global.json` ở root là nguồn chọn SDK; CI đọc cùng file |
 | IDE | VS 2026 >= 18.0 hoặc VS Code + SDK | VS 2022 dùng cho project cũ, không là baseline IDE của .NET 10 |
 | UI | Avalonia `12.2.0`, Fluent Compact chính thức | Fluent 2 chưa là theme baseline; không thêm UI framework khác |
 | MVVM / docking | CommunityToolkit.Mvvm `8.4.2`, Dock `12.2.0` | Lifecycle/document state phải được kiểm thử |

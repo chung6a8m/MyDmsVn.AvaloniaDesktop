@@ -425,6 +425,39 @@ public sealed class OperationTransportTests
     }
 
     [Theory]
+    [InlineData("Security.Role.SetActive", true, true, true)]
+    [InlineData("Security.Role.Import", true, true, true)]
+    [InlineData("Security.Role.SetActive", false, true, false)]
+    [InlineData("Security.Role.SetActive", true, false, false)]
+    [InlineData("Security.Role.Create", true, true, false)]
+    [InlineData("Security.Role.Unknown", true, true, false)]
+    [InlineData("Catalog.products.Update", true, true, false)]
+    public void Security_conflict_requires_a_versioned_kind_and_exact_terminal_identity(
+        string kind, bool exactCase, bool exactProof, bool accepted)
+    {
+        var pending = MasterPending() with
+        {
+            Kind = kind, Method = "POST", TargetId = kind == "Security.Role.Create" ? null : 7,
+            RouteScope = kind == "Security.Role.Import" ? "/api/v1/security/import/apply" : "/api/v1/security/mutations"
+        };
+        var payload = MasterPayload(pending, "NOT_EXECUTED");
+        var data = payload["data"]!;
+        data["rejectionCode"] = "Security.RevisionConflict";
+        data["terminal"] = new JsonObject
+        {
+            ["decisionId"] = "77777777-7777-4777-8777-777777777777",
+            ["caseId"] = exactCase ? $"security-conflict-{pending.OperationId:D}" : $"rv-conflict-{pending.OperationId:D}",
+            ["decidedAtUtc"] = "2026-11-02T09:10:11.1234567Z"
+        };
+        if (!exactProof)
+            data["requestFingerprint"] = new string(pending.Fingerprint[0] == 'a' ? 'b' : 'a', 64);
+
+        var evidence = Decode(payload, pending);
+        Assert.Equal(accepted ? OperationOutcomeState.CertifiedNotExecuted : null, evidence?.State);
+        Assert.Equal(accepted ? "Security.RevisionConflict" : null, evidence?.Certificate?.RejectionCode);
+    }
+
+    [Theory]
     [InlineData(true, true, true, true)]
     [InlineData(true, false, true, false)]
     [InlineData(true, true, false, false)]

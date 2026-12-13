@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using MyDmsVn.Client.Api.Session;
 using MyDmsVn.Client.Core.Capabilities;
 using MyDmsVn.Client.Core.Features.Security;
+using MyDmsVn.Client.Core.Reads;
 using MyDmsVn.Client.Core.Recovery;
 using MyDmsVn.Client.Core.Session;
 using MyDmsVn.Client.LocalStorage.PendingOperations;
@@ -34,7 +35,7 @@ file sealed class Probe
     {
         try
         {
-            Require(args.Length == 1 && args[0] is "dispatch" or "recover" or "revoke" or "race");
+            Require(args.Length == 1 && args[0] is "dispatch" or "dispatch-revocation" or "recover" or "revoke" or "race" or "race-certified");
             Require(Required("AD08_LIVE_FIXTURE") == "isolated-development-sql");
             _profile = ConnectionProfile.Create("fixture", Required("AD08_LIVE_ORIGIN"));
             Require(_profile.Origin.Host == "localhost" && !_profile.Origin.IsDefaultPort);
@@ -48,7 +49,8 @@ file sealed class Probe
             switch (args[0])
             {
                 case "dispatch":
-                    await DispatchAsync(timeout.Token);
+                case "dispatch-revocation":
+                    await DispatchAsync(args[0] == "dispatch-revocation", timeout.Token);
                     break;
                 case "recover":
                     await RecoverAsync(timeout.Token);
@@ -57,7 +59,8 @@ file sealed class Probe
                     await RevokeAsync(timeout.Token);
                     break;
                 case "race":
-                    await RaceAsync(timeout.Token);
+                case "race-certified":
+                    await RaceAsync(args[0] == "race-certified", timeout.Token);
                     break;
             }
             return 0;
@@ -75,7 +78,7 @@ file sealed class Probe
         }
     }
 
-    private async Task DispatchAsync(CancellationToken token)
+    private async Task DispatchAsync(bool exerciseRevocation, CancellationToken token)
     {
         using var catalogClient = Client(new Traffic());
         var roleTraffic = new Traffic();
@@ -160,6 +163,17 @@ file sealed class Probe
             && await _journal.ReadAsync(_origin, token) is null);
         Pass();
 
+        using var previousSession = Client(new Traffic());
+        if (exerciseRevocation)
+        {
+            Start("password-target-has-an-independent-live-session");
+            var target = await previousSession.LoginAsync(_profile, username, initialPassword, token);
+            Require(target.Identity.UserId == userId);
+            var products = await ((IReadApi)previousSession).ListCustomersAsync(new CatalogQuery(), token);
+            Require(products.Items.Count > 0);
+            Pass();
+        }
+
         Start("password-mutation-lost-ack-is-fenced-with-no-secret");
         traffic.DropNextAck = true;
         string newPassword = Required("AD08_LIVE_TARGET_PASSWORD");
@@ -176,6 +190,23 @@ file sealed class Probe
         Require(blocked.Status == RecoveryStatus.PendingUnknown && await _journal.ReadAsync(_origin, token) == pending);
         Console.WriteLine($"OPERATION {pending.Kind} {pending.OperationId:D} {userId}");
         Pass();
+
+        if (exerciseRevocation)
+        {
+            Start("credential-reset-revokes-access-and-refresh-but-keeps-other-actors");
+            try
+            {
+                await ((IReadApi)previousSession).ListCustomersAsync(new CatalogQuery(), token);
+                Require(false);
+            }
+            catch (ClientApiException error) when (error.Failure == ApiFailure.Unauthorized && error.HttpStatus == 401)
+            {
+                Require(previousSession.Current is null);
+            }
+            Require(await catalogApi.CheckPermissionAsync(catalogReader, "Security.Permissions.Read", token)
+                && await _journal.ReadAsync(_origin, token) == pending);
+            Pass();
+        }
 
         Task<SecurityRole> RoleAsync() => ReadRoleAsync(roleApi, roleManager, roleId, token);
         Task<SecurityUser> UserAsync() => ReadUserAsync(userApi, userManager, userId, token);
@@ -280,7 +311,7 @@ file sealed class Probe
         Pass();
     }
 
-    private async Task RaceAsync(CancellationToken token)
+    private async Task RaceAsync(bool expectCertificate, CancellationToken token)
     {
         Start("server-revision-conflict-retains-pending-after-dispatch");
         var traffic = new Traffic();
@@ -306,9 +337,31 @@ file sealed class Probe
         var current = await ReadRoleAsync(api, actor, role.RoleId, token);
         Require(current.IsActive && current.AssignmentRevision == role.AssignmentRevision + 1);
         var check = await service.CheckAsync(actor, token);
-        Require(check.Status == RecoveryStatus.PendingUnknown && await _journal.ReadAsync(_origin, token) == pending
-            && traffic.Mutations == 1);
+        Require(await _journal.ReadAsync(_origin, token) == pending && traffic.Mutations == 1);
         Console.WriteLine($"REJECTED_OPERATION {pending.Kind} {pending.OperationId:D} {role.RoleId}");
+        if (!expectCertificate)
+        {
+            Require(check.Status == RecoveryStatus.PendingUnknown);
+            Pass();
+            return;
+        }
+
+        var certificate = check.Certificate;
+        Require(check.Status == RecoveryStatus.CertifiedNotExecuted && check.OperationId == pending.OperationId
+            && check.Kind == pending.Kind && check.TargetId == pending.TargetId
+            && certificate is { RejectionCode: "Security.RevisionConflict" }
+            && certificate.CaseId == $"security-conflict-{pending.OperationId:D}");
+        Console.WriteLine($"CERTIFICATE {certificate.DecisionId} {certificate.CaseId}");
+        Pass();
+
+        Start("exact-certificate-clears-only-after-explicit-confirmation-and-a-fresh-baseline");
+        var cleared = await service.ConfirmNotExecutedAsync(actor, check, token);
+        Require(cleared.Status == RecoveryStatus.ClearedForNewIntent && cleared.OperationId == pending.OperationId
+            && await _journal.ReadAsync(_origin, token) is null && traffic.Mutations == 1);
+        var stale = await service.SubmitAsync(actor,
+            new SetSecurityRoleActive(role.RoleId, role.AssignmentRevision, false), token);
+        Require(stale.Status == RecoveryStatus.AdmissionRejected && await _journal.ReadAsync(_origin, token) is null
+            && traffic.Mutations == 1);
         Pass();
     }
 

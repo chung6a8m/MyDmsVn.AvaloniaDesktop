@@ -15,8 +15,8 @@ Lượt laptop không cần tạo thêm ba package RID. Profile không thu hẹp
 
 ## Điều kiện
 
-- Checkout đúng SHA trên Windows x64, .NET SDK đúng `global.json` (hiện `10.0.404`), Python 3.11+ và Git. Không thay SDK pin khi máy thiếu SDK.
-- Máy chạy có shared runtime `Microsoft.NETCore.App 10.0.x` x64 tương thích. Kiểm tra `dotnet --list-runtimes`; native startup xác nhận runtime thật được chọn. Bản FDD có thể dùng patch mới hơn patch tối thiểu trong runtimeconfig, vì vậy report ghi riêng hai giá trị.
+- Checkout đúng SHA trên Windows x64, .NET SDK đúng `global.json` (hiện `10.0.405`), Python 3.11+ và Git. Không thay SDK pin khi máy thiếu SDK.
+- Máy chạy có shared runtime x64 `Microsoft.NETCore.App` từ 10.0.16 trở lên trong dòng 10.0. Kiểm tra `dotnet --list-runtimes`; native startup xác nhận runtime thật được chọn. Bản FDD có thể dùng patch mới hơn patch tối thiểu trong runtimeconfig, vì vậy report ghi riêng hai giá trị.
 - Native smoke cần desktop session tương tác. Cross-publish từ OS khác chỉ chứng minh build/output, không chứng minh Windows startup.
 
 [Microsoft: dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish) mô tả `.pubxml` và khác biệt CLI/Visual Studio. CLI bên dưới truyền tường minh `-c`, `-r`, `--self-contained`, thay vì suy cấu hình chỉ từ tên profile. Không tạo `Default.pubxml` hoặc đặt profile toàn cục trong `Directory.Build.props`.
