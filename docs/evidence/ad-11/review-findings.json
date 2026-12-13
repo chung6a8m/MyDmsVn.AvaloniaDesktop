@@ -1,0 +1,310 @@
+{
+  "reviewedClientCommit": "dc3280f98303ccb0499dc38ee88b357d1d9b34c4",
+  "testedClientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+  "backendCommit": "69a50c73468fc4536fc203503412c89548d4a14b",
+  "F22-01": {
+    "result": "PASS",
+    "environment": {
+      "clientOS": "Windows 11 x64 build 26300",
+      "sdk": "10.0.405",
+      "runtime": "10.0.16",
+      "sql": "SQL Server 2022 Developer 16.0.4305.5, loopback with verified TLS",
+      "kestrel": "trusted localhost HTTPS, WEB5 and Master Write, schema23, WEB6 off",
+      "schema23Sha256": "1e33ecf44a7c1b5709022af00b42ee9649d8c59b3ab868c87db2f192964ae03f"
+    },
+    "hostAssemblySha256": "b3b72697565311454335aa927113a8526f5209d92685c63c66ae54a8ad8f1972",
+    "probeAssemblySha256": "903caf39b7f2f3a61380fee671538b1c4f2f396a742f4b65876bf8b993afd3dc",
+    "tag": "AD08-F4BC72A650",
+    "processes": {
+      "dispatch": 16152,
+      "recover": 9556
+    },
+    "checksPassed": 6,
+    "outputs": {
+      "dispatch": [
+        "PASS Security.Role.Create",
+        "PASS Security.User.Create",
+        "READY advance-role 11 2 0",
+        "MEMBERSHIP c77901a0-5837-4bd7-8c2f-dd9eb4dabfbe 5 11 2 0 1",
+        "PASS membership-related-revision-race-persists-exact-role-before-https-dispatch"
+      ],
+      "recover": [
+        "MEMBERSHIP_CERTIFICATE 048910ee-06c7-4093-b5ea-44abb9f5e03c security-conflict-c77901a0-5837-4bd7-8c2f-dd9eb4dabfbe",
+        "PASS new-process-reads-exact-membership-certificate-and-retains-fence",
+        "READY deny-role-read",
+        "PASS explicit-confirmation-with-denied-related-role-baseline-preserves-pending",
+        "READY restore-role-read",
+        "PASS explicit-confirmation-reads-both-fresh-baselines-and-clears-without-dispatch"
+      ]
+    },
+    "readOnlyOracle": {
+      "exact": [
+        "EXACT",
+        "c77901a0-5837-4bd7-8c2f-dd9eb4dabfbe",
+        "5",
+        "11",
+        "2",
+        "0",
+        "1",
+        "048910ee-06c7-4093-b5ea-44abb9f5e03c",
+        "security-conflict-c77901a0-5837-4bd7-8c2f-dd9eb4dabfbe",
+        "0",
+        "1",
+        "0"
+      ],
+      "beforeSha256": "ce02ac7069ce6c90790c54e1db429f021f6d0c45048e11528d7255dcd45c7556",
+      "afterSha256": "ce02ac7069ce6c90790c54e1db429f021f6d0c45048e11528d7255dcd45c7556",
+      "committedForMembership": 0,
+      "exactTerminalForMembership": 1,
+      "userRoleRows": 0
+    },
+    "commands": [
+      "dotnet restore tools/ad-08-live --locked-mode --configfile NuGet.config -warnaserror",
+      "dotnet build tools/ad-08-live -c Release --no-restore -warnaserror",
+      "dotnet tools/ad-08-live/bin/Release/net10.0/MyDmsVn.Ad08.Live.dll membership-dispatch",
+      "dotnet tools/ad-08-live/bin/Release/net10.0/MyDmsVn.Ad08.Live.dll membership-recover",
+      "sqlcmd -N -b -i tools/ad-08-live/membership-oracle.sql (read-only principal, fixture IDs from probe)"
+    ]
+  },
+  "F22-02": {
+    "result": "PASS",
+    "priorClientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+    "candidateClientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+    "priorSdk": "10.0.404",
+    "candidateSdk": "10.0.405",
+    "workflow": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071399420",
+    "packages": {
+      "linux-x64": {
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "artifact": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071399420/artifacts/16657808874",
+        "candidateArchiveSha256": "1a0e0746b72f1e3b604a656178ac5ac21877439f284849c9682caf00e8d55334",
+        "previousArchiveSha256": "84da2d035d84d10e6e193da0df1d690a884f5fba1a9f8d1ff9f6be2bfbb930c8",
+        "expanded": {
+          "databaseSha256": {
+            "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+            "pending/pending-operations.sqlite3": "e2a92ea0f9275d822ca6dec5807c28e0d1f53192534e837147e9c56c06d52904"
+          },
+          "launches": [
+            {
+              "stage": "membership-candidate-seed",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "1b80059e962695e7a21b16aebe1643f2df70b7d952c5f3aec8e6bde28b96aa42",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": 37,
+              "receiptSha256": "cfe7791e2eafed79af1f37c3e83d92ef53bb6c0239e09056ce325d68cf68fe2d"
+            },
+            {
+              "stage": "membership-previous-reopen",
+              "clientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+              "applicationSha256": "e73a62dc75ee694fe2222f26a5b9e5c2e495541e081b2260a3ae3cad031eafab",
+              "runtime": ".NET 10.0.15",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": false,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "4ee9d89628370e306d6e2f587ca834a2a6a12d51cb063090963569239c97cffe"
+            },
+            {
+              "stage": "membership-candidate-reopen",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "1b80059e962695e7a21b16aebe1643f2df70b7d952c5f3aec8e6bde28b96aa42",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": 37,
+              "receiptSha256": "26b5e8d0dbc6b22b035025942b60f74cb1fc1e83b6aef742ef461fadc17d6028"
+            }
+          ]
+        },
+        "legacy": {
+          "databaseSha256": {
+            "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+            "pending/pending-operations.sqlite3": "cad9fbf131d24adebbb228b662327ac5cb3857420d55d25b2f78d60c92930162"
+          },
+          "launches": [
+            {
+              "stage": "membership-legacy-seed",
+              "clientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+              "applicationSha256": "e73a62dc75ee694fe2222f26a5b9e5c2e495541e081b2260a3ae3cad031eafab",
+              "runtime": ".NET 10.0.15",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": false,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "a26f41875fc6c1be78ece90df290c80fded5c268dd06de67c7decb94d7693a53"
+            },
+            {
+              "stage": "membership-legacy-candidate-reopen",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "1b80059e962695e7a21b16aebe1643f2df70b7d952c5f3aec8e6bde28b96aa42",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "638a648806338f2f6c734b507555432d0bce9522ce4f49406d4619ab4b403e71"
+            }
+          ]
+        }
+      },
+      "osx-arm64": {
+        "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+        "artifact": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071399420/artifacts/16658231863",
+        "candidateArchiveSha256": "d444611b82e60a62eb0fdc79048a835b8e423d2b8d9f230cebb30c71e65dc628",
+        "previousArchiveSha256": "a7e27a776ce54a7277e2897aab586684d7891fb0a3c2d863770ec6a3cb961b76",
+        "expanded": {
+          "databaseSha256": {
+            "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+            "pending/pending-operations.sqlite3": "e2a92ea0f9275d822ca6dec5807c28e0d1f53192534e837147e9c56c06d52904"
+          },
+          "launches": [
+            {
+              "stage": "membership-candidate-seed",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "0387139cf03298c80e0966cb5aaf65fe7603b4b0541252a76fb1da4b01701191",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": 37,
+              "receiptSha256": "cfe7791e2eafed79af1f37c3e83d92ef53bb6c0239e09056ce325d68cf68fe2d"
+            },
+            {
+              "stage": "membership-previous-reopen",
+              "clientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+              "applicationSha256": "d63d4de140b08524993df1052c6bb27e26a17435611250d7a8c82ad728d26e12",
+              "runtime": ".NET 10.0.15",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": false,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "4ee9d89628370e306d6e2f587ca834a2a6a12d51cb063090963569239c97cffe"
+            },
+            {
+              "stage": "membership-candidate-reopen",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "0387139cf03298c80e0966cb5aaf65fe7603b4b0541252a76fb1da4b01701191",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": 37,
+              "receiptSha256": "26b5e8d0dbc6b22b035025942b60f74cb1fc1e83b6aef742ef461fadc17d6028"
+            }
+          ]
+        },
+        "legacy": {
+          "databaseSha256": {
+            "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+            "pending/pending-operations.sqlite3": "cad9fbf131d24adebbb228b662327ac5cb3857420d55d25b2f78d60c92930162"
+          },
+          "launches": [
+            {
+              "stage": "membership-legacy-seed",
+              "clientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+              "applicationSha256": "d63d4de140b08524993df1052c6bb27e26a17435611250d7a8c82ad728d26e12",
+              "runtime": ".NET 10.0.15",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": false,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "a26f41875fc6c1be78ece90df290c80fded5c268dd06de67c7decb94d7693a53"
+            },
+            {
+              "stage": "membership-legacy-candidate-reopen",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "0387139cf03298c80e0966cb5aaf65fe7603b4b0541252a76fb1da4b01701191",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "638a648806338f2f6c734b507555432d0bce9522ce4f49406d4619ab4b403e71"
+            }
+          ]
+        }
+      },
+      "win-x64": {
+        "os": "Windows-2025Server-10.0.26100-SP0",
+        "artifact": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071399420/artifacts/16657878988",
+        "candidateArchiveSha256": "8d8faaa0f53367f075cc1487462032c9c19f330ef8ede523ed7555a34d22adb7",
+        "previousArchiveSha256": "c5022a5092cf16a95bc0bdcde6f78c0177a685037da320459cdf3d71871b00ae",
+        "expanded": {
+          "databaseSha256": {
+            "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+            "pending/pending-operations.sqlite3": "e2a92ea0f9275d822ca6dec5807c28e0d1f53192534e837147e9c56c06d52904"
+          },
+          "launches": [
+            {
+              "stage": "membership-candidate-seed",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "e481c07d578d7f4a0083461d359eb906e2a6a9ea397403fa2b5e765a52bca4d1",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": 37,
+              "receiptSha256": "cfe7791e2eafed79af1f37c3e83d92ef53bb6c0239e09056ce325d68cf68fe2d"
+            },
+            {
+              "stage": "membership-previous-reopen",
+              "clientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+              "applicationSha256": "e84eef1ec7d14bb60ef0fbd8424a4115e39cbb6bb0e0764add5c06524cc85278",
+              "runtime": ".NET 10.0.15",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": false,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "4ee9d89628370e306d6e2f587ca834a2a6a12d51cb063090963569239c97cffe"
+            },
+            {
+              "stage": "membership-candidate-reopen",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "e481c07d578d7f4a0083461d359eb906e2a6a9ea397403fa2b5e765a52bca4d1",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": 37,
+              "receiptSha256": "26b5e8d0dbc6b22b035025942b60f74cb1fc1e83b6aef742ef461fadc17d6028"
+            }
+          ]
+        },
+        "legacy": {
+          "databaseSha256": {
+            "drafts/drafts.sqlite3": "f5fed7b6955b51615c19d0c6036e03c5bb9aee32f054eeeb4d7a6851319292df",
+            "pending/pending-operations.sqlite3": "cad9fbf131d24adebbb228b662327ac5cb3857420d55d25b2f78d60c92930162"
+          },
+          "launches": [
+            {
+              "stage": "membership-legacy-seed",
+              "clientCommit": "2dd1bb9b6aa41d810b9a763fa278d21a933d5194",
+              "applicationSha256": "e84eef1ec7d14bb60ef0fbd8424a4115e39cbb6bb0e0764add5c06524cc85278",
+              "runtime": ".NET 10.0.15",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": false,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "a26f41875fc6c1be78ece90df290c80fded5c268dd06de67c7decb94d7693a53"
+            },
+            {
+              "stage": "membership-legacy-candidate-reopen",
+              "clientCommit": "abf55d08ba6fc4c1725617d31267cc6779eef48e",
+              "applicationSha256": "e481c07d578d7f4a0083461d359eb906e2a6a9ea397403fa2b5e765a52bca4d1",
+              "runtime": ".NET 10.0.16",
+              "sameOriginFenceHeld": true,
+              "httpRequests": 0,
+              "roleFieldAvailable": true,
+              "relatedSecurityRoleId": null,
+              "receiptSha256": "638a648806338f2f6c734b507555432d0bce9522ce4f49406d4619ab4b403e71"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

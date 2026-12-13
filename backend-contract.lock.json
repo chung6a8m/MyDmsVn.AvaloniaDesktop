@@ -3,13 +3,13 @@
   "purpose": "Pinned backend source, offline import receipt and Development OpenAPI capture status.",
   "source": {
     "repository": "chung6a8m/MyDmsVn-Vps",
-    "commit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
-    "observedOn": "2026-12-01",
-    "planningBaselineCommit": "dbe4762452a906b999e0510a1ab32632e1a7b2ed",
-    "comparisonNote": "The comparison to the planning baseline contains permission-cache implementation, composition, tests and documentation changes; the route contract and wire corpora used here are unchanged."
+    "commit": "69a50c73468fc4536fc203503412c89548d4a14b",
+    "observedOn": "2026-12-13",
+    "planningBaselineCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+    "comparisonNote": "AD-11 requalifies the security-serviced Default Host. See docs/evidence/ad-11/README.md for source and behavior deltas."
   },
   "toolchain": {
-    "dotnetSdk": "10.0.404",
+    "dotnetSdk": "10.0.405",
     "clientTargetFramework": "net10.0"
   },
   "routeInventory": {
@@ -23,9 +23,9 @@
     "verification": "Counted unique method/path entries in the pinned source; not runtime route discovery."
   },
   "referenceVerification": {
-    "method": "Retrieved UTF-8 source contents were re-encoded and verified against their Git blob SHA-1; SHA-256 and byte length were then computed from those exact matching bytes.",
-    "verifiedOn": "2026-12-01",
-    "scope": "Bootstrap verification of the referenceFiles below. The corpus receipt records the subsequent full allowlist import."
+    "method": "Read exact bytes from candidate Git blobs with git cat-file; computed SHA-256 and byte length.",
+    "verifiedOn": "2026-12-13",
+    "scope": "AD-11 Git object verification of referenceFiles; full allowlist in the corpus receipt."
   },
   "referenceFiles": [
     {
@@ -33,69 +33,83 @@
       "gitBlobSha": "b0a55f27f783e88fafe0e12c63ed844692b5abb4",
       "sha256": "45ab8ed24059ccecf3338c7836847d35338570f1364892334f29c7d7e9d40004",
       "byteLength": 10680,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs"
     },
     {
       "path": "src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs",
       "gitBlobSha": "8dbfcd10a20e8c15e49ac23b737dd58e82587659",
       "sha256": "54450abe3519fb10612e4719c6fc0d6713b73623a8f06ec7e6b3840fab6e3c32",
       "byteLength": 18013,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs"
     },
     {
       "path": "docs/contracts/web2-v1/manifest.json",
       "gitBlobSha": "ba8b7cd7188e869e61b0f8852a8d87bd833002cb",
       "sha256": "81eb39e033d83c01ff9c5194f5687866fd5955bc0492332514946604360ed634",
       "byteLength": 4755,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web2-v1/manifest.json"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web2-v1/manifest.json"
     },
     {
       "path": "docs/contracts/web3-v1/manifest.json",
       "gitBlobSha": "2ca65f98a2a504d85a992cea96882d3657ed67c5",
       "sha256": "2e11b7299397d832ff23c5dd8071d3048962cf0991aaf7647cb9adfcdc3e5fc3",
       "byteLength": 8671,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web3-v1/manifest.json"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web3-v1/manifest.json"
     },
     {
       "path": "docs/contracts/web4-v1/manifest.json",
       "gitBlobSha": "a25171af75b5d02413644caced18f904d5e8739e",
       "sha256": "0acab190e7fe126d53c13c0510a1958365e5a6e1fda78a4321da78297e0b3f1a",
       "byteLength": 11397,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web4-v1/manifest.json"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web4-v1/manifest.json"
     },
     {
       "path": "docs/contracts/web5-resolution-v1/manifest.json",
       "gitBlobSha": "23f6a48b84eeee6eaed2a52ca0fd918199d87de6",
       "sha256": "fef5f1f18d3a556bf35d5c9ed6bc38af3eeb0c1a89dd5f9d125d7fb190a133b2",
       "byteLength": 6637,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web5-resolution-v1/manifest.json"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web5-resolution-v1/manifest.json"
     },
     {
       "path": "docs/contracts/web6-resend-eligibility-v1/README.md",
       "gitBlobSha": "d41f68ec4a1f5e95e64e8206497c562045733082",
       "sha256": "02c651563aebf5ea89eb57f6ec32637fac4fa2c97d333da8290f4c78132961b8",
       "byteLength": 706,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web6-resend-eligibility-v1/README.md"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web6-resend-eligibility-v1/README.md"
     },
     {
       "path": "docs/runbooks/master-write-recovery.md",
       "gitBlobSha": "1ac60ec83feeaa3abef77a77161f0bb3146fd986",
       "sha256": "ae5862d1d80e80622392e61752b3c1af3bf4544196e45ddc647892fdfc916352",
       "byteLength": 11993,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/runbooks/master-write-recovery.md"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/runbooks/master-write-recovery.md"
     },
     {
       "path": "src/MyDmsVn.Server.AspNetCoreHost/global.json",
-      "gitBlobSha": "1f4a1376689ff600b99a16acaeba110dcd8daf0b",
-      "sha256": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380",
+      "gitBlobSha": "98c719fef109b8dd18346627aacd12ca625f7253",
+      "sha256": "75ac2a5aef483d8bea93d9e39c4aa7645a609626987b8197a6864f676e8431c8",
       "byteLength": 105,
-      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/global.json"
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/global.json"
+    },
+    {
+      "path": "Directory.Packages.props",
+      "gitBlobSha": "ea7ba2def6540d7b1600ca352f61ced41d159185",
+      "sha256": "e2b7908348def1369cb54965fe458ac392fd4a2c245878fcb4b152cf8dffa8c3",
+      "byteLength": 3587,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/Directory.Packages.props"
+    },
+    {
+      "path": "src/MyDmsVn.Server.AspNetCoreHost/packages.vps06b.lock.json",
+      "gitBlobSha": "8c2dccf75c9990926a9e2e352ad734d9c8f27ecf",
+      "sha256": "d6f4b02f037899f77582c90acd21755d93f76da24233711eec73e80288aaebf5",
+      "byteLength": 9556,
+      "url": "https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/packages.vps06b.lock.json"
     }
   ],
   "corpus": {
     "status": "IMPORTED",
     "plannedTargetDirectory": "contracts/backend",
-    "owningIncrement": "AD-00A",
+    "owningIncrement": "AD-11",
     "profilesToInventory": [
       "web2-v1",
       "web3-v1",
@@ -106,20 +120,20 @@
     ],
     "receiptPath": "contracts/backend/import-manifest.json",
     "note": "The receipt records exact blobs from the pinned tree. WEB6 has no upstream manifest.",
-    "receiptSha256": "e789468f58a9a1a9a8fb977147cf89c46e5d6e05975bfc7b5f22d6d1917a9829",
+    "receiptSha256": "9a4aa337962e0be7775b4247c68f342901072924fe57e1d3a61c00e351b5da50",
     "fileCount": 187,
-    "bundleSha256": "2cf86b72e7be83556e821f866a00a3a46f793c0eed8aff431afd223a7161f952"
+    "bundleSha256": "a85ebbd347d68f72e91947b5d05b0f9101ae435087662712333584c730c2d531"
   },
   "openApi": {
     "status": "CAPTURED",
     "documentPath": "/openapi/v1-native.json",
     "backendEnvironmentRequired": "Development",
-    "capturedAt": "2026-12-01T11:09:10.2133494+00:00",
-    "backendArtifact": "1d0f4252ae7cf06409c5d32fe5cc769ec62cb78eb361bb570112e123c6068305",
+    "capturedAt": "2026-12-13T04:24:49.3921759+00:00",
+    "backendArtifact": "8bb0ac92b4ef2d6fec159cfa316768358964adc7b51c5c008794483d7b55471b",
     "localPath": "contracts/captures/openapi/v1-native.json",
     "sha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192",
     "note": "Raw Development HTTPS response from pinned SQL-free Kestrel composition. Production returned HTTP 404.",
-    "buildProvenanceSha256": "e361833f10a035fa1d44282cec5bf007b4ba9b300d418aa9ec0b80eb5ff666b9",
-    "captureManifestSha256": "1f81feb720085a1a78cc3c383286e707804ac6dedc4642997f732f87ace0df4e"
+    "buildProvenanceSha256": "030c242299146436d12746479ea57246398b340fb00a6755e0fa133ec1daab6f",
+    "captureManifestSha256": "2f0c3adf3e20692acfbcb0336c90d96c23c421a3703edd94b6f00410f4a77a28"
   }
 }

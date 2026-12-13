@@ -23,7 +23,26 @@ internal interface IPairedWritePersistence
 }
 
 public sealed record RecoveryCertificate(string DecisionId, string CaseId, string DecidedAtUtc,
-    string? RejectionCode = null);
+    string? RejectionCode = null)
+{
+    public bool MatchesRejection(PendingOperation pending)
+    {
+        bool master = pending.Protocol == "master-write-v1";
+        bool versionedSecurity = master && pending.TargetId is > 0 and <= int.MaxValue
+            && SecurityOperations.Scope(pending.Kind) is { Target: true } scope
+            && (pending.Method, pending.RouteScope) == (scope.Method, scope.Route);
+        string securityCase = $"security-conflict-{pending.OperationId:D}";
+        return RejectionCode switch
+        {
+            null => !versionedSecurity || CaseId != securityCase,
+            "Catalog.ConcurrencyConflict" => master && pending.TargetId.HasValue
+                && pending.Kind.StartsWith("Catalog.", StringComparison.Ordinal)
+                && CaseId == $"rv-conflict-{pending.OperationId:D}",
+            "Security.RevisionConflict" => versionedSecurity && CaseId == securityCase,
+            _ => false
+        };
+    }
+}
 
 public enum OperationOutcomeState { Unknown, Committed, CertifiedNotExecuted }
 

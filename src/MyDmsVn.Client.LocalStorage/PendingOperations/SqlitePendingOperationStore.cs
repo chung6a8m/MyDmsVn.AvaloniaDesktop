@@ -84,7 +84,27 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         insert.Parameters.AddWithValue("$method", pending.Method);
         insert.Parameters.AddWithValue("$route", pending.RouteScope);
         insert.Parameters.AddWithValue("$target", (object?)pending.TargetId ?? DBNull.Value);
-        return insert.ExecuteNonQuery() == 1;
+        if (insert.ExecuteNonQuery() != 1)
+            return false;
+        if (pending.RelatedSecurityRoleId is { } roleId)
+        {
+            // Keep the v2 row readable by previous clients. Add the nullable metadata
+            // only with the first successful membership reservation, in the same transaction.
+            if (!HasRelatedRoleColumn(connection, transaction))
+                SqliteDatabase.Execute(connection, transaction, """
+                    ALTER TABLE pending_operations ADD COLUMN related_security_role_id INTEGER
+                    CHECK(related_security_role_id IS NULL OR (protocol = 'master-write-v1'
+                        AND kind = 'Security.User.SetMembership' AND related_security_role_id BETWEEN 1 AND 2147483647))
+                    """);
+            using var update = SqliteDatabase.Command(connection, transaction, """
+                UPDATE main.pending_operations SET related_security_role_id = $role WHERE origin = $origin
+                """);
+            update.Parameters.AddWithValue("$role", roleId);
+            update.Parameters.AddWithValue("$origin", pending.Origin);
+            if (update.ExecuteNonQuery() != 1)
+                throw new IOException("Could not preserve the required membership role metadata.");
+        }
+        return true;
     }
 
     internal static bool TryDeleteExact(SqliteConnection connection, SqliteTransaction transaction, PendingOperation expected)
@@ -104,8 +124,9 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
 
     private static PendingOperation? Read(SqliteConnection connection, SqliteTransaction? transaction, string origin)
     {
-        using var select = SqliteDatabase.Command(connection, transaction, """
-            SELECT protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id
+        string relatedRole = HasRelatedRoleColumn(connection, transaction) ? "related_security_role_id" : "NULL";
+        using var select = SqliteDatabase.Command(connection, transaction, $"""
+            SELECT protocol, deployment_epoch, actor_user_id, operation_id, fingerprint, kind, method, route_scope, target_id, {relatedRole}
             FROM main.pending_operations WHERE origin = $origin
             """);
         select.Parameters.AddWithValue("$origin", origin);
@@ -117,7 +138,10 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
         {
             var pending = new PendingOperation(origin, row.GetString(0), ReadGuid(1), checked((int)row.GetInt64(2)),
                 ReadGuid(3), row.GetString(4), row.GetString(5), row.GetString(6), row.GetString(7),
-                row.IsDBNull(8) ? null : row.GetInt64(8));
+                row.IsDBNull(8) ? null : row.GetInt64(8))
+            {
+                RelatedSecurityRoleId = row.IsDBNull(9) ? null : checked((int)row.GetInt64(9))
+            };
             pending.ValidateMetadata();
             if (row.Read())
                 throw new IOException("The pending journal contains more than one record for the same origin.");
@@ -136,6 +160,14 @@ public sealed class SqlitePendingOperationStore : IPendingOperationStore
                 throw new FormatException("The pending journal contains a non-canonical identifier.");
             return value;
         }
+    }
+
+    private static bool HasRelatedRoleColumn(SqliteConnection connection, SqliteTransaction? transaction)
+    {
+        using var query = SqliteDatabase.Command(connection, transaction, """
+            SELECT 1 FROM pragma_table_info('pending_operations', 'main') WHERE name = 'related_security_role_id'
+            """);
+        return query.ExecuteScalar() is not null;
     }
 
     private static void ValidateOrigin(string origin)

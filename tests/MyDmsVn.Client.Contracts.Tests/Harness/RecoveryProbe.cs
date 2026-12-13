@@ -44,10 +44,19 @@ internal static class RecoveryProbe
         if (reply.State == "NOT_EXECUTED" && reply.Terminal is { IsWellFormed: true } &&
             reply.Outcome is null && reply.MasterResultId is null && reply.Security is null)
         {
-            if (reply.RejectionCode is null ||
-                (reply.RejectionCode == "Catalog.ConcurrencyConflict" && pending.Protocol == "master-write-v1" &&
-                 pending.Kind.StartsWith("Catalog.", StringComparison.Ordinal) && scope.RequiresTarget &&
-                 reply.Terminal.CaseId == $"rv-conflict-{pending.OperationId:D}"))
+            bool master = pending.Protocol == "master-write-v1";
+            bool versionedSecurity = master && scope.RequiresTarget && pending.Kind.StartsWith("Security.", StringComparison.Ordinal);
+            string securityCase = $"security-conflict-{pending.OperationId:D}";
+            bool certified = reply.RejectionCode switch
+            {
+                null => !versionedSecurity || reply.Terminal.CaseId != securityCase,
+                "Catalog.ConcurrencyConflict" => master && scope.RequiresTarget
+                    && pending.Kind.StartsWith("Catalog.", StringComparison.Ordinal)
+                    && reply.Terminal.CaseId == $"rv-conflict-{pending.OperationId:D}",
+                "Security.RevisionConflict" => versionedSecurity && reply.Terminal.CaseId == securityCase,
+                _ => false
+            };
+            if (certified)
                 return RecoveryDisposition.CertifiedNotExecuted;
         }
 

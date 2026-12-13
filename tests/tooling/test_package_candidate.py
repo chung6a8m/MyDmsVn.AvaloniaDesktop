@@ -33,6 +33,24 @@ class CandidateTests(unittest.TestCase):
             with self.subTest(overrides=overrides), self.assertRaises(ValueError):
                 validate({**expected, **overrides}, "read")
 
+    def test_membership_receipt_requires_exact_role_visibility_and_zero_http(self):
+        validate = PACKAGE["validate_state_receipt"]
+        for mode, (field, role) in PACKAGE["MEMBERSHIP_MODES"].items():
+            receipt = {
+                "schemaVersion": 1, "mode": mode,
+                "draft": PACKAGE["FIXTURE_DRAFT"],
+                "pending": PACKAGE["MEMBERSHIP_PENDING"],
+                "wrongActorDraftAbsent": True, "wrongProfileDraftAbsent": True,
+                "sameOriginMasterWriteBlocked": True, "httpRequests": 0,
+                "membershipRoleFieldAvailable": field, "relatedSecurityRoleId": role,
+            }
+            validate(receipt, mode)
+            for overrides in ({"membershipRoleFieldAvailable": not field},
+                              {"relatedSecurityRoleId": 38}, {"sameOriginMasterWriteBlocked": False},
+                              {"httpRequests": 1}):
+                with self.subTest(mode=mode, overrides=overrides), self.assertRaises(ValueError):
+                    validate({**receipt, **overrides}, mode)
+
     def test_extraction_preserves_files_and_refuses_to_install_over_existing_version(self):
         with tempfile.TemporaryDirectory() as work:
             work = Path(work)

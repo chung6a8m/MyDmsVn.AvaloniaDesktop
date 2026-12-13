@@ -44,9 +44,7 @@ internal static class OperationEvidenceCodec
             if (!legacy && state == "NOT_EXECUTED" && IsAbsent(outcome) && result is null && IsAbsent(security))
             {
                 var certificate = Certificate(terminal, rejectionCode);
-                if (rejectionCode is not null && (rejectionCode != "Catalog.ConcurrencyConflict" || !master
-                    || !kind.StartsWith("Catalog.", StringComparison.Ordinal) || target is null
-                    || certificate.CaseId != $"rv-conflict-{pending.OperationId:D}"))
+                if (!certificate.MatchesRejection(pending))
                     return null;
                 return new OperationEvidence(pending, OperationOutcomeState.CertifiedNotExecuted,
                     Certificate: certificate);

@@ -70,10 +70,14 @@ def capture(output, backend_git):
             packed.extractall(source, filter="data")
         project = source / "Ad00aOpenApi"
         shutil.copytree(HARNESS, project, ignore=shutil.ignore_patterns("bin", "obj"))
+        host = source / "src/MyDmsVn.Server.AspNetCoreHost"
+        host_sdk = run("dotnet", "--version", cwd=host, capture_output=True, text=True).stdout.strip()
+        if host_sdk != sdk:
+            raise ValueError(f"backend Host requires SDK {host_sdk}; expected {sdk}")
         run("dotnet", "restore", project / "Capture.csproj", "--locked-mode", "--configfile", ROOT / "NuGet.config",
-            *BUILD_FLAGS)
+            "-p:NuGetAudit=true", "-p:NuGetAuditMode=all", "-warnaserror", *BUILD_FLAGS, cwd=host)
         run("dotnet", "build", project / "Capture.csproj", "-c", "Release", "--no-restore", "--nologo",
-            *BUILD_FLAGS)
+            *BUILD_FLAGS, cwd=host)
         probe_output = work / "response"
         probe_output.mkdir()
         run("dotnet", project / "bin/Release/net10.0/MyDmsVn.Server.AspNetCoreHost.Tests.dll",

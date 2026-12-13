@@ -442,7 +442,5 @@ public sealed class WriteRecoveryCoordinator(ISessionClient sessionClient, IPend
         && certificate.CaseId.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_')
         && DateTime.TryParseExact(certificate.DecidedAtUtc, "yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",
             CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
-        && (certificate.RejectionCode is null || certificate.RejectionCode == "Catalog.ConcurrencyConflict"
-            && pending.Protocol == "master-write-v1" && pending.Kind.StartsWith("Catalog.", StringComparison.Ordinal)
-            && pending.TargetId.HasValue && certificate.CaseId == $"rv-conflict-{pending.OperationId:D}");
+        && certificate.MatchesRejection(pending);
 }

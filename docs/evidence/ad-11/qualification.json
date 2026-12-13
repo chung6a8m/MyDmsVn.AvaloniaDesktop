@@ -1,0 +1,682 @@
+{
+  "testedClientCommit": "62e0b7c3b225b5c2eaade62fe4953e94373c9d52",
+  "testedClientTree": "1582ea9c1135ec2c6ee947e1e3c6bf592b5c4961",
+  "backendCommit": "69a50c73468fc4536fc203503412c89548d4a14b",
+  "backendTree": "e6a05a33bdc29b285cc5b1e424d0655ec4cb5d7a",
+  "backendSourceArchiveSha256": "e0417fbd63f52392fba5c351f5e2c8be4be8ea24d920ca653083709d05cba628",
+  "backendDefaultHostAssemblySha256": "b3b72697565311454335aa927113a8526f5209d92685c63c66ae54a8ad8f1972",
+  "backendDefaultHostLockSha256": "74d62fbcfb058b20c04c35a890fc403b51cf2516d97d0a62162f6ed14aaeaa5c",
+  "harnessLockSha256": "c5cd9fac020dba09519bf69590b7e18ed925eb889f41d00f1164707f23b91bda",
+  "corpusReceiptSha256": "9a4aa337962e0be7775b4247c68f342901072924fe57e1d3a61c00e351b5da50",
+  "openApiResponseSha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192",
+  "sdk": "10.0.405",
+  "runtime": "10.0.16",
+  "platform": "Windows 11 x64 build 26300",
+  "sql": {
+    "engine": "SQL Server 2022 Developer 16.0.4305.5 Linux x64",
+    "image": "mcr.microsoft.com/mssql/server@sha256:cf8f0ab2ebe61feec2eed2629061a07d247f791c2a8ddda74a4ac9f06a291718",
+    "transport": "verified SQL TLS and trusted Kestrel localhost HTTPS",
+    "migrations": {
+      "18": [
+        "RV02_SCHEMA18_FULL_SHA256: 5F3D0B4A2CD9B904B8A48A1F6C3F2BBAEFC2918D4E0AF7D4B679E9716568451C",
+        "VPS07B_SQL_VERIFIED: target=schema18; source=schema13; 2 journals reconciled."
+      ],
+      "19": [
+        "CACHE01_SCHEMA19_FULL_SHA256: A00462D5AC834DCB80227DB185E424395D356F1463B51D7DAAA80D2691EE4D4A",
+        "VPS07B_SQL_VERIFIED: target=schema19; source=schema18; 2 journals reconciled."
+      ],
+      "20": [
+        "CACHE02_SCHEMA20_FULL_SHA256: C354F865C61A1DD1521AE94CD0DAC94D076BEF405904168ED70178ACB1FA1AC6",
+        "VPS07B_SQL_VERIFIED: target=schema20; source=schema19; 2 journals reconciled."
+      ],
+      "21": [
+        "CACHE02_SCHEMA21_FULL_SHA256: 306D35438763717A5DBD66FCC1304E184B736B72CC03505F4BB4D773D12C03A9",
+        "VPS07B_SQL_VERIFIED: target=schema21; source=schema20; 2 journals reconciled."
+      ],
+      "22": [
+        "CACHE02_SCHEMA22_FULL_SHA256: A77406B75FB049E1FEB0BE51555AF80AB4B7184F4214DD85AA9D741046E5CC53",
+        "VPS07B_SQL_VERIFIED: target=schema22; source=schema21; 2 journals reconciled."
+      ],
+      "23": [
+        "SECURITY_SCHEMA23_FULL_SHA256: 1E33ECF44A7C1B5709022AF00B42EE9649D8C59B3AB868C87DB2F192964AE03F",
+        "VPS07B_SQL_VERIFIED: target=schema23; source=schema22; 2 journals reconciled."
+      ]
+    }
+  },
+  "audit": {
+    "source": "https://api.nuget.org/v3/index.json",
+    "mode": "all",
+    "vulnerablePackagesReported": {
+      "host": 0,
+      "harness": 0
+    },
+    "warningsAsErrors": true
+  },
+  "localTests": {
+    "pythonTooling": {
+      "total": 68,
+      "passed": 68,
+      "failed": 0,
+      "skipped": 0
+    },
+    "xUnit": {
+      "api": {
+        "total": 325,
+        "passed": 325,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "830fab3e74fb958190c51c6e1e8ead205bc9a021f6093fd9b0ada8b7659cf81f"
+      },
+      "core": {
+        "total": 99,
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "0fd6220887bf8d45c824ac185fcef101f186fac30af8b4043a4b710f2df1ae6f"
+      },
+      "platform": {
+        "total": 58,
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "9d4cc2e6e96af53673b8126b51916d318acf61528886f5839c1fc99ec596df42"
+      },
+      "headless": {
+        "total": 125,
+        "passed": 125,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "a5f645bdc2036969a2ef8904ca8208dc0f306b42ec22b9ee1f87ced27c8e7780"
+      },
+      "spike": {
+        "total": 142,
+        "passed": 142,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "336239225512c2544d6cc3b27dadec410d5e58dbba98ed49e639c6510cb7a42d"
+      },
+      "contracts": {
+        "total": 75,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "2e0e4d214871af08b4da2665d0275039605c87faa4f9cf23b6dd367a3a63a49e"
+      }
+    }
+  },
+  "liveChecks": {
+    "AD-02A": {
+      "session-refresh": {
+        "checksPassed": 11,
+        "checks": [
+          "HTTPS login and /me admit the seeded actor",
+          "four per-feature capabilities via HTTPS",
+          "typed SQL-backed product search and page",
+          "typed SQL-backed product detail",
+          "WEB5 context matches actor and grants document capability",
+          "schema13 Master capability absent",
+          "concurrent typed reads renew expired bearer through refresh cookie",
+          "account switch reloads identity and permissions",
+          "second actor can read product detail",
+          "forbidden read is classified",
+          "HTTPS logout and local invalidation"
+        ],
+        "rawLogSha256": "803293f89b8dfd2629d21ba0bf26cb8e40250983f2b54dcceaf6b15e3222c589"
+      }
+    },
+    "AD-02B": {
+      "web5-dispatch": {
+        "checksPassed": 2,
+        "checks": [
+          "test-starts-with-empty-fence",
+          "lost-ack-leaves-durable-exact-identity-after-one-post"
+        ],
+        "rawLogSha256": "7c9a7bc436a5d7c9cd55a94b0864cb769e757a4929710612f5dcaf92513c4a1d"
+      },
+      "web5-recover": {
+        "checksPassed": 3,
+        "checks": [
+          "reopened-profile-under-different-actor-holds-fence-without-resolution-read",
+          "reopened-original-actor-reads-committed-and-settles-with-zero-posts",
+          "unobserved-prepared-intent-keeps-fence"
+        ],
+        "rawLogSha256": "0a4df171fb902f1687aa88b6fea35f7175491a4e4bb3a963820fe7cec5cb6558"
+      },
+      "abort-dispatch": {
+        "checksPassed": 1,
+        "checks": [
+          "test-starts-with-empty-fence"
+        ],
+        "rawLogSha256": "3d96495c439fdc61d27dd444ca0c17dd4c8234802914d554d64dd03dbb057303"
+      },
+      "abort-recover": {
+        "checksPassed": 3,
+        "checks": [
+          "reopened-profile-under-different-actor-holds-fence-without-resolution-read",
+          "reopened-original-actor-reads-committed-and-settles-with-zero-posts",
+          "unobserved-prepared-intent-keeps-fence"
+        ],
+        "rawLogSha256": "0a4df171fb902f1687aa88b6fea35f7175491a4e4bb3a963820fe7cec5cb6558"
+      },
+      "web4-dispatch": {
+        "checksPassed": 1,
+        "checks": [
+          "web4-fixture-persist-before-one-https-post"
+        ],
+        "rawLogSha256": "0922fab8c62f701e0774f1a858e6c558a5bb5a89edbd4b1e14e29c7121a064a5"
+      },
+      "web4-recover": {
+        "checksPassed": 5,
+        "checks": [
+          "web4-wrong-actor-keeps-migrated-fence-without-read",
+          "web4-fence-blocks-master-write-same-origin",
+          "web4-wrong-fingerprint-keeps-fence-after-real-status",
+          "web4-exact-v1-context-and-status-settle-without-business-post",
+          "master-write-reserves-fence-only-after-exact-settlement"
+        ],
+        "rawLogSha256": "5f04a7889796af595f0fbaebf3f963bd408caec30bc8bd020ac2237b903f659f"
+      },
+      "corrupt": {
+        "checksPassed": 1,
+        "checks": [
+          "unreadable-journal-refuses-write-before-https-dispatch"
+        ],
+        "rawLogSha256": "97fe6a17622799329266a62c992afc8b84ea9748f494e6df285ca7e78863b57c"
+      }
+    },
+    "AD-03A": {
+      "products-dispatch": {
+        "checksPassed": 5,
+        "checks": [
+          "create-product-with-master-write-and-read-exact-detail",
+          "search-page-and-lookup-agree-on-created-product",
+          "update-with-original-rowversion-and-refuse-second-editor-stale-before-dispatch",
+          "concurrent-remote-editor-wins-after-local-admission-before-http-mutation",
+          "set-active-commits-but-lost-ack-retains-one-durable-intent"
+        ],
+        "rawLogSha256": "54f45f1318f1557e6bfe18de1b4a3efaee8493b7834966de73909f7790e881f0"
+      },
+      "products-recover": {
+        "checksPassed": 3,
+        "checks": [
+          "other-actor-holds-origin-fence-without-resolution-or-dispatch",
+          "original-actor-reopens-and-resolves-exact-commit-with-authorized-readback-and-zero-resend",
+          "read-authorized-actor-without-write-is-refused-before-dispatch"
+        ],
+        "rawLogSha256": "136d18913801a43fb4bce4711b7be02ca4732b9264cb5548c4c83f999b6a5e59"
+      },
+      "products-permission": {
+        "checksPassed": 1,
+        "checks": [
+          "revoked-write-permission-refused-under-original-session-without-dispatch"
+        ],
+        "rawLogSha256": "4f33d71115b673cc28b744ddbfe8f82e94138cd8784ff02c8ef4ae501458000f"
+      }
+    },
+    "AD-03B": {
+      "customers-dispatch": {
+        "checksPassed": 5,
+        "checks": [
+          "customers/create-under-master-protocol-and-read-typed-fields",
+          "customers/search-and-active-lookup-use-family-and-stable-identity",
+          "customers/update-original-rowversion-and-reject-stale-editor-before-dispatch",
+          "customers/real-stale-race-certified-not-executed-requires-fresh-baseline",
+          "customers/lost-set-active-ack-keeps-exact-durable-intent-without-replay"
+        ],
+        "rawLogSha256": "effcd778158341c1b86365d8f68d255fdcbe21bb40ab9375d69e3ed59202c44f"
+      },
+      "customers-recover": {
+        "checksPassed": 5,
+        "checks": [
+          "customers/other-actor-is-fenced-after-process-restart",
+          "customers/other-family-cannot-steal-or-bypass-origin-fence",
+          "customers/original-actor-settles-exact-commit-and-reads-inactive-identity",
+          "customers/saved-lookup-retains-inactive-and-missing-family-identity",
+          "customers/read-only-actor-cannot-submit-changes"
+        ],
+        "rawLogSha256": "a13ce83e27f01a235192069debe835558a9c2777f95eb3015b190c0ec849d4f5"
+      },
+      "customers-permission": {
+        "checksPassed": 1,
+        "checks": [
+          "customers/revoke-one-family-write-under-open-session"
+        ],
+        "rawLogSha256": "d73ac9f8c955c1863a169ef3583f465c724f741b04235d67919d20cdd5a8c50e"
+      },
+      "warehouses-dispatch": {
+        "checksPassed": 5,
+        "checks": [
+          "warehouses/create-under-master-protocol-and-read-typed-fields",
+          "warehouses/search-and-active-lookup-use-family-and-stable-identity",
+          "warehouses/update-original-rowversion-and-reject-stale-editor-before-dispatch",
+          "warehouses/real-stale-race-certified-not-executed-requires-fresh-baseline",
+          "warehouses/lost-set-active-ack-keeps-exact-durable-intent-without-replay"
+        ],
+        "rawLogSha256": "8a1338a0071bce0506dc465e605c2924b61c0f2654a6735f854e6d5e12e0031b"
+      },
+      "warehouses-recover": {
+        "checksPassed": 5,
+        "checks": [
+          "warehouses/other-actor-is-fenced-after-process-restart",
+          "warehouses/other-family-cannot-steal-or-bypass-origin-fence",
+          "warehouses/original-actor-settles-exact-commit-and-reads-inactive-identity",
+          "warehouses/saved-lookup-retains-inactive-and-missing-family-identity",
+          "warehouses/read-only-actor-cannot-submit-changes"
+        ],
+        "rawLogSha256": "1899952f4e7bbb435a4d8e3ca3aa6555317ed73800039d31e4e8394b983678df"
+      },
+      "warehouses-permission": {
+        "checksPassed": 1,
+        "checks": [
+          "warehouses/revoke-one-family-write-under-open-session"
+        ],
+        "rawLogSha256": "3e8a54dfac101ee778fa51cb6de6b8217da5ee420495a8e4c020d8493936a192"
+      },
+      "employees-dispatch": {
+        "checksPassed": 5,
+        "checks": [
+          "employees/create-under-master-protocol-and-read-typed-fields",
+          "employees/search-and-active-lookup-use-family-and-stable-identity",
+          "employees/update-original-rowversion-and-reject-stale-editor-before-dispatch",
+          "employees/real-stale-race-certified-not-executed-requires-fresh-baseline",
+          "employees/lost-set-active-ack-keeps-exact-durable-intent-without-replay"
+        ],
+        "rawLogSha256": "b02e611c846ebc75d0ca0aa01f294f85fec3dd13adcd62882c39d2c8b366720c"
+      },
+      "employees-recover": {
+        "checksPassed": 5,
+        "checks": [
+          "employees/other-actor-is-fenced-after-process-restart",
+          "employees/other-family-cannot-steal-or-bypass-origin-fence",
+          "employees/original-actor-settles-exact-commit-and-reads-inactive-identity",
+          "employees/saved-lookup-retains-inactive-and-missing-family-identity",
+          "employees/read-only-actor-cannot-submit-changes"
+        ],
+        "rawLogSha256": "44b659aed6e11d0632a736b442dda45d80551756e2d397dfb560d4b1c2a3e25c"
+      },
+      "employees-permission": {
+        "checksPassed": 1,
+        "checks": [
+          "employees/revoke-one-family-write-under-open-session"
+        ],
+        "rawLogSha256": "e5df50d6716398d86e433e8f48944df0bff479081af6774f2465ced016f514a1"
+      }
+    },
+    "AD-04A": {
+      "ad04a-dispatch": {
+        "checksPassed": 4,
+        "checks": [
+          "create-duplicates-gift-and-decimal-precision",
+          "keyset-next-and-previous",
+          "update-reorder-delete-retain-gift-and-reject-stale",
+          "lost-update-ack-durable-snapshot-and-no-replay"
+        ],
+        "rawLogSha256": "500e75972e31a8e3a6e02637b02ad9ce6fe490eaf819e66a10779290000abd09"
+      },
+      "ad04a-recover": {
+        "checksPassed": 2,
+        "checks": [
+          "restart-retains-snapshot-and-fences-other-actor",
+          "exact-committed-recovery-applies-original-result-without-resend"
+        ],
+        "rawLogSha256": "53e312da6a039c64c8761bc9d8f08ccb42f13a15661db6b73caedfc5dc28c430"
+      },
+      "ad04a-race": {
+        "checksPassed": 1,
+        "checks": [
+          "stale-race-server-409-remains-unresolved-without-exact-terminal-proof"
+        ],
+        "rawLogSha256": "80c0a7cd288fc1d73c4de07c0fab30c73ed427503f83b41a58e5c0455084c722"
+      }
+    },
+    "AD-04B": {
+      "ad04b-dispatch": {
+        "checksPassed": 3,
+        "checks": [
+          "reject-stale-rowversion-before-post",
+          "persist-exact-post-and-drop-successful-https-ack",
+          "same-origin-fence-blocks-second-explicit-post"
+        ],
+        "rawLogSha256": "f913b7c764d0a0cb28d9799363d13fe90a9a1ab284ec53067c2edb612e2b78a0"
+      },
+      "ad04b-recover": {
+        "checksPassed": 3,
+        "checks": [
+          "restart-fences-other-actor-and-protects-local-correlation",
+          "wrong-epoch-protected-resolution-retains-pending",
+          "exact-post-recovery-returns-server-cost-without-resend"
+        ],
+        "rawLogSha256": "faf1fe2e2a92b8de15085416eb985aae1ead94aabfb47937370d15c79079053e"
+      },
+      "ad04b-faults": {
+        "checksPassed": 4,
+        "checks": [
+          "paired-persistence-failure-rolls-back-reservation-and-stops-dispatch",
+          "no-network-dispatch-missing-resolution-retains-pending",
+          "server-stock-rule-rejection-retains-exact-pending",
+          "unauthorized-post-is-never-replayed-after-recovery-refresh"
+        ],
+        "rawLogSha256": "5577617b5541cff9e2266b76ac1f157a6c53c901353e1d81b5e9b83edd3f30a7"
+      },
+      "ad04b-timeout": {
+        "checksPassed": 1,
+        "checks": [
+          "deadline-during-real-post-keeps-slot-and-does-not-replay"
+        ],
+        "rawLogSha256": "863d34c544a3a6f33bf4add41e5a9baa33092a8bc775f4c1fd01351dd72a0f67"
+      }
+    },
+    "AD-05A": {
+      "ad05a-dispatch": {
+        "checksPassed": 7,
+        "checks": [
+          "duplicate-product-before-dispatch",
+          "trusted-https-create-and-exact-readback",
+          "trusted-https-update-keeps-four-place-wire-precision",
+          "stale-original-rowversion-never-dispatches",
+          "receipt-offset-list-and-detail",
+          "persist-exact-identity-before-post-and-drop-https-ack",
+          "same-origin-pending-fence-blocks-new-write"
+        ],
+        "rawLogSha256": "f18b18287d6f241e37af031e3f3553e3f1b4116bc8530a31f0dc2c0797096f5d"
+      },
+      "ad05a-recover": {
+        "checksPassed": 3,
+        "checks": [
+          "read-only-actor-cannot-dispatch-and-preserves-writer-intent",
+          "restart-recovers-exact-post-without-resend",
+          "authorized-readback-confirms-posted-receipt-and-ledger"
+        ],
+        "rawLogSha256": "a501bde0b4f5afce4046dd1fd68f78d5b0d111c6dd8be96bee6adcb334ee55c9"
+      }
+    },
+    "AD-05B": {
+      "ad05b-baseline": {
+        "checksPassed": 6,
+        "checks": [
+          "writer receives independent inventory read capabilities",
+          "balance warehouse, product and search filters preserve SQL quantity, value and average",
+          "balance maximum-size and offset pages match SQL order and count",
+          "stock card maximum-size and offset pages match ledger and valuation SQL",
+          "stock card date bounds are inclusive to seven digits and accept equivalent local instants",
+          "switching to an unprivileged actor rejects both inventory reads"
+        ],
+        "rawLogSha256": "d4108555116d3352b9629e7cd2bdd611913ff431de6e6e20cd9df662b3cb2c31"
+      },
+      "ad05b-after-post": {
+        "checksPassed": 3,
+        "checks": [
+          "writer retains both inventory read capabilities after the synthetic receipt post",
+          "fresh balance after synthetic receipt post matches SQL deltas and server average",
+          "fresh stock card adds exactly one receipt movement at the SQL posting instant"
+        ],
+        "rawLogSha256": "e54232c55df2a07e4ba680bc8cf3cedcad52c06eb36b33ed4f309c3a979fe377"
+      },
+      "ad05b-card-only": {
+        "checksPassed": 1,
+        "checks": [
+          "stock-card grant is independent of balance, receipt and product access"
+        ],
+        "rawLogSha256": "18a25cbf4b9df53e2801e7a1383e4831e76a4f645db565707309ca6c933af247"
+      },
+      "ad05b-revoked": {
+        "checksPassed": 1,
+        "checks": [
+          "after revocation the same fixture actor again receives HTTP 403 on both reads"
+        ],
+        "rawLogSha256": "07408c161cf2b0be386f0e87e2762224565788bb738e60ecbeefc92a883ab95d"
+      }
+    },
+    "AD-08": {
+      "AD08-dispatch": {
+        "checksPassed": 18,
+        "checks": [
+          "independent-permissions-and-capability",
+          "Security.Role.Create",
+          "Security.Role.Update",
+          "Security.Role.SetActive",
+          "Security.Role.SetPermission",
+          "read-only-role-import-preview",
+          "import-ack-loss-excludes-body-and-recovers-exact-commit",
+          "Security.User.Create",
+          "Security.User.Update",
+          "Security.User.SetActive",
+          "Security.User.SetMembership",
+          "Security.User.SetPermission",
+          "read-only-user-import-preview",
+          "Security.User.Import",
+          "stale-user-revision-is-rejected-before-journal",
+          "password-target-has-an-independent-live-session",
+          "password-mutation-lost-ack-is-fenced-with-no-secret",
+          "credential-reset-revokes-access-and-refresh-but-keeps-other-actors"
+        ],
+        "rawLogSha256": "d639d97ef3e777ae393173c01b85b7868c3d25c7f39e3335bddbdca2459904e9"
+      },
+      "AD08-recover": {
+        "checksPassed": 2,
+        "checks": [
+          "wrong-actor-and-wrong-proof-preserve-the-exact-password-fence",
+          "new-process-recovers-exact-committed-password-once"
+        ],
+        "rawLogSha256": "2c3017507d5e3a197304dc3fc5e8eb78cffc09003ebbfcdfce338913a5a5aa9b"
+      },
+      "AD08-revoke": {
+        "checksPassed": 1,
+        "checks": [
+          "mid-session-role-revocation-refuses-new-intent"
+        ],
+        "rawLogSha256": "b06d752918d1b54e9fe310aa28ce4e5eff57123c5a3a553e826ffbe65a2aa97c"
+      },
+      "AD08-race-certified": {
+        "checksPassed": 2,
+        "checks": [
+          "server-revision-conflict-retains-pending-after-dispatch",
+          "exact-certificate-clears-only-after-explicit-confirmation-and-a-fresh-baseline"
+        ],
+        "rawLogSha256": "edef0dae50f5774effbd289243d3c10981015ea20f22e5815e1371ccf5361a85"
+      }
+    },
+    "CatalogCacheGeneration": {
+      "cache-Products": {
+        "checksPassed": 1,
+        "checks": [
+          "Products empty lookup observes both generation changes"
+        ],
+        "rawLogSha256": "999151b03f6ec0e21b4a9e892111ff947f7d2ee37ceb73cba747a2cb7e7efe59"
+      },
+      "cache-Warehouses": {
+        "checksPassed": 1,
+        "checks": [
+          "Warehouses empty lookup observes both generation changes"
+        ],
+        "rawLogSha256": "3ea1e1a850f57cbf7d23f67e0fd91a9a1a4a3a03fdaf3aa1792ccde964a8c901"
+      },
+      "cache-Customers": {
+        "checksPassed": 1,
+        "checks": [
+          "Customers empty lookup observes both generation changes"
+        ],
+        "rawLogSha256": "fc058d0a46558540a70bd484837ccf803d79dfbd30c3d3a5453a0c62b5877105"
+      }
+    }
+  },
+  "sqlOracles": {
+    "web5": {
+      "before": "0|0|0|0",
+      "dispatched": "1|2|1|0",
+      "recovered": "1|2|1|0"
+    },
+    "abort": {
+      "before": "1|2|1|0",
+      "dispatched": "2|4|2|0",
+      "recovered": "2|4|2|0"
+    },
+    "web4": {
+      "before": "2|4|2|0",
+      "dispatched": "3|6|3|0",
+      "recovered": "3|6|3|0"
+    },
+    "catalog": {
+      "products": [
+        "products|3|4|1"
+      ],
+      "customers": [
+        "customers|3|4|1"
+      ],
+      "warehouses": [
+        "warehouses|5|4|1"
+      ],
+      "employees": [
+        "employees|4|4|1"
+      ]
+    },
+    "Security": {
+      "exactCommitTuples": [
+        [
+          "Security.Role.Create",
+          "d535fb14-e724-4121-ac95-749f18b9ca9c",
+          2
+        ],
+        [
+          "Security.Role.Import",
+          "25446a1a-fbc2-4bc0-ba5a-4114078c704d",
+          2
+        ],
+        [
+          "Security.Role.SetActive",
+          "4cc77c4e-f6c4-457e-bf7b-55cfc37ece13",
+          2
+        ],
+        [
+          "Security.Role.SetPermission",
+          "712a109c-c0ab-4b46-ba61-9b03c0d2ee7a",
+          2
+        ],
+        [
+          "Security.Role.Update",
+          "4c7bf142-6db0-490e-be72-5fed8f30d18d",
+          2
+        ],
+        [
+          "Security.User.Create",
+          "de342f91-8881-4d73-be6a-77e17d86be57",
+          11
+        ],
+        [
+          "Security.User.Import",
+          "334869b7-e753-465e-a04c-5e07266f8c98",
+          11
+        ],
+        [
+          "Security.User.SetActive",
+          "ca10bf97-3b44-4db4-9e43-d97e86801b93",
+          11
+        ],
+        [
+          "Security.User.SetMembership",
+          "bdc5f149-5914-4f87-8c06-18fbf9f8e27f",
+          11
+        ],
+        [
+          "Security.User.SetPassword",
+          "35b3191c-0b2b-493a-8b9c-7e0df40fe451",
+          11
+        ],
+        [
+          "Security.User.SetPermission",
+          "1df2aa03-2c2d-4ffe-bd90-0137402d533a",
+          11
+        ],
+        [
+          "Security.User.Update",
+          "731f7063-2cb7-419a-abbe-897f9bf9d5d5",
+          11
+        ]
+      ],
+      "recoveryAndRevocationOracleSha256": "d585c0e97486abf96f151645bf31d4bb4f72bbdca4491e781510f014b70fb009",
+      "exactConflictAudit": [
+        "EXACT|782b701d-29aa-475c-8fa1-778981ae1d71|security-conflict-782b701d-29aa-475c-8fa1-778981ae1d71|Security.RevisionConflict|2"
+      ],
+      "conflictCommittedRows": 0
+    },
+    "ad04a": {
+      "afterDispatchAndRecoverySha256": "362443dee94814ea6b107522fda0daac1e1c7c2e7e5b1ec1b6b0b18c9f89fa29",
+      "selectedRows": [
+        "COUNTS|2|4|2|2|0|0",
+        "EXACT|1|0"
+      ],
+      "race": [
+        "COUNTS|2|4|2|3|0|0",
+        "EXACT|1|0"
+      ]
+    },
+    "ad04b": {
+      "afterDispatchAndRecoverySha256": "5409cdbe8ade8d2ab59d33ec2be6ecab82e5a9183f82cc3883742a6e11258745",
+      "selectedRows": [
+        "POOL|1|1|17.0000|42.5000",
+        "COUNT|0|1|1|2|2",
+        "EXACT|09E65C41-055C-44D0-8B5D-B80D35038804|3|10|10|COMMITTED|707E47FFD1DD10F2817C7D72FD967ED8B72B243BB0F4DE95A99F15AF6110219C|1"
+      ],
+      "negative": [
+        "BEFORE_WIRE|0",
+        "INSUFFICIENT|0",
+        "UNAUTHORIZED|0",
+        "TIMEOUT|0"
+      ],
+      "sqlWaiter": [
+        "GATE_WAITER"
+      ]
+    },
+    "ad05a": {
+      "afterDispatchAndRecoverySha256": "37d2a32033d31484ef5d7d8bb52e3ba80ceb6568b747aac2bac3a0efcc113828",
+      "selectedRows": [
+        "POOL|1|1|20.0001|50.0003",
+        "EXACT|AD882B80-FCDE-49F4-BE4A-7D4690870BBB|4|NULL|3|COMMITTED|D1C0B3EF1435AEC2C90753E453D6A2DDD448BF5DACBDFB1F9B962D2666C1C236",
+        "EXACT|F6F180CB-9C02-40CB-B8FE-A450AB203688|5|3|3|COMMITTED|BEE22CFDF78B18DFEFC22C9459A2563EDD035E7CBB9CC539CEE61D2E33B1EAC8",
+        "EXACT|30AC1DAF-AC33-4B33-BBF9-4B60C535AE43|6|3|3|COMMITTED|AF9BEE21A571F64C9645A275FDD91E95EB09BDEBC87DC184978FF47F81BC5A40",
+        "STOCK|5|3|4|3.0001",
+        "VALUATION|5|7.5003"
+      ]
+    }
+  },
+  "ci": {
+    "foundation": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497859",
+    "contracts": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497844",
+    "spike": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497834",
+    "runtime": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497840",
+    "packaging": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497838"
+  },
+  "packages": {
+    "linux-x64": {
+      "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497838/artifacts/16657130571",
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "sdk": "10.0.405",
+      "nativeLaunches": 5,
+      "httpRequests": 0,
+      "actualFramework": ".NET 10.0.16",
+      "archiveSha256": "11ed72c09cb970b70182a2235659e57133d3a027ad8c9e01c756a8d5add6b91f",
+      "files": 292
+    },
+    "osx-arm64": {
+      "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497838/artifacts/16656785842",
+      "os": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "sdk": "10.0.405",
+      "nativeLaunches": 5,
+      "httpRequests": 0,
+      "actualFramework": ".NET 10.0.16",
+      "archiveSha256": "ca92533a9cc0aae311e2a6c8cc0e8e7a2005be6fc80b69e994915ccb9565f622",
+      "files": 292
+    },
+    "win-x64": {
+      "url": "https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49067497838/artifacts/16656662000",
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "sdk": "10.0.405",
+      "nativeLaunches": 5,
+      "httpRequests": 0,
+      "actualFramework": ".NET 10.0.16",
+      "archiveSha256": "5af6067a82aeac72e7b1fbb8b8298abe860fcaaf93ddceba1a90ec1228dc1517",
+      "files": 294
+    }
+  },
+  "trialB": "NOT_REQUESTED"
+}

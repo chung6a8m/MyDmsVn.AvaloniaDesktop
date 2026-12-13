@@ -2,9 +2,9 @@
 
 ## 1. Nguồn được khóa và giới hạn bằng chứng
 
-Backend repository: `chung6a8m/MyDmsVn-Vps`; commit chuẩn của tài liệu này là **`4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`**, quan sát `main` ngày 2026-12-01. Commit đề xuất trước đó `dbe4762452a906b999e0510a1ab32632e1a7b2ed` chỉ là lịch sử nghiên cứu; chênh lệch được xem xét đến pin mới thuộc permission-cache internals/tests/docs, không đổi route/wire corpus đã chọn. [Backend lock](../../backend-contract.lock.json) giữ metadata provenance cho baseline này.
+Backend repository: `chung6a8m/MyDmsVn-Vps`; commit chuẩn của tài liệu này là **`69a50c73468fc4536fc203503412c89548d4a14b`**, candidate AD-11 quan sát ngày 2026-12-13. AD-00A dùng pin `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. AD-11 giữ route và fixture bytes, đồng thời kiểm các thay đổi về session, cache và recovery. Xem [hồ sơ AD-11](../evidence/ad-11/README.md). [Backend lock](../../backend-contract.lock.json) giữ metadata provenance cho baseline này.
 
-Backend hiện dùng native ASP.NET Core `net10.0`; [route inventory](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs) khai báo 57 cặp method/path trên v1/v2/v3. [Native API registration](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs) mô tả strict wire rules và chỉ mở `/openapi/v1-native.json` trong Development. Không yêu cầu bật OpenAPI ở production để desktop hoạt động.
+Backend hiện dùng native ASP.NET Core `net10.0`; [route inventory](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs) khai báo 57 cặp method/path trên v1/v2/v3. [Native API registration](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeApiRegistration.cs) mô tả strict wire rules và chỉ mở `/openapi/v1-native.json` trong Development. Không yêu cầu bật OpenAPI ở production để desktop hoạt động.
 
 Nguồn/corpus không chứng nhận deployment đang chạy, feature flags, schema, TLS hoặc quyền của một actor. Client phải negotiate capability và kiểm tra thực tế; không tự bật server feature, migration hay quyền. Không dùng SQL Server connection từ client.
 
@@ -12,12 +12,12 @@ Nguồn/corpus không chứng nhận deployment đang chạy, feature flags, sch
 
 | Nguồn đã pin | Phần cần tái sử dụng/kiểm thử |
 | --- | --- |
-| [WEB2](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web2-v1/manifest.json) | Auth, Sales, lookup, error envelopes, numeric và cursor vectors. |
-| [WEB3](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web3-v1/manifest.json) | GoodsReceipt, Inventory, offset paging, decimal/nullability/concurrency và error cases. |
-| [WEB4](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web4-v1/manifest.json) | Operation identity, canonical intents/fingerprints, status và sáu Sales/Receipt write kinds. |
-| [WEB5](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web5-resolution-v1/manifest.json) | Resolution `COMMITTED`/`NOT_EXECUTED`/indeterminate/expired/unavailable. |
-| [WEB6](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/contracts/web6-resend-eligibility-v1/README.md) | Default-off receipt và eligibility read-only; không cấp quyền mutation. |
-| [Master Write recovery](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/runbooks/master-write-recovery.md) | Catalog/Security typed identity, permissions, rowversion, secret exclusion và terminal resolution. |
+| [WEB2](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web2-v1/manifest.json) | Auth, Sales, lookup, error envelopes, numeric và cursor vectors. |
+| [WEB3](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web3-v1/manifest.json) | GoodsReceipt, Inventory, offset paging, decimal/nullability/concurrency và error cases. |
+| [WEB4](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web4-v1/manifest.json) | Operation identity, canonical intents/fingerprints, status và sáu Sales/Receipt write kinds. |
+| [WEB5](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web5-resolution-v1/manifest.json) | Resolution `COMMITTED`/`NOT_EXECUTED`/indeterminate/expired/unavailable. |
+| [WEB6](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/contracts/web6-resend-eligibility-v1/README.md) | Default-off receipt và eligibility read-only; không cấp quyền mutation. |
+| [Master Write recovery](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/runbooks/master-write-recovery.md) | Catalog/Security typed identity, permissions, rowversion, secret exclusion và terminal resolution. |
 
 Một số manifest giữ nhãn stage lịch sử như “preflight”; đó là provenance của corpus, không phải trạng thái runtime của repo Avalonia. AD-00A nhập fixture bytes được chọn vào `contracts/backend/**`, kiểm tra hash và ghi nguồn; không sửa nội dung corpus để test mới pass. Source directories chưa nhập chỉ được coi là kế hoạch.
 

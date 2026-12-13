@@ -33,7 +33,7 @@ Một scenario có thể cần nhiều lớp. Log headless không thay thế ô 
 
 ## Toolchain và tổ chức test tương lai
 
-.NET target là `net10.0`; SDK gốc là `10.0.404` theo `global.json`. Chọn xUnit v3; `Avalonia.Headless.XUnit` `12.2.0` phụ thuộc `xunit.v3.extensibility.core >= 3.2.2`. AD-00A phải pin phiên bản xUnit v3/runner tương thích và chứng minh discovery trước khi có gate .NET; không sao chép cấu hình xUnit v2 cũ. Xem [metadata package chính thức](https://www.nuget.org/packages/Avalonia.Headless.XUnit/12.2.0).
+.NET target là `net10.0`; SDK hiện hành là `10.0.405` theo `global.json`. Chọn xUnit v3; `Avalonia.Headless.XUnit` `12.2.0` phụ thuộc `xunit.v3.extensibility.core >= 3.2.2`. AD-00A phải pin phiên bản xUnit v3/runner tương thích và chứng minh discovery trước khi có gate .NET; không sao chép cấu hình xUnit v2 cũ. Xem [metadata package chính thức](https://www.nuget.org/packages/Avalonia.Headless.XUnit/12.2.0).
 
 AD-00A dùng native xUnit v3 runner theo kế hoạch chi tiết. Các project tiếp theo chọn rõ native xUnit runner, VSTest hoặc Microsoft.Testing.Platform, rồi lưu lệnh và định dạng report tương ứng. Không đổi runner âm thầm rồi dùng lại parser đếm test của runner cũ. AD-01A bổ sung headless fixture đúng Avalonia 12, khởi tạo application và UI dispatcher theo runner đã chọn.
 
@@ -156,7 +156,7 @@ Thay commit sau lần chạy cần đánh giá phần bị ảnh hưởng và ch
 
 ## Nguồn và phạm vi đối chiếu
 
-- [Backend baseline được pin](https://github.com/chung6a8m/MyDmsVn-Vps/tree/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125): nguồn contract, không phải acceptance của desktop.
-- [NativeRouteContract tại baseline](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs): đối chiếu method/path với corpus frozen.
-- [Master-write recovery tại baseline](https://github.com/chung6a8m/MyDmsVn-Vps/blob/4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125/docs/runbooks/master-write-recovery.md): đối chiếu semantics; không kế thừa quy trình vận hành backend.
+- [Backend baseline được pin](https://github.com/chung6a8m/MyDmsVn-Vps/tree/69a50c73468fc4536fc203503412c89548d4a14b): nguồn contract, không phải acceptance của desktop.
+- [NativeRouteContract tại baseline](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs): đối chiếu method/path với corpus frozen.
+- [Master-write recovery tại baseline](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/docs/runbooks/master-write-recovery.md): đối chiếu semantics; không kế thừa quy trình vận hành backend.
 - [Microsoft.Data.Sqlite và encryption](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/encryption): không giả định SQLite draft được mã hóa mặc định.
