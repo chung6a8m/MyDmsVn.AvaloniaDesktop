@@ -127,7 +127,8 @@ class RuntimeSmokeTests(unittest.TestCase):
             package = Path(work)
             self.make_framework_dependent_package(package)
             (package / "stale").mkdir()
-            for name in ("coreclr.dll", "HOSTFXR.DLL", "hostpolicy.dll", "libcoreclr.so", "libcoreclr.dylib"):
+            for name in ("coreclr.dll", "HOSTFXR.DLL", "hostpolicy.dll", "libcoreclr.so", "libcoreclr.dylib",
+                         "clrjit.dll", "clrgc.dll", "createdump.exe", "mscordaccore.dll"):
                 path = package / "stale" / name
                 path.write_bytes(b"old self-contained runtime")
                 with self.subTest(name=name), self.assertRaises(ValueError):
@@ -190,6 +191,7 @@ class RuntimeSmokeTests(unittest.TestCase):
             self.assertEqual("LaptopWinX64", data["verificationProfile"])
             self.assertEqual({"name": "Microsoft.NETCore.App", "version": "10.0.0"}, data["requiredRuntime"])
             self.assertEqual(".NET 10.0.15", data["runtime"])
+            self.assertEqual("Windows desktop", data["desktopSession"])
             self.assertEqual({"fileCount": len(original_files), "bytes": original_size}, data["packageSize"])
             self.assertEqual(len(original_files), len(data["filesSha256"]))
             self.assertTrue(archive.is_file())

@@ -97,11 +97,15 @@ class PackageNoticesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.notices.collect(self.publish, self.project, deployment_mode="framework-dependent")
 
-    def test_fdd_rejects_stale_runtime_file(self):
-        (self.publish / "stale").mkdir()
-        (self.publish / "stale/HOSTPOLICY.DLL").write_bytes(b"old runtime")
-        with self.assertRaises(ValueError):
-            self.notices.collect(self.publish, self.project, deployment_mode="framework-dependent")
+    def test_fdd_rejects_stale_runtime_files(self):
+        stale = self.publish / "stale"
+        stale.mkdir()
+        for name in ("HOSTPOLICY.DLL", "clrjit.dll", "clrgc.dll", "createdump.exe", "mscordaccore.dll"):
+            path = stale / name
+            path.write_bytes(b"old runtime")
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "bundled runtime files"):
+                self.notices.collect(self.publish, self.project, deployment_mode="framework-dependent")
+            path.unlink()
 
     def test_invalid_mode_is_rejected(self):
         with self.assertRaises(ValueError):

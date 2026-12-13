@@ -27,6 +27,8 @@ RUNTIME_NAME = "Microsoft.NETCore.App"
 DEPLOYMENT_MODES = ("self-contained", "framework-dependent")
 SHARED_RUNTIME_FILES = {
     "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "system.private.corelib.dll",
+    "clretwrc.dll", "clrgc.dll", "clrgcexp.dll", "clrjit.dll", "createdump.exe",
+    "mscordaccore.dll", "mscordbi.dll", "mscorrc.dll",
     "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so",
     "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib",
 }
@@ -209,7 +211,7 @@ def run_smoke(package, archive, report, rid, commit, *, deployment_mode="self-co
             "verificationProfile": "LaptopWinX64",
             "requiredRuntime": {"name": runtime[0], "version": runtime[1]},
             "packageSize": package_size,
-            "desktopSession": "Windows interactive desktop",
+            "desktopSession": "Windows desktop",
         })
     report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
 

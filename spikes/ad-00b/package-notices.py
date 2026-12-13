@@ -46,6 +46,8 @@ def validate_framework_dependent(publish, project, deps):
         raise ValueError("Framework-dependent output must not contain a runtime pack")
     runtime_files = {
         "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "system.private.corelib.dll",
+        "clretwrc.dll", "clrgc.dll", "clrgcexp.dll", "clrjit.dll", "createdump.exe",
+        "mscordaccore.dll", "mscordbi.dll", "mscorrc.dll",
         "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so",
         "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib",
     }
