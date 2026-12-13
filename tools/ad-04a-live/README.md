@@ -1,5 +1,9 @@
 ﻿# AD-04A — Probe HTTPS và SQL cho nháp bán hàng
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Provider VPS-DEV-01 đã có. Pin hiện hành có Windows Native audit. Xem [phạm vi kiểm chứng LaptopNative](../../docs/evidence/ad-dev-01/pin-parity.md). Router hiện chỉ điều phối smoke SalesDraft với fixture schema13-live mới. Lệnh build/run probe bên dưới không phải publication.
+
+Các ví dụ oracle dưới dùng `sqlcmd` ODBC với `-N`, endpoint/database/login lấy từ fixture receipt đã xác minh; đọc [quy tắc SQL TLS](../../docs/development/laptop-native.md#4-sql-native-và-vòng-đời-dữ-liệu), không thêm `-C` hoặc truyền mật khẩu trên command line.
+
 Dùng Development Host từ [backend pin](../../backend-contract.lock.json), schema18, WEB5 và một SQL fixture tổng hợp riêng theo [hướng dẫn provisioning](../ad-03a-live/README.md#chuẩn-bị-fixture-từ-backend-pin). Probe chỉ nhận HTTPS localhost cổng riêng với TLS được hệ điều hành tin cậy. Principal SQL oracle chỉ cần SELECT trên `SalesReceipts`, `SalesReceiptLines`, `WebOperationJournal`, `StockLedger` và `StockValuationEntries`.
 
 | Biến | Giá trị |
@@ -27,7 +31,7 @@ dotnet run --project tools/ad-04a-live -c Release --no-build --no-restore -- rac
 Chạy [truy vấn oracle](oracle.sql) trước và sau từng tiến trình với principal chỉ đọc. Truyền tag và UUID tương ứng từ các dòng `IDENTITY` và `RACE_IDENTITY`; dùng UUID 0 cho ca chưa có. Giữ mật khẩu SQL trong biến môi trường `SQLCMDPASSWORD` được bảo vệ.
 
 ```powershell
-sqlcmd -S "(localdb)\<instance>" -d "<fixture-db>" -U "<oracle>" -C -b -h -1 -W -w 1200 -f 65001 -i tools/ad-04a-live/oracle.sql -v RunTag="<tag>" LostOperation="<uuid>" RaceOperation="<uuid>"
+sqlcmd -S "tcp:<configured-host>,<configured-port>" -d "<owned-integration-db>" -U "<fixture-oracle-login>" -N -b -h -1 -W -w 1200 -f 65001 -i tools/ad-04a-live/oracle.sql -v RunTag="<tag>" LostOperation="<uuid>" RaceOperation="<uuid>"
 ```
 
 Đối chiếu fingerprint, ID chứng từ, các ID dòng theo thứ tự, rowversion và số đếm journal. Chạy lại oracle sau recover phải giữ nguyên kết quả nghiệp vụ. Hàng `EXACT` chỉ ghi hàng journal của đúng hai operation được chỉ định.

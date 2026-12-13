@@ -2,6 +2,8 @@
 
 Theo [OWN-AD-03](../decisions/OWN-AD-03.md), Release publication trên laptop Windows x64 chọn `LaptopWinX64`, `RuntimeIdentifier=win-x64`, `SelfContained=false`. Profile có ở runtime và spike. CI tiếp tục **Default**, tức không truyền `PublishProfile`, với các giá trị self-contained/RID hiện có.
 
+[OWN-AD-04](../decisions/OWN-AD-04.md) bổ sung [LaptopNative](laptop-native.md) cho cả Dev A và Backend được chuẩn bị từ repo Client: không gọi container/WSL, dùng SQL native đã cấu hình khi cần live SQL. Dùng [wrapper AD-DEV-01](laptop-native.md#5-lệnh-laptopnative) để kiểm tra profile đã import và ghi sidecar. Các bước chi tiết dưới đây giải thích restore, publish và smoke của Client.
+
 ## Phạm vi sử dụng
 
 | Thao tác | Cấu hình áp dụng | Evidence |
@@ -9,7 +11,7 @@ Theo [OWN-AD-03](../decisions/OWN-AD-03.md), Release publication trên laptop Wi
 | Build/test thường ngày trên laptop | Lệnh build/test hiện hữu, không cần profile publish | Suite/scenario thực chạy |
 | Publish Release runtime hoặc spike trên laptop | `LaptopWinX64`, `win-x64`, framework-dependent | Local artifact và scenario thực chạy |
 | CI contract/runtime/spike | Default hiện hữu | CI theo exact HEAD |
-| AD-07A candidate, upgrade, bản phân phối | Self-contained theo workflow/gate hiện hữu | Candidate qualification riêng |
+| AD-07A candidate, upgrade, bản phân phối | Self-contained theo workflow/gate CI hoặc tác vụ phân phối được giao riêng; không là fallback laptop A | Candidate qualification riêng |
 
 Lượt laptop không cần tạo thêm ba package RID. Profile không thu hẹp `RuntimeIdentifiers` hoặc thay lock graph; NuGet cache và output build/test vẫn cần dung lượng. Bản publish không kèm .NET runtime, nhưng vẫn cần Avalonia/native dependencies của ứng dụng. Không bật trimming/AOT trong increment này.
 
@@ -109,8 +111,12 @@ Startup/shutdown không chứng minh login, nghiệp vụ, IME hay DPI. Các tes
 
 ## 4. Đo dung lượng và bàn giao
 
-Số `bytes` là tổng độ dài file publish, không phải allocated disk size hay peak disk. Khi cần số trước/sau, so cùng SHA, SDK, project, RID và notices; dùng hai thư mục mới, một Default self-contained và một LaptopWinX64. Ghi cả file count, tổng bytes, archive bytes nếu có và peak/free disk nếu thực sự đo. Không publish thêm baseline self-contained mỗi vòng dev chỉ để điền bảng.
+Số `bytes` là tổng độ dài file publish, không phải allocated disk size hay peak disk. Khi có tác vụ đo được giao, so cùng SHA, SDK, project, RID và notices; ưu tiên artifact Default đã có evidence phù hợp và output LaptopWinX64 mới. Chỉ tạo SCD mới trên laptop khi Owner yêu cầu rõ tác vụ so sánh đó. Ghi file count, tổng bytes, archive bytes và peak/free disk khi thực sự đo; thiếu baseline tương đương thì ghi NOT_MEASURED. Không publish thêm SCD mỗi vòng dev để điền bảng.
 
 Local result ghi tested SHA, OS/CPU, profile/mode, SDK, required/actual runtime, commands, exit codes, suites và artifacts. `LOCAL VERIFIED` áp dụng đúng scenario đã chạy trên laptop; evidence synthetic của Python tools hoặc CI SCD không được đổi nhãn thành Windows FDD native evidence. Chưa chạy ghi `NOT_RUN`; chưa đo ghi `NOT_MEASURED`. B trial vẫn `NOT_REQUESTED` nếu Owner chưa yêu cầu riêng.
 
-Nếu cần quay về Default cho mục tiêu candidate, bỏ `-p:PublishProfile=LaptopWinX64`, dùng lại lệnh restore/publish self-contained hiện hữu và output mới. Không dùng gói laptop làm đầu vào [AD-07A verifier](../../build/packaging/README.md).
+Default/self-contained candidate tiếp tục thuộc workflow CI hoặc tác vụ phân phối được giao riêng. Lỗi laptop không cho phép bỏ `PublishProfile`, đổi mode hay tạo SCD thay thế. Không dùng gói laptop làm đầu vào [AD-07A verifier](../../build/packaging/README.md).
+
+## 5. Khi publication là Backend Host
+
+Áp dụng [ma trận LaptopNative](laptop-native.md#2-ma-trận-lệnh-và-prerequisite) và provider VPS-DEV-01. Host cần profile **trong restore và publish**, lock laptop riêng, SDK ở thư mục Host và shared runtimes x64 `Microsoft.NETCore.App` cùng `Microsoft.AspNetCore.App` phù hợp runtimeconfig. Không sao chép lệnh restore profile-free của Client sang Host. SQL-free OpenAPI harness vẫn là build riêng, không phải Host publication/live SQL.

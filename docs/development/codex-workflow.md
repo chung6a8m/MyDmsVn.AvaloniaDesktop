@@ -12,7 +12,7 @@ Các skill như `writing-plans`, `executing-plans`, `test-driven-development` ho
 
 1. Quan sát HEAD/branch/status/remotes hiện tại; không đụng phần việc của người khác. Dùng branch hoặc checkout/worktree riêng khi có code đồng thời. Không force-push để vượt thay đổi mới trên remote.
 2. Tra dependency và trạng thái thật tại roadmap. Đọc blueprint; với AD-00A/00B dùng [kế hoạch chi tiết](../superpowers/plans/2026-12-01-ad-00-foundation.md).
-3. Xác định đường dẫn sẽ thay đổi, API có sẵn, acceptance scenarios và môi trường cần thiết. Ghi rõ backend/source pin, fixtures nhập hay chưa, và integration/native sẽ chạy ở đâu.
+3. Xác định đường dẫn, API, acceptance scenarios và môi trường trước khi chuẩn bị dependencies. Trên laptop chọn [LaptopNative](laptop-native.md) theo OWN-AD-04, kể cả Backend checkout/archive được gọi từ Client. Ghi backendSourceSha, toolsSha nếu có, task build/publish/harness/live, fixture và native sẽ chạy ở đâu; không dò hoặc gọi Docker/Compose/WSL/Testcontainers.
 4. Với các increment sau AD-00B, tạo execution plan nhỏ trước khi sửa code: mục tiêu, ranh giới, task/file/test, thứ tự và tiêu chí hoàn tất. Việc này diễn giải blueprint đã duyệt; chỉ hỏi Owner khi có lựa chọn thực sự chưa được quyết định và ảnh hưởng scope/chi phí/quyền.
 5. Chuyển trạng thái sang IN_PROGRESS với link công việc khi bắt đầu thực thi; đừng làm mất các ghi chú chưa hoàn tất từ lượt trước.
 
@@ -46,6 +46,12 @@ Workflow `Repository foundation` kiểm tra tài liệu và Git policy. Xem [l�
 
 Ghi command/profile, tested SHA, SDK, required/actual shared runtime và phạm vi kiểm chứng. `LOCAL VERIFIED` chỉ áp dụng phần đã chạy thật trên laptop; thiếu SDK/native thì ghi `NOT_RUN`. Gate CI/candidate self-contained vẫn có evidence riêng.
 
+### Daily Dev và kiểm chứng Backend trên laptop
+
+[OWN-AD-04](../decisions/OWN-AD-04.md) áp dụng cho toàn bộ A trên laptop. Dùng SQL Server native đã cấu hình khi task cần SQL; build/unit/contract và OpenAPI composition harness không cần SQL. Client và Host publication có restore graph khác nhau, theo [spec](laptop-native.md). Không dùng native fixture chưa triển khai, giả CI flags hoặc bỏ TLS/admission để gọi CI bootstrap. Nếu thiếu provider/SQL, chỉ gate liên quan BLOCKED/NOT_RUN.
+
+Dùng [router và lệnh LaptopNative](laptop-native.md#5-lệnh-laptopnative) để ghi sidecar theo từng lượt. Stop/Resume giữ Dev database, origin, draft/pending; integration fixture riêng, B NOT_REQUESTED. CI Default giữ nguyên.
+
 ## 5. Pin toolchain và package
 
 `global.json` ghim SDK 10.0.405 với roll-forward tắt; cài đúng SDK khi bắt đầu .NET work. `NuGet.config` hiện chỉ có feed công khai nuget.org. Khi thêm project, khai báo version tập trung, commit `packages.lock.json` và chạy restore locked mode trong CI. Không phụ thuộc feed local, ổ đĩa cá nhân hoặc binary trong sibling repo.
@@ -54,11 +60,13 @@ Khi cập nhật version, ghi lý do/compatibility/license và kiểm tra các g
 
 ## 6. Cập nhật backend baseline
 
+Chọn execution mode trước bước 1. Trên laptop, source pin/candidate vẫn chính xác dù working directory đổi sang Backend; provider dùng full tools SHA riêng và build Host/migrator/scripts từ product source đó. Không sửa pin chỉ để lấy tooling mới.
+
 1. Đọc [backend-contract.lock.json](../../backend-contract.lock.json), xác định full commit SHA hiện tại và lý do cần đổi. Không lấy mutable `main` làm hợp đồng build.
 2. Compare pinned commit với candidate: routes, DTO/scalars, auth/cookies, capabilities, errors, operation identity/outcome/retention và license. Thay đổi permission cache nội bộ không tự thay đổi wire contract.
 3. Chạy importer AD-00A với nguồn Git được kiểm tra, chỉ allowlist paths. Import bytes/manifests/provenance vào `contracts/backend/`; không copy upstream agent instructions/build workflow hoặc secrets.
 4. Kiểm tra hash và semantic parity; cập nhật source lock/import receipt/test expectations chỉ khi có lý do hợp lệ. WEB6 tiếp tục default-off nếu không có authorization và design tương ứng.
-5. Nếu capture OpenAPI, dùng backend Development được phép truy cập. Ghi backend commit/artifact, environment, timestamp, document SHA-256 và phạm vi route. Redact secrets; không gọi source-only snapshot là capture.
+5. Nếu capture OpenAPI, theo [capture runbook](../contracts/openapi-capture.md): composition harness hiện hữu SQL-free dùng build và receipt riêng, không cần publish profile. Nếu kiểm chứng live HTTPS/SQL, dùng Host publication LaptopWinX64 và native fixture provider theo [LaptopNative](laptop-native.md), ghi product/tools SHA, effective profile, SQL version/schema/identity và scenario. Cả hai ghi artifact/hash/environment thật; không đổi nhãn harness thành live SQL hoặc gọi source-only snapshot là capture.
 6. Commit baseline change cùng evidence và review; build client về sau dùng corpus trong repo và package feeds đã khai báo. Không đọc mutable upstream hoặc sibling checkout trong CI thông thường.
 
 ## 7. Encoding và dữ liệu cục bộ

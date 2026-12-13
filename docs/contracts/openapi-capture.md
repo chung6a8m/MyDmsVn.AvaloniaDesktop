@@ -1,6 +1,6 @@
 ﻿# Capture OpenAPI từ backend Development
 
-Capture AD-11 được lấy trực tiếp qua Kestrel loopback HTTPS từ backend tại commit `69a50c73468fc4536fc203503412c89548d4a14b`. Development trả HTTP 200 và Production trả HTTP 404 cho cùng đường dẫn. Đối chiếu inventory nguồn cho kết quả 57 cặp method/path, 0 thiếu, 0 thừa, 0 trùng.
+Capture AD-DEV-01 được lấy trực tiếp qua Kestrel loopback HTTPS từ backend tại commit `2f7dcb5519c3eea231dc6d703a6630a061e51b96`. Development trả HTTP 200 và Production trả HTTP 404 cho cùng đường dẫn. Đối chiếu inventory nguồn cho kết quả 57 cặp method/path, 0 thiếu, 0 thừa, 0 trùng.
 
 - [Raw OpenAPI](../../contracts/captures/openapi/v1-native.json) và [capture manifest](../../contracts/captures/openapi/capture-manifest.json) ghi URL, thời điểm UTC và SHA-256 của bytes nhận được.
 - [Build provenance](../../contracts/captures/openapi/build-provenance.json) ghi commit và tree của nguồn, SHA-256 của Git archive và lockfiles, SDK, runtime, hệ điều hành, SHA-256 DLL Host và harness đã chạy, cùng hai HTTP status.
@@ -8,7 +8,15 @@ Capture AD-11 được lấy trực tiếp qua Kestrel loopback HTTPS từ backe
 
 ## Kiểm chứng
 
-Lần capture AD-11 chạy trên Windows 11 build 26300 x64, SDK 10.0.405 và runtime 10.0.16. Raw response có SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192` và trùng từng byte với AD-00A. [Hồ sơ AD-11](../evidence/ad-11/README.md) ghi lượt replay và CI. [Lượt CI lịch sử của AD-00A](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46633947637)
+Lần capture AD-DEV-01 chạy trên Windows 11 build 26300 x64, SDK 10.0.405 và runtime 10.0.16. Raw response có SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192` và trùng từng byte với AD-11 và AD-00A. [Đối chiếu AD-DEV-01](../evidence/ad-dev-01/pin-parity.md). [Hồ sơ AD-11](../evidence/ad-11/README.md) ghi lượt replay và CI. [Lượt CI lịch sử của AD-00A](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46633947637)
+
+## LaptopNative và phạm vi harness
+
+Dùng [task OpenApi](../development/laptop-native.md#5-lệnh-laptopnative) với Git object store chứa pin. Router lưu output ở thư mục con `capture/` và ghi hash của ba file vào sidecar cùng lượt.
+
+Theo [OWN-AD-04](../decisions/OWN-AD-04.md), lượt chạy trên laptop vẫn không gọi Docker/Compose/WSL/Testcontainers. `tools/capture-pinned-openapi.py` restore/build composition harness SQL-free; không phải publication hay real Host + SQL, nên không ép `PublishProfile=LaptopWinX64` hoặc yêu cầu SQL cho lệnh này. Khóa nguồn pin/archive/tree như hiện hữu.
+
+Nếu cần thêm live HTTPS/SQL requalification, đó là task riêng theo [LaptopNative](../development/laptop-native.md): publish Host với profile/lock đúng, gọi native provider bằng exact tools SHA, dùng isolated native SQL fixture. Evidence mới nằm ở sidecar riêng; không thêm field vào strict build-provenance/capture receipt hoặc viết lại lịch sử AD-11.
 
 ## Tái lập
 

@@ -1,0 +1,148 @@
+{
+  "buildPreflight": {
+    "schemaVersion": 1,
+    "scope": "Build",
+    "status": "PASS",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "sdk": "10.0.405",
+    "profileSha256": "f1ce1722ee6936ba3383b91165eca389d3aad281a05949b5f42579db3ebb67b5",
+    "lockSha256": "c991e6818a26afc1eef22530b15b5493060fd222360fe81a6d6554115a5fede4",
+    "sql": null
+  },
+  "hostPublication": {
+    "schemaVersion": 1,
+    "kind": "MyDmsVn.LaptopNative.Host",
+    "executionMode": "LaptopNative",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "sdk": "10.0.405",
+    "profile": "LaptopWinX64",
+    "configuration": "Release",
+    "rid": "win-x64",
+    "selfContained": false,
+    "projectGuard": true,
+    "toolsGraphSha256": "1f60ec15f231b4901feffcb6007a37e8812a71b774baf6e073bd8fe8c188d4a2",
+    "profilePath": "src/MyDmsVn.Server.AspNetCoreHost/Properties/PublishProfiles/LaptopWinX64.pubxml",
+    "profileSha256": "f1ce1722ee6936ba3383b91165eca389d3aad281a05949b5f42579db3ebb67b5",
+    "lockPath": "src/MyDmsVn.Server.AspNetCoreHost/packages.laptop-win-x64.lock.json",
+    "lockSha256": "c991e6818a26afc1eef22530b15b5493060fd222360fe81a6d6554115a5fede4",
+    "restoreAssetsSha256": "0fd631488890d5eb93e2cbc6c309021e6368db016605057bf150a9f42a3bf177",
+    "fileCount": 58,
+    "hostAssembly": {
+      "path": "MyDmsVn.Server.AspNetCoreHost.dll",
+      "bytes": 546816,
+      "sha256": "68a4ae371bd8cc76f33098e696568762f72f86b3cf5cc59268a41108f52e43d2"
+    }
+  },
+  "fixture": {
+    "status": "VERIFIED",
+    "purpose": "Integration",
+    "schemaTarget": 13,
+    "profile": "schema13-live",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "publicationSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+    "manifestSha256": "c16bc2549d204642ebc2f82c0d44d6142b20ffc0cbf441e619ad62e022adc2a6",
+    "dualJournalSha256": "32eaba654571b84e335300526289886fd0776695a0c9af6409e48e308c3346e2",
+    "fixture": "fixture-1",
+    "origin": "origin-1",
+    "sql": {
+      "status": "VERIFIED",
+      "productVersion": "14.0.2160.6",
+      "edition": "Developer Edition (64-bit)",
+      "collation": "SQL_Latin1_General_CP1_CI_AS",
+      "compatibility": 140,
+      "originalProfile": "schema13-live",
+      "originalSource": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "sqlTlsMode": "EncryptedLoopback",
+      "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+      "db": "db-1",
+      "dbCreated": "db-created-1",
+      "fixture": "fixture-1",
+      "epoch": "epoch-1"
+    }
+  },
+  "scenarios": {
+    "schemaVersion": 1,
+    "executionMode": "LaptopNative",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "schemaTarget": 13,
+    "fixtureProfile": "schema13-live",
+    "passed": 12,
+    "failed": 0,
+    "notRun": 0,
+    "scenarios": [
+      {
+        "name": "Publish",
+        "status": "PASS"
+      },
+      {
+        "name": "Create",
+        "status": "PASS"
+      },
+      {
+        "name": "Migrate",
+        "status": "PASS"
+      },
+      {
+        "name": "Seed",
+        "status": "PASS"
+      },
+      {
+        "name": "Verify",
+        "status": "PASS"
+      },
+      {
+        "name": "Start",
+        "status": "PASS"
+      },
+      {
+        "name": "LoginAndRead",
+        "status": "PASS"
+      },
+      {
+        "name": "CreateSalesDraft",
+        "status": "PASS"
+      },
+      {
+        "name": "Oracle",
+        "status": "PASS"
+      },
+      {
+        "name": "Restart",
+        "status": "PASS"
+      },
+      {
+        "name": "OracleAfterRestart",
+        "status": "PASS"
+      },
+      {
+        "name": "Stop",
+        "status": "PASS"
+      }
+    ],
+    "fixtureManifestSha256": "c16bc2549d204642ebc2f82c0d44d6142b20ffc0cbf441e619ad62e022adc2a6",
+    "b": "NOT_REQUESTED"
+  },
+  "postRunOracle": {
+    "schemaVersion": 1,
+    "executionMode": "LaptopNative",
+    "kind": "PostRunOracleRecheck",
+    "verifiedAt": "2026-12-13T14:08:36.5095436Z",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "originalFixtureSha256": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+    "publicationSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+    "schemaTarget": 13,
+    "selectedSaleCount": 1,
+    "role": "SELECT-only",
+    "action": "ObserveSale",
+    "exitCode": 0,
+    "observation": {
+      "status": "OBSERVED",
+      "matchingRows": 1
+    }
+  }
+}

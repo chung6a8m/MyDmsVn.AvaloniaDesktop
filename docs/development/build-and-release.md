@@ -2,9 +2,9 @@
 
 ## Profile cho laptop và CI
 
-Theo [OWN-AD-03](../decisions/OWN-AD-03.md), Release publication cục bộ của runtime/spike dùng **LaptopWinX64**, `RuntimeIdentifier=win-x64`, `SelfContained=false`. Chạy theo [hướng dẫn laptop](laptop-release.md), gồm fresh output, locked restore, notices FDD và native smoke theo môi trường thực tế. Build/test thường ngày giữ các lệnh hiện có.
+Theo [OWN-AD-03](../decisions/OWN-AD-03.md), Release publication cục bộ của runtime/spike dùng **LaptopWinX64**, `RuntimeIdentifier=win-x64`, `SelfContained=false`. Chạy theo [hướng dẫn laptop](laptop-release.md), gồm fresh output, locked restore, notices FDD và native smoke theo môi trường thực tế. Build/test thường ngày giữ các lệnh hiện có. [Router LaptopNative](laptop-native.md#5-lệnh-laptopnative) đi kèm guard và sidecar cho lượt kiểm chứng.
 
-Các lệnh self-contained trong tài liệu này là **tham chiếu Default/CI hoặc candidate qualification**. CI tiếp tục không chọn `PublishProfile` và giữ matrix/package format hiện hữu. Evidence laptop FDD không thay gate self-contained, upgrade hoặc native OS khác.
+Các lệnh self-contained trong tài liệu này là **tham chiếu Default/CI và qualification phân phối riêng**; không phải lệnh Dev A mặc định trên laptop. Theo [OWN-AD-04](../decisions/OWN-AD-04.md), laptop dùng [LaptopNative](laptop-native.md), kể cả khi repo này điều phối Backend. Tác vụ SCD riêng trên laptop cần yêu cầu Owner rõ ràng, không tự bỏ profile để fallback. CI tiếp tục không chọn `PublishProfile` và giữ matrix/package format hiện hữu. Evidence laptop FDD không thay gate self-contained, upgrade hoặc native OS khác.
 
 ## Baseline hiện tại
 

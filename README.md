@@ -15,6 +15,8 @@ Hướng dẫn thao tác: [Codex workflow](docs/development/codex-workflow.md). 
 
 Release publication trên laptop dùng [LaptopWinX64 — Windows x64 framework-dependent](docs/development/laptop-release.md). CI tiếp tục Default theo cấu hình hiện hữu. [Quyết định OWN-AD-03](docs/decisions/OWN-AD-03.md) · [Increment AD-10](docs/evidence/ad-10/README.md).
 
+Dev A trên laptop và bước kiểm chứng Backend từ repo này áp dụng [LaptopNative](docs/development/laptop-native.md): native SQL Server đã cấu hình, không Docker/Compose/WSL/Testcontainers; build/test và SQL-free harness giữ graph riêng. [OWN-AD-04](docs/decisions/OWN-AD-04.md) · [Plan AD-DEV-01](docs/superpowers/plans/2026-12-13-ad-dev-01-laptop-native.md) · [Prompt giao Codex laptop](docs/development/prompts/ad-dev-01-laptop-implementation.vi.md). Dùng router cho Build, Publish hoặc OpenApi. Live SalesDraft cần pin tương thích, config private và fixture tổng hợp mới. Xem trạng thái ở [roadmap](docs/roadmap/README.md).
+
 ## Kiến trúc đã chọn
 
 - C#/.NET 10, Avalonia 12.2, CommunityToolkit.Mvvm; giao diện Fluent Compact và workspace Dock.
@@ -27,7 +29,7 @@ Chi tiết: [technology stack](docs/architecture/technology-stack.md), [offline 
 
 ## Backend được ghim
 
-Baseline nguồn: [`69a50c73468fc4536fc203503412c89548d4a14b`](https://github.com/chung6a8m/MyDmsVn-Vps/commit/69a50c73468fc4536fc203503412c89548d4a14b), được requalify trong AD-11 ngày 13/12/2026. [backend-contract.lock.json](backend-contract.lock.json) lưu commit, Git blob SHA và SHA-256 của các nguồn tham chiếu đã đọc.
+AD-DEV-01 dùng baseline nguồn [`2f7dcb5519c3eea231dc6d703a6630a061e51b96`](https://github.com/chung6a8m/MyDmsVn-Vps/commit/2f7dcb5519c3eea231dc6d703a6630a061e51b96) có Windows Native audit. [Đối chiếu pin](docs/evidence/ad-dev-01/pin-parity.md). [backend-contract.lock.json](backend-contract.lock.json) lưu commit, Git blob SHA và SHA-256 của các nguồn tham chiếu đã đọc.
 
 Corpus offline đã nhập 187 file. Xem [biên nhận và cách tái lập](docs/contracts/import-provenance.md), [capability profiles](docs/contracts/supported-capability-profiles.md) và [điều kiện capture live OpenAPI](docs/contracts/openapi-capture.md).
 

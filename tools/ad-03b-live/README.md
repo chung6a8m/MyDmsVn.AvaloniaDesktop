@@ -1,5 +1,7 @@
 ﻿# AD-03B — Kiểm chứng Catalog qua HTTPS và SQL
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Provider VPS-DEV-01 đã có. Pin hiện hành có Windows Native audit. Xem [phạm vi kiểm chứng LaptopNative](../../docs/evidence/ad-dev-01/pin-parity.md). Router hiện chỉ điều phối smoke SalesDraft với fixture schema13-live mới. Lệnh build/run probe bên dưới không phải publication.
+
 Probe gọi client Core, API và SQLite pending store cho Customers, Warehouses và Employees. Dùng [backend pin](../../backend-contract.lock.json) chạy Development, HTTPS localhost với chứng thư tin cậy và SQL fixture tổng hợp riêng. Các bước provision, schema18 và cấu hình Host theo [probe AD-03A](../ad-03a-live/README.md#chuẩn-bị-fixture-từ-backend-pin). Cấp oracle riêng chỉ đọc trên Customers, Warehouses, Employees, MasterWriteJournal, MasterWriteTerminalAudit và StockLedger.
 
 | Biến | Giá trị |

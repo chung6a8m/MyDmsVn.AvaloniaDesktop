@@ -1,5 +1,9 @@
 ﻿# AD-04B — Probe HTTPS và SQL cho ghi sổ bán hàng
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Provider VPS-DEV-01 đã có. Pin hiện hành có Windows Native audit. Xem [phạm vi kiểm chứng LaptopNative](../../docs/evidence/ad-dev-01/pin-parity.md). Router hiện chỉ điều phối smoke SalesDraft với fixture schema13-live mới. Lệnh build/run probe bên dưới không phải publication.
+
+Các ví dụ oracle dưới dùng `sqlcmd` ODBC với `-N`, endpoint/database/login lấy từ fixture receipt đã xác minh; đọc [quy tắc SQL TLS](../../docs/development/laptop-native.md#4-sql-native-và-vòng-đời-dữ-liệu), không thêm `-C` hoặc truyền mật khẩu trên command line.
+
 Dùng Host Development theo [backend pin](../../backend-contract.lock.json), WEB5, Desktop API và SQL fixture tổng hợp riêng. Pha thông thường dùng tài khoản `vps04a_ci_writer` và `vps106a_ci_read` từ bootstrap của pin. SQL oracle chỉ cần SELECT trên `SalesReceipts`, `SalesReceiptLines`, `WebOperationJournal`, `StockLedger`, `StockValuationEntries` và `StockBalances`. Host bắt buộc dùng TLS localhost được hệ điều hành tin cậy.
 
 Trước khi chạy, nhập và ghi sổ một Goods Receipt thật của fixture với số lượng **20.0000**, đơn giá vốn **2.5000**, cho đúng warehouse/product dùng trong probe. Kiểm bằng oracle thấy quantity/value **20.0000 / 50.0000**. Probe tạo Sales Draft gồm hai dòng trùng sản phẩm. Số lượng 2 giá bán 7 và dòng Gift số lượng 1 giá bán đã nhập 123. Posting đúng một lần cho doanh thu 14, giá vốn 7.5, lợi nhuận 6.5 và pool còn **17.0000 / 42.5000**. Mỗi lượt cần tag và thư mục SQLite thử mới.
@@ -42,7 +46,7 @@ Request timeout là hai giây và kết thúc trong khi SQL còn giữ gate. Scr
 Chạy [oracle](oracle.sql) trước dispatch và sau mỗi pha, với principal SELECT riêng. Dùng UUID của dòng `POST` cho đối chiếu dương tính, UUID 0 trước dispatch hoặc UUID từ các marker lỗi để tìm chính xác operation âm tính. Mật khẩu SQL nằm trong biến môi trường `SQLCMDPASSWORD`.
 
 ```powershell
-sqlcmd -S "(localdb)\<instance>" -d "MyDmsVnVps_Ci" -U "<oracle>" -C -b -h -1 -W -w 1000 -f 65001 -i tools/ad-04b-live/oracle.sql -v RunTag="<tag>" PostOperation="<uuid>" WarehouseId="<id>" ProductId="<id>"
+sqlcmd -S "tcp:<configured-host>,<configured-port>" -d "<owned-integration-db>" -U "<fixture-oracle-login>" -N -b -h -1 -W -w 1000 -f 65001 -i tools/ad-04b-live/oracle.sql -v RunTag="<tag>" PostOperation="<uuid>" WarehouseId="<id>" ProductId="<id>"
 ```
 
 `COUNT` có thứ tự Draft / Posted / Sales.Post COMMITTED / dòng stock ledger / dòng valuation. `EXACT` của pha dispatch phải khớp UUID, target, fingerprint và rowversion qua chứng từ; SQL đầu ra sau recover phải giống sau dispatch. Kết quả hết hạn WEB5 và terminal `NOT_EXECUTED` dùng vector contract. Fixture live giữ retention nguyên bản.

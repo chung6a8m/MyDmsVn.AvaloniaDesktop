@@ -208,3 +208,7 @@ Máy vật lý chỉ được claim khi đã chạy trên máy vật lý. Không
 Record phải có source SHA, artifact hash, test discovery, actual skips và các thông tin tại [policy](test-policy.md#evidence-đủ-để-review). Backend integration còn cần backend SHA/artifact, SQL fixture và capability. Dữ liệu thử là synthetic, không dùng acceptance hoặc test counts của repository backend làm kết quả cho ứng dụng này.
 
 Các ID scenario giữ ổn định khi tách PR. Thêm case khi phát hiện rủi ro thật, không đổi số ID để giấu FAIL. Việc đóng increment tuân theo dependency của roadmap; scenario đạt riêng không tự bỏ qua prerequisite hoặc quyết định license còn thiếu.
+
+## AD-DEV-01 — LaptopNative workflow
+
+[Ma trận riêng AD-DEV-01](ad-dev-01-acceptance.md) định nghĩa gate tài liệu và code tương lai: profile/restore routing, exact source/tools pin, SQL native isolation/TLS/roles, lifecycle, sidecar evidence và CI invariance. Không đổi các kết quả lịch sử hoặc mở lại toàn bộ business suites. Phần code chưa bắt đầu trong PR tài liệu; xem roadmap trước khi nhận định provider đã có.

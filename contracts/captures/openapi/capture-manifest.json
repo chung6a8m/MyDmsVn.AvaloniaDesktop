@@ -1,11 +1,11 @@
 {
-  "url": "https://localhost:54766/openapi/v1-native.json",
+  "url": "https://localhost:59788/openapi/v1-native.json",
   "environment": "Development",
-  "backendCommit": "69a50c73468fc4536fc203503412c89548d4a14b",
-  "artifactSha256": "8bb0ac92b4ef2d6fec159cfa316768358964adc7b51c5c008794483d7b55471b",
+  "backendCommit": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+  "artifactSha256": "738bc58a28c1f43f384c799b1a52f16e79c36ef1f6d5335b6657d8e4089e1cea",
   "flags": {
     "desktopApiEnabled": false
   },
-  "capturedAt": "2026-12-13T04:24:49.3921759+00:00",
+  "capturedAt": "2026-12-13T13:38:36.5156616+00:00",
   "sha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192"
 }

@@ -1,0 +1,116 @@
+{
+  "before": {
+    "smoke": {
+      "schemaVersion": 1,
+      "opened": true,
+      "closed": true,
+      "cancelled": true,
+      "exitCode": 0,
+      "clientCommit": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "clientSha256": "34dc545840f7426667597503d4867cca3bfad61fce1eb5f8c0bc901a24f2d0eb",
+      "rid": "win-x64",
+      "framework": ".NET 10.0.16"
+    },
+    "state": {
+      "schemaVersion": 1,
+      "mode": "seed",
+      "wrongActorDraftAbsent": true,
+      "wrongProfileDraftAbsent": true,
+      "sameOriginMasterWriteBlocked": true,
+      "httpRequests": 0,
+      "draft": {
+        "scope": {
+          "origin": "origin-1",
+          "profile": "profile-1",
+          "actor": "actor-1"
+        },
+        "documentSha256": "7d4dcafd49066a67a362239ab4d42d53791aaa8f480937a83442c15c5a68925e",
+        "rawContentSha256": "295fead90749b21d2d14d4480b427fbf0ef27609cca303c33550d42c8f393637",
+        "serverReference": "server-document-1"
+      },
+      "pending": {
+        "protocol": "web5-resolution-v1",
+        "kind": "Sales.Create",
+        "method": "POST",
+        "routeScope": "/api/v1/sales-receipts",
+        "targetId": null,
+        "origin": "origin-1",
+        "actor": "actor-1",
+        "epoch": "epoch-1",
+        "operation": "operation-1",
+        "fingerprintSha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"
+      }
+    },
+    "stateEvidence": {
+      "status": "PASS",
+      "stage": "before",
+      "sqliteSha256": {
+        "drafts/drafts.sqlite3": "d8cd84141725267a770b8d797f70660c32015c3d7ca41f1b8520fb9c8f99a9f3",
+        "pending/pending-operations.sqlite3": "805c9974b1123bd3a0facc152c12690fa553a2312c485212c57f96106365ff29"
+      },
+      "clientSmokeSha256": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+      "stateReceiptSha256": "4db1860c507a4f5fa4de100c5c57968c36cf8c775d7fb2ebc68f1b12a3709b50",
+      "hookSourceSha256": "bad3949446754f8ea9ad28c406f2473cc63e0eec74562502ca5f536e585e3677",
+      "hookAssemblySha256": "91beb8f7b88e7deba4255ffe447b24e4860f76bca346d7e8c6483f1d33aaf06f",
+      "clientSourceSha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "httpRequests": 0
+    }
+  },
+  "after": {
+    "smoke": {
+      "schemaVersion": 1,
+      "opened": true,
+      "closed": true,
+      "cancelled": true,
+      "exitCode": 0,
+      "clientCommit": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "clientSha256": "34dc545840f7426667597503d4867cca3bfad61fce1eb5f8c0bc901a24f2d0eb",
+      "rid": "win-x64",
+      "framework": ".NET 10.0.16"
+    },
+    "state": {
+      "schemaVersion": 1,
+      "mode": "read",
+      "wrongActorDraftAbsent": true,
+      "wrongProfileDraftAbsent": true,
+      "sameOriginMasterWriteBlocked": true,
+      "httpRequests": 0,
+      "draft": {
+        "scope": {
+          "origin": "origin-1",
+          "profile": "profile-1",
+          "actor": "actor-1"
+        },
+        "documentSha256": "7d4dcafd49066a67a362239ab4d42d53791aaa8f480937a83442c15c5a68925e",
+        "rawContentSha256": "295fead90749b21d2d14d4480b427fbf0ef27609cca303c33550d42c8f393637",
+        "serverReference": "server-document-1"
+      },
+      "pending": {
+        "protocol": "web5-resolution-v1",
+        "kind": "Sales.Create",
+        "method": "POST",
+        "routeScope": "/api/v1/sales-receipts",
+        "targetId": null,
+        "origin": "origin-1",
+        "actor": "actor-1",
+        "epoch": "epoch-1",
+        "operation": "operation-1",
+        "fingerprintSha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"
+      }
+    },
+    "stateEvidence": {
+      "status": "PASS",
+      "stage": "after",
+      "sqliteSha256": {
+        "drafts/drafts.sqlite3": "d8cd84141725267a770b8d797f70660c32015c3d7ca41f1b8520fb9c8f99a9f3",
+        "pending/pending-operations.sqlite3": "805c9974b1123bd3a0facc152c12690fa553a2312c485212c57f96106365ff29"
+      },
+      "clientSmokeSha256": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+      "stateReceiptSha256": "3bc4d5103af955505db76c18549ab905be7a941cfb5224e084b10dd38fbfa80f",
+      "hookSourceSha256": "bad3949446754f8ea9ad28c406f2473cc63e0eec74562502ca5f536e585e3677",
+      "hookAssemblySha256": "91beb8f7b88e7deba4255ffe447b24e4860f76bca346d7e8c6483f1d33aaf06f",
+      "clientSourceSha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "httpRequests": 0
+    }
+  }
+}

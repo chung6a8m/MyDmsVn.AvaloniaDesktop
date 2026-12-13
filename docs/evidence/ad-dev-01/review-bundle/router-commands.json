@@ -1,0 +1,195 @@
+{
+  "live": {
+    "schemaVersion": 1,
+    "executionMode": "LaptopNative",
+    "startedAt": "2026-12-13T13:45:04.765179+00:00",
+    "task": "Live",
+    "status": "PASS",
+    "clientSource": {
+      "sha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "tree": "2f10e1568451d1f089f15462356289ea0e95af2e",
+      "treeState": "clean"
+    },
+    "backendContract": {
+      "sha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "tree": "f4e22c9a659afacd56a8368bde79c013cc67f60f",
+      "lockSha256": "18b0f90a440875121c6bb1d8b7cfc1e483a613ee29b86a2a9561abebb8fd8844"
+    },
+    "sdk": "10.0.405",
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "commands": [
+      {
+        "name": "host-build-preflight",
+        "exitCode": 0,
+        "seconds": 3.444,
+        "argv": [
+          "pwsh.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-File",
+          "<backend-tools>/scripts/dev/Test-LaptopEnvironment.ps1",
+          "-ExecutionMode",
+          "LaptopNative",
+          "-SourcePath",
+          "<backend-source>",
+          "-SourceSha",
+          "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+          "-ToolsSha",
+          "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+          "-Scope",
+          "Build",
+          "-OutputPath",
+          "<client-root>/artifacts/ad-dev01-native-audit-live-r2/host-preflight"
+        ],
+        "cwd": "<backend-tools>"
+      },
+      {
+        "name": "native-sales-draft",
+        "exitCode": 0,
+        "seconds": 122.458,
+        "argv": [
+          "pwsh.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-File",
+          "<backend-tools>/scripts/tests/Test-LaptopDevSql.ps1",
+          "-ExecutionMode",
+          "LaptopNative",
+          "-SourcePath",
+          "<backend-source>",
+          "-SourceSha",
+          "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+          "-ToolsSha",
+          "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+          "-ConfigPath",
+          "<private-config>",
+          "-OutputPath",
+          "<client-root>/artifacts/ad-dev01-native-audit-live-r2/live"
+        ],
+        "cwd": "<backend-tools>"
+      }
+    ]
+  },
+  "client": {
+    "schemaVersion": 1,
+    "executionMode": "LaptopNative",
+    "startedAt": "2026-12-13T13:45:04.778732+00:00",
+    "task": "Publish",
+    "status": "PASS",
+    "clientSource": {
+      "sha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "tree": "2f10e1568451d1f089f15462356289ea0e95af2e",
+      "treeState": "clean"
+    },
+    "backendContract": {
+      "sha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+      "tree": "f4e22c9a659afacd56a8368bde79c013cc67f60f",
+      "lockSha256": "18b0f90a440875121c6bb1d8b7cfc1e483a613ee29b86a2a9561abebb8fd8844"
+    },
+    "sdk": "10.0.405",
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "commands": [
+      {
+        "name": "publish-guard",
+        "exitCode": 0,
+        "seconds": 1.626,
+        "argv": [
+          "dotnet",
+          "msbuild",
+          "<client-root>/src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+          "-nologo",
+          "-t:ValidateLaptopNativeClientPublication",
+          "-p:ExecutionMode=LaptopNative",
+          "-p:PublishProfile=LaptopWinX64",
+          "-p:Configuration=Release",
+          "-p:RuntimeIdentifier=win-x64",
+          "-p:SelfContained=false",
+          "-p:PublishTrimmed=false",
+          "-p:PublishAot=false",
+          "-p:PublishDir=<client-root>/artifacts/ad-dev01-native-audit-client-r2/package"
+        ],
+        "cwd": "<client-root>"
+      },
+      {
+        "name": "publish-evaluation",
+        "exitCode": 0,
+        "seconds": 1.6,
+        "argv": [
+          "dotnet",
+          "msbuild",
+          "<client-root>/src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+          "-nologo",
+          "-getProperty:ExecutionMode,PublishProfile,PublishProfileImported,PublishProfileFullPath,WebPublishProfileFile,LaptopNativeClientProfilePath,Configuration,RuntimeIdentifier,SelfContained,PublishSelfContained,PublishTrimmed,PublishAot,TargetFramework,UseAppHost,PublishDir,ProjectAssetsFile",
+          "-p:ExecutionMode=LaptopNative",
+          "-p:PublishProfile=LaptopWinX64",
+          "-p:Configuration=Release",
+          "-p:RuntimeIdentifier=win-x64",
+          "-p:SelfContained=false",
+          "-p:PublishTrimmed=false",
+          "-p:PublishAot=false",
+          "-p:PublishDir=<client-root>/artifacts/ad-dev01-native-audit-client-r2/package"
+        ],
+        "cwd": "<client-root>"
+      },
+      {
+        "name": "publish-restore",
+        "exitCode": 0,
+        "seconds": 3.062,
+        "argv": [
+          "dotnet",
+          "restore",
+          "<client-root>/src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+          "--locked-mode",
+          "-p:SelfContained=false",
+          "--configfile",
+          "<client-root>/NuGet.config"
+        ],
+        "cwd": "<client-root>"
+      },
+      {
+        "name": "client-publish",
+        "exitCode": 0,
+        "seconds": 14.053,
+        "argv": [
+          "dotnet",
+          "publish",
+          "<client-root>/src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+          "--no-restore",
+          "-p:ExecutionMode=LaptopNative",
+          "-p:PublishProfile=LaptopWinX64",
+          "-p:Configuration=Release",
+          "-p:RuntimeIdentifier=win-x64",
+          "-p:SelfContained=false",
+          "-p:PublishTrimmed=false",
+          "-p:PublishAot=false",
+          "-p:PublishDir=<client-root>/artifacts/ad-dev01-native-audit-client-r2/package"
+        ],
+        "cwd": "<client-root>"
+      },
+      {
+        "name": "native-smoke",
+        "exitCode": 0,
+        "seconds": 19.903,
+        "argv": [
+          "<python.exe>",
+          "<client-root>/tools/verify-runtime-smoke.py",
+          "--package",
+          "<client-root>/artifacts/ad-dev01-native-audit-client-r2/package",
+          "--archive",
+          "<client-root>/artifacts/ad-dev01-native-audit-client-r2/runtime-win-x64.tar.gz",
+          "--report",
+          "<client-root>/artifacts/ad-dev01-native-audit-client-r2/native-smoke.json",
+          "--rid",
+          "win-x64",
+          "--commit",
+          "33f17261be42dcd067302658034fe65b00f5ff08",
+          "--deployment-mode",
+          "framework-dependent"
+        ],
+        "cwd": "<client-root>"
+      }
+    ]
+  }
+}
