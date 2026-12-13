@@ -1,6 +1,6 @@
 ﻿# AD-11 — Hồ sơ kiểm chứng
 
-**Phạm vi A trước merge đã kiểm chứng. Roadmap IN_PROGRESS chờ Owner.** [PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22) · [Issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) · [Kế hoạch](../../superpowers/plans/2026-12-13-ad-11-backend-sdk.md). B NOT_REQUESTED.
+**DONE / SOURCE_MERGED / MAIN_CI_VERIFIED — phạm vi A của AD-11.** [PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22) · [Issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) · [Kế hoạch](../../superpowers/plans/2026-12-13-ad-11-backend-sdk.md). B NOT_REQUESTED.
 
 ## Candidate và rủi ro được đối chiếu
 
@@ -70,3 +70,37 @@ Sources trước và sau fix ở `2531c9e`, `2eead8e`, `62e0b7c`. Lượt CI c�
 | F22-02 | **PASS package offline trên ba RID.** Candidate reserve Membership với role ID 37 qua production SQLite store. Binary tiền AD-11 tại exact `2dd1bb9b6aa41d810b9a763fa278d21a933d5194` mở cùng journal, nhận diện pending và giữ fence cùng origin. Candidate mở lại và đọc đúng role ID. Fixture riêng do binary tiền AD-11 ghi Membership legacy được candidate mở với role ID rỗng và giữ fence. Có 5 lượt mở bổ sung mỗi RID, 0 HTTP request, schema 2 và hash database giữ nguyên qua từng lượt mở lại. [Package CI và artifacts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071399420) |
 
 Phạm vi package là offline trên Windows x64, Ubuntu x64 qua X11 và macOS arm64. Ca thiếu role ID chứng minh đọc và giữ fence. Ca này không dùng package cũ để đối soát qua HTTPS. Với legacy pending thiếu role ID và exact Security conflict, giữ journal và chuyển Owner theo [hướng dẫn nâng cấp và xử lý](../../../build/packaging/README.md#kiểm-chứng-rollback-membership-ad-11). Exact COMMITTED vẫn đi qua luồng đối soát hiện có. Các package cũ chỉ dùng làm baseline kiểm thử. B NOT_REQUESTED.
+
+## Closeout 2026-12-13
+
+**DONE / SOURCE_MERGED / MAIN_CI_VERIFIED** — phạm vi A của AD-11. Owner phê duyệt ngày 2026-12-13 (Asia/Bangkok) tại exact reviewed HEAD `f8d5753c85354d27fd4f750b39adda93ea0070b1`. [Owner acceptance](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22#issuecomment-7667434052) · [Review vòng 2](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22#pullrequestreview-6318314651) · [PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22). F22-01 và F22-02 RESOLVED, không có finding mới trong delta review. B NOT_REQUESTED.
+
+- Base `2dd1bb9b6aa41d810b9a763fa278d21a933d5194`; main merge `e289d75acc64ddbf469ac944f808385fd2e50986`. Merge có hai parents là base và approved HEAD. GitHub compare approved HEAD → merge không có file delta. Closeout này chỉ cập nhật tài liệu, không thay runtime/backend pin/SDK, lockfile, workflow hoặc cấu hình LaptopWinX64/Default.
+- Backend `69a50c73468fc4536fc203503412c89548d4a14b`, tree `e6a05a33bdc29b285cc5b1e424d0655ec4cb5d7a`; SDK 10.0.405, runtime 10.0.16. Active Host/harness graph resolve Microsoft.Bcl.Cryptography 10.0.16; audit all và warnings-as-errors, không suppress NU1903. Import 187 blob (2 sửa, 185 trùng), 57/57 route, Kestrel Development 200 / Production 404 và replay byte-equal. [Issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) được giải quyết trong phạm vi này; ngoại lệ AD-10 vẫn là sự kiện lịch sử, không chuyển kết quả FAIL cũ thành PASS.
+- HTTPS/SQL qualification ban đầu giữ source `62e0b7c3b225b5c2eaade62fe4953e94373c9d52` ([receipt](qualification.json)); F22-01 live và F22-02 package bổ sung giữ source `abf55d08ba6fc4c1725617d31267cc6779eef48e` ([review receipts](review-findings.json)). F22-01 có 6 PASS markers, hai process và oracle 0 commit/1 exact terminal/0 membership rows, zero resend. F22-02 có 5 lượt Membership offline/RID, giữ fence/hash DB qua rollback và re-upgrade với pre-AD-11 binary, gồm legacy pending. Delta từ tested F22 source đến final PR chỉ là README và receipt. Không gán HTTPS/SQL PASS sang merge SHA.
+- Final PR CI tại `f8d5753c`: 5/5 workflows, 13/13 jobs PASS; [checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22/checks). Raw logs đối chiếu 69 tooling + 75 contract + 142 spike + 325 API + 99 Core + 58 Platform + 125 Headless = 793 lượt test mỗi OS, 2.379 lượt trên ba OS; 0 fail/skip/not-run xUnit và tooling OK. [Final package workflow](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071781224) 3/3 RID, 5 native launches thường + 5 Membership launches/RID. Package artifacts là unsigned Default candidates, không phải publication.
+
+### Main CI tại merge SHA
+
+**10/10 jobs PASS, 4/4 workflows SUCCESS**, đúng merge SHA `e289d75acc64ddbf469ac944f808385fd2e50986`. Các trạng thái được kiểm qua jobs/run API, raw contract/runtime/spike logs trên cả ba OS xác nhận số test như final PR, không có lỗi hay skip test; Ubuntu replay đã qua kiểm tra byte equality, không còn blocker NU1903. Native smoke đạt trong phạm vi đã chạy. Các bước skip có điều kiện theo OS là cấu hình dự kiến, không phải test skip.
+
+| Workflow | Run | Kết quả |
+| --- | --- | --- |
+| Repository foundation | [49076694497](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49076694497) | 1/1 PASS |
+| AD-00A contracts | [49076694495](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49076694495) | 3/3 PASS |
+| AD-00D Nested editor | [49076694519](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49076694519) | 3/3 PASS |
+| AD-01A runtime foundation | [49076694496](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49076694496) | 3/3 PASS |
+
+[Ubuntu HTTPS replay job](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49076694495/job/150962241599). AD-07A package workflow không trigger trên push main; giữ P evidence 3/3 RID ở exact final PR HEAD, có cùng source tree với merge, không gọi là 13/13 Main CI.
+
+| RID | Final PR package artifact | SHA-256 inner archive theo PR |
+| --- | --- | --- |
+| win-x64 | [16658537896](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071781224/artifacts/16658537896) | `e906833ede2d4458355727edcd0fb3eb7a9cbe9bff809805cdd0af3870c7821f` |
+| linux-x64 | [16658018988](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071781224/artifacts/16658018988) | `bef3a416a7e591ee5a38f3fdabec9b42b2a11d74e97726043161c8d83bfbc8f3` |
+| osx-arm64 | [16658770123](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071781224/artifacts/16658770123) | `e134a31847cb12a1e2eb4c2f7f93448d847e7f781fe0891a17716ed6b5e2e54f` |
+
+Artifact metadata được kiểm: cả ba còn hạn đến 2026-12-27 (UTC). Closeout không tải lại archive/tính lại từng hash hay chạy lại HTTPS/SQL; các hash inner archive lấy từ hồ sơ producer. Giữ raw artifacts ở nơi bền vững được phép trước khi hết hạn hoặc tái tạo đúng SHA và ghi evidence mới riêng.
+
+### Ranh giới và handoff
+
+AD11-01 đến AD11-06 PASS; AD11-07 hoàn tất với Owner acceptance, merge, main CI và hồ sơ closeout. Không mở rộng claim production, native IME, mixed DPI, printing, Wayland, signing hoặc deployment; không chạy B trial hay publication LaptopWinX64 mới. Legacy Membership thiếu RoleId và exact Security conflict vẫn giữ fence theo [hướng dẫn](../../../build/packaging/README.md#kiểm-chứng-rollback-membership-ad-11). Không dùng package pre-AD-11 để đối soát live. AD-01B, AD-06, AD-07B giữ nguyên phạm vi còn mở; AD-09 không được mở từ closeout này.

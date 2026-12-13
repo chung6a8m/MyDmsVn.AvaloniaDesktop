@@ -127,3 +127,7 @@ Snapshot tại lúc ghi closeout: **9/10 jobs PASS, 1 FAIL; 10/10 jobs đã kế
 ### Technical debt còn mở
 
 [Issue #21 — backend dependency/baseline remediation](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) theo dõi audit graph, remediation tối thiểu ở MyDmsVn-Vps nếu cần, qualification commit mới, cập nhật provenance/contract với review và tái lập HTTPS replay cùng các gate CI. Không suppress NU1903, không đổi pin mù, không tự mở rộng ngoại lệ cho increment khác. Không có thay đổi backend hoặc triển khai production trong closeout này.
+
+### Cập nhật follow-up 2026-12-13 — AD-11
+
+[PR #22](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22) đã merge với backend pin `69a50c73468fc4536fc203503412c89548d4a14b`, SDK 10.0.405 và Microsoft.Bcl.Cryptography 10.0.16 trong Host/harness. Main merge `e289d75acc64ddbf469ac944f808385fd2e50986`: 10/10 jobs PASS, [Ubuntu HTTPS replay](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49076694495/job/150962241599) PASS; [closeout AD-11](../ad-11/README.md#closeout-2026-12-13) giải quyết [issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21). Giữ nguyên snapshot 9/10 Main CI và ngoại lệ AD-10 lịch sử; không kế thừa ngoại lệ.
