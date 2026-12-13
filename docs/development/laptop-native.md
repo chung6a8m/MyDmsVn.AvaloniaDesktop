@@ -2,7 +2,7 @@
 
 [Quyết định OWN-AD-04](../decisions/OWN-AD-04.md) · [Kế hoạch AD-DEV-01](../superpowers/plans/2026-12-13-ad-dev-01-laptop-native.md) · [Acceptance](../testing/ad-dev-01-acceptance.md) · [Prompt laptop](prompts/ad-dev-01-laptop-implementation.vi.md).
 
-**Trạng thái lúc bàn giao tài liệu:** policy APPROVED; wrappers dưới `tools/laptop/` và native fixture provider Backend **NOT_IMPLEMENTED**. Các interface bên dưới là hợp đồng cần triển khai, không phải lệnh đã chạy. [Roadmap](../roadmap/README.md) là nguồn trạng thái thực thi hiện hành.
+Router nằm ở [tools/laptop](../../tools/laptop/Invoke-LaptopVerification.ps1). [VPS-DEV-01 PR #80](https://github.com/chung6a8m/MyDmsVn-Vps/pull/80) cung cấp provider. [Roadmap](../roadmap/README.md) ghi trạng thái thực thi.
 
 ## 1. Vấn đề và phạm vi
 
@@ -66,21 +66,44 @@ VPS-DEV-01 phải cung cấp catalog native fixture: `schema13-live`, `schema18-
 
 Stop chỉ dừng Host có PID, start time, artifact identity và ownership receipt khớp. Không dừng SQL service, kill theo tên chung hay tự xóa DB/draft/pending. Resume tái dùng DB, origin và state hợp lệ; không tự seed/migrate. Dữ liệu state/test artifact phải nằm trong path sở hữu riêng; cleanup không vượt path/DB đã ghi receipt.
 
-## 5. Hợp đồng entry point cần triển khai
+## 5. Lệnh LaptopNative
 
-Tất cả entry point mới có `-ExecutionMode LaptopNative` bắt buộc. Không suy mode từ OS, hostname hoặc cờ CI, không thêm tùy chọn bypass/fallback. Tên dưới đây là đường dẫn **tương lai**:
+Tất cả entry point mới có `-ExecutionMode LaptopNative` bắt buộc. Không suy mode từ OS, hostname hoặc cờ CI.
 
 | Entry point | Input / trách nhiệm |
 | --- | --- |
 | `tools/laptop/Publish-LaptopClient.ps1` | `-Project Runtime\|Spike`, `-OutputPath`, `-ExecutionMode`; chọn profile, restore graph đúng, output mới, effective MSBuild properties/import proof, FDD checks/notices |
-| `tools/laptop/Invoke-LaptopVerification.ps1` | `-Task Build\|Publish\|OpenApi\|Live`, `-ExecutionMode`; project/scenario allowlist, chạy prerequisite tối thiểu và ghi sidecar |
+| `tools/laptop/Invoke-LaptopVerification.ps1` | `-Task Build\|Publish\|OpenApi\|Live`, `-ExecutionMode`; project/scenario allowlist, chạy prerequisite theo task và ghi sidecar |
 | OpenApi task | Thêm `-BackendSourcePath` là checkout/Git object store, chuyển sang `--backend-git`; đọc pin/candidate đã khóa, capture tool tự tạo archive đã xác minh; không yêu cầu SQL/native fixture |
 | Live task | Thêm `-BackendSourcePath`, `-BackendToolsPath`, `-BackendToolsSha`, `-ConfigPath`, `-Scenario`; xác minh source/tool identities rồi gọi provider Backend |
 | Backend calls | `scripts/dev/Test-LaptopEnvironment.ps1`, `Publish-LaptopHost.ps1`, `Initialize-LaptopDatabase.ps1`, `Start-LaptopBackend.ps1`, `Stop-LaptopBackend.ps1`; nhận `-SourcePath/-SourceSha/-ToolsSha`, config/output theo contract VPS-DEV-01 |
 
 Backend preflight có `-Scope Build|Integration`; config SQL chỉ bắt buộc cho Integration. Initialize là thao tác tường minh với `-Purpose Development|Integration`, `-SchemaTarget 13|18|23`, `-FixtureProfile` và `-Action Inspect|Create|Migrate|Seed|Verify` theo provider. Mutation là bước tường minh, Start không tự gọi Initialize. Config fields/secret-file handling do [Backend spec](https://github.com/chung6a8m/MyDmsVn-Vps/blob/docs/vps-dev-01-laptop-native/docs/development/laptop-native.md) sở hữu; Client chuyển path đã kiểm tra, không in/copy connection strings.
 
-Lệnh mẫu chỉ được quảng bá là chạy được sau khi code tồn tại và acceptance phù hợp đạt. Trong lúc implement, các lệnh build/publish hiện có vẫn dùng được theo policy; native live fixture chưa được hỗ trợ thì để `BLOCKED`, không gọi CI bootstrap thay thế.
+Chạy từ Client repo bằng PowerShell. Mỗi lệnh yêu cầu output mới. Build dùng được với working tree đang phát triển. Khi capture hoặc publish, runner yêu cầu checkout Client sạch để bind evidence theo SHA.
+
+```powershell
+$entry = './tools/laptop/Invoke-LaptopVerification.ps1'
+& $entry -ExecutionMode LaptopNative -Task Build -OutputPath artifacts/laptop/build-01
+& ./tools/laptop/Publish-LaptopClient.ps1 -ExecutionMode LaptopNative -Project Runtime `
+    -OutputPath artifacts/laptop/runtime-01 -NativeSmoke
+& $entry -ExecutionMode LaptopNative -Task OpenApi `
+    -BackendSourcePath $backendGit -OutputPath artifacts/laptop/openapi-01
+
+$backend = @{
+    BackendSourcePath = $exactProductCheckout
+    BackendToolsPath = $exactProviderCheckout
+    BackendToolsSha = '2f7dcb5519c3eea231dc6d703a6630a061e51b96'
+}
+& $entry -ExecutionMode LaptopNative -Task Publish -Project Host @backend `
+    -OutputPath artifacts/laptop/host-01
+```
+
+`$backendGit` có thể là Git object store chứa pin. Host cần checkout sạch ở pin `69a50c73468fc4536fc203503412c89548d4a14b` và checkout provider sạch riêng. Publish Host chạy Build preflight và ghi receipt dưới `host-publication/`. Có thể bỏ `-NativeSmoke` để chỉ publish Runtime, hoặc chọn Spike để publish spike. Spike chưa có smoke tự động trong wrapper.
+
+`-Task Live -Scenario SalesDraft -PrepareFixture -ConfigPath <private-json>` chọn duy nhất smoke của provider trên Integration `schema13-live`, với các tham số Backend như trên. `-PrepareFixture` cho phép provider gọi tường minh Create, Migrate, Seed và Verify trên database synthetic mới. Provider điều phối HTTPS, draft trên server, SELECT-only oracle và Stop/Start/Stop. Giữ config riêng ngoài checkout và nguyên vẹn trong lượt chạy. Client chỉ chấp nhận Verified SQL TLS theo OWN-AD-04. Smoke này chưa kiểm draft/pending cục bộ của Client, schema18/23 hoặc CI-only fault scenarios.
+
+Với pin hiện hành, Live **BLOCKED** trước khi chuẩn bị fixture vì Host chưa có capability Windows Native audit. Đổi pin hoặc backport capability cần công việc riêng đã được Owner giao. Provider build preflight và Host publication có thể chạy độc lập với live SQL.
 
 ### Guard cần có hiệu lực thật
 
@@ -93,7 +116,7 @@ Không chỉ grep script hoặc ghi nhãn profile vào receipt. Kiểm tra MSBui
 Tạo sidecar `laptop-verification.json` (`schemaVersion=1`, `executionMode=LaptopNative`) bên cạnh evidence của tool hiện hữu. Không thêm fields tùy ý vào strict capture/import receipts. Record tối thiểu:
 
 - Run ID/time, task/scenario, client/source/tool SHAs, tree state và source/lock/artifact hashes.
-- Commands/cwd/exit codes thực chạy sau lọc secret; effective publication properties/import proof nếu có publish. Task build/harness ghi publication `notApplicable`, không giả `LaptopWinX64`.
+- Commands/cwd/exit codes router trực tiếp quan sát sau lọc secret; bước nội bộ đọc từ receipt của provider và capture tool khi có. Effective publication properties/import proof nếu có publish. Task build/harness ghi publication `notApplicable`, không giả `LaptopWinX64`.
 - SQL expected/actual identity, engine/schema/fixture profile và principal role sau lọc, chỉ khi có SQL; thiếu prerequisite ghi rõ trước khi mutation.
 - Required và actual runtime, native/SQL scenario counts; `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN` theo thực tế. Không dùng 0 tests làm PASS.
 - Lệnh con trong phạm vi runner và bằng chứng negative tests không gọi container/WSL. Đây là claim có phạm vi quan sát, không chứng nhận mọi tiến trình trên laptop đều chưa dùng Docker.

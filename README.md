@@ -15,7 +15,7 @@ Hướng dẫn thao tác: [Codex workflow](docs/development/codex-workflow.md). 
 
 Release publication trên laptop dùng [LaptopWinX64 — Windows x64 framework-dependent](docs/development/laptop-release.md). CI tiếp tục Default theo cấu hình hiện hữu. [Quyết định OWN-AD-03](docs/decisions/OWN-AD-03.md) · [Increment AD-10](docs/evidence/ad-10/README.md).
 
-Dev A trên laptop và bước kiểm chứng Backend từ repo này áp dụng [LaptopNative](docs/development/laptop-native.md): native SQL Server đã cấu hình, không Docker/Compose/WSL/Testcontainers; build/test và SQL-free harness giữ graph riêng. [OWN-AD-04](docs/decisions/OWN-AD-04.md) · [Plan AD-DEV-01](docs/superpowers/plans/2026-12-13-ad-dev-01-laptop-native.md) · [Prompt giao Codex laptop](docs/development/prompts/ad-dev-01-laptop-implementation.vi.md). Tài liệu đã sẵn sàng; wrappers/native provider mới chưa triển khai tại điểm bàn giao này, xem roadmap trước khi gọi.
+Dev A trên laptop và bước kiểm chứng Backend từ repo này áp dụng [LaptopNative](docs/development/laptop-native.md): native SQL Server đã cấu hình, không Docker/Compose/WSL/Testcontainers; build/test và SQL-free harness giữ graph riêng. [OWN-AD-04](docs/decisions/OWN-AD-04.md) · [Plan AD-DEV-01](docs/superpowers/plans/2026-12-13-ad-dev-01-laptop-native.md) · [Prompt giao Codex laptop](docs/development/prompts/ad-dev-01-laptop-implementation.vi.md). Dùng router cho Build, Publish hoặc OpenApi. Live SalesDraft cần pin tương thích, config private và fixture tổng hợp mới. Xem trạng thái ở [roadmap](docs/roadmap/README.md).
 
 ## Kiến trúc đã chọn
 

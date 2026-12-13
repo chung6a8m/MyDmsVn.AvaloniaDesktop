@@ -22,4 +22,5 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
+  <Import Project="../../tools/laptop/ClientPublish.targets" />
 </Project>

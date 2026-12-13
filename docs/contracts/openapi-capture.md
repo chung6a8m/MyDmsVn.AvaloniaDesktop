@@ -12,6 +12,8 @@ Lần capture AD-11 chạy trên Windows 11 build 26300 x64, SDK 10.0.405 và ru
 
 ## LaptopNative và phạm vi harness
 
+Dùng [task OpenApi](../development/laptop-native.md#5-lệnh-laptopnative) với Git object store chứa pin. Router lưu output ở thư mục con `capture/` và ghi hash của ba file vào sidecar cùng lượt.
+
 Theo [OWN-AD-04](../decisions/OWN-AD-04.md), lượt chạy trên laptop vẫn không gọi Docker/Compose/WSL/Testcontainers. `tools/capture-pinned-openapi.py` restore/build composition harness SQL-free; không phải publication hay real Host + SQL, nên không ép `PublishProfile=LaptopWinX64` hoặc yêu cầu SQL cho lệnh này. Khóa nguồn pin/archive/tree như hiện hữu.
 
 Nếu cần thêm live HTTPS/SQL requalification, đó là task riêng theo [LaptopNative](../development/laptop-native.md): publish Host với profile/lock đúng, gọi native provider bằng exact tools SHA, dùng isolated native SQL fixture. Evidence mới nằm ở sidecar riêng; không thêm field vào strict build-provenance/capture receipt hoặc viết lại lịch sử AD-11.

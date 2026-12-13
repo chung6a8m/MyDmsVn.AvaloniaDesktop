@@ -33,7 +33,7 @@ Một scenario có thể cần nhiều lớp. Log headless không thay thế ô 
 
 ## LaptopNative và native SQL trong A
 
-[OWN-AD-04](../decisions/OWN-AD-04.md), [spec](../development/laptop-native.md) và [AD-DEV-01 acceptance](ad-dev-01-acceptance.md) quy định runner laptop không gọi Docker/Compose/WSL/Testcontainers hoặc fallback. Chọn prerequisite theo task: unit/build/harness SQL-free không cần database; live test cần explicit native instance, fixture/schema/actors/TLS và provider đã triển khai.
+[OWN-AD-04](../decisions/OWN-AD-04.md), [spec](../development/laptop-native.md) và [AD-DEV-01 acceptance](ad-dev-01-acceptance.md) quy định runner laptop không gọi Docker/Compose/WSL/Testcontainers hoặc fallback. Kiểm guard thực bằng `pwsh -NoProfile -File tests/tooling/laptop_workflow_contract.ps1` trên Windows. Kiểm routing và receipt bằng suite Python tooling. Chọn prerequisite theo task: unit/build/harness SQL-free không cần database; live test cần explicit native instance, fixture/schema/actors/TLS và provider đã triển khai.
 
 Evidence phải tách Client source, Backend product source và tools SHA; profile chỉ bắt buộc cho publication tương ứng. Ghi effective MSBuild/import proof và artifact hashes, engine/schema/principal roles đã lọc khi có SQL. Negative command-routing tests phải kiểm side effects thật qua adapter; grep source hoặc nhãn provenance không đủ. No-container claim giới hạn vào lệnh/runner đã quan sát.
 

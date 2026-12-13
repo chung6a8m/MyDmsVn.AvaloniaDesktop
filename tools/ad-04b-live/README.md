@@ -1,6 +1,6 @@
 ﻿# AD-04B — Probe HTTPS và SQL cho ghi sổ bán hàng
 
-> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Provider VPS-DEV-01 đã có. Live với pin hiện hành BLOCKED ở Host Start vì thiếu Windows Native audit. Router hiện chỉ điều phối smoke SalesDraft với fixture schema13-live mới. Lệnh build/run probe bên dưới không phải publication.
 
 Các ví dụ oracle dưới dùng `sqlcmd` ODBC với `-N`, endpoint/database/login lấy từ fixture receipt đã xác minh; đọc [quy tắc SQL TLS](../../docs/development/laptop-native.md#4-sql-native-và-vòng-đời-dữ-liệu), không thêm `-C` hoặc truyền mật khẩu trên command line.
 

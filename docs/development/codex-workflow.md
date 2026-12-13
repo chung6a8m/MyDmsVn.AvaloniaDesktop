@@ -50,7 +50,7 @@ Ghi command/profile, tested SHA, SDK, required/actual shared runtime và phạm 
 
 [OWN-AD-04](../decisions/OWN-AD-04.md) áp dụng cho toàn bộ A trên laptop. Dùng SQL Server native đã cấu hình khi task cần SQL; build/unit/contract và OpenAPI composition harness không cần SQL. Client và Host publication có restore graph khác nhau, theo [spec](laptop-native.md). Không dùng native fixture chưa triển khai, giả CI flags hoặc bỏ TLS/admission để gọi CI bootstrap. Nếu thiếu provider/SQL, chỉ gate liên quan BLOCKED/NOT_RUN.
 
-[Plan AD-DEV-01](../superpowers/plans/2026-12-13-ad-dev-01-laptop-native.md) và [prompt laptop](prompts/ad-dev-01-laptop-implementation.vi.md) là điểm vào cho code sau PR tài liệu. Stop/Resume giữ Dev database, origin, draft/pending; integration fixture riêng, B NOT_REQUESTED. CI Default giữ nguyên.
+Dùng [router và lệnh LaptopNative](laptop-native.md#5-lệnh-laptopnative) để ghi sidecar theo từng lượt. Stop/Resume giữ Dev database, origin, draft/pending; integration fixture riêng, B NOT_REQUESTED. CI Default giữ nguyên.
 
 ## 5. Pin toolchain và package
 

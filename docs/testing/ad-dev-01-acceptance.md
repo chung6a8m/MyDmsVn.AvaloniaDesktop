@@ -4,9 +4,9 @@
 
 ## Trạng thái bàn giao
 
-PR hiện tại chỉ có tài liệu. **Code NOT_STARTED; tooling NOT_IMPLEMENTED; native Windows/SQL NOT_RUN; B NOT_REQUESTED.** Bảng này định nghĩa gate tương lai, không ghi PASS cho code chưa tồn tại. Policy đã được Owner duyệt; roadmap là nguồn trạng thái sống.
+Router, Client publish guard và adapter Backend nằm trong [PR #23](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23). Xem [roadmap](../roadmap/README.md) và bằng chứng theo SHA tại PR. Windows Native audit của Backend là prerequisite cho live. B NOT_REQUESTED.
 
-## Gate tài liệu của PR này
+## Gate tài liệu tại mốc bàn giao ban đầu
 
 | Gate | Cách kiểm tra |
 | --- | --- |
@@ -15,7 +15,7 @@ PR hiện tại chỉ có tài liệu. **Code NOT_STARTED; tooling NOT_IMPLEMENT
 | D-03 | Diff chỉ Markdown; không sửa source, project, profile, SDK/locks/corpus hoặc workflows; kiểm tra riêng row/blueprint/dependency AD-DEV-01 vì regex validator hiện chỉ nhận AD với hai chữ số |
 | D-04 | Hai repo thống nhất source/tools identity, native fixture interface, SQL ownership và thứ tự bàn giao; không tự ghi code DONE |
 
-## Gate triển khai code sau khi được giao
+## Gate triển khai
 
 | ID | Tình huống / kết quả bắt buộc | Evidence cần có |
 | --- | --- | --- |

@@ -106,7 +106,7 @@ Hợp đồng này không bổ sung tenant selection, offline posting, auto-rese
 
 ## 10. Điều phối Backend trong LaptopNative
 
-[OWN-AD-04](../decisions/OWN-AD-04.md) và [spec LaptopNative](../development/laptop-native.md) cho phép tooling phát triển gọi provider Backend đã khóa tại tools SHA riêng. Đây là orchestration phục vụ A; runtime Client vẫn HTTPS-only và build/CI thông thường không phụ thuộc sibling checkout hoặc SQL provider.
+[OWN-AD-04](../decisions/OWN-AD-04.md) và [spec LaptopNative](../development/laptop-native.md) cho phép tooling phát triển gọi provider Backend đã khóa tại tools SHA riêng. Router có task Publish Host SQL-free và Live SalesDraft cho fixture Integration schema13 mới. Pin hiện hành thiếu Windows Native audit cho Start; xem [tình trạng và lệnh](../development/laptop-native.md#5-lệnh-laptopnative). Đây là orchestration phục vụ A; runtime Client vẫn HTTPS-only và build/CI thông thường không phụ thuộc sibling checkout hoặc SQL provider.
 
 Khi nâng pin trên laptop, khóa backendSourceSha/candidate, build Host/migrator/scripts/product assemblies từ đúng nguồn đó; provider khác SHA không được thay product input. Release Host publication chọn LaptopWinX64 cả restore/publish; composition OpenAPI harness giữ ordinary build SQL-free. Native live cần fixture/schema/actors phù hợp, instance thật và provider đã triển khai. Không lấy CI container/bootstrap hoặc mutable main để chữa thiếu dependency.
 

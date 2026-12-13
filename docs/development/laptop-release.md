@@ -2,7 +2,7 @@
 
 Theo [OWN-AD-03](../decisions/OWN-AD-03.md), Release publication trên laptop Windows x64 chọn `LaptopWinX64`, `RuntimeIdentifier=win-x64`, `SelfContained=false`. Profile có ở runtime và spike. CI tiếp tục **Default**, tức không truyền `PublishProfile`, với các giá trị self-contained/RID hiện có.
 
-[OWN-AD-04](../decisions/OWN-AD-04.md) bổ sung [LaptopNative](laptop-native.md) cho cả Dev A và Backend được chuẩn bị từ repo Client: không gọi container/WSL, dùng SQL native đã cấu hình khi cần live SQL. Các wrapper AD-DEV-01/VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; lệnh hiện có dưới đây vẫn áp dụng đúng phạm vi Client.
+[OWN-AD-04](../decisions/OWN-AD-04.md) bổ sung [LaptopNative](laptop-native.md) cho cả Dev A và Backend được chuẩn bị từ repo Client: không gọi container/WSL, dùng SQL native đã cấu hình khi cần live SQL. Dùng [wrapper AD-DEV-01](laptop-native.md#5-lệnh-laptopnative) để kiểm tra profile đã import và ghi sidecar. Các bước chi tiết dưới đây giải thích restore, publish và smoke của Client.
 
 ## Phạm vi sử dụng
 
