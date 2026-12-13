@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "runtimeTarget": ".NETCoreApp,Version=v10.0/win-x64",
+  "dependencies": [
+    {
+      "id": "Avalonia.Angle.Windows.Natives",
+      "version": "2.1.27548.20260419",
+      "type": "package",
+      "nugetContentSha512": "j3QyVAPEDkI4/jp3rEpbvi5Q4CwBRJLV0jO/QlRuDU8t7415herWcNxcjh7VZ6xTpTx4gZvz+unnBe4h86PdyA==",
+      "license": "LICENSE",
+      "licenseUrl": "https://aka.ms/deprecateLicenseUrl",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/angle/",
+        "commit": "1c89805903c1482166356d3b950d474973180e61"
+      },
+      "notices": [
+        "Avalonia.Angle.Windows.Natives-2.1.27548.20260419/LICENSE"
+      ],
+      "nativeAssets": [
+        "runtimes/win-x64/native/av_libglesv2.dll"
+      ]
+    },
+    {
+      "id": "Avalonia.Desktop",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "oMC8BB+N7Q155JvNOF5UxEdKvt5meENRoEaHmj+dJYWKHxo4JX/B+BsOgrGzydloadtwkRt8YLRfiEeAHRQADA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.FreeDesktop.AtSpi",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "Z8eAxhOBjpoebA87yu/cncAIFH246LszRNp/CJN+5qMfowlRkhKv+vo0YeFVHPOgvO6YhStT3wiS5SEc79UbkQ==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.FreeDesktop",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "t8QetAxVq57JuICyvL+Z6WCp/O9jhGGvbJ0AcRNxpnIBqEDzktTXgA4WGDY0KguYbqnoxQzebHODYCW71+qpxA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.HarfBuzz",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "tNGtcvUrJIOUgRGHf/7oDUVBFvt5N+RD7YRNgxujwIVOmlQ92wxGn5FziBO6UdK+ApfqR9ldX3hFCzOwTfWi2Q==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.Native",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "PHCRaRw5bvja42Tmu5tVKUImUGbFiuXKBW/UDFyzuEGHA23cyQg4Tc4D6JkeD3F8jCb8X5nP6hIMiPS8AAqtQw==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.Remote.Protocol",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "iKBJPBzRu1sS53/WvGuvyS3tXIWDi2pwnj99FvWrRwgECW9oCPXnPZtD29sZHRTHzOI+LpoegD/NwiNqDa7Ayw==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.Skia",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "CLXxvkXsTsGXgjzsm0QzTUdrSUVZ3aRLGJ2/035n+kCAWwnEXj0gwxBzPdmb0t8zHBV6Heku1KsKnABe/ViIBg==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.Themes.Fluent",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "twfExbd9JIO74IksCdepEAZKFNsLrT1awyMal1bCz5f8iL4dnNtphGKCo15aZcmuL6clupyxbWelFInVvOKUuQ==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.Win32",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "y2A3WmVh4jfPLwS+G/SGDsLUfT0pFSxX5a/ha4wlDl3lIMDzqFFFntF9kUydXBnA2mtlYsVljs+e87DdAPGgRA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia.X11",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "qFUfTiLMOHrpfl2QJLsSegN8FF5U/5AUBUYSnD3Lv5mTIf5sb5PyIApNZDGNQHR4Knin2wYNAcI4YTPI0XQ/3g==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Avalonia",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "858vrFzxerrmvAPJWW1sRLStkuy5IJ3fyGPBlj9jI6qS309KPSYMT09yLPPjLAE5BNXRAGMJN/qP1ZilUqcgJg==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/AvaloniaUI/Avalonia/",
+        "branch": "refs/heads/release/12.2.0",
+        "commit": "5d9e6d1b0e87337f74f233bead580db186412357"
+      },
+      "notices": [
+        "Avalonia-licence.txt",
+        "Avalonia-NOTICE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "CommunityToolkit.Mvvm",
+      "version": "8.4.2",
+      "type": "package",
+      "nugetContentSha512": "RaMGdvVHQt/XSAZaaVK0VjvZ+KoZh39ZL5tUvUZL80+tyYLEs/HHFw2S+zTVmWbVvQX2p5Bqv65goSfqoO3KUw==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/CommunityToolkit/dotnet",
+        "branch": "refs/heads/rel/8.4.2",
+        "commit": "35dfe7b12da0e64384bfaec7ebc0883196a89f9f"
+      },
+      "notices": [
+        "CommunityToolkit.Mvvm-8.4.2/License.md",
+        "CommunityToolkit.Mvvm-8.4.2/ThirdPartyNotices.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Avalonia.Themes.Fluent",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "2x8dRJzjEgBnuNVvA31txrAgXPYP6RpZ+hWf9M2CKlRYvD8hk9wZcqthZfLWz7C0xhjhEn1QGOGUjBMtyRUvFA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Avalonia",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "M87q24YlkCfj+0RLvM6zew5btQNWHaDEE9Ioqk3VABiPW1H4bt7V0iNG0IH7gO9Dpn9T7jEbTn/0qFZQH1bR2A==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Controls.DeferredContentControl",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "Tz6tIw/vVjgNOmtAOlI/B+/DACp2r+tRII7m1o+nSSNprpVnZI9+VlTIXshe16ylaoYqfadD2lQmNklR1XX/fA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Controls.ProportionalStackPanel",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "ouwAUdVzJwAUeY0HVfkr6GRnAhDPbg5O7d74kscFHGiUrsJP1RsCYxNYLY0iCieIWvoMMQ5UlIjW4lpKoV347Q==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Controls.Recycling.Model",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "U8wzUpm67CSml6ekLu7ojilju2vB25Vh1n8oJCabcGt4NqD1vLAjrrURIkYb9HAbjAeSCWUL/SUM63frMcKdiQ==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Controls.Recycling",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "1AEVP+CJYGeEsYUTy0hKUW/jl1+0LG3juAH222H6Awwu/5E7VzJJXLioa8C5XuwJmOXfTB8+x9nTF9delhS3Wg==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.MarkupExtension",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "EsLc4gG6rnQeVqyuZnPmFMQun2Dm88SSoAbTTCz7aDJVNsz/PHbgzQupY3JdbqMv8hLYIR+mKRBq4EV4r2CF3g==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Model.Mvvm",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "YtyJDscCrSCkGgA7erdIUQ/wLCSEKiehEcqpGjKrGZTBpQ6hqepWmNgA6LCjDKRhqgLoOJ1rhN/e57V3UvTJPw==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Model",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "qGZnFeUvX5/HZkWc4MFcK0Tyxy7W//QS/MSNqIv19eYai7eek/+opcmOE7ys+1bp5FT7yKXD6KAMvURBt0fpNg==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Dock.Settings",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "2Ch65vXXN7hdM5rFDutA0y8nxNtSIemCnOSm1zIbDfdNxWf7Chw9PXktSUeskDuhXCfTVc+lWv4hOFAmwa5DTA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/Dock",
+        "commit": "903b4b2d37a249f90846c694d72303c1217f130d"
+      },
+      "notices": [
+        "Dock-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "HarfBuzzSharp.NativeAssets.Win32",
+      "version": "8.3.1.3",
+      "type": "package",
+      "nugetContentSha512": "FWqyRqea61CWcrEMEJofop5Zs60euXE6wzHi8RtrrEt6lry3Zaji2k0/WbtU1bZI6HCurk0iVDusoosXywRvzw==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://go.microsoft.com/fwlink/?linkid=868515",
+        "branch": "release/3.119.2",
+        "commit": "2888c737ad016d584c74525e2d35db5097ea8576"
+      },
+      "notices": [
+        "HarfBuzzSharp.NativeAssets.Win32-8.3.1.3/LICENSE.txt",
+        "HarfBuzzSharp.NativeAssets.Win32-8.3.1.3/THIRD-PARTY-NOTICES.txt"
+      ],
+      "nativeAssets": [
+        "runtimes/win-x64/native/libHarfBuzzSharp.dll",
+        "runtimes/win-x64/native/libHarfBuzzSharp.pdb"
+      ]
+    },
+    {
+      "id": "HarfBuzzSharp",
+      "version": "8.3.1.3",
+      "type": "package",
+      "nugetContentSha512": "hJOzboi+7fyA4S8T47mG+x5VYMTI34bmcsHK0kpiP6Nq3JoagvVm/aN4T3otWJddECc+plt7yxGa/BJrEaRSyA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://go.microsoft.com/fwlink/?linkid=868515",
+        "branch": "release/3.119.2",
+        "commit": "2888c737ad016d584c74525e2d35db5097ea8576"
+      },
+      "notices": [
+        "HarfBuzzSharp-8.3.1.3/LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "MicroCom.Runtime",
+      "version": "0.11.7",
+      "type": "package",
+      "nugetContentSha512": "nyV9fBugIHTZy77hY/W9r45ADqaccQZ76eorEozGzR52ZV0pgDi2IZw6DJgxtPb+FOPHBEQPQvG5x7YKzVMY1Q==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/kekekeks/MicroCom",
+        "commit": "cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815"
+      },
+      "notices": [
+        "MicroCom-LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "ProDataGrid.FormulaEngine.Excel",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "/nhBgEkcREJuMhmPV/yu9o3Evf84N4LV5gea5ud0mcU3WIVeRJCgBPHN4zsmA1ISMHH81M+QX13w5OzOOQckyA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/ProDataGrid",
+        "commit": "8ea600f0659664a1ec572716a261f6c349a02de4"
+      },
+      "notices": [
+        "ProDataGrid-licence.txt",
+        "ProDataGrid-licence-avalonia.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "ProDataGrid.FormulaEngine",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "FxP8I5s8UcKIdpJrRIVmW2yM5hH5fIYMUSFekCFijBV0fIOfR2B4fdY2Nn6hol659GOI71t0ALmsSwR1TSAUpQ==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/ProDataGrid",
+        "commit": "8ea600f0659664a1ec572716a261f6c349a02de4"
+      },
+      "notices": [
+        "ProDataGrid-licence.txt",
+        "ProDataGrid-licence-avalonia.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "ProDataGrid",
+      "version": "12.2.0",
+      "type": "package",
+      "nugetContentSha512": "jaZGMZKcci/kJtjETsDpuJYAF4NnuQERo9zQJWm0kKWmt6fqas3N+UYCW7quUloNBXFD5tFNqFnvotsVaLKTVQ==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/wieslawsoltes/ProDataGrid",
+        "commit": "8ea600f0659664a1ec572716a261f6c349a02de4"
+      },
+      "notices": [
+        "ProDataGrid-licence.txt",
+        "ProDataGrid-licence-avalonia.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "SkiaSharp.NativeAssets.Win32",
+      "version": "3.119.4",
+      "type": "package",
+      "nugetContentSha512": "RFv9fJMFUi44URCmcqQ/Fay/s2tcmFxa9UDbU0+ZzrOn3fkzogWH7gUnsU7fGxnLmxZ+eBvqJ1yis7d9mgJZzw==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://go.microsoft.com/fwlink/?linkid=868515",
+        "branch": "release/3.119.4",
+        "commit": "f568ac94dd768ef9a2f593537cfde2dd0d348ef5"
+      },
+      "notices": [
+        "SkiaSharp.NativeAssets.Win32-3.119.4/LICENSE.txt",
+        "SkiaSharp.NativeAssets.Win32-3.119.4/THIRD-PARTY-NOTICES.txt"
+      ],
+      "nativeAssets": [
+        "runtimes/win-x64/native/libSkiaSharp.dll",
+        "runtimes/win-x64/native/libSkiaSharp.pdb"
+      ]
+    },
+    {
+      "id": "SkiaSharp",
+      "version": "3.119.4",
+      "type": "package",
+      "nugetContentSha512": "cSkl+6zfvTTF18Brzlsq4ZxQYtz0AAqlfsLERrS2zWgnxYFTAn4cYJDsJk8Jl7NH9EWZlciMIdsJTE2SQMqVpQ==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://go.microsoft.com/fwlink/?linkid=868515",
+        "branch": "release/3.119.4",
+        "commit": "f568ac94dd768ef9a2f593537cfde2dd0d348ef5"
+      },
+      "notices": [
+        "SkiaSharp-3.119.4/LICENSE.txt"
+      ],
+      "nativeAssets": []
+    },
+    {
+      "id": "Tmds.DBus.Protocol",
+      "version": "0.94.1",
+      "type": "package",
+      "nugetContentSha512": "l6HQm/Ny4TygH7dxUpTj9G9WoiIGCQuceI3zN2gXBrKhSz2Spb5Jlxb9pARJrSPbxySW65hIy9kq6u1XZGU5jA==",
+      "license": "MIT",
+      "licenseUrl": "https://licenses.nuget.org/MIT",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/tmds/Tmds.DBus.git",
+        "branch": "refs/heads/main",
+        "commit": "b4a7fed0b878f74cb54f7cca84d2889af4e596ba"
+      },
+      "notices": [
+        "Tmds.DBus-COPYING.txt"
+      ],
+      "nativeAssets": []
+    }
+  ],
+  "deploymentMode": "framework-dependent",
+  "appHostNotice": "dotnet-LICENSE.txt"
+}

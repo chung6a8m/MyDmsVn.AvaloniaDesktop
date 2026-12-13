@@ -270,3 +270,18 @@
 **Ra khỏi increment:** có số trước/sau tái lập, không mất wire/recovery/IME/platform correctness. Nếu không có bottleneck đáng giải quyết thì không tạo refactor chỉ để hoàn tất roadmap.
 
 **Không gồm:** synthetic benchmark thay cho trải nghiệm nhập liệu hoặc telemetry ra ngoài được bật tự động.
+
+## AD-10 — Laptop Release publication profile
+
+**Phụ thuộc:** AD-00B, AD-01A. **Mục tiêu:** áp dụng [OWN-AD-03](../decisions/OWN-AD-03.md): laptop chọn `LaptopWinX64`, Release, `win-x64`, `SelfContained=false`; CI tiếp tục Default hiện hữu. Đây là tooling độc lập với AD-09 và qualification AD-07B.
+
+**Phạm vi:** hai profile của runtime/spike, notices và smoke có mode FDD tường minh, hướng dẫn Codex/build và evidence theo môi trường. [Kế hoạch triển khai](../superpowers/plans/2026-12-12-ad-10-laptop-winx64.md).
+
+1. Chọn profile tường minh, CLI truyền Release/RID/SelfContained và publish vào output mới. Giữ lockfiles, plural RID, SDK/package pins và workflows.
+2. Kiểm tra FDD có shared runtime reference, đúng RID, không kèm .NET runtime hoặc file sót từ SCD. Notices tiếp tục bao phủ dependencies thật được publish.
+3. Giữ default self-contained checks; native smoke laptop ghi SHA/hash, runtime thực chạy, mode, file count/bytes và phạm vi scenario.
+4. Chạy repository/tooling gates và CI hiện hữu; native Windows, disk trước/sau chỉ được ghi PASS/MEASURED khi đã chạy.
+
+**Ra khỏi increment:** review xong, các gate áp dụng có evidence đúng SHA; profile được locked restore/publish và startup trên Windows x64 theo môi trường đã ghi. Nếu thiếu SDK/Windows thì PR ghi phần chưa chạy, roadmap giữ IN_PROGRESS.
+
+**Không gồm:** đổi CI package format/matrix, thu hẹp lock graph, AOT/trimming, backend hoặc application behavior, xóa cache/dữ liệu, signing/deployment hay merge tự động.

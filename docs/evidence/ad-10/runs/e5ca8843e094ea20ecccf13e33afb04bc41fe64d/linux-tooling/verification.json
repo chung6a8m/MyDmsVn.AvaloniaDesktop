@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "testedSourceCommit": "e5ca8843e094ea20ecccf13e33afb04bc41fe64d",
+  "testedSourceTree": "29f2599112f938756cce912244e992dedd52e409",
+  "baseCommit": "e9fa8bee2092f348cf37786774a998fc5dd941c8",
+  "observedAtUtc": "2026-12-12T16:58:47.698392+00:00",
+  "environment": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "dotnet": "NOT_INSTALLED",
+    "windowsDesktop": "NOT_AVAILABLE"
+  },
+  "checks": [
+    {
+      "gate": "repository",
+      "argv": [
+        "python",
+        "tools/verify_repository.py"
+      ],
+      "exitCode": 0,
+      "status": "PASS",
+      "logFile": "repository.txt",
+      "logSha256": "881c402ad01ff4f4ff5596b12a7a196337219e724264174090396d6ed1bda902"
+    },
+    {
+      "gate": "tooling",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/tooling",
+        "-v"
+      ],
+      "exitCode": 0,
+      "status": "PASS",
+      "logFile": "tooling.txt",
+      "logSha256": "93623210285be70bbc7eb8db78e2ce2c0537ceae7473b4f66866aa4d578abe7d",
+      "executed": 65,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "gate": "corpus",
+      "argv": [
+        "python",
+        "tools/import-backend-contract.py",
+        "--verify",
+        "--lock",
+        "backend-contract.lock.json",
+        "--output",
+        "contracts/backend"
+      ],
+      "exitCode": 0,
+      "status": "PASS",
+      "logFile": "corpus.txt",
+      "logSha256": "d9b2e085be9cda0ab5b58b0e3512889367e6f65f815ab0cec41d3c3b613dd04c"
+    },
+    {
+      "gate": "routes",
+      "argv": [
+        "python",
+        "tools/verify-route-inventory.py",
+        "--source",
+        "contracts/backend/src/MyDmsVn.Server.AspNetCoreHost/Composition/NativeRouteContract.cs",
+        "--expected-count",
+        "57",
+        "--inventory",
+        "contracts/captures/routes/native-route-inventory.json",
+        "--lock",
+        "backend-contract.lock.json"
+      ],
+      "exitCode": 0,
+      "status": "PASS",
+      "logFile": "routes.txt",
+      "logSha256": "6c32579bbfd68b3d4501a4d4c69bf09fc82098fc2e6b397d59379e52d0f16d94"
+    },
+    {
+      "gate": "runtime-boundaries",
+      "argv": [
+        "python",
+        "tools/verify-runtime-boundaries.py"
+      ],
+      "exitCode": 1,
+      "status": "BLOCKED_ENVIRONMENT",
+      "logFile": "runtime-boundaries.txt",
+      "logSha256": "79b30b1982d944bb8acff4f3b8082281ece7e533eb5de9ba9584df1a65c0fe01"
+    },
+    {
+      "gate": "whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "e9fa8bee2092f348cf37786774a998fc5dd941c8...HEAD",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "PASS",
+      "logFile": "whitespace.txt",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "staticProfiles": "PASS: XML values only; MSBuild evaluation NOT_RUN",
+  "protectedConfigurationDiff": "NONE",
+  "actualFrameworkDependentPublish": "NOT_RUN",
+  "windowsFrameworkDependentNative": "NOT_RUN",
+  "diskComparison": "NOT_MEASURED",
+  "productTrial": "NOT_REQUESTED",
+  "independentReview": "No blocking findings within AD-10 source/tooling/docs scope"
+}

@@ -3,10 +3,15 @@
 import argparse
 import json
 import shutil
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SPIKE = Path(__file__).resolve().parent
+sys.path.insert(0, str(SPIKE.parents[1] / "tools"))
+from laptop_publish import validate_laptop_publication
+
+
 PDF_NOTICES = SPIKE.parents[1] / "src/MyDmsVn.Client.Platform/Printing/Notices"
 # Repository commits declared in the restored NuGet packages' nuspecs.
 SOURCE_NOTICES = {
@@ -25,11 +30,18 @@ SQLITE_PCL_RAW_2_1_13 = {
     "SQLitePCLRaw.bundle_e_sqlite3", "SQLitePCLRaw.core",
     "SQLitePCLRaw.lib.e_sqlite3", "SQLitePCLRaw.provider.e_sqlite3",
 }
+DEPLOYMENT_MODES = ("self-contained", "framework-dependent")
 
-def collect(publish: Path, project: Path, *, inventory=False) -> None:
+
+def collect(publish: Path, project: Path, *, inventory=False, deployment_mode="self-contained") -> None:
+    if deployment_mode not in DEPLOYMENT_MODES:
+        raise ValueError("Unsupported deployment mode")
     deps = json.loads((publish / f"{project.stem}.deps.json").read_bytes())
     assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     target = deps["runtimeTarget"]["name"]
+    if deployment_mode == "framework-dependent":
+        files = (path.relative_to(publish).as_posix() for path in publish.rglob("*") if path.is_file())
+        validate_laptop_publication(publish, project.stem, deps, files)
     notices = publish / "third-party-notices"
     notices.mkdir(exist_ok=True)
     index = []
@@ -98,16 +110,28 @@ def collect(publish: Path, project: Path, *, inventory=False) -> None:
         if name == "SQLitePCLRaw.lib.e_sqlite3":
             copied.append("SQLite source and public-domain notice: https://sqlite.org/copyright.html")
         index.append(f"{name} {version} ({declared_license})\n  " + "\n  ".join(copied))
-    if not runtime_packs:
+    if deployment_mode == "self-contained" and not runtime_packs:
         raise ValueError("The publish folder must contain a self-contained runtime")
-    (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + "\n", encoding="utf-8", newline="\n")
+    apphost_notice = ""
+    if deployment_mode == "framework-dependent":
+        # The generated executable still redistributes the .NET apphost. Keep
+        # the repository's pinned source notice without inventing a runtimepack
+        # dependency or claiming that the shared runtime is in this package.
+        shutil.copyfile(SPIKE / "notices/dotnet-LICENSE.txt", notices / "dotnet-LICENSE.txt")
+        apphost_notice = "\n\n.NET apphost (generated executable; shared runtime not bundled)\n  dotnet-LICENSE.txt"
+    (notices / "INDEX.txt").write_text(target + "\n\n" + "\n\n".join(index) + apphost_notice + "\n", encoding="utf-8", newline="\n")
     if inventory:
-        (notices / "INVENTORY.json").write_text(json.dumps({
+        manifest = {
             "schemaVersion": 1,
             "runtimeTarget": target,
             "dependencies": dependencies,
-        }, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"Collected notices for {len(index)} published packages including {', '.join(runtime_packs)}")
+        }
+        if deployment_mode == "framework-dependent":
+            manifest["deploymentMode"] = deployment_mode
+            manifest["appHostNotice"] = "dotnet-LICENSE.txt"
+        (notices / "INVENTORY.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    detail = f"including {', '.join(runtime_packs)}" if runtime_packs else "(framework-dependent, shared runtime not bundled)"
+    print(f"Collected notices for {len(index)} published packages {detail}")
 
 
 if __name__ == "__main__":
@@ -115,5 +139,6 @@ if __name__ == "__main__":
     parser.add_argument("publish", type=Path)
     parser.add_argument("--project", type=Path, default=SPIKE / "GridLookupDock.Spike/GridLookupDock.Spike.csproj")
     parser.add_argument("--inventory", action="store_true")
+    parser.add_argument("--deployment-mode", choices=DEPLOYMENT_MODES, default="self-contained")
     options = parser.parse_args()
-    collect(options.publish, options.project, inventory=options.inventory)
+    collect(options.publish, options.project, inventory=options.inventory, deployment_mode=options.deployment_mode)

@@ -1,0 +1,81 @@
+{
+  "totalRows": 100,
+  "requestedMode": "Nested",
+  "effectiveBackend": "Nested",
+  "fallback": false,
+  "rowless": false,
+  "logicalRows": 19,
+  "firstSlot": 0,
+  "lastSlot": 18,
+  "firstLineId": "10725716-a5d0-4829-8f47-4f0789f7cb77",
+  "lastLineId": "ab75703b-550f-4c07-8d92-40157ff6930d",
+  "cellsWidth": 1278,
+  "viewport": {
+    "aspectRatio": 2.108910891089109,
+    "width": 1278,
+    "height": 606
+  },
+  "extent": {
+    "aspectRatio": 0.46875,
+    "width": 1500,
+    "height": 3200
+  },
+  "offset": {
+    "x": 0,
+    "y": 0,
+    "length": 0,
+    "squaredLength": 0
+  },
+  "visibleColumns": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "surfaceCount": 0,
+  "renderPlanCount": 0,
+  "valueChanges": 0,
+  "valueCacheMisses": 0,
+  "visualRows": 19,
+  "displayedRowControls": 19,
+  "recycledRows": 0,
+  "ownedRows": 19,
+  "ownedCells": 152,
+  "populatedCells": 152,
+  "compatibilityCells": 0,
+  "visualCells": 152,
+  "selectedLineId": null,
+  "editor": null,
+  "realizedRows": 19,
+  "realizedCells": 152,
+  "schemaVersion": 1,
+  "scenario": "native-launch",
+  "outcome": "PASS",
+  "error": null,
+  "runtimeIdentifier": "win-x64",
+  "runtime": ".NET 10.0.16",
+  "os": "Microsoft Windows 10.0.26300",
+  "processArchitecture": "X64",
+  "editorCulture": "vi-VN",
+  "totalColumns": 8,
+  "fixture": "Sales",
+  "assembly": {
+    "fullName": "Avalonia.Controls.DataGrid, Version=12.2.0.0, Culture=neutral, PublicKeyToken=c8d484a7012f9a8b",
+    "informationalVersion": "12.2.0\u002B8ea600f0659664a1ec572716a261f6c349a02de4",
+    "sha256": "c7f760d15cc6af7fc4a787a3259558e589898fbfe0d64bb8f88d657bba68eeab"
+  },
+  "clientAssembly": {
+    "fullName": "GridLookupDock.Spike, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "informationalVersion": "1.0.0\u002Bd37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5",
+    "sha256": "35406c6562fb87a2ce5a8eb3bf996d97e7ee6b535866b6bca63181b482eceefd"
+  },
+  "window": {
+    "width": 1280,
+    "height": 800,
+    "renderScaling": 1
+  },
+  "millisecondsSinceProbeStart": 1072
+}

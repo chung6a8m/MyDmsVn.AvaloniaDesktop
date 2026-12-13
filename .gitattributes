@@ -6,6 +6,7 @@
 *.axaml text eol=crlf
 *.xaml text eol=crlf
 *.csproj text eol=crlf
+*.pubxml text eol=crlf
 *.props text eol=crlf
 *.targets text eol=crlf
 *.sln text eol=crlf
