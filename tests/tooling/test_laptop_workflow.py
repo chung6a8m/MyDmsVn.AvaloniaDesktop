@@ -246,3 +246,111 @@ class LaptopNativeInputTests(unittest.TestCase):
                     with self.assertRaises(workflow.Blocked):
                         workflow.backend_task(args, runner, pin, tree, source, tools)
                     self.assertEqual([step["name"] for step in runner.receipt["commands"]], ["native-audit-source"])
+
+    def test_live_failure_receipt_classifies_blockers_without_losing_provider_progress(self):
+        from unittest.mock import patch
+
+        lock = workflow.read_json(ROOT / "backend-contract.lock.json")
+        pin = lock["source"]["commit"]
+        tree = workflow.read_json(ROOT / lock["corpus"]["receiptPath"])["tree"]
+        tools_sha = "c" * 40
+        for label, code, steps, expected in (
+            ("certificate", "CertificateNotTrusted", None, "BLOCKED"),
+            ("publish", "HostSdkUnavailable", [("Publish", "FAIL")], "BLOCKED"),
+            ("late blocker", "PrivateSecretFileRequired",
+             [("Publish", "PASS"), ("Create", "PASS"), ("Migrate", "FAIL")], "BLOCKED"),
+            ("execution", "SqlError18452", [("Publish", "PASS"), ("Create", "FAIL")], "FAIL"),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp).resolve()
+                output, tools, source = (folder / name for name in ("output", "tools", "source"))
+                output.mkdir()
+                host = source / workflow.HOST
+                profile = host / workflow.PROFILE
+                profile.parent.mkdir(parents=True)
+                profile.touch()
+                (host / workflow.HOST_LOCK).touch()
+                (host / "global.json").write_text('{"sdk":{"version":"test"}}', encoding="utf-8")
+                for script in ("dev/Test-LaptopEnvironment.ps1", "tests/Test-LaptopDevSql.ps1"):
+                    entry = tools / "scripts" / script
+                    entry.parent.mkdir(parents=True, exist_ok=True)
+                    entry.touch()
+                catalog = tools / "scripts/dev/fixtures/schema13-live.json"
+                catalog.parent.mkdir()
+                catalog.write_text(json.dumps({"schemaVersion": 1, "profile": "schema13-live",
+                                               "purpose": "Integration", "schemaTarget": 13}), encoding="utf-8")
+                config_path = folder / "private.json"
+                config_path.write_text(json.dumps({
+                    "schemaVersion": 1, "executionMode": "LaptopNative", "backendSourceSha": pin,
+                    "toolsSha": tools_sha, "purpose": "Integration", "schemaTarget": 13,
+                    "fixtureProfile": "schema13-live", "fixtureId": "1" * 32,
+                    "expectedSqlDatabaseName": "MyDmsVn_LaptopIT_" + "1" * 32,
+                }), encoding="utf-8")
+                args = argparse.Namespace(task="Live", backend_tools_sha=tools_sha, prepare_fixture=True,
+                                          scenario="SalesDraft", config_path=config_path,
+                                          allow_encrypted_loopback=False)
+
+                def run(argv, **kwargs):
+                    if argv[:2] == ("dotnet", "--version"):
+                        return subprocess.CompletedProcess(argv, 0, lock["toolchain"]["dotnetSdk"])
+                    if argv[0] == "git":
+                        return subprocess.CompletedProcess(
+                            argv, 0, '"--describe-laptop-native-audit" "LaptopNative.WindowsProtectedAudit.v1"')
+                    target = Path(argv[argv.index("-OutputPath") + 1])
+                    if "-Scope" in argv:
+                        target.mkdir()
+                        (target / "environment.json").write_text(json.dumps({
+                            "schemaVersion": 1, "executionMode": "LaptopNative", "status": "PASS",
+                            "scope": "Build", "sdk": "test", "sql": None, "backendSourceSha": pin,
+                            "toolsSha": tools_sha, "profileSha256": workflow.sha256(profile),
+                            "lockSha256": workflow.sha256(host / workflow.HOST_LOCK),
+                        }), encoding="utf-8")
+                        return subprocess.CompletedProcess(argv, 0, "")
+                    if steps is not None:
+                        target.mkdir()
+                        rows = {name: status for name, status in steps}
+                        scenarios = [dict(name=name, status=rows.get(name, "NOT_RUN"))
+                                     for name in workflow.SMOKE_STEPS]
+                        counts = {key: sum(case["status"] == status for case in scenarios)
+                                  for key, status in (("passed", "PASS"), ("failed", "FAIL"), ("notRun", "NOT_RUN"))}
+                        (target / "laptop-verification.json").write_text(json.dumps({
+                            "schemaVersion": 1, "executionMode": "LaptopNative", "backendSourceSha": pin,
+                            "toolsSha": tools_sha, "schemaTarget": 13, "fixtureProfile": "schema13-live",
+                            "scenarios": scenarios, **counts,
+                        }), encoding="utf-8")
+                    return subprocess.CompletedProcess(argv, 1, f"LaptopNative.{code}\npassword=never-save")
+
+                receipt = {"commands": []}
+                runner = workflow.Runner(output, receipt, run)
+                with patch.object(workflow, "checkout", return_value={"tree": tree}), \
+                        patch.object(workflow, "open_private_config", side_effect=lambda path: path.open(encoding="utf-8")):
+                    with self.assertRaises(workflow.Blocked if expected == "BLOCKED" else ValueError) as raised:
+                        workflow.backend_task(args, runner, pin, tree, source, tools)
+                    if expected == "FAIL":
+                        self.assertNotIsInstance(raised.exception, workflow.Blocked)
+                self.assertEqual(receipt["sql"]["status"], expected)
+                self.assertNotIn("never-save", json.dumps(receipt))
+                if expected == "BLOCKED":
+                    self.assertIn(code, receipt["sql"]["reason"])
+                if steps is not None:
+                    observed = receipt["sql"]["providerProgress"]
+                    self.assertEqual(observed["passed"], sum(status == "PASS" for _, status in steps))
+                    self.assertIn("providerSmokeSha256", receipt["sql"])
+                else:
+                    self.assertNotIn("providerProgress", receipt["sql"])
+
+                if os.name == "nt":
+                    main_output = folder / "main"
+                    with patch.object(workflow, "Runner", side_effect=lambda target, receipt: type(runner)(
+                            target, receipt, run)), patch.object(workflow, "checkout", return_value={"tree": tree}), \
+                            patch.object(workflow, "open_private_config", side_effect=lambda path: path.open(encoding="utf-8")):
+                        code = workflow.main([
+                            "--execution-mode", "LaptopNative", "--task", "Live", "--scenario", "SalesDraft",
+                            "--prepare-fixture", "--config-path", str(config_path), "--output-path", str(main_output),
+                            "--backend-source-path", str(source), "--backend-tools-path", str(tools),
+                            "--backend-tools-sha", tools_sha,
+                        ])
+                    persisted = workflow.read_json(main_output / "laptop-verification.json")
+                    self.assertEqual(code, 2 if expected == "BLOCKED" else 1)
+                    self.assertEqual(persisted["status"], expected)
+                    self.assertEqual(persisted["sql"], receipt["sql"])

@@ -450,6 +450,35 @@ def check_live_report(runner, output, source, tools, pin, tools_sha, config, tls
     }
 
 
+def record_provider_progress(sql, output, pin, tools_sha):
+    """Keep observed step outcomes without treating an incomplete run as a pass."""
+    try:
+        path = safe_path(output / "laptop-verification.json")
+        if not path.is_file():
+            return
+        with path.open("rb") as stream:
+            raw = stream.read(65_537)
+        if len(raw) > 65_536:
+            return
+        sql["providerSmokeSha256"] = hashlib.sha256(raw).hexdigest()
+        report = json.loads(raw, object_pairs_hook=unique_fields)
+        if (report["schemaVersion"], report["executionMode"], report["backendSourceSha"],
+                report["toolsSha"], report["fixtureProfile"], report["schemaTarget"]) != (
+                    1, MODE, pin, tools_sha, FIXTURE, 13):
+            return
+        scenarios = [{"name": case["name"], "status": case["status"]} for case in report["scenarios"]]
+        if (len(scenarios) != len(SMOKE_STEPS) or {case["name"] for case in scenarios} != set(SMOKE_STEPS)
+                or any(case["status"] not in ("PASS", "FAIL", "NOT_RUN") for case in scenarios)):
+            return
+        counts = {field: sum(case["status"] == status for case in scenarios)
+                  for field, status in (("passed", "PASS"), ("failed", "FAIL"), ("notRun", "NOT_RUN"))}
+        if any(report[field] != count for field, count in counts.items()):
+            return
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    sql["providerProgress"] = {"scenarios": scenarios, **counts}
+
+
 def backend_task(args, runner, pin, expected_tree, source, tools):
     if source is None or tools is None or not SHA.fullmatch(args.backend_tools_sha or ""):
         raise Blocked("Backend work requires an explicit source checkout, tools checkout and full tools SHA")
@@ -517,11 +546,15 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
                 runner.provider(tools, "native-sales-draft", "Test-LaptopDevSql.ps1",
                                 (*identity, "-ConfigPath", config_path, "-OutputPath", output), area="tests")
                 check_live_report(runner, output, source, tools, pin, tool_sha, config, tls)
+            except Blocked as failure:
+                sql = runner.receipt["sql"]
+                sql.update(status="BLOCKED", reason=str(failure))
+                record_provider_progress(sql, output, pin, tool_sha)
+                raise
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                runner.receipt["sql"].update(status="FAIL", reason="Provider run or SQL evidence did not complete.")
-                partial = output / "laptop-verification.json"
-                if partial.is_file():
-                    runner.receipt["sql"]["providerSmokeSha256"] = sha256(safe_path(partial))
+                sql = runner.receipt["sql"]
+                sql.update(status="FAIL", reason="Provider run or SQL evidence did not complete.")
+                record_provider_progress(sql, output, pin, tool_sha)
                 raise
     check_host_profile_inputs(source)
     checkout(runner, source, "backend-source-final", pin, clean=True)
