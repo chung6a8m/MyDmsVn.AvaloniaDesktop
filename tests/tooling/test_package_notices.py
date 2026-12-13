@@ -73,6 +73,7 @@ class PackageNoticesTests(unittest.TestCase):
 
     def test_default_self_contained_inventory_schema_is_unchanged(self):
         self.add_package("Microsoft.NETCore.App.Runtime.win-x64", "10.0.15", "runtimepack", "runtime")
+        (self.publish / "System.Private.Xml.dll").write_bytes(b"bundled managed runtime")
         self.save()
         self.notices.collect(self.publish, self.project, inventory=True)
         inventory = json.loads((self.publish / "third-party-notices/INVENTORY.json").read_text())
@@ -106,6 +107,36 @@ class PackageNoticesTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "bundled runtime files"):
                 self.notices.collect(self.publish, self.project, deployment_mode="framework-dependent")
             path.unlink()
+
+    def test_fdd_rejects_undeclared_managed_runtime_files(self):
+        stale = self.publish / "stale"
+        stale.mkdir()
+        for path in (self.publish / "System.Private.Xml.dll", stale / "System.Private.Xml.dll"):
+            path.write_bytes(b"old managed runtime")
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "undeclared DLL.*System.Private.Xml.dll"):
+                self.notices.collect(self.publish, self.project, deployment_mode="framework-dependent")
+            path.unlink()
+        self.assertFalse((self.publish / "third-party-notices").exists())
+
+    def test_fdd_accepts_declared_package_dlls_at_expected_locations(self):
+        self.add_package("System.Text.Json", "10.0.16", "package", "runtime")
+        self.deps["targets"][self.target]["System.Text.Json/10.0.16"] = {
+            "runtime": {"lib/net10.0/System.Text.Json.dll": {}},
+            "resources": {"lib/net10.0/fr/System.Text.Json.resources.dll": {"locale": "fr"}},
+        }
+        for filename in ("NativeFixture.dll", "System.Text.Json.dll", "fr/System.Text.Json.resources.dll"):
+            path = self.publish / filename
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"published package asset")
+        self.save()
+        self.notices.collect(self.publish, self.project, inventory=True, deployment_mode="framework-dependent")
+        folder = self.publish / "third-party-notices"
+        inventory = json.loads((folder / "INVENTORY.json").read_text())
+        self.assertEqual(["NativeFixture", "System.Text.Json"], [entry["id"] for entry in inventory["dependencies"]])
+        duplicate = self.publish / "fr/System.Text.Json.dll"
+        duplicate.write_bytes(b"stale duplicate at an undeclared path")
+        with self.assertRaisesRegex(ValueError, "undeclared DLL.*fr/System.Text.Json.dll"):
+            self.notices.collect(self.publish, self.project, deployment_mode="framework-dependent")
 
     def test_invalid_mode_is_rejected(self):
         with self.assertRaises(ValueError):

@@ -88,7 +88,7 @@ Get-FileHash "$package/$projectName.dll" -Algorithm SHA256
 
 Lưu cả command thực chạy và exit codes vào hồ sơ. `publication.json` là provenance của command đã chọn; shape verifier kiểm artifact thực và không tự chứng minh MSBuild đã import file profile nào. Nếu command bị đổi, sửa record theo command thật.
 
-Notices mode FDD kiểm shared runtime/RID và dependencies xuất hiện trong publish. Mặc định không truyền mode vẫn yêu cầu self-contained để giữ gate CI. License/notices cho Avalonia, grid, native libraries, font/PDF vẫn được giữ theo package thực tế.
+Notices và runtime smoke mode FDD kiểm shared runtime/RID và đối chiếu đường dẫn từng DLL với asset của target `win-x64` trong `.deps.json`. DLL từ package được chấp nhận ở vị trí publish tương ứng. DLL không khai báo hoặc bản sao ở sai thư mục làm kiểm tra thất bại. Mặc định không truyền mode vẫn yêu cầu self-contained để giữ gate CI. License/notices cho Avalonia, grid, native libraries, font/PDF vẫn được giữ theo package thực tế.
 
 ## 3. Runtime native startup/shutdown
 

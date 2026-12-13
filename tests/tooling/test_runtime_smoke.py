@@ -68,15 +68,26 @@ class RuntimeSmokeTests(unittest.TestCase):
             self.assertEqual(("Microsoft.NETCore.App", "10.0.15"), self.smoke.included_runtime(package))
 
     def make_framework_dependent_package(self, package):
-        for name in (f"{self.smoke.APP}.exe", f"{self.smoke.APP}.dll", "libSkiaSharp.dll"):
-            (package / name).write_bytes(b"synthetic package fixture")
+        for name in (f"{self.smoke.APP}.exe", f"{self.smoke.APP}.dll", "libSkiaSharp.dll",
+                     "System.Text.Json.dll", "fr/System.Text.Json.resources.dll"):
+            path = package / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"synthetic package fixture")
         config = {"runtimeOptions": {"tfm": "net10.0", "framework": {
             "name": "Microsoft.NETCore.App", "version": "10.0.0"
         }}}
         deps = {
             "runtimeTarget": {"name": ".NETCoreApp,Version=v10.0/win-x64"},
-            "targets": {".NETCoreApp,Version=v10.0/win-x64": {}},
-            "libraries": {},
+            "targets": {".NETCoreApp,Version=v10.0/win-x64": {
+                f"{self.smoke.APP}/1.0.0": {"runtime": {f"{self.smoke.APP}.dll": {}}},
+                "NativeFixture/1.0.0": {"native": {"runtimes/win-x64/native/libSkiaSharp.dll": {}}},
+                "System.Text.Json/10.0.16": {
+                    "runtime": {"lib/net10.0/System.Text.Json.dll": {}},
+                    "resources": {"lib/net10.0/fr/System.Text.Json.resources.dll": {"locale": "fr"}},
+                },
+            }},
+            "libraries": {f"{self.smoke.APP}/1.0.0": {"type": "project"},
+                          "NativeFixture/1.0.0": {"type": "package"}, "System.Text.Json/10.0.16": {"type": "package"}},
         }
         (package / f"{self.smoke.APP}.runtimeconfig.json").write_text(json.dumps(config), encoding="utf-8")
         (package / f"{self.smoke.APP}.deps.json").write_text(json.dumps(deps), encoding="utf-8")
@@ -135,6 +146,18 @@ class RuntimeSmokeTests(unittest.TestCase):
                     self.smoke.shared_runtime(package, "win-x64")
                 path.unlink()
 
+    def test_framework_dependent_package_rejects_undeclared_managed_runtime_files(self):
+        with tempfile.TemporaryDirectory() as work:
+            package = Path(work)
+            self.make_framework_dependent_package(package)
+            (package / "stale").mkdir()
+            for filename in ("System.Private.Xml.dll", "stale/System.Private.Xml.dll", "stale/System.Text.Json.dll"):
+                path = package / filename
+                path.write_bytes(b"old managed runtime")
+                with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "undeclared DLL"):
+                    self.smoke.shared_runtime(package, "win-x64")
+                path.unlink()
+
     def test_framework_dependent_receipt_allows_patch_rollforward_but_not_wrong_runtime(self):
         self.smoke.validate(self.receipt, "win-x64", "a" * 40, "b" * 64,
                             "Microsoft.NETCore.App", "10.0.0", deployment_mode="framework-dependent")
@@ -164,7 +187,7 @@ class RuntimeSmokeTests(unittest.TestCase):
                 json.dumps({"source": {"commit": "d" * 40}}), encoding="utf-8")
             report = root / "smoke.json"
             archive = root / "package.tar.gz"
-            original_files = list(package.iterdir())
+            original_files = [path for path in package.rglob("*") if path.is_file()]
             original_size = sum(path.stat().st_size for path in original_files)
 
             def launch(argv, **kwargs):
@@ -199,6 +222,7 @@ class RuntimeSmokeTests(unittest.TestCase):
             # Existing callers omit deployment_mode and still get bundled-runtime
             # validation, no shared-runtime environment and the original report schema.
             (package / "coreclr.dll").write_bytes(b"synthetic bundled runtime")
+            (package / "System.Private.Xml.dll").write_bytes(b"synthetic bundled managed runtime")
             (package / f"{self.smoke.APP}.runtimeconfig.json").write_text(json.dumps({
                 "runtimeOptions": {"includedFrameworks": [{
                     "name": "Microsoft.NETCore.App", "version": "10.0.15"

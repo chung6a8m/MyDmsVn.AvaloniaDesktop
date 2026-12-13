@@ -2,12 +2,16 @@
 
 import argparse
 import json
-import re
 import shutil
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SPIKE = Path(__file__).resolve().parent
+sys.path.insert(0, str(SPIKE.parents[1] / "tools"))
+from laptop_publish import validate_laptop_publication
+
+
 PDF_NOTICES = SPIKE.parents[1] / "src/MyDmsVn.Client.Platform/Printing/Notices"
 # Repository commits declared in the restored NuGet packages' nuspecs.
 SOURCE_NOTICES = {
@@ -29,32 +33,6 @@ SQLITE_PCL_RAW_2_1_13 = {
 DEPLOYMENT_MODES = ("self-contained", "framework-dependent")
 
 
-def validate_framework_dependent(publish, project, deps):
-    if deps.get("runtimeTarget", {}).get("name") != ".NETCoreApp,Version=v10.0/win-x64":
-        raise ValueError("Framework-dependent notices require the LaptopWinX64 dependency target")
-    options = json.loads((publish / f"{project.stem}.runtimeconfig.json").read_bytes()).get("runtimeOptions", {})
-    frameworks = options.get("frameworks", [options["framework"]] if "framework" in options else [])
-    if ("includedFrameworks" in options or ("framework" in options and "frameworks" in options)
-            or not isinstance(frameworks, list) or len(frameworks) != 1
-            or not isinstance(frameworks[0], dict) or frameworks[0].get("name") != "Microsoft.NETCore.App"
-            or not isinstance(frameworks[0].get("version"), str)
-            or not re.fullmatch(r"10\.0\.\d+", frameworks[0]["version"])
-            or options.get("tfm", "net10.0") != "net10.0"):
-        raise ValueError("Expected a framework-dependent .NET 10 build")
-    if any(value.get("type") == "runtimepack" or name.lower().startswith("runtimepack.")
-           for name, value in deps.get("libraries", {}).items()):
-        raise ValueError("Framework-dependent output must not contain a runtime pack")
-    runtime_files = {
-        "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "system.private.corelib.dll",
-        "clretwrc.dll", "clrgc.dll", "clrgcexp.dll", "clrjit.dll", "createdump.exe",
-        "mscordaccore.dll", "mscordbi.dll", "mscorrc.dll",
-        "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so",
-        "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib",
-    }
-    if any(path.name.lower() in runtime_files for path in publish.rglob("*")):
-        raise ValueError("Framework-dependent output contains bundled runtime files; use a fresh publish directory")
-
-
 def collect(publish: Path, project: Path, *, inventory=False, deployment_mode="self-contained") -> None:
     if deployment_mode not in DEPLOYMENT_MODES:
         raise ValueError("Unsupported deployment mode")
@@ -62,7 +40,8 @@ def collect(publish: Path, project: Path, *, inventory=False, deployment_mode="s
     assets = json.loads((project.parent / "obj/project.assets.json").read_bytes())
     target = deps["runtimeTarget"]["name"]
     if deployment_mode == "framework-dependent":
-        validate_framework_dependent(publish, project, deps)
+        files = (path.relative_to(publish).as_posix() for path in publish.rglob("*") if path.is_file())
+        validate_laptop_publication(publish, project.stem, deps, files)
     notices = publish / "third-party-notices"
     notices.mkdir(exist_ok=True)
     index = []

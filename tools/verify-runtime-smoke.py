@@ -11,27 +11,25 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# The AD-07A verifier also loads this script through runpy.
+sys.path.insert(0, str(ROOT / "tools"))
+from laptop_publish import RUNTIME_NAME, validate_laptop_publication
+
+
 APP = "MyDmsVn.AvaloniaDesktop"
 RUNTIME_LIBRARIES = {
     "win-x64": "coreclr.dll",
     "linux-x64": "libcoreclr.so",
     "osx-arm64": "libcoreclr.dylib",
 }
-RUNTIME_NAME = "Microsoft.NETCore.App"
 DEPLOYMENT_MODES = ("self-contained", "framework-dependent")
-SHARED_RUNTIME_FILES = {
-    "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "system.private.corelib.dll",
-    "clretwrc.dll", "clrgc.dll", "clrgcexp.dll", "clrjit.dll", "createdump.exe",
-    "mscordaccore.dll", "mscordbi.dll", "mscorrc.dll",
-    "libcoreclr.so", "libhostfxr.so", "libhostpolicy.so",
-    "libcoreclr.dylib", "libhostfxr.dylib", "libhostpolicy.dylib",
-}
 
 
 def file_hash(path):
@@ -54,26 +52,8 @@ def shared_runtime(package, rid):
     """Validate the LaptopWinX64 output shape and return its required shared runtime."""
     if rid != "win-x64":
         raise ValueError("Framework-dependent smoke is limited to LaptopWinX64")
-    config = json.loads((package / f"{APP}.runtimeconfig.json").read_bytes())
-    options = config.get("runtimeOptions", {})
-    frameworks = options.get("frameworks", [options["framework"]] if "framework" in options else [])
-    if ("includedFrameworks" in options or ("framework" in options and "frameworks" in options)
-            or not isinstance(frameworks, list) or len(frameworks) != 1
-            or not isinstance(frameworks[0], dict) or frameworks[0].get("name") != RUNTIME_NAME
-            or not isinstance(frameworks[0].get("version"), str)
-            or not re.fullmatch(r"10\.0\.\d+", frameworks[0]["version"])
-            or options.get("tfm", "net10.0") != "net10.0"):
-        raise ValueError("Expected a framework-dependent .NET 10 build")
     deps = json.loads((package / f"{APP}.deps.json").read_bytes())
-    target = ".NETCoreApp,Version=v10.0/win-x64"
-    if deps.get("runtimeTarget", {}).get("name") != target or target not in deps.get("targets", {}):
-        raise ValueError("Expected the Windows x64 .NET 10 dependency target")
-    if any(value.get("type") == "runtimepack" or name.lower().startswith("runtimepack.")
-           for name, value in deps.get("libraries", {}).items()):
-        raise ValueError("Framework-dependent output must not contain a runtime pack")
-    if any(Path(name).name.lower() in SHARED_RUNTIME_FILES for name in package_files(package)):
-        raise ValueError("Framework-dependent output contains bundled runtime files; use a fresh publish directory")
-    return RUNTIME_NAME, frameworks[0]["version"]
+    return RUNTIME_NAME, validate_laptop_publication(package, APP, deps, package_files(package))
 
 
 def validate(receipt, rid, commit, digest, runtime_name, version, *, deployment_mode="self-contained"):
