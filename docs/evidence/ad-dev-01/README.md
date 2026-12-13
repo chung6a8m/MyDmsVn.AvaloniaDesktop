@@ -2,9 +2,9 @@
 
 Windows 11 x64 build 26300, PowerShell 7.7.0, Python 3.14.1 và SDK .NET 10.0.405. Chạy trong checkout hiện tại, với Backend product và tools ở hai checkout Git riêng. PR giữ Draft và increment ở IN_PROGRESS. [PR #23](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23) · [Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23/checks)
 
-- Client code `87bb3e9e156134edb32fc3fbe063feb9ec88b696`; tree `7ae9567ab344fa9c675a92f29e4b794f6a4e18b9`.
-- Backend product `69a50c73468fc4536fc203503412c89548d4a14b`; tree `e6a05a33bdc29b285cc5b1e424d0655ec4cb5d7a`.
-- VPS-DEV-01 tools `2f7dcb5519c3eea231dc6d703a6630a061e51b96`; tree `f4e22c9a659afacd56a8368bde79c013cc67f60f`. [Backend PR #80](https://github.com/chung6a8m/MyDmsVn-Vps/pull/80)
+- Client code `87bb3e9e156134edb32fc3fbe063feb9ec88b696`, tree `7ae9567ab344fa9c675a92f29e4b794f6a4e18b9`.
+- Backend product `69a50c73468fc4536fc203503412c89548d4a14b`, tree `e6a05a33bdc29b285cc5b1e424d0655ec4cb5d7a`.
+- VPS-DEV-01 tools `2f7dcb5519c3eea231dc6d703a6630a061e51b96`, tree `f4e22c9a659afacd56a8368bde79c013cc67f60f`. [Backend PR #80](https://github.com/chung6a8m/MyDmsVn-Vps/pull/80)
 
 ## Kết quả trên laptop
 
@@ -25,9 +25,9 @@ Mỗi lượt trên dùng output mới và lệnh Host/Live truyền rõ `-Backe
 | spike | 69 | `4bf9d075f54ba5c67c79e931d6fc9d4c49a625d9728b5b6d598cf3ff3cfb595b` | `89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa` | `c3c63091b1b8ef3b0f86da910e1d0eb927892f2546eae9b56f247cfd50a6e4f6` | `73ce63907a026f464eaf0238aa599ee80fcefe9301045323cbf216cbf58ca986` |
 | host | 58 | `f1ce1722ee6936ba3383b91165eca389d3aad281a05949b5f42579db3ebb67b5` | `c991e6818a26afc1eef22530b15b5493060fd222360fe81a6d6554115a5fede4` | `d822bc76d3819e223e0bda6974df3f874fd33a2938f661a78e02c8f58daad372` | `93919d43dfaaec2eee98d88a1aa8ccf4d0ff94ea07f80b78547e9620913fc362` |
 
-- Runtime archive SHA-256 `a59e80a4a928e518fcbfa0601dcadf3113c16344ce1daa4c1d259c21c802ac34`; native smoke receipt SHA-256 `231c640ba3a050b55c83ee8c3f9b7333fd59eb9464d19ca36524fad3d62bda0e`; apphost exit 0.
-- Host Build preflight receipt SHA-256 `a500065a7b6fe08bb20210600f50aa72d7041765a60481f4c26cd29ee9ec50a8`; publication manifest SHA-256 `680b2cb363e9f04cc13bac2b5f2f65a8fb6231fd1061a789fa5083fc5d55b991`.
-- OpenAPI response SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192`; build provenance SHA-256 `58e8a7a66b82fe8ea31c370a47702c47f1b886701e0df6449fdf0a6ddf14a40d`.
+- Runtime archive SHA-256 `a59e80a4a928e518fcbfa0601dcadf3113c16344ce1daa4c1d259c21c802ac34`. Native smoke receipt SHA-256 `231c640ba3a050b55c83ee8c3f9b7333fd59eb9464d19ca36524fad3d62bda0e`. Apphost exit 0.
+- Host Build preflight receipt SHA-256 `a500065a7b6fe08bb20210600f50aa72d7041765a60481f4c26cd29ee9ec50a8`. Publication manifest SHA-256 `680b2cb363e9f04cc13bac2b5f2f65a8fb6231fd1061a789fa5083fc5d55b991`.
+- OpenAPI response SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192`. Build provenance SHA-256 `58e8a7a66b82fe8ea31c370a47702c47f1b886701e0df6449fdf0a6ddf14a40d`.
 
 ## Gates và các phần còn mở
 
@@ -38,7 +38,7 @@ Mỗi lượt trên dùng output mới và lệnh Host/Live truyền rõ `-Backe
 
 ## Sidecar cục bộ
 
-Hash của `artifacts/ad-dev01-final-<task>/laptop-verification.json`. Sidecar ghi argv/cwd/exit của tiến trình trực tiếp; Host provider và OpenAPI harness có receipt riêng. Phạm vi không gọi container/WSL là các đường thực thi và ca âm đã quan sát.
+Hash của `artifacts/ad-dev01-final-<task>/laptop-verification.json`. Sidecar ghi argv/cwd/exit của tiến trình trực tiếp. Host provider và OpenAPI harness có receipt riêng. Phạm vi không gọi container/WSL là các đường thực thi và ca âm đã quan sát.
 
 | Task | SHA-256 |
 | --- | --- |
