@@ -513,9 +513,16 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
             check_host_publication(runner, output, source, tools, pin, tool_sha)
         else:
             output = runner.output / "live"
-            runner.provider(tools, "native-sales-draft", "Test-LaptopDevSql.ps1",
-                            (*identity, "-ConfigPath", config_path, "-OutputPath", output), area="tests")
-            check_live_report(runner, output, source, tools, pin, tool_sha, config, tls)
+            try:
+                runner.provider(tools, "native-sales-draft", "Test-LaptopDevSql.ps1",
+                                (*identity, "-ConfigPath", config_path, "-OutputPath", output), area="tests")
+                check_live_report(runner, output, source, tools, pin, tool_sha, config, tls)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                runner.receipt["sql"].update(status="FAIL", reason="Provider run or SQL evidence did not complete.")
+                partial = output / "laptop-verification.json"
+                if partial.is_file():
+                    runner.receipt["sql"]["providerSmokeSha256"] = sha256(safe_path(partial))
+                raise
     check_host_profile_inputs(source)
     checkout(runner, source, "backend-source-final", pin, clean=True)
     checkout(runner, tools, "backend-tools-final", tool_sha, clean=True)
