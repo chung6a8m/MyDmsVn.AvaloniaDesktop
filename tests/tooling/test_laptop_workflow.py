@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -153,3 +154,80 @@ class LaptopWorkflowTests(unittest.TestCase):
             runner.provider(folder, "host-preflight", script.name, ("-Scope", "Build"))
             self.assertEqual(calls[0][0], "pwsh.exe")
             self.assertEqual(calls[0][-4:], ("-ExecutionMode", "LaptopNative", "-Scope", "Build"))
+
+
+class LaptopNativeInputTests(unittest.TestCase):
+    def test_host_profile_refuses_ignored_user_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            profile = source / workflow.HOST / workflow.PROFILE
+            profile.parent.mkdir(parents=True)
+            profile.touch()
+            (source / workflow.HOST / workflow.HOST_LOCK).touch()
+            workflow.check_host_profile_inputs(source)
+            profile.with_suffix(".pubxml.user").touch()
+            with self.assertRaisesRegex(workflow.Blocked, "per-user"):
+                workflow.check_host_profile_inputs(source)
+
+    if os.name == "nt":
+        def test_private_config_cannot_change_during_provider_invocation(self):
+            with tempfile.TemporaryDirectory() as tmp:
+                config = Path(tmp) / "private.json"
+                contents = '{"mode": "private"}'
+                config.write_text(contents, encoding="utf-8")
+                with workflow.open_private_config(config) as stream:
+                    self.assertEqual(stream.read(), contents)
+                    with config.open(encoding="utf-8") as provider_reader:
+                        self.assertEqual(provider_reader.read(), contents)
+                    with self.assertRaises(PermissionError):
+                        config.write_text("other", encoding="utf-8")
+                    with self.assertRaises(PermissionError):
+                        config.rename(config.with_name("replacement.json"))
+                config.write_text("other", encoding="utf-8")
+
+    def test_host_restore_receipt_must_match_assets_bytes_and_exact_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            project = folder / "product" / "Host.csproj"
+            assets = folder / "project.assets.json"
+            graph = {"targets": {"net10.0/win-x64": {}}, "project": {"restore": {"projectPath": str(project)}}}
+            assets.write_text(json.dumps(graph), encoding="utf-8")
+            digest = workflow.sha256(assets)
+            self.assertEqual(workflow.check_restore_assets(assets, project, digest), digest)
+            for expected_project, expected_hash in ((project, "0" * 64), (folder / "tools" / "Host.csproj", digest)):
+                with self.subTest(project=expected_project, digest=expected_hash), self.assertRaises(ValueError):
+                    workflow.check_restore_assets(assets, expected_project, expected_hash)
+
+    def test_wrong_live_inputs_never_spawn_provider(self):
+        from unittest.mock import patch
+
+        pin, tree, tools_sha = "a" * 40, "b" * 40, "c" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            output, tools, source = (folder / name for name in ("output", "tools", "source"))
+            output.mkdir()
+            config_path = folder / "private.json"
+            config = {"schemaVersion": 1, "executionMode": "LaptopNative",
+                      "backendSourceSha": pin, "toolsSha": tools_sha,
+                      "purpose": "Integration", "schemaTarget": 13, "fixtureProfile": "schema13-live",
+                      "fixtureId": "1" * 32, "expectedSqlDatabaseName": "MyDmsVn_LaptopIT_" + "1" * 32,
+                      "sqlTlsMode": "Verified"}
+            args = argparse.Namespace(task="Live", backend_tools_sha=tools_sha, prepare_fixture=True,
+                                      scenario="SalesDraft", config_path=config_path)
+
+            def run(argv, **kwargs):
+                self.assertEqual(argv[0], "git")
+                return subprocess.CompletedProcess(
+                    argv, 0, '"--describe-laptop-native-audit" "LaptopNative.WindowsProtectedAudit.v1"')
+
+            for bad_config in (None, config | {"expectedSqlDatabaseName": "Development"},
+                               config | {"sqlTlsMode": "EncryptedLoopback"}, config | {"schemaTarget": 18}):
+                if bad_config is not None:
+                    config_path.write_text(json.dumps(bad_config), encoding="utf-8")
+                runner = workflow.Runner(output, {"commands": []}, run)
+                with self.subTest(config=bad_config), patch.object(workflow, "checkout", return_value={"tree": tree}), \
+                        patch.object(workflow, "check_host_profile_inputs"), \
+                        patch.object(workflow, "open_private_config", side_effect=lambda path: path.open(encoding="utf-8")):
+                    with self.assertRaises(workflow.Blocked):
+                        workflow.backend_task(args, runner, pin, tree, source, tools)
+                    self.assertEqual([step["name"] for step in runner.receipt["commands"]], ["native-audit-source"])

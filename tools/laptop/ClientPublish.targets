@@ -1,6 +1,10 @@
 ﻿<Project>
+  <PropertyGroup>
+    <_LaptopNativeClientGuardBefore>PrepareForPublish</_LaptopNativeClientGuardBefore>
+    <_LaptopNativeClientGuardBefore Condition="'$(_IsPublishing)' == 'true'">Restore;PrepareForBuild;PrepareForPublish</_LaptopNativeClientGuardBefore>
+  </PropertyGroup>
   <Target Name="ValidateLaptopNativeClientPublication"
-          BeforeTargets="PrepareForPublish;Publish"
+          BeforeTargets="$(_LaptopNativeClientGuardBefore)"
           Condition="'$(ExecutionMode)' == 'LaptopNative'">
     <Error Condition="'$(PublishProfile)' != 'LaptopWinX64' or
                       '$(PublishProfileImported)' != 'true' or

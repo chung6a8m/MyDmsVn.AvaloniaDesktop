@@ -1,6 +1,7 @@
 """LaptopNative task router. PowerShell entry points pass only structured task inputs."""
 
 import argparse
+from contextlib import ExitStack
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -38,6 +39,7 @@ PROVIDER_BLOCKERS = {
     "DatabasePurposeMismatch", "FixtureSelectionInvalid", "ConfigPinMismatch",
     "SqlTlsPolicyScopeRefused", "Sql2017DeveloperRequired", "HostSdkUnavailable",
     "SourceShaMismatch", "ToolsShaMismatch", "SourceCheckoutDirty", "ToolsCheckoutDirty",
+    "RuntimeConnectionFileRequired", "VerifiedSqlTlsAndCatalogRequired",
 }
 
 
@@ -222,8 +224,7 @@ def publication_commands(project, package):
 def publish_client(args, runner, client):
     project = PROJECTS[args.project]
     profile = safe_path(project.parent / PROFILE)
-    if profile.with_suffix(".pubxml.user").exists():
-        raise Blocked("Remove the per-user publish profile override for reproducible evidence")
+    check_user_profile(profile)
     lock = project.parent / "packages.lock.json"
     profile_hash, lock_hash = sha256(profile), sha256(lock)
     package = runner.output / "package"
@@ -251,11 +252,7 @@ def publish_client(args, runner, client):
     if safe_path(Path(effective["PublishDir"])) != package or safe_path(Path(effective["ProjectAssetsFile"])) != assets:
         raise ValueError("Unexpected Client publish or restore assets path")
     runner.call("publish-restore", restore)
-    graph = read_json(assets)
-    if ("net10.0/win-x64" not in graph["targets"]
-            or Path(graph["project"]["restore"]["projectPath"]) != project):
-        raise ValueError("Client locked restore did not produce the required RID target")
-    assets_hash = sha256(assets)
+    assets_hash = check_restore_assets(assets, project)
     if package.exists():
         raise ValueError("Client publish destination must be fresh")
     runner.call("client-publish", publish)
@@ -299,6 +296,54 @@ def capture_openapi(runner, source, pin, expected_tree):
     runner.receipt["capture"] = {name: sha256(capture / name) for name in names}
 
 
+def check_restore_assets(assets, project, expected_hash=None):
+    safe_path(assets)
+    data = assets.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    graph = json.loads(data, object_pairs_hook=unique_fields)
+    if ("net10.0/win-x64" not in graph["targets"]
+            or Path(graph["project"]["restore"]["projectPath"]) != project
+            or (expected_hash is not None and digest != expected_hash)):
+        raise ValueError("Locked restore assets do not match the required RID, project or receipt")
+    return digest
+
+
+def check_user_profile(profile):
+    if safe_path(profile.with_suffix(".pubxml.user")).exists():
+        raise Blocked("Remove the per-user publish profile override for reproducible evidence")
+
+
+def check_host_profile_inputs(source):
+    profile = safe_path(source / HOST / PROFILE)
+    if not profile.is_file() or not safe_path(source / HOST / HOST_LOCK).is_file():
+        raise Blocked("Pinned Backend has no LaptopWinX64 Host profile or lock")
+    check_user_profile(profile)
+
+
+def open_private_config(path):
+    """Allow the provider to read the admitted config while preventing replacement."""
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    create_file = kernel.CreateFileW
+    create_file.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                            wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create_file.restype = wintypes.HANDLE
+    # GENERIC_READ, FILE_SHARE_READ only, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL.
+    handle = create_file(str(path), 0x80000000, 0x1, None, 3, 0x80, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except OSError:
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        kernel.CloseHandle(handle)
+        raise
+    return os.fdopen(fd, encoding="utf-8-sig")
+
+
 def check_host_publication(runner, output, source, tools, pin, tools_sha):
     manifest_path = safe_path(output / "publication.json")
     manifest = read_json(manifest_path)
@@ -316,6 +361,8 @@ def check_host_publication(runner, output, source, tools, pin, tools_sha):
             or manifest.get("selfContained") is not False
             or not HEX.fullmatch(manifest["restoreAssetsSha256"])):
         raise ValueError("Host publication receipt does not match the selected sources or profile")
+    check_restore_assets(output / "build/obj/MyDmsVn.Server.AspNetCoreHost/project.assets.json",
+                         source / HOST / "MyDmsVn.Server.AspNetCoreHost.csproj", manifest["restoreAssetsSha256"])
     if not safe_path(output / "publication.bin").is_file():
         raise ValueError("Host publication ownership seal missing")
     files = manifest["files"]
@@ -410,59 +457,61 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
         raise Blocked("Backend product tree differs from the Client corpus")
     runner.receipt["backendSource"] = source_id
     runner.receipt["backendTools"] = checkout(runner, tools, "backend-tools", tool_sha, clean=True)
-    if not (source / HOST / PROFILE).is_file() or not (source / HOST / HOST_LOCK).is_file():
-        raise Blocked("Pinned Backend has no LaptopWinX64 Host profile or lock")
+    check_host_profile_inputs(source)
     identity = ("-SourcePath", source, "-SourceSha", pin, "-ToolsSha", tool_sha)
     preflight = runner.output / "host-preflight"
-    if args.task == "Live":
-        if args.scenario != "SalesDraft" or not args.prepare_fixture:
-            raise Blocked("Select -Scenario SalesDraft -PrepareFixture to prepare a new synthetic fixture")
-        # The bounded provider scenario prepares the fixture before Start. Fail
-        # early if the exact product lacks the Start capability it will require.
-        program = runner.git("native-audit-source", source, "show", f"{pin}:{HOST.as_posix()}/Program.cs")
-        if '"--describe-laptop-native-audit"' not in program or '"LaptopNative.WindowsProtectedAudit.v1"' not in program:
-            raise Blocked("Pinned Host lacks Windows Native audit capability required before fixture preparation")
-        if args.config_path is None:
-            raise Blocked("An explicit private config is required for native SQL")
-        config_path = safe_path(args.config_path)
-        if not config_path.is_file() or any(config_path.is_relative_to(root)
-                                            for root in (ROOT, source, tools, runner.output)):
-            raise Blocked("Provide the private config outside the checkouts and run output")
-        try:
-            config_hash = sha256(config_path)
-            config = read_json(config_path)
-        except (OSError, ValueError):
-            raise Blocked("Private config is unreadable or invalid") from None
-        if not isinstance(config, dict):
-            raise Blocked("Private config must be a JSON object")
-        check_fixture_config(config, pin, tool_sha)
-        catalog = read_json(safe_path(tools / "scripts/dev/fixtures" / (FIXTURE + ".json")))
-        if (catalog["schemaVersion"], catalog["profile"], catalog["purpose"], catalog["schemaTarget"]) != (
-                1, FIXTURE, "Integration", 13):
-            raise Blocked("Backend provider does not supply the supported schema13-live fixture")
+    with ExitStack() as resources:
+        if args.task == "Live":
+            if args.scenario != "SalesDraft" or not args.prepare_fixture:
+                raise Blocked("Select -Scenario SalesDraft -PrepareFixture to prepare a new synthetic fixture")
+            # The bounded provider scenario prepares the fixture before Start. Fail
+            # early if the exact product lacks the Start capability it will require.
+            program = runner.git("native-audit-source", source, "show", f"{pin}:{HOST.as_posix()}/Program.cs")
+            if '"--describe-laptop-native-audit"' not in program or '"LaptopNative.WindowsProtectedAudit.v1"' not in program:
+                raise Blocked("Pinned Host lacks Windows Native audit capability required before fixture preparation")
+            if args.config_path is None:
+                raise Blocked("An explicit private config is required for native SQL")
+            config_path = safe_path(args.config_path)
+            if not config_path.is_file() or any(config_path.is_relative_to(root)
+                                                for root in (ROOT, source, tools, runner.output)):
+                raise Blocked("Provide the private config outside the checkouts and run output")
+            try:
+                stream = resources.enter_context(open_private_config(config_path))
+                config = json.load(stream, object_pairs_hook=unique_fields)
+            except (OSError, ValueError):
+                raise Blocked("Private config is unreadable or invalid") from None
+            if not isinstance(config, dict):
+                raise Blocked("Private config must be a JSON object")
+            check_fixture_config(config, pin, tool_sha)
+            catalog = read_json(safe_path(tools / "scripts/dev/fixtures" / (FIXTURE + ".json")))
+            if (catalog["schemaVersion"], catalog["profile"], catalog["purpose"], catalog["schemaTarget"]) != (
+                    1, FIXTURE, "Integration", 13):
+                raise Blocked("Backend provider does not supply the supported schema13-live fixture")
 
-    runner.provider(tools, "host-build-preflight", "Test-LaptopEnvironment.ps1",
-                    (*identity, "-Scope", "Build", "-OutputPath", preflight))
-    environment_path = safe_path(preflight / "environment.json")
-    environment = read_json(environment_path)
-    if (environment["status"] != "PASS" or environment["scope"] != "Build"
-            or environment["backendSourceSha"] != pin or environment["toolsSha"] != tool_sha
-            or environment["profileSha256"] != sha256(source / HOST / PROFILE)
-            or environment["lockSha256"] != sha256(source / HOST / HOST_LOCK)):
-        raise ValueError("Backend build preflight receipt does not match the selected sources")
-    runner.receipt["backendPreflightSha256"] = sha256(environment_path)
-    if args.task == "Publish":
-        output = runner.output / "host-publication"
-        runner.provider(tools, "host-publication", "Publish-LaptopHost.ps1",
-                        (*identity, "-OutputPath", output))
-        check_host_publication(runner, output, source, tools, pin, tool_sha)
-    else:
-        output = runner.output / "live"
-        runner.provider(tools, "native-sales-draft", "Test-LaptopDevSql.ps1",
-                        (*identity, "-ConfigPath", config_path, "-OutputPath", output), area="tests")
-        if sha256(config_path) != config_hash:
-            raise ValueError("Private config changed during the live run")
-        check_live_report(runner, output, source, tools, pin, tool_sha, config)
+        runner.provider(tools, "host-build-preflight", "Test-LaptopEnvironment.ps1",
+                        (*identity, "-Scope", "Build", "-OutputPath", preflight))
+        environment_path = safe_path(preflight / "environment.json")
+        environment = read_json(environment_path)
+        if (environment["schemaVersion"] != 1 or environment["executionMode"] != MODE
+                or environment["status"] != "PASS" or environment["scope"] != "Build"
+                or environment["sdk"] != read_json(source / HOST / "global.json")["sdk"]["version"]
+                or environment["sql"] is not None
+                or environment["backendSourceSha"] != pin or environment["toolsSha"] != tool_sha
+                or environment["profileSha256"] != sha256(source / HOST / PROFILE)
+                or environment["lockSha256"] != sha256(source / HOST / HOST_LOCK)):
+            raise ValueError("Backend build preflight receipt does not match the selected sources")
+        runner.receipt["backendPreflightSha256"] = sha256(environment_path)
+        if args.task == "Publish":
+            output = runner.output / "host-publication"
+            runner.provider(tools, "host-publication", "Publish-LaptopHost.ps1",
+                            (*identity, "-OutputPath", output))
+            check_host_publication(runner, output, source, tools, pin, tool_sha)
+        else:
+            output = runner.output / "live"
+            runner.provider(tools, "native-sales-draft", "Test-LaptopDevSql.ps1",
+                            (*identity, "-ConfigPath", config_path, "-OutputPath", output), area="tests")
+            check_live_report(runner, output, source, tools, pin, tool_sha, config)
+    check_host_profile_inputs(source)
     checkout(runner, source, "backend-source-final", pin, clean=True)
     checkout(runner, tools, "backend-tools-final", tool_sha, clean=True)
 
@@ -505,7 +554,10 @@ def main(argv):
         exact = args.task != "Build"
         client = checkout(runner, ROOT, "client", clean=exact)
         receipt["clientSource"] = client
-        sdk = runner.call("client-sdk", ("dotnet", "--version"))
+        try:
+            sdk = runner.call("client-sdk", ("dotnet", "--version"))
+        except ValueError:
+            raise Blocked("Pinned Client .NET SDK unavailable") from None
         if sdk != lock["toolchain"]["dotnetSdk"]:
             raise Blocked("Pinned Client .NET SDK unavailable")
         receipt["sdk"] = sdk
