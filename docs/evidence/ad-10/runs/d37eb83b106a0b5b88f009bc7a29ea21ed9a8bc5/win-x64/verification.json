@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "testedSourceCommit": "d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5",
+  "testedSourceTree": "53f3cb57c3302f44cc236185ced5abae0275b638",
+  "baseCommit": "e9fa8bee2092f348cf37786774a998fc5dd941c8",
+  "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "environment": {
+    "date": "2026-12-13",
+    "timezone": "Asia/Bangkok",
+    "os": "Windows 11 Home Single Language, build 26300, x64",
+    "machine": "Acer Nitro AN515-58, Intel Core i7-12700H",
+    "desktop": "Interactive, shell and Explorer in session 2",
+    "python": "3.14.1",
+    "sdk": "10.0.404",
+    "sdkArchiveSha512": "330ddd2665b43cd2e428216a0d8ea1ac7bb19b5434fdc530e62010dc3b52823a620bf95489d628e1ed6f5122401793ee4887cca4a019122361a1231497f632ee"
+  },
+  "gates": {
+    "repository": "PASS repository foundation: 940 files, 561 text files, 677 local links, 19 roadmap increments.",
+    "branchWhitespaceExitCode": 0,
+    "protectedPathDiffExitCode": 0,
+    "verifiedCorpusFiles": 187,
+    "verifiedRoutePairs": 57,
+    "routeMissingExtraDuplicates": 0,
+    "releaseBuildWarnings": 0,
+    "releaseBuildErrors": 0,
+    "runtimeBoundaryProjects": 5,
+    "runtimeBoundaryEdges": 7,
+    "suites": {
+      "pythonTooling": {
+        "total": 65,
+        "passed": 65,
+        "failed": 0,
+        "skipped": 0
+      },
+      "contracts": {
+        "total": 75,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0
+      },
+      "api": {
+        "total": 317,
+        "passed": 317,
+        "failed": 0,
+        "skipped": 0
+      },
+      "core": {
+        "total": 95,
+        "passed": 95,
+        "failed": 0,
+        "skipped": 0
+      },
+      "platform": {
+        "total": 57,
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      },
+      "headless": {
+        "total": 125,
+        "passed": 125,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "platformFailedAttempts": {
+      "attempts": 2,
+      "perAttempt": {
+        "total": 57,
+        "passed": 56,
+        "failed": 1,
+        "skipped": 0
+      },
+      "test": "ProcessKilledAtPostTransactionBoundaryReopensConsistentState(settle, uncommitted, True)",
+      "failure": "ScratchDirectory.Dispose failed to delete the locked drafts.sqlite3-journal (IOException)."
+    }
+  },
+  "publications": {
+    "runtime": {
+      "framework-dependent": {
+        "clientCommit": "d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5",
+        "project": "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+        "profile": "LaptopWinX64",
+        "configuration": "Release",
+        "sdk": "10.0.404",
+        "rid": "win-x64",
+        "mode": "framework-dependent",
+        "fileCount": 112,
+        "bytes": 145997836,
+        "dllSha256": "735a4166b8a4c70d1d53858c7f0f69d8269fe6047984d8eed8881c0667fc631f",
+        "apphostSha256": "a3fb008b34f5aad9238558dc5a1f5a75cf473ce82e2ba091f57b1835c37d112c",
+        "lockSha256": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+        "noticesSha256": "4f4f9b66df137ce59f359f2d84909ac4489ae70fbf83487501016e93729c0ec0",
+        "msbuild": {
+          "PublishProfileImported": "true",
+          "PublishProfileName": "LaptopWinX64",
+          "Configuration": "Release",
+          "RuntimeIdentifier": "win-x64",
+          "SelfContained": "false",
+          "PublishSelfContained": "false",
+          "PublishDir": "bin/LaptopWinX64/publish/"
+        },
+        "restoreExitCode": 0,
+        "publishExitCode": 0,
+        "noticesExitCode": 0,
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.0"
+        },
+        "noticeDependencyCount": 43,
+        "runtimePacks": [],
+        "runtimeTarget": ".NETCoreApp,Version=v10.0/win-x64",
+        "runtimeConfigSha256": "7b0b415355489e6e5287f5f55643dc8b23c1b8730de6ed62e1886a0c3714e21b",
+        "noticeInventory": {
+          "file": "runtime-notices.json",
+          "sha256": "4f4f9b66df137ce59f359f2d84909ac4489ae70fbf83487501016e93729c0ec0"
+        },
+        "native": {
+          "outcome": "PASS",
+          "scenario": "framework-dependent-window-startup-shutdown",
+          "runtime": ".NET 10.0.16",
+          "exitCode": 0,
+          "archiveBytes": 45421404,
+          "archiveSha256": "df930c24db7f1f1720a5df9cd306d748e48ec43180107e70bb95ed0c37573ed5",
+          "receipt": {
+            "file": "native-smoke.receipt.json",
+            "sha256": "91385ccee9a7c0362867a040de9ea601e27ecc2fff6118334ddd473a09a887e3",
+            "rawSha256": "9ded81a95c91f7b66ebf6a4bda183b9e5d537309c2a81452c5cdae86b321fd0d",
+            "storedWithTrailingLf": true
+          },
+          "report": {
+            "file": "native-smoke.json",
+            "sha256": "0c0ea35f3230ce9c0d3d9d31ad53f0981ea96639f4c1caf40073fec03d1f6bc0"
+          }
+        }
+      },
+      "self-contained": {
+        "clientCommit": "d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5",
+        "project": "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+        "profile": "Default",
+        "configuration": "Release",
+        "sdk": "10.0.404",
+        "rid": "win-x64",
+        "mode": "self-contained",
+        "fileCount": 301,
+        "bytes": 226495443,
+        "dllSha256": "735a4166b8a4c70d1d53858c7f0f69d8269fe6047984d8eed8881c0667fc631f",
+        "apphostSha256": "a3fb008b34f5aad9238558dc5a1f5a75cf473ce82e2ba091f57b1835c37d112c",
+        "lockSha256": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+        "noticesSha256": "660dc56b3d6d69e8fa89545b909a6b0cd5590e12eeebc2f69bbf734373dda1ad",
+        "msbuild": {
+          "PublishProfileImported": "false",
+          "PublishProfileName": "",
+          "Configuration": "Release",
+          "RuntimeIdentifier": "win-x64",
+          "SelfContained": "true",
+          "PublishSelfContained": "",
+          "PublishDir": "bin/Release/net10.0/win-x64/publish/"
+        },
+        "restoreExitCode": 0,
+        "publishExitCode": 0,
+        "noticesExitCode": 0,
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.15"
+        },
+        "noticeDependencyCount": 44,
+        "runtimePacks": [
+          "Microsoft.NETCore.App.Runtime.win-x64"
+        ],
+        "runtimeTarget": ".NETCoreApp,Version=v10.0/win-x64",
+        "runtimeConfigSha256": "32d651a52e786c721e7a5e684ee52076cfa76990bb4c02e7476ca0a81dacda87",
+        "native": {
+          "outcome": "PASS",
+          "scenario": "self-contained-window-startup-shutdown",
+          "runtime": ".NET 10.0.15",
+          "exitCode": 0,
+          "archiveBytes": 82729111,
+          "archiveSha256": "6ce5bea6053454e55b26a773d958355c15b420b285443992d78dbf0b4b2b7017",
+          "receipt": {
+            "file": "runtime-default.receipt.json",
+            "sha256": "d83dfbc07a78efaaf4701cdb0e88ee1c8079fb5d90999b50fc49661fd4d2935d",
+            "rawSha256": "2467941711d466cd5e8337c6150e626a637c194ad48170c147e83f2f9ebd08dc",
+            "storedWithTrailingLf": true
+          }
+        }
+      }
+    },
+    "spike": {
+      "framework-dependent": {
+        "clientCommit": "d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5",
+        "project": "spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj",
+        "profile": "LaptopWinX64",
+        "configuration": "Release",
+        "sdk": "10.0.404",
+        "rid": "win-x64",
+        "mode": "framework-dependent",
+        "fileCount": 69,
+        "bytes": 137890817,
+        "dllSha256": "35406c6562fb87a2ce5a8eb3bf996d97e7ee6b535866b6bca63181b482eceefd",
+        "apphostSha256": "e5e79012ed116258e9fbb87278979a60cdc1bbed4710846b21c33728f972e643",
+        "lockSha256": "89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa",
+        "noticesSha256": "6b8c2cd62e78219fdcd8e189537baadd0e90772a8e60459996237d7bd75b5be2",
+        "msbuild": {
+          "PublishProfileImported": "true",
+          "PublishProfileName": "LaptopWinX64",
+          "Configuration": "Release",
+          "RuntimeIdentifier": "win-x64",
+          "SelfContained": "false",
+          "PublishSelfContained": "false",
+          "PublishDir": "bin/LaptopWinX64/publish/"
+        },
+        "restoreExitCode": 0,
+        "publishExitCode": 0,
+        "noticesExitCode": 0,
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.0"
+        },
+        "noticeDependencyCount": 32,
+        "runtimePacks": [],
+        "runtimeTarget": ".NETCoreApp,Version=v10.0/win-x64",
+        "runtimeConfigSha256": "7b0b415355489e6e5287f5f55643dc8b23c1b8730de6ed62e1886a0c3714e21b",
+        "noticeInventory": {
+          "file": "spike-notices.json",
+          "sha256": "6b8c2cd62e78219fdcd8e189537baadd0e90772a8e60459996237d7bd75b5be2"
+        },
+        "native": {
+          "outcome": "PASS",
+          "scenario": "Nested Sales idle startup, vi-VN, 100 rows",
+          "runtime": ".NET 10.0.16",
+          "exitCode": 0,
+          "receipt": {
+            "file": "native-spike.json",
+            "sha256": "fb500f8dfdd950e3c9c742f58e7bee1134cb47d3a39ffc4cb71c1f16abbf126f"
+          }
+        }
+      },
+      "self-contained": {
+        "clientCommit": "d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5",
+        "project": "spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj",
+        "profile": "Default",
+        "configuration": "Release",
+        "sdk": "10.0.404",
+        "rid": "win-x64",
+        "mode": "self-contained",
+        "fileCount": 258,
+        "bytes": 218388424,
+        "dllSha256": "35406c6562fb87a2ce5a8eb3bf996d97e7ee6b535866b6bca63181b482eceefd",
+        "apphostSha256": "e5e79012ed116258e9fbb87278979a60cdc1bbed4710846b21c33728f972e643",
+        "lockSha256": "89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa",
+        "noticesSha256": "3ed08ff5b319fe0641c939e5f484d7f5df88882cc35398b77315e5e782030c2e",
+        "msbuild": {
+          "PublishProfileImported": "false",
+          "PublishProfileName": "",
+          "Configuration": "Release",
+          "RuntimeIdentifier": "win-x64",
+          "SelfContained": "true",
+          "PublishSelfContained": "",
+          "PublishDir": "bin/Release/net10.0/win-x64/publish/"
+        },
+        "restoreExitCode": 0,
+        "publishExitCode": 0,
+        "noticesExitCode": 0,
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.15"
+        },
+        "noticeDependencyCount": 33,
+        "runtimePacks": [
+          "Microsoft.NETCore.App.Runtime.win-x64"
+        ],
+        "runtimeTarget": ".NETCoreApp,Version=v10.0/win-x64",
+        "runtimeConfigSha256": "32d651a52e786c721e7a5e684ee52076cfa76990bb4c02e7476ca0a81dacda87"
+      }
+    }
+  }
+}

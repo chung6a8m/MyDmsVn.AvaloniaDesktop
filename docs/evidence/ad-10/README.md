@@ -11,22 +11,22 @@
 
 Các workflow, project `.csproj`, package locks, SDK/package/backend pins và nguồn nghiệp vụ không đổi. Thay profile publish không tự giảm disk của NuGet cache/restore; số tiết kiệm thực tế phải được đo.
 
-## Trạng thái kiểm chứng
+## Kết quả kiểm chứng
 
-Các kết quả tooling/CI theo tested SHA sẽ được ghi trong phần execution record và PR. Trước khi có log tương ứng, không suy PASS từ bảng yêu cầu bên dưới.
+Lượt Windows trên source `d37eb83` đạt locked restore, publish và startup FDD cho cả hai project. Bảng dưới đây tóm tắt phạm vi đã kiểm. Hồ sơ từng lượt giữ SHA riêng.
 
 | Lớp | Điều kiện | Giới hạn |
 | --- | --- | --- |
 | Repository | Validator, links, encoding và whitespace | Không chứng minh MSBuild import |
 | Python tooling | FDD/SCD shape, notices, native receipt rules và default-path regressions | Synthetic fixture/process mock; không khởi chạy .NET |
 | Corpus/route | Frozen corpus và 57 route pairs | Không phải HTTPS/SQL run mới |
-| Runtime boundaries | MSBuild đánh giá graph project/runtime | BLOCKED_ENVIRONMENT khi thiếu dotnet; CI có gate riêng |
-| CI Default | Các workflow hiện hữu trên remote HEAD | Không tự chứng minh profile laptop FDD |
-| Laptop locked restore/publish | SDK đúng pin; package win-x64 FDD; lockfiles không đổi | NOT_RUN trong môi trường sửa PR thiếu .NET SDK |
-| Laptop native | Apphost ngoài checkout, exact source/hash, mở/đóng/cancel, shared runtime thật | NOT_RUN trong môi trường Linux không có Windows desktop |
-| Disk trước/sau | Cùng source/SDK/project/RID, fresh outputs, notices và metric rõ | NOT_MEASURED |
+| Runtime boundaries | MSBuild đánh giá graph project/runtime | PASS trên Windows, 5 project và 7 edges |
+| CI Default | Các workflow hiện hữu trên [PR #20](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20/checks) | Ubuntu còn vướng restore backend pin trong bước replay OpenAPI |
+| Laptop locked restore/publish | SDK đúng pin; package win-x64 FDD; lockfiles không đổi | PASS cho runtime và spike với SDK 10.0.404 |
+| Laptop native | Apphost ngoài checkout và kiểm SHA/hash bằng receipt | PASS cho runtime mở/đóng/cancel và spike dựng lưới Nested Sales 100 dòng ở trạng thái idle |
+| Disk trước/sau | Cùng source, SDK, project, RID và notices trong output mới | MEASURED cho tổng độ dài tệp publish |
 
-Không ghi `LOCAL VERIFIED` cho các case laptop chưa chạy. B trial `NOT_REQUESTED`; native qualification AD-01B/06/07B giữ trạng thái riêng. PR tạo reviewable, merge/closeout cần Owner acceptance sau khi xem evidence và giới hạn.
+`LOCAL VERIFIED` áp dụng cho các ca Windows trong hồ sơ này. B trial `NOT_REQUESTED`. AD-10 giữ `IN_PROGRESS` trong khi CI còn lỗi replay backend và PR chờ Owner.
 
 ## Cách bổ sung kết quả laptop
 
@@ -56,4 +56,40 @@ Ghi source tested SHA và evidence commit riêng. Sau commit chỉ chứa eviden
 
 [Machine-readable record và hashes](runs/e5ca8843e094ea20ecccf13e33afb04bc41fe64d/linux-tooling/verification.json) · [65 tests raw log](runs/e5ca8843e094ea20ecccf13e33afb04bc41fe64d/linux-tooling/tooling.txt) · [Runtime boundary environment error](runs/e5ca8843e094ea20ecccf13e33afb04bc41fe64d/linux-tooling/runtime-boundaries.txt).
 
-Commit tiếp theo chỉ ghi evidence và progress của kế hoạch; không sửa profiles, tools, tests hay cấu hình. Khi kế thừa kết quả, giữ nguyên tested source SHA trên và xác nhận delta docs/evidence. Kết quả CI trên PR HEAD được ghi riêng trong PR; không coi trạng thái runtime-boundaries local là PASS từ CI. Increment giữ `IN_PROGRESS` để hoàn tất qualification laptop FDD.
+Commit tiếp theo chỉ ghi evidence và progress của kế hoạch; không sửa profiles, tools, tests hay cấu hình. Khi kế thừa kết quả, giữ nguyên tested source SHA trên và xác nhận delta docs/evidence. Kết quả CI trên PR HEAD được ghi riêng trong PR; không coi trạng thái runtime-boundaries local là PASS từ CI. Lượt Windows dưới đây bổ sung bằng chứng riêng cho publish và native startup FDD.
+
+## Lượt Windows x64 ngày 2026-12-13
+
+Source `d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5`, tree `53f3cb57c3302f44cc236185ced5abae0275b638`, backend contract `4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125`. Máy Acer Nitro AN515-58, Intel Core i7-12700H, Windows 11 Home Single Language build 26300 x64, phiên desktop tương tác. Dùng Python 3.14.1 và SDK x64 10.0.404 từ ZIP Microsoft đã kiểm SHA-512, thêm đường dẫn SDK vào `PATH` của phiên chạy. Apphost FDD dùng .NET x64 cài sẵn trên máy. [Hồ sơ máy đọc được](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/verification.json).
+
+| Gate | Kết quả |
+| --- | --- |
+| Repository, whitespace, protected paths | PASS. Validator kiểm 940 tệp và 677 liên kết nội bộ trên source đã test |
+| Frozen corpus và route inventory | 187 tệp verified, 57 route pairs, 0 thiếu/thừa/trùng |
+| Tooling và contract | 65/65 Python, 75/75 xUnit contract |
+| Runtime | Locked restore và Release build PASS với 0 warning/error. Boundaries 5 project, 7 edges. API 317/317, Core 95/95, Avalonia Headless 125/125 |
+| Platform | Hai lần chạy có 56 PASS và 1 FAIL khi dọn `drafts.sqlite3-journal` còn bị khóa trong ca kill-process. Chạy riêng cùng source, cấu hình và bộ test đạt 57/57 |
+| Review | Bổ sung kiểm tra tệp runtime còn sót như `clrjit.dll`, `clrgc.dll`, `createdump.exe`, `mscordaccore.dll`. Regression cho notices và smoke đã fail trước sửa và pass sau sửa. Label desktop trong report FDD ghi theo phạm vi verifier quan sát được |
+
+Các suite trong lượt đạt có 0 skip. MSBuild xác nhận hai project import `LaptopWinX64` với `Release`, `win-x64` và `SelfContained=false`. Cả hai locked restore, publish và thu thập notices thành công. Bản FDD của cả hai project yêu cầu `Microsoft.NETCore.App 10.0.0` và thực chạy `.NET 10.0.16`. Runtime FDD xác nhận mở, đóng, cancellation và hash DLL. Spike FDD xác nhận dựng lưới Nested cho fixture Sales 100 dòng, `vi-VN`, ngoài checkout và tự thoát mã 0. [Runtime smoke](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/native-smoke.json) · [Spike receipt](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/native-spike.json) · [Runtime notices](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/runtime-notices.json) · [Spike notices](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/spike-notices.json).
+
+Lệnh restore và publish theo [hướng dẫn laptop](../../development/laptop-release.md), với `--inventory --deployment-mode framework-dependent` cho notices. Runtime smoke dùng `tools/verify-runtime-smoke.py` với mode FDD tường minh. Probe spike gọi apphost đã copy vào thư mục tạm ngoài checkout với các đối số sau. Hàm `validate` của `spikes/ad-00b/native-launch.py` kiểm lưới, RID, revision và hash DLL từ receipt.
+
+```powershell
+GridLookupDock.Spike.exe --renderer nested --editor-culture vi-VN --fixture sales --rows 100 --native-probe <report.json>
+```
+
+### Kích thước publish
+
+Cùng source, SDK 10.0.404 và `win-x64`. Hai chế độ dùng thư mục mới và cùng tùy chọn notices `--inventory`. Default truyền `--self-contained true` và bỏ tham số profile. Số byte là tổng độ dài tệp sau notices. Cache, peak disk và allocated disk size chưa đo.
+
+| Project | Default self-contained | LaptopWinX64 FDD | Giảm |
+| --- | ---: | ---: | ---: |
+| Runtime | 301 tệp / 226 495 443 byte | 112 tệp / 145 997 836 byte | 80 497 607 byte (35,54%) |
+| Spike | 258 tệp / 218 388 424 byte | 69 tệp / 137 890 817 byte | 80 497 607 byte (36,86%) |
+
+Archive runtime giảm từ 82 729 111 xuống 45 421 404 byte. Smoke Default runtime trên cùng máy đạt với .NET 10.0.15 đi kèm. Hai bản sao receipt runtime trong repo được thêm LF cuối tệp theo quy ước Git. Hồ sơ ghi cả hash raw của verifier và hash bản lưu. Spike Default chỉ được publish và kiểm notices để đối chiếu kích thước tại laptop. [Default runtime receipt](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/runtime-default.receipt.json) · [Hash và số liệu](runs/d37eb83b106a0b5b88f009bc7a29ea21ed9a8bc5/win-x64/verification.json).
+
+### Giới hạn CI
+
+CI trên source trước bản sửa tệp sót đạt 12/13 jobs. Check Contracts Ubuntu dừng tại locked restore cho replay OpenAPI của backend đã pin vì `NU1903` trên `Microsoft.Bcl.Cryptography 10.0.2`. Kết quả CI của HEAD PR được theo dõi trong tab Checks. Bản laptop này kiểm startup runtime và layout ban đầu của spike. Đăng nhập, luồng nghiệp vụ, IME, nâng cấp và HTTPS/SQL live nằm ngoài lượt smoke. [Check Ubuntu](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49002529869/job/150722403957) · [Advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [PR #20 Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20/checks).
