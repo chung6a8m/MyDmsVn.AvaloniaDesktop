@@ -4,7 +4,7 @@
 
 ## Trạng thái bàn giao
 
-Router, Client publish guard và adapter Backend nằm trong [PR #23](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23). Xem [roadmap](../roadmap/README.md) và bằng chứng theo SHA tại PR. Windows Native audit của Backend là prerequisite cho live. B NOT_REQUESTED.
+Router, Client publish guard và adapter Backend nằm trong [PR #23](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23). Xem [roadmap](../roadmap/README.md) và bằng chứng theo SHA tại PR. Pin có Windows Native audit đã qua Native SQL, oracle và Stop/Resume trên fixture Integration schema13. [Parity và bằng chứng theo SHA](../evidence/ad-dev-01/pin-parity.md). B NOT_REQUESTED.
 
 ## Gate tài liệu tại mốc bàn giao ban đầu
 

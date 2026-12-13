@@ -1,6 +1,6 @@
 ﻿# AD-DEV-01 — Kiểm chứng LaptopNative
 
-Windows 11 x64 build 26300, PowerShell 7.7.0, Python 3.14.1 và SDK .NET 10.0.405. Chạy trong checkout hiện tại, với Backend product và tools ở hai checkout Git riêng. PR giữ Draft và increment ở IN_PROGRESS. [PR #23](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23) · [Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23/checks)
+Windows 11 x64 build 26300, PowerShell 7.7.0, Python 3.14.1 và SDK .NET 10.0.405. Chạy trong checkout hiện tại, với Backend product và tools ở hai checkout Git riêng. Đây là lượt kiểm chứng pin cũ khi increment ở IN_PROGRESS. [Bàn giao pin Native audit và live](pin-parity.md). [PR #23](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23) · [Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/23/checks)
 
 - Client code `87bb3e9e156134edb32fc3fbe063feb9ec88b696`, tree `7ae9567ab344fa9c675a92f29e4b794f6a4e18b9`.
 - Backend product `69a50c73468fc4536fc203503412c89548d4a14b`, tree `e6a05a33bdc29b285cc5b1e424d0655ec4cb5d7a`.

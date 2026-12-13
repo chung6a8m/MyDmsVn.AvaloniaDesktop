@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "executionMode": "LaptopNative",
+  "clientSource": {
+    "sha": "33f17261be42dcd067302658034fe65b00f5ff08",
+    "tree": "2f10e1568451d1f089f15462356289ea0e95af2e",
+    "treeState": "clean"
+  },
+  "backendSource": {
+    "sha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "tree": "f4e22c9a659afacd56a8368bde79c013cc67f60f",
+    "treeState": "clean"
+  },
+  "backendTools": {
+    "sha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "tree": "f4e22c9a659afacd56a8368bde79c013cc67f60f",
+    "treeState": "clean"
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "sdk": "10.0.405"
+  },
+  "parity": {
+    "referenceBlobs": 11,
+    "corpusBlobs": 187,
+    "httpMethodPathPairs": 57,
+    "developmentStatus": 200,
+    "productionStatus": 404,
+    "rawOpenApiSha256": "84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192"
+  },
+  "clientRuntime": {
+    "actual": ".NET 10.0.16",
+    "nativeStartupShutdown": {
+      "status": "PASS",
+      "passed": 1,
+      "receiptSha256": "8d77083c89d37c9da3074a77bdf37e5f8afb2ade4383b83e0ab34666166c639b"
+    }
+  },
+  "hostPublication": {
+    "profile": "LaptopWinX64",
+    "configuration": "Release",
+    "rid": "win-x64",
+    "selfContained": false,
+    "projectGuard": true,
+    "requiredRuntime": [
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "10.0.0"
+      },
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "10.0.0"
+      }
+    ],
+    "profileSha256": "f1ce1722ee6936ba3383b91165eca389d3aad281a05949b5f42579db3ebb67b5",
+    "lockSha256": "c991e6818a26afc1eef22530b15b5493060fd222360fe81a6d6554115a5fede4",
+    "restoreAssetsSha256": "0fd631488890d5eb93e2cbc6c309021e6368db016605057bf150a9f42a3bf177",
+    "receiptSha256": "af4c0466f2dbbf41e4f22d6cb47cb189450b2d96541a7af5c7a7ce45db9b7189",
+    "sidecarSha256": "c13c1be5650bce570330bf3912e456aed88ed54b04f910c234417d1ab5c77ff0",
+    "fileCount": 58,
+    "assemblySha256": "68a4ae371bd8cc76f33098e696568762f72f86b3cf5cc59268a41108f52e43d2"
+  },
+  "liveSql": {
+    "status": "PASS",
+    "schemaTarget": 13,
+    "fixtureProfile": "schema13-live",
+    "fixtureManifestSha256": "c16bc2549d204642ebc2f82c0d44d6142b20ffc0cbf441e619ad62e022adc2a6",
+    "productVersion": "14.0.2160.6",
+    "edition": "Developer Edition (64-bit)",
+    "compatibility": 140,
+    "tls": "EncryptedLoopback",
+    "seedSha256": "0fecfa8a8692c72be21f5a174c54e5b1d15e50044b4d2498e8c7e1457fb8411f",
+    "identityVerifiedByProvider": true,
+    "roleChecks": [
+      "runtime admission",
+      "migration",
+      "SELECT-only oracle"
+    ],
+    "fixtureReceiptSha256": "98cf19b4d037a55707291e8d54aad783b70ae386509d0e91b3e7551fadbd8acd",
+    "providerSmokeSha256": "7cbdd89be928db85120fe7997c2be49140c47f62bc272642c05027f0a977208b",
+    "grantFiles": [
+      {
+        "path": "Provision-MyDmsVnDesktopApiGrants.sql",
+        "bytes": 3153,
+        "sha256": "054ea38bc0c1b6f798ee4049c69a6df8bbe893ede4870ba8ad58d0e3ca896515"
+      },
+      {
+        "path": "Provision-MyDmsVnWebPrincipals.sql",
+        "bytes": 17240,
+        "sha256": "da1a64055c9775f16c70f78e5049f06539774a38eed9c798bae9724d8c8ef692"
+      }
+    ],
+    "scenarios": [
+      "Publish",
+      "Create",
+      "Migrate",
+      "Seed",
+      "Verify",
+      "Start",
+      "LoginAndRead",
+      "CreateSalesDraft",
+      "Oracle",
+      "Restart",
+      "OracleAfterRestart",
+      "Stop"
+    ],
+    "passed": 12,
+    "failed": 0,
+    "notRun": 0,
+    "migrator": {
+      "fileCount": 77,
+      "inventorySha256": "9a942772c53c732498aa941e34cf7e407720f990451d076a128883639a0def33",
+      "assemblySha256": "f8d8f4ebe6531ebf0fa469b80613bf5cfbbfadf2cbef48a7530b26aef0e548ca"
+    }
+  },
+  "stopResume": {
+    "schemaVersion": 1,
+    "executionMode": "LaptopNative",
+    "scenario": "StopResumeWithClientState",
+    "status": "PASS",
+    "backendSourceSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "toolsSha": "2f7dcb5519c3eea231dc6d703a6630a061e51b96",
+    "schemaTarget": 13,
+    "engine": "14.0.2160.6",
+    "edition": "Developer Edition (64-bit)",
+    "tls": "EncryptedLoopback",
+    "audit": "WindowsProtected",
+    "integrationPreflightSha256": "38a23140e9e596cb8721ab5627248803c56a4d35b58e631e9344961a101e7f56",
+    "launchReceiptsSha256": [
+      "6844edd0c6f834dd12a60037afd89f555cf0ac7d740c574bac644e48f1151e1a",
+      "cef5b73d0b3baedca3a9fca6991bbe8e3833211e48668163684b8dd625a6dcea"
+    ],
+    "hostCoreRuntimeVersions": [
+      "10.0.16",
+      "10.0.16"
+    ],
+    "sameDb": true,
+    "sameEpoch": true,
+    "sameOrigin": true,
+    "finalHostStopped": true,
+    "sameSqlServiceProcess": true,
+    "beforeClient": {
+      "status": "PASS",
+      "stage": "before",
+      "sqliteSha256": {
+        "drafts/drafts.sqlite3": "d8cd84141725267a770b8d797f70660c32015c3d7ca41f1b8520fb9c8f99a9f3",
+        "pending/pending-operations.sqlite3": "805c9974b1123bd3a0facc152c12690fa553a2312c485212c57f96106365ff29"
+      },
+      "clientSmokeSha256": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+      "stateReceiptSha256": "4db1860c507a4f5fa4de100c5c57968c36cf8c775d7fb2ebc68f1b12a3709b50",
+      "hookSourceSha256": "bad3949446754f8ea9ad28c406f2473cc63e0eec74562502ca5f536e585e3677",
+      "hookAssemblySha256": "91beb8f7b88e7deba4255ffe447b24e4860f76bca346d7e8c6483f1d33aaf06f",
+      "clientSourceSha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "httpRequests": 0
+    },
+    "afterClient": {
+      "status": "PASS",
+      "stage": "after",
+      "sqliteSha256": {
+        "drafts/drafts.sqlite3": "d8cd84141725267a770b8d797f70660c32015c3d7ca41f1b8520fb9c8f99a9f3",
+        "pending/pending-operations.sqlite3": "805c9974b1123bd3a0facc152c12690fa553a2312c485212c57f96106365ff29"
+      },
+      "clientSmokeSha256": "b8c881be6b570be4a704bb74463b5e17bf3d2271259b4394b1beee532ae35f3d",
+      "stateReceiptSha256": "3bc4d5103af955505db76c18549ab905be7a941cfb5224e084b10dd38fbfa80f",
+      "hookSourceSha256": "bad3949446754f8ea9ad28c406f2473cc63e0eec74562502ca5f536e585e3677",
+      "hookAssemblySha256": "91beb8f7b88e7deba4255ffe447b24e4860f76bca346d7e8c6483f1d33aaf06f",
+      "clientSourceSha": "33f17261be42dcd067302658034fe65b00f5ff08",
+      "httpRequests": 0
+    }
+  },
+  "cleanup": {
+    "status": "PASS",
+    "temporaryServerGrantsRevoked": 3,
+    "fixtureRetained": true,
+    "finalHostStopped": true
+  },
+  "sidecarsSha256": {
+    "live": "265df0bec2697ac9e3e7da76a76687bfdf0b2c4238545fc4d5023cb7b6bd87fc",
+    "client": "8792ae1b29a700371f158ccb1e420ee7535c975a44153ba12f5b4877d65466b9",
+    "openApi": "5e809d7a7db1ebcaf57f1f3c11e2cec9d6c69a7dfd5afe1ced24b422bab9f75a",
+    "stopResume": "85adfc6e8f65ef788e52e0c219330ac8be087e8e46087c2c1031cfd852423ebb",
+    "cleanup": "403f7416acb9de6d92dfd9827431f3bfd48b8bb82e6eb4364007d4d7ff679201"
+  },
+  "localLifecycleHelperSha256": {
+    "verify-stop-resume.ps1": "47d2f356147282eb7272f601c491763cb5cabe1d6f0cefad584b445235a859f9",
+    "client-state-lifecycle.py": "2fe3bd614668e06a310ff873abe06718492eb698a2f01285f895cc60d7a82526"
+  },
+  "b": "NOT_REQUESTED"
+}
