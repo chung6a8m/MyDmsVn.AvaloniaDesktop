@@ -10,6 +10,7 @@ param(
     [string] $ConfigPath,
     [string] $Scenario,
     [switch] $PrepareFixture,
+    [switch] $AllowEncryptedLoopback,
     [switch] $NativeSmoke
 )
 
@@ -31,6 +32,7 @@ foreach ($option in $options.GetEnumerator()) {
     if ($option.Value) { $arguments += @($option.Key, $option.Value) }
 }
 if ($PrepareFixture) { $arguments += '--prepare-fixture' }
+if ($AllowEncryptedLoopback) { $arguments += '--allow-encrypted-loopback' }
 if ($NativeSmoke) { $arguments += '--native-smoke' }
 & python (Join-Path $PSScriptRoot 'workflow.py') @arguments
 exit $LASTEXITCODE

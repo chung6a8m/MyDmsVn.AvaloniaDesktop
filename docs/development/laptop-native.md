@@ -48,7 +48,7 @@ Trước invocation, kiểm tra compatibility của tools SHA với profile, sch
 
 ## 4. SQL native và vòng đời dữ liệu
 
-Dùng config private ngoài Git để chọn instance đang cài trên laptop. SQL Server 2017 Developer là expectation ban đầu, không phải kết quả đo. Preflight đọc server/database identity, engine version/edition, compatibility, schema/fingerprint và quyền đúng với scenario. Dùng TLS xác minh được cho SQL và HTTPS; không bật `TrustServerCertificate=true`, `sqlcmd -C` hoặc bỏ kiểm HTTPS để vượt lỗi.
+Dùng config private ngoài Git để chọn instance đang cài trên laptop. SQL Server 2017 Developer là expectation ban đầu, không phải kết quả đo. Preflight đọc server/database identity, engine version/edition, compatibility, schema/fingerprint và quyền đúng với scenario. Dùng Verified TLS mặc định cho SQL và xác thực chứng chỉ cho HTTPS. Ngoại lệ SQL `EncryptedLoopback` chỉ áp dụng fixture Integration mới đã được Owner cho phép ở phần lệnh bên dưới.
 
 Ví dụ oracle trong các probe dùng biến thể **sqlcmd ODBC** có hỗ trợ `-N`, endpoint TCP/port và database lấy đúng từ fixture đã xác minh. Xác định binary/version trước khi dùng; không chuyển cú pháp mù sang sqlcmd Go hoặc dùng lệnh tạo/start SQL của công cụ. `-N` yêu cầu encryption với certificate validation khi không có `-C`; giữ password trong cơ chế secret đã bảo vệ, không `-P` hoặc log connection string. Nếu phiên bản công cụ cần cú pháp khác, provider chọn cú pháp tương thích đã kiểm tra hoặc trả BLOCKED, không hạ TLS. [Microsoft: sqlcmd variants và encryption options](https://learn.microsoft.com/en-us/sql/tools/sqlcmd/sqlcmd-utility?view=sql-server-ver17).
 
@@ -99,11 +99,11 @@ $backend = @{
     -OutputPath artifacts/laptop/host-01
 ```
 
-`$backendGit` có thể là Git object store chứa pin. Host cần checkout sạch ở pin `69a50c73468fc4536fc203503412c89548d4a14b` và checkout provider sạch riêng. Publish Host chạy Build preflight và ghi receipt dưới `host-publication/`. Có thể bỏ `-NativeSmoke` để chỉ publish Runtime, hoặc chọn Spike để publish spike. Spike chưa có smoke tự động trong wrapper.
+`$backendGit` có thể là Git object store chứa pin. Host cần checkout sạch ở pin `2f7dcb5519c3eea231dc6d703a6630a061e51b96` và checkout provider sạch riêng. Publish Host chạy Build preflight và ghi receipt dưới `host-publication/`. Có thể bỏ `-NativeSmoke` để chỉ publish Runtime, hoặc chọn Spike để publish spike. Spike chưa có smoke tự động trong wrapper.
 
-`-Task Live -Scenario SalesDraft -PrepareFixture -ConfigPath <private-json>` chọn duy nhất smoke của provider trên Integration `schema13-live`, với các tham số Backend như trên. `-PrepareFixture` cho phép provider gọi tường minh Create, Migrate, Seed và Verify trên database synthetic mới. Provider điều phối HTTPS, draft trên server, SELECT-only oracle và Stop/Start/Stop. Giữ config riêng ngoài checkout. Router giữ file config ở chế độ chỉ đọc cho đến khi provider kết thúc. Client chỉ chấp nhận Verified SQL TLS theo OWN-AD-04. Smoke này chưa kiểm draft/pending cục bộ của Client, schema18/23 hoặc CI-only fault scenarios.
+`-Task Live -Scenario SalesDraft -PrepareFixture -ConfigPath <private-json>` chọn duy nhất smoke của provider trên Integration `schema13-live`, với các tham số Backend như trên. `-PrepareFixture` cho phép provider gọi tường minh Create, Migrate, Seed và Verify trên database synthetic mới. Provider điều phối HTTPS, draft trên server, SELECT-only oracle và Stop/Start/Stop. Giữ config riêng ngoài checkout. Router giữ file config ở chế độ chỉ đọc cho đến khi provider kết thúc. Verified SQL TLS là mặc định. Owner cho phép ngoại lệ `EncryptedLoopback` theo OWN-VPS-15 cho fixture Integration mới ở đây. Dùng `-AllowEncryptedLoopback` cùng `sqlTlsMode=EncryptedLoopback`. Provider đối chiếu transport và cổng TCP loopback của mọi kết nối. Smoke này chưa kiểm draft/pending cục bộ của Client, schema18/23 hoặc CI-only fault scenarios.
 
-Với pin hiện hành, Live **BLOCKED** trước khi chuẩn bị fixture vì Host chưa có capability Windows Native audit. Đổi pin hoặc backport capability cần công việc riêng đã được Owner giao. Provider build preflight và Host publication có thể chạy độc lập với live SQL.
+Pin hiện hành có capability Windows Native audit. [Đối chiếu pin và trạng thái live](../evidence/ad-dev-01/pin-parity.md). Provider build preflight và Host publication có thể chạy độc lập với live SQL.
 
 ### Guard cần có hiệu lực thật
 

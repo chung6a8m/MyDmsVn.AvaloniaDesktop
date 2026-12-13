@@ -23,6 +23,10 @@ Quyết định này mở rộng [OWN-AD-03](OWN-AD-03.md) sang toàn bộ vòng
 8. Giữ HTTPS/SQL TLS được xác minh, principal runtime hạn chế, migration principal riêng và oracle chỉ đọc. Native fixture cần entry point mới được kiểm soát; không giả cờ CI hoặc sửa admission của `provision-isolated-ci`.
 9. Thiếu prerequisite thì ghi `BLOCKED`/`NOT_RUN` cho gate bị ảnh hưởng và tiếp tục phần độc lập. Không đổi nhãn skip thành PASS hay tuyên bố `LOCAL VERIFIED` từ static check.
 
+## Ngoại lệ Integration AD-DEV-01 được Owner duyệt
+
+Ngày 2026-12-13, Owner chọn `EncryptedLoopback` riêng cho fixture Integration mới để chạy AD-DEV-01 trên SQL Server 2017 đã cấu hình. Runner yêu cầu opt-in ở lệnh Live và private config. Provider xác nhận mọi kết nối SQL dùng encryption và TCP loopback literal, đúng instance, cổng, DB, principal và ownership. Verified là mặc định cho SQL. Dev, B, CI và production nằm ngoài ngoại lệ Client này. HTTPS vẫn xác thực chứng chỉ. [OWN-VPS-15](https://github.com/chung6a8m/MyDmsVn-Vps/blob/2f7dcb5519c3eea231dc6d703a6630a061e51b96/docs/decisions/OWN-VPS-15.md)
+
 ## Phân công hai repo
 
 Backend sở hữu native SQL preparation, Host publication và process lifecycle. Client sở hữu publish runtime/spike, lựa chọn verification task, gọi công cụ Backend bằng nguồn/phiên bản tường minh và tập hợp evidence. Chỉ tooling phát triển được điều phối hai checkout; runtime Client và build/CI thông thường vẫn độc lập với sibling repository và SQL provider.

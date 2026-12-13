@@ -79,6 +79,21 @@ class LaptopWorkflowTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(workflow.Blocked):
                 workflow.check_fixture_config(config | {key: wrong}, "a" * 40, "b" * 40)
 
+    def test_loopback_exception_requires_explicit_opt_in_on_new_integration_fixture(self):
+        pin, tools = "a" * 40, "b" * 40
+        config = {"schemaVersion": 1, "executionMode": "LaptopNative",
+                  "backendSourceSha": pin, "toolsSha": tools,
+                  "purpose": "Integration", "schemaTarget": 13, "fixtureProfile": "schema13-live",
+                  "fixtureId": "c" * 32, "expectedSqlDatabaseName": "MyDmsVn_LaptopIT_" + "c" * 32,
+                  "sqlTlsMode": "EncryptedLoopback"}
+        with self.assertRaises(workflow.Blocked):
+            workflow.check_fixture_config(config, pin, tools)
+        self.assertEqual(workflow.check_fixture_config(config, pin, tools, allow_encrypted_loopback=True),
+                         "EncryptedLoopback")
+        with self.assertRaises(workflow.Blocked):
+            workflow.check_fixture_config(config | {"purpose": "Development"}, pin, tools,
+                                          allow_encrypted_loopback=True)
+
     def test_artifact_inventory_rejects_forgery(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
@@ -213,7 +228,7 @@ class LaptopNativeInputTests(unittest.TestCase):
                       "fixtureId": "1" * 32, "expectedSqlDatabaseName": "MyDmsVn_LaptopIT_" + "1" * 32,
                       "sqlTlsMode": "Verified"}
             args = argparse.Namespace(task="Live", backend_tools_sha=tools_sha, prepare_fixture=True,
-                                      scenario="SalesDraft", config_path=config_path)
+                                      scenario="SalesDraft", config_path=config_path, allow_encrypted_loopback=False)
 
             def run(argv, **kwargs):
                 self.assertEqual(argv[0], "git")

@@ -29,7 +29,7 @@ Chi tiết: [technology stack](docs/architecture/technology-stack.md), [offline 
 
 ## Backend được ghim
 
-Baseline nguồn: [`69a50c73468fc4536fc203503412c89548d4a14b`](https://github.com/chung6a8m/MyDmsVn-Vps/commit/69a50c73468fc4536fc203503412c89548d4a14b), được requalify trong AD-11 ngày 13/12/2026. [backend-contract.lock.json](backend-contract.lock.json) lưu commit, Git blob SHA và SHA-256 của các nguồn tham chiếu đã đọc.
+AD-DEV-01 dùng baseline nguồn [`2f7dcb5519c3eea231dc6d703a6630a061e51b96`](https://github.com/chung6a8m/MyDmsVn-Vps/commit/2f7dcb5519c3eea231dc6d703a6630a061e51b96) có Windows Native audit. [Đối chiếu pin](docs/evidence/ad-dev-01/pin-parity.md). [backend-contract.lock.json](backend-contract.lock.json) lưu commit, Git blob SHA và SHA-256 của các nguồn tham chiếu đã đọc.
 
 Corpus offline đã nhập 187 file. Xem [biên nhận và cách tái lập](docs/contracts/import-provenance.md), [capability profiles](docs/contracts/supported-capability-profiles.md) và [điều kiện capture live OpenAPI](docs/contracts/openapi-capture.md).
 

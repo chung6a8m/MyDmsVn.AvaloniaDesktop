@@ -59,6 +59,7 @@ def arguments(argv):
     parser.add_argument("--config-path", type=Path)
     parser.add_argument("--scenario", choices=["SalesDraft"])
     parser.add_argument("--prepare-fixture", action="store_true")
+    parser.add_argument("--allow-encrypted-loopback", action="store_true")
     parser.add_argument("--native-smoke", action="store_true")
     args = parser.parse_args(argv)
     if args.task == "Build" and args.project not in (None, "Solution", *PROJECTS):
@@ -69,8 +70,9 @@ def arguments(argv):
         parser.error("Project is only accepted for Build or Publish")
     if args.native_smoke and (args.task, args.project) != ("Publish", "Runtime"):
         parser.error("NativeSmoke requires Publish Runtime")
-    if args.task != "Live" and (args.config_path or args.scenario or args.prepare_fixture):
-        parser.error("ConfigPath, Scenario and PrepareFixture are only accepted for Live")
+    if args.task != "Live" and (args.config_path or args.scenario or args.prepare_fixture
+                                or args.allow_encrypted_loopback):
+        parser.error("ConfigPath, Scenario, PrepareFixture and AllowEncryptedLoopback are only accepted for Live")
     if args.task != "Live" and args.project != "Host" and (args.backend_tools_path or args.backend_tools_sha):
         parser.error("Backend tooling is only accepted for Publish Host or Live")
     if args.task == "Build" or (args.task == "Publish" and args.project in PROJECTS):
@@ -387,7 +389,7 @@ def check_host_publication(runner, output, source, tools, pin, tools_sha):
     }
 
 
-def check_fixture_config(config, pin, tools_sha):
+def check_fixture_config(config, pin, tools_sha, *, allow_encrypted_loopback=False):
     fixture_id = config.get("fixtureId", "")
     if (config.get("schemaVersion") != 1 or config.get("executionMode") != MODE
             or config.get("backendSourceSha") != pin or config.get("toolsSha") != tools_sha):
@@ -397,11 +399,13 @@ def check_fixture_config(config, pin, tools_sha):
             or not re.fullmatch(r"[0-9a-f]{32}", fixture_id)
             or config.get("expectedSqlDatabaseName") != "MyDmsVn_LaptopIT_" + fixture_id):
         raise Blocked("SalesDraft requires a new owned schema13-live Integration database")
-    if config.get("sqlTlsMode", "Verified") != "Verified":
-        raise Blocked("Client LaptopNative requires verified SQL TLS")
+    tls = config.get("sqlTlsMode", "Verified")
+    if tls != "Verified" and not (tls == "EncryptedLoopback" and allow_encrypted_loopback):
+        raise Blocked("Verified SQL TLS is required unless EncryptedLoopback is explicitly selected for Integration")
+    return tls
 
 
-def check_live_report(runner, output, source, tools, pin, tools_sha, config):
+def check_live_report(runner, output, source, tools, pin, tools_sha, config, tls):
     publication = output / "publication"
     check_host_publication(runner, publication, source, tools, pin, tools_sha)
     report_path = safe_path(output / "laptop-verification.json")
@@ -423,7 +427,7 @@ def check_live_report(runner, output, source, tools, pin, tools_sha, config):
         raise ValueError("Live fixture receipt does not match the selected database or publication")
     sql = fixture["sql"]
     if (sql["fixtureId"] != config["fixtureId"] or sql["originalProfile"] != FIXTURE
-            or sql["originalSource"] != pin or sql["sqlTlsMode"] != "Verified"
+            or sql["originalSource"] != pin or sql["sqlTlsMode"] != tls
             or not sql["productVersion"].startswith("14.") or "Developer" not in sql["edition"]
             or sql["compatibility"] != 140 or not HEX.fullmatch(sql["seedSha256"])):
         raise ValueError("Native SQL receipt does not prove the admitted fixture and engine")
@@ -482,7 +486,8 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
                 raise Blocked("Private config is unreadable or invalid") from None
             if not isinstance(config, dict):
                 raise Blocked("Private config must be a JSON object")
-            check_fixture_config(config, pin, tool_sha)
+            tls = check_fixture_config(config, pin, tool_sha, allow_encrypted_loopback=args.allow_encrypted_loopback)
+            runner.receipt["sql"] = {"status": "NOT_RUN", "requestedTls": tls}
             catalog = read_json(safe_path(tools / "scripts/dev/fixtures" / (FIXTURE + ".json")))
             if (catalog["schemaVersion"], catalog["profile"], catalog["purpose"], catalog["schemaTarget"]) != (
                     1, FIXTURE, "Integration", 13):
@@ -510,7 +515,7 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
             output = runner.output / "live"
             runner.provider(tools, "native-sales-draft", "Test-LaptopDevSql.ps1",
                             (*identity, "-ConfigPath", config_path, "-OutputPath", output), area="tests")
-            check_live_report(runner, output, source, tools, pin, tool_sha, config)
+            check_live_report(runner, output, source, tools, pin, tool_sha, config, tls)
     check_host_profile_inputs(source)
     checkout(runner, source, "backend-source-final", pin, clean=True)
     checkout(runner, tools, "backend-tools-final", tool_sha, clean=True)
