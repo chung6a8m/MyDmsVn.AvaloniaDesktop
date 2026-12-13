@@ -47,3 +47,13 @@ Chạy `dispatch-revocation` thay cho `dispatch` để giữ phiên HTTPS của 
 Chạy `race-certified` thay cho `race` với cùng thao tác tăng revision trong fixture. Probe cần HTTP 409, exact `Security.RevisionConflict` certificate, fence giữ đến khi xác nhận tường minh, và zero resend. Xác nhận đọc lại baseline và certificate. Ý định dùng revision cũ tiếp tục bị từ chối trước dispatch.
 
 Với schema23, dùng `oracle.sql` cho các mốc trước `race-certified`. Sau race, đối chiếu UUID và case ID của probe với đúng một terminal audit row có `ReasonCode=Security.RevisionConflict`, zero committed rows cho UUID và 12 committed operations ban đầu giữ nguyên. Lưu số đếm, receipt đã lọc và hash theo [hồ sơ AD-11](../../docs/evidence/ad-11/README.md).
+
+## Xung đột revision của Membership
+
+Trên fixture schema23, cấp thêm đúng `Security.Roles.Manage` cho `vps106b_ci_user`. Actor này phải có `Security.Users.Manage` từ bootstrap và không phải superuser. Dùng tag và thư mục SQLite riêng. Giữ permission cache tắt để quan sát thay đổi grant trong cùng phiên. Dùng tài khoản quản trị cho các thay đổi được yêu cầu bởi marker, và principal SELECT riêng cho oracle.
+
+1. Chạy `membership-dispatch`. Sau hai lần tạo fixture, probe giữ Membership pending trước khi gửi. Khi thấy `READY advance-role` với user ID, role ID và revision, tăng đúng một revision của role có tên theo tag và revision khớp. Giữ nguyên user và quan hệ membership. Tạo `role-revision-advanced` trong thư mục journal. Probe phải nhận HTTP 409 và kết thúc với dòng `MEMBERSHIP`.
+2. Chạy `membership-recover` trong tiến trình mới, dùng cùng journal và đặt `AD08_LIVE_EXPECTED_OPERATION` cùng `AD08_LIVE_EXPECTED_ROLE_ID` từ dòng `MEMBERSHIP`. Probe đọc exact certificate và giữ pending. Khi thấy `READY deny-role-read`, thu hồi riêng grant `Security.Roles.Manage` của actor thử, rồi tạo `role-read-denied`. Probe cần thấy GET user 200, GET role 403 và journal giữ nguyên.
+3. Khi thấy `READY restore-role-read`, khôi phục grant và tạo `role-read-restored`. Confirmation cần GET 200 cho cả user và role, đọc lại exact certificate, clear đúng pending và ghi nhận 0 HTTP mutation. Khôi phục grant thử khi dọn fixture, kể cả khi probe thất bại.
+
+Dùng [membership oracle](membership-oracle.sql) qua SQL TLS đã xác minh với `RunTag`, `OperationId`, `DecisionId`, `ActorId`, `UserId`, `RoleId`, `UserRevision` và `RoleRevision` từ fixture và hai marker `MEMBERSHIP` / `MEMBERSHIP_CERTIFICATE`. Chạy trước confirmation khi đã có certificate và chạy lại sau recovery. Kết quả phải khớp với 0 committed rows, 1 exact terminal row và 0 membership rows cho cặp thử.

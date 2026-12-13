@@ -15,7 +15,7 @@ using MyDmsVn.Client.LocalStorage.PendingOperations;
 
 return await new Probe().RunAsync(args);
 
-file sealed class Probe
+sealed partial class Probe
 {
     private const string UserManager = "vps106b_ci_user";
     private const string RoleManager = "vps106b_ci_role";
@@ -35,7 +35,8 @@ file sealed class Probe
     {
         try
         {
-            Require(args.Length == 1 && args[0] is "dispatch" or "dispatch-revocation" or "recover" or "revoke" or "race" or "race-certified");
+            Require(args.Length == 1 && args[0] is "dispatch" or "dispatch-revocation" or "recover" or "revoke" or "race" or "race-certified"
+                or "membership-dispatch" or "membership-recover");
             Require(Required("AD08_LIVE_FIXTURE") == "isolated-development-sql");
             _profile = ConnectionProfile.Create("fixture", Required("AD08_LIVE_ORIGIN"));
             Require(_profile.Origin.Host == "localhost" && !_profile.Origin.IsDefaultPort);
@@ -61,6 +62,12 @@ file sealed class Probe
                 case "race":
                 case "race-certified":
                     await RaceAsync(args[0] == "race-certified", timeout.Token);
+                    break;
+                case "membership-dispatch":
+                    await DispatchMembershipConflictAsync(timeout.Token);
+                    break;
+                case "membership-recover":
+                    await RecoverMembershipConflictAsync(timeout.Token);
                     break;
             }
             return 0;
@@ -444,7 +451,7 @@ file sealed class ProbeAssertionException(int line) : Exception
     public int Line { get; } = line;
 }
 
-file sealed class Traffic
+sealed class Traffic
 {
     public int Mutations { get; set; }
     public int Resolutions { get; set; }
@@ -453,6 +460,8 @@ file sealed class Traffic
     public int RejectedCustomerReads { get; set; }
     public int Refreshes { get; set; }
     public HttpStatusCode? RefreshStatus { get; set; }
+    public List<HttpStatusCode> UserReads { get; } = [];
+    public List<HttpStatusCode> RoleReads { get; } = [];
     public bool DropNextAck { get; set; }
     public Func<CancellationToken, Task>? BeforeMutation { get; set; }
 }
@@ -474,6 +483,10 @@ file sealed class ProbeHandler(Traffic traffic, HttpMessageHandler inner) : Dele
             traffic.Resolutions++;
 
         var response = await base.SendAsync(request, token);
+        if (request.Method == HttpMethod.Get && path == "/api/v1/security/users")
+            traffic.UserReads.Add(response.StatusCode);
+        if (request.Method == HttpMethod.Get && path == "/api/v1/security/roles")
+            traffic.RoleReads.Add(response.StatusCode);
         if (request.Method == HttpMethod.Get && path == "/api/v1/catalog/customers" && response.StatusCode == HttpStatusCode.Unauthorized)
             traffic.RejectedCustomerReads++;
         if (request.Method == HttpMethod.Post && path == "/api/v1/auth/refresh")

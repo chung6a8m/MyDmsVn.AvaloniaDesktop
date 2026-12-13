@@ -2,6 +2,7 @@
 """Build and qualify an unsigned, manual-install AD-07A package candidate."""
 
 import argparse
+from contextlib import closing
 from datetime import datetime, timezone
 import gzip
 import json
@@ -11,6 +12,7 @@ import platform
 import re
 import runpy
 import shutil
+import sqlite3
 import subprocess
 import tarfile
 import tempfile
@@ -36,6 +38,17 @@ FIXTURE_PENDING = {
     "actorUserId": 11, "operationId": "59e7b7e0-e0ee-443c-8b28-24370201f408",
     "fingerprint": "a" * 64, "kind": "Sales.Create", "method": "POST",
     "routeScope": "/api/v1/sales-receipts", "targetId": None,
+}
+
+MEMBERSHIP_PENDING = {**FIXTURE_PENDING, "protocol": "master-write-v1", "kind": "Security.User.SetMembership",
+                      "routeScope": "/api/v1/security/mutations", "targetId": 42}
+MEMBERSHIP_ROLE_ID = 37
+MEMBERSHIP_MODES = {
+    "membership-seed": (True, MEMBERSHIP_ROLE_ID),
+    "membership-prior-read": (False, None),
+    "membership-read": (True, MEMBERSHIP_ROLE_ID),
+    "membership-legacy-seed": (False, None),
+    "membership-legacy-read": (True, None),
 }
 
 
@@ -104,12 +117,20 @@ def package_details(package, rid):
 def validate_state_receipt(state, mode):
     flags = ("wrongActorDraftAbsent", "wrongProfileDraftAbsent", "sameOriginMasterWriteBlocked")
     fields = {"schemaVersion", "mode", "draft", "pending", "httpRequests", *flags}
+    membership = MEMBERSHIP_MODES.get(mode)
+    if membership is not None:
+        fields.update(("membershipRoleFieldAvailable", "relatedSecurityRoleId"))
     if (not isinstance(state, dict) or state.keys() != fields
             or type(state["schemaVersion"]) is not int or state["schemaVersion"] != 1
             or state["mode"] != mode or type(state["httpRequests"]) is not int or state["httpRequests"] != 0
             or any(state[flag] is not True for flag in flags)):
         raise ValueError("Invalid package state receipt or HTTP request observed")
-    if state["draft"] != FIXTURE_DRAFT or state["pending"] != FIXTURE_PENDING:
+    expected = MEMBERSHIP_PENDING if membership is not None else FIXTURE_PENDING
+    if membership is not None:
+        role_field, role_id = membership
+        if state["membershipRoleFieldAvailable"] is not role_field or state["relatedSecurityRoleId"] != role_id:
+            raise ValueError("The installed version observed incorrect membership role metadata")
+    if state["draft"] != FIXTURE_DRAFT or state["pending"] != expected:
         raise ValueError("The installed version observed different draft or pending state")
 
 
@@ -165,7 +186,56 @@ def write_json(path, contents):
     path.write_text(json.dumps(contents, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def verify_candidate(package, previous, output, rid, commit, previous_commit):
+def check_membership_journal(work, role_id):
+    path = work / "smoke-data/pending/pending-operations.sqlite3"
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        columns = {row[1] for row in db.execute("PRAGMA table_info(pending_operations)")}
+        has_role = "related_security_role_id" in columns
+        if db.execute("PRAGMA user_version").fetchone() != (2,) or has_role != (role_id is not None):
+            raise ValueError("Unexpected pending journal format or membership column")
+        role_column = "related_security_role_id" if has_role else "NULL"
+        rows = db.execute(f"SELECT operation_id, {role_column} FROM pending_operations").fetchall()
+        if rows != [(MEMBERSHIP_PENDING["operationId"], role_id)]:
+            raise ValueError("SQLite did not preserve the exact membership role")
+
+
+def verify_membership_rollback(package, prior_commit, work, new, candidate, commit, rid, probe):
+    details = package_details(package, rid)
+    _, _, _, hashes = details
+    archive = work / "membership-previous.tar.gz"
+    old = work / "versions/membership-previous"
+    archive_package(package, archive, hashes)
+    install_package(archive, old, hashes)
+
+    def exercise(name, role_id, steps):
+        folder = work / name
+        folder.mkdir()
+        receipts = []
+        before = None
+        for stage, installed, identity, package_info, mode in steps:
+            receipts.append(launch(installed, folder, rid, identity, package_info, stage, probe, mode=mode))
+            check_membership_journal(folder, role_id)
+            observed = state_hashes(folder)
+            if before is None:
+                before = observed
+            if before != observed:
+                raise ValueError("Membership rollback or re-upgrade modified persisted state")
+        return {"databaseSha256": before, "launches": receipts}
+
+    expanded = exercise("membership-expanded", MEMBERSHIP_ROLE_ID, [
+        ("membership-candidate-seed", new, commit, candidate, "membership-seed"),
+        ("membership-previous-reopen", old, prior_commit, details, "membership-prior-read"),
+        ("membership-candidate-reopen", new, commit, candidate, "membership-read"),
+    ])
+    legacy = exercise("membership-legacy", None, [
+        ("membership-legacy-seed", old, prior_commit, details, "membership-legacy-seed"),
+        ("membership-legacy-candidate-reopen", new, commit, candidate, "membership-legacy-read"),
+    ])
+    return {"previousCommit": prior_commit, "previousArchiveSha256": SMOKE["file_hash"](archive),
+            "expanded": expanded, "legacy": legacy}
+
+
+def verify_candidate(package, previous, output, rid, commit, previous_commit, *, membership_previous=None):
     candidate = package_details(package, rid)
     baseline = package_details(previous, rid)
     version, _, runtime, hashes = candidate
@@ -227,6 +297,8 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
         runs.append(launch(new, work, rid, commit, candidate, "candidate-upgrade", probe))
         if layout_identity(layout) != identity or state_hashes(work) != original_state_hashes:
             raise ValueError("Upgrade changed the previous layout selection, draft or pending database")
+        membership = (verify_membership_rollback(*membership_previous, work, new, candidate, commit, rid, probe)
+                      if membership_previous is not None else None)
         # Uninstall only the candidate version folder allocated to this smoke test.
         before_removal = tree_hashes(work / "smoke-data")
         shutil.rmtree(new)
@@ -271,6 +343,8 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
             "interruption": "truncated archive with separate staging and unchanged previous version",
             "nativeLaunches": runs,
         }
+        if membership is not None:
+            report["membershipRollback"] = membership
         output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".candidate-", dir=output.parent) as folder:
             staged = Path(folder) / "result"
@@ -286,6 +360,12 @@ def verify_candidate(package, previous, output, rid, commit, previous_commit):
                 for suffix in (".json", ".json.state.json"):
                     receipt = run["stage"] + suffix
                     shutil.copyfile(work / receipt, receipts / receipt)
+            if membership is not None:
+                for kind in ("expanded", "legacy"):
+                    for run in membership[kind]["launches"]:
+                        for suffix in (".json", ".json.state.json"):
+                            receipt = run["stage"] + suffix
+                            shutil.copyfile(work / f"membership-{kind}" / receipt, receipts / receipt)
             staged.rename(output)
 
 
@@ -297,12 +377,24 @@ def main():
     parser.add_argument("--rid", required=True, choices=RUNTIMES)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--previous-commit", required=True)
+    parser.add_argument("--membership-previous-package", type=Path)
+    parser.add_argument("--membership-previous-commit")
     args = parser.parse_args()
     package, previous, output = map(Path.resolve, (args.package, args.previous_package, args.output))
     if package == previous or output.is_relative_to(package) or output.is_relative_to(previous) or output.exists():
         parser.error("Use separate publish directories and a fresh output directory")
     if not all(re.fullmatch(r"[a-f0-9]{40}", c) for c in (args.commit, args.previous_commit)):
         parser.error("Provide full lower-case Git SHAs")
+    membership_previous = None
+    if (args.membership_previous_package is None) != (args.membership_previous_commit is None):
+        parser.error("Provide both the membership rollback package and its exact commit")
+    if args.membership_previous_package is not None:
+        member_package = args.membership_previous_package.resolve()
+        member_commit = args.membership_previous_commit
+        if (member_package in (package, previous) or output.is_relative_to(member_package)
+                or not re.fullmatch(r"[a-f0-9]{40}", member_commit) or member_commit == args.commit):
+            parser.error("Provide a separate membership rollback package and full prior commit")
+        membership_previous = member_package, member_commit
     if args.rid == "linux-x64" and not os.environ.get("DISPLAY"):
         parser.error("Run with an active X11 display or xvfb-run")
     source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -310,7 +402,8 @@ def main():
     if source != args.commit or dirty:
         parser.error("Candidate verification requires a clean checkout at the source SHA")
     try:
-        verify_candidate(package, previous, output, args.rid, args.commit, args.previous_commit)
+        verify_candidate(package, previous, output, args.rid, args.commit, args.previous_commit,
+                         membership_previous=membership_previous)
     except (OSError, EOFError, ValueError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Candidate verification failed: {error}\n")
     print(f"PASS {args.rid}: {output / 'candidate.json'}")
