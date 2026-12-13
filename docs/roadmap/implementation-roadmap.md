@@ -285,3 +285,18 @@
 **Ra khỏi increment:** review xong, các gate áp dụng có evidence đúng SHA; profile được locked restore/publish và startup trên Windows x64 theo môi trường đã ghi. Nếu thiếu SDK/Windows thì PR ghi phần chưa chạy, roadmap giữ IN_PROGRESS.
 
 **Không gồm:** đổi CI package format/matrix, thu hẹp lock graph, AOT/trimming, backend hoặc application behavior, xóa cache/dữ liệu, signing/deployment hay merge tự động.
+
+## AD-11 — Backend baseline requalification và SDK 10.0.405
+
+**Phụ thuộc:** AD-00A, AD-10. **Mục tiêu:** giải quyết [issue #21](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/issues/21) bằng backend đã vá dependency và phục hồi contract CI đầy đủ; nâng client SDK lên 10.0.405 trong cùng thay đổi baseline. Đây không phải waiver của AD-10.
+
+**Phạm vi:** source lock, corpus/import receipt, route/OpenAPI capture và provenance, harness lock, SDK và tài liệu hiện hành; client changes tối thiểu nếu delta đã chứng minh cần tương thích. [Execution plan](../superpowers/plans/2026-12-13-ad-11-backend-sdk.md).
+
+1. Ghim candidate backend full SHA đã khảo sát; kiểm active default lock, transitive audit và SDK đúng phiên bản. So sánh toàn bộ delta với pin cũ, không chỉ route count.
+2. Re-import allowlist từ Git objects, kiểm blob/hash/tree/license và giữ lịch sử evidence. Review Auth/session, Security revision conflict và mọi thay đổi liên quan contract/recovery.
+3. Nâng SDK root và metadata toolchain đồng bộ; regenerate affected locks bằng NuGet, không sửa content hashes tay. Capture Development 200 và Production 404 qua Kestrel HTTPS, review OpenAPI schema delta và replay exact bytes trong CI.
+4. Chạy full applicable CI, runtime/package gates và HTTPS/SQL regression theo impact, giữ CI Default và LaptopWinX64 đã duyệt. Không suppress NU1903, không chuyển skip/old SHA thành PASS.
+
+**Ra khỏi increment:** candidate source/corpus/capture/SDK đồng nhất, audit và locked restores đạt, 57 route pairs hoặc delta được review/Owner quyết định nếu thay đổi, replay Ubuntu và applicable client gates PASS, live regression chịu ảnh hưởng có evidence. Chỉ đóng issue sau nghiệm thu và merge được duyệt; main CI ghi riêng.
+
+**Không gồm:** sửa backend ngoài scope, dependency upgrade đại trà, thay CI matrix/publish mode, production deployment, native qualification mới hoặc B trial tự động.
