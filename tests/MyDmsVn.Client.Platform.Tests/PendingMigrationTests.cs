@@ -25,7 +25,7 @@ public sealed partial class PendingStoreTests
         using var verified = OpenJournal(directory.Path);
         using var query = verified.CreateCommand();
         query.CommandText = "PRAGMA user_version";
-        Assert.Equal(3L, query.ExecuteScalar());
+        Assert.Equal(2L, query.ExecuteScalar());
 
         if (protocol == "web4-v1")
         {

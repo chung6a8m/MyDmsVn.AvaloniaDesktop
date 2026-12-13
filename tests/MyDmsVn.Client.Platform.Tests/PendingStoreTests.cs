@@ -65,7 +65,7 @@ public sealed partial class PendingStoreTests
     }
 
     [Fact]
-    public async Task SchemaTwoUpgradePreservesPendingAndNewMembershipStoresExactRole()
+    public async Task ExistingSchemaTwoJournalKeepsItsFenceAndNewMembershipStoresExactRole()
     {
         using var directory = new ScratchDirectory();
         var store = new SqlitePendingOperationStore(directory.Path);
@@ -76,7 +76,7 @@ public sealed partial class PendingStoreTests
         };
         Assert.True(await store.TryReserveAsync(membership, Cancel));
         using (var previousSchema = OpenJournal(directory.Path))
-            Execute(previousSchema, "ALTER TABLE pending_operations DROP COLUMN related_security_role_id; PRAGMA user_version = 2;");
+            Execute(previousSchema, "ALTER TABLE pending_operations DROP COLUMN related_security_role_id;");
 
         var reopened = new SqlitePendingOperationStore(directory.Path);
         var legacy = membership with { RelatedSecurityRoleId = null };
@@ -88,6 +88,14 @@ public sealed partial class PendingStoreTests
         var next = membership with { OperationId = Guid.NewGuid() };
         Assert.True(await reopened.TryReserveAsync(next, Cancel));
         Assert.Equal(next, await store.ReadAsync(Origin, Cancel));
+        using (var previousReader = OpenJournal(directory.Path))
+        {
+            using var query = previousReader.CreateCommand();
+            query.CommandText = "PRAGMA user_version";
+            Assert.Equal(2L, query.ExecuteScalar());
+            query.CommandText = "SELECT operation_id FROM pending_operations";
+            Assert.Equal(next.OperationId.ToString("D"), query.ExecuteScalar());
+        }
         Assert.False(await store.TrySettleAsync(next with { RelatedSecurityRoleId = 4 }, Commit, Cancel));
         Assert.True(await store.TrySettleAsync(next, Commit, Cancel));
     }
