@@ -93,3 +93,11 @@ Archive runtime giảm từ 82 729 111 xuống 45 421 404 byte. Smoke Default ru
 ### Giới hạn CI
 
 CI trên source trước bản sửa tệp sót đạt 12/13 jobs. Check Contracts Ubuntu dừng tại locked restore cho replay OpenAPI của backend đã pin vì `NU1903` trên `Microsoft.Bcl.Cryptography 10.0.2`. Kết quả CI của HEAD PR được theo dõi trong tab Checks. Bản laptop này kiểm startup runtime và layout ban đầu của spike. Đăng nhập, luồng nghiệp vụ, IME, nâng cấp và HTTPS/SQL live nằm ngoài lượt smoke. [Check Ubuntu](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49002529869/job/150722403957) · [Advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [PR #20 Checks](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20/checks).
+
+## Kiểm chứng bản sửa F20-04
+
+Source `ead766c7361058d624883bac1cd4eac20a23f96e` dùng chung một bộ kiểm tra FDD cho notices và smoke. Bộ kiểm tra so đường dẫn DLL với asset runtime, native và resource của target `win-x64` trong `.deps.json`. DLL `System.*` từ package hợp lệ và satellite assembly đúng thư mục vẫn được chấp nhận. [Finding F20-04](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/20#discussion_r4901661205).
+
+Trên Windows 11 x64 build 26300 với SDK 10.0.404, locked restore, publish mới và notices đạt cho cả runtime lẫn spike ở hai mode. Smoke runtime FDD và probe Nested Sales 100 dòng của spike FDD đạt trên .NET 10.0.16. Smoke Default runtime đạt trên .NET 10.0.15 đi kèm.
+
+Chép `System.Private.Xml.dll` thật từ gói Default vào `stale/` trong bản sao FDD sạch, giữ nguyên hai manifest. Notices thoát mã 1 và smoke thoát mã 2, cùng báo DLL ngoài khai báo. Smoke dừng trước khi tạo archive hoặc report. Kiểm chứng regression đạt 68/68 tooling và 75/75 contract, 0 lỗi, 0 skip. Corpus 187 tệp, inventory 57 cặp route và runtime boundaries 5 project, 7 edges đều đạt. [Kết quả, mã thoát và hashes](runs/ead766c7361058d624883bac1cd4eac20a23f96e/win-x64/f20-04-verification.json).

@@ -1,0 +1,141 @@
+{
+  "testedSourceCommit": "ead766c7361058d624883bac1cd4eac20a23f96e",
+  "testedSourceTree": "74e744ad33c6a64b852ca5f347c4f11126fabb59",
+  "reviewHead": "f377dec7e927624bfc5a3f1c816a86e86d3c26fc",
+  "backendContractCommit": "4dc014e974ef5fd2c5f2c1e68ae6abe6e92e0125",
+  "finding": "F20-04",
+  "environment": {
+    "os": "Windows 11 x64 build 26300",
+    "sdk": "10.0.404",
+    "python": "3.14.1"
+  },
+  "localGates": {
+    "pythonTests": {
+      "passed": 68,
+      "failed": 0,
+      "skipped": 0
+    },
+    "contractTests": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0
+    },
+    "verifiedCorpusFiles": 187,
+    "verifiedRoutePairs": 57,
+    "runtimeBoundaryProjects": 5,
+    "runtimeBoundaryEdges": 7,
+    "repositoryExitCode": 0,
+    "whitespaceExitCode": 0,
+    "protectedDiffExitCode": 0
+  },
+  "negativeControl": {
+    "source": "ead766c7361058d624883bac1cd4eac20a23f96e",
+    "asset": "System.Private.Xml.dll",
+    "assetSha256": "e821f3686bc217ca44fe3a41c1b1c87ed4074651c8a95640b7b7bc567ab029fc",
+    "notices": {
+      "exitCode": 1,
+      "diagnostic": "ValueError: Framework-dependent output contains an undeclared DLL: stale/System.Private.Xml.dll; use a fresh publish directory"
+    },
+    "smoke": {
+      "exitCode": 2,
+      "diagnostic": "Invalid runtime smoke: Framework-dependent output contains an undeclared DLL: stale/System.Private.Xml.dll; use a fresh publish directory"
+    }
+  },
+  "publications": [
+    {
+      "clientCommit": "ead766c7361058d624883bac1cd4eac20a23f96e",
+      "project": "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+      "profile": "LaptopWinX64",
+      "configuration": "Release",
+      "sdk": "10.0.404",
+      "rid": "win-x64",
+      "mode": "framework-dependent",
+      "fileCount": 112,
+      "bytes": 145997840,
+      "dllSha256": "5b6cca1db5f225fef96bd9ed468cda984e6c6fd4540ca3cd077a142e022a2600",
+      "apphostSha256": "b7786997c44c6e468f36bef24eac6a68f29e9a4a3ba8f3885fb45e59ae78b59e",
+      "lockSha256": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+      "noticesSha256": "4f4f9b66df137ce59f359f2d84909ac4489ae70fbf83487501016e93729c0ec0",
+      "restoreExitCode": 0,
+      "publishExitCode": 0,
+      "noticesExitCode": 0,
+      "native": {
+        "scenario": "framework-dependent-window-startup-shutdown",
+        "outcome": "PASS",
+        "runtime": ".NET 10.0.16",
+        "exitCode": 0,
+        "archiveSha256": "86cf0276f1d7aa5db858d144ef999c0c8347ac12d386b5346f09ec5d021e5212",
+        "reportSha256": "b03b40015875d4b835de2d32d849018c0957c5a95971afab76ee6cc9550035f1"
+      }
+    },
+    {
+      "clientCommit": "ead766c7361058d624883bac1cd4eac20a23f96e",
+      "project": "src/MyDmsVn.AvaloniaDesktop/MyDmsVn.AvaloniaDesktop.csproj",
+      "profile": "Default",
+      "configuration": "Release",
+      "sdk": "10.0.404",
+      "rid": "win-x64",
+      "mode": "self-contained",
+      "fileCount": 301,
+      "bytes": 226495447,
+      "dllSha256": "5b6cca1db5f225fef96bd9ed468cda984e6c6fd4540ca3cd077a142e022a2600",
+      "apphostSha256": "b7786997c44c6e468f36bef24eac6a68f29e9a4a3ba8f3885fb45e59ae78b59e",
+      "lockSha256": "bf022ab04eb891c13e200358f1bf385c25bbfe22cc59171c015e6562909bb82b",
+      "noticesSha256": "660dc56b3d6d69e8fa89545b909a6b0cd5590e12eeebc2f69bbf734373dda1ad",
+      "restoreExitCode": 0,
+      "publishExitCode": 0,
+      "noticesExitCode": 0,
+      "native": {
+        "scenario": "self-contained-window-startup-shutdown",
+        "outcome": "PASS",
+        "runtime": ".NET 10.0.15",
+        "exitCode": 0,
+        "archiveSha256": "92080f81d390216b5fb49d9c982f68da840ba37b781346eecf65a17ebf4c4fc6",
+        "reportSha256": "8f6b25a1f18fd183eb3860ca8550410e672ee0152c43346535a266916f62f205"
+      }
+    },
+    {
+      "clientCommit": "ead766c7361058d624883bac1cd4eac20a23f96e",
+      "project": "spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj",
+      "profile": "LaptopWinX64",
+      "configuration": "Release",
+      "sdk": "10.0.404",
+      "rid": "win-x64",
+      "mode": "framework-dependent",
+      "fileCount": 69,
+      "bytes": 137890817,
+      "dllSha256": "46aa7a10b6855353107cd594347ef57631a76212df14d9ba9c448d339b604fc2",
+      "apphostSha256": "f51364d4af2e6a64650a48e3aad57ae2fb5e275eab02cecbc2d96c46623d30d5",
+      "lockSha256": "89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa",
+      "noticesSha256": "6b8c2cd62e78219fdcd8e189537baadd0e90772a8e60459996237d7bd75b5be2",
+      "restoreExitCode": 0,
+      "publishExitCode": 0,
+      "noticesExitCode": 0,
+      "native": {
+        "scenario": "Nested Sales idle startup, vi-VN, 100 rows",
+        "outcome": "PASS",
+        "runtime": ".NET 10.0.16",
+        "exitCode": 0,
+        "receiptSha256": "cb69ce3436a25bd450bf6e80e3ef276cf1f72fa5f1ee4497e43ecb1fab400448"
+      }
+    },
+    {
+      "clientCommit": "ead766c7361058d624883bac1cd4eac20a23f96e",
+      "project": "spikes/ad-00b/GridLookupDock.Spike/GridLookupDock.Spike.csproj",
+      "profile": "Default",
+      "configuration": "Release",
+      "sdk": "10.0.404",
+      "rid": "win-x64",
+      "mode": "self-contained",
+      "fileCount": 258,
+      "bytes": 218388424,
+      "dllSha256": "46aa7a10b6855353107cd594347ef57631a76212df14d9ba9c448d339b604fc2",
+      "apphostSha256": "f51364d4af2e6a64650a48e3aad57ae2fb5e275eab02cecbc2d96c46623d30d5",
+      "lockSha256": "89656793213d5376d91737c7c5776550fb231fb732b3af70caaa80f079fb40fa",
+      "noticesSha256": "3ed08ff5b319fe0641c939e5f484d7f5df88882cc35398b77315e5e782030c2e",
+      "restoreExitCode": 0,
+      "publishExitCode": 0,
+      "noticesExitCode": 0
+    }
+  ]
+}
