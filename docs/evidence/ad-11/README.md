@@ -59,3 +59,14 @@ Lượt review độc lập bằng agent tại `2531c9eef9f349cc36e77542b072b3d5
 - Lượt package trên cả ba RID đọc draft/pending trước và sau upgrade, giữ layout, giữ hash hai DB khi ca thử không thêm membership và rollback về package trước. Review bổ sung không phát hiện lỗi chặn còn lại trong các kịch bản đã chạy.
 
 Sources trước và sau fix ở `2531c9e`, `2eead8e`, `62e0b7c`. Lượt CI của commit trung gian bị hủy khi thay HEAD, không dùng làm acceptance. Không kế thừa ngoại lệ AD-10. B NOT_REQUESTED.
+
+## Findings trên PR #22
+
+[Lượt review trên `dc3280f9`](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/pull/22#pullrequestreview-6317959764) ghi nhận hai khoảng trống qualification. Các probe bổ sung chạy tại `abf55d08ba6fc4c1725617d31267cc6779eef48e`, cùng backend candidate đã ghim. [Biên nhận review](review-findings.json) lưu kết quả, source và hashes cho cả hai finding.
+
+| Finding | Kết quả |
+| --- | --- |
+| F22-01 | **PASS HTTPS/SQL.** Hai tiến trình trên Windows 11 x64 build 26300 mở cùng SQLite journal. Role revision tăng sau admission và reservation, tạo HTTP 409 ở Membership. Recovery đọc đúng certificate, thấy GET user 200 và GET role 403 khi quyền role bị thu hồi, đồng thời giữ pending. Khôi phục grant thì xác nhận tường minh đọc lại cả hai baseline và certificate rồi clear, với 0 mutation ở tiến trình recover. Oracle SELECT-only cho kết quả giống nhau trước và sau confirmation, gồm 0 commit, 1 exact terminal audit, 0 membership rows. 6 check markers pass, gồm 2 check seed. [Probe và cách tái lập](../../../tools/ad-08-live/README.md#xung-đột-revision-của-membership) |
+| F22-02 | **PASS package offline trên ba RID.** Candidate reserve Membership với role ID 37 qua production SQLite store. Binary tiền AD-11 tại exact `2dd1bb9b6aa41d810b9a763fa278d21a933d5194` mở cùng journal, nhận diện pending và giữ fence cùng origin. Candidate mở lại và đọc đúng role ID. Fixture riêng do binary tiền AD-11 ghi Membership legacy được candidate mở với role ID rỗng và giữ fence. Có 5 lượt mở bổ sung mỗi RID, 0 HTTP request, schema 2 và hash database giữ nguyên qua từng lượt mở lại. [Package CI và artifacts](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/49071399420) |
+
+Phạm vi package là offline trên Windows x64, Ubuntu x64 qua X11 và macOS arm64. Ca thiếu role ID chứng minh đọc và giữ fence. Ca này không dùng package cũ để đối soát qua HTTPS. Với legacy pending thiếu role ID và exact Security conflict, giữ journal và chuyển Owner theo [hướng dẫn nâng cấp và xử lý](../../../build/packaging/README.md#kiểm-chứng-rollback-membership-ad-11). Exact COMMITTED vẫn đi qua luồng đối soát hiện có. Các package cũ chỉ dùng làm baseline kiểm thử. B NOT_REQUESTED.
