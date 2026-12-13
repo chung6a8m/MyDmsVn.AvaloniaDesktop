@@ -300,3 +300,18 @@
 **Ra khỏi increment:** candidate source/corpus/capture/SDK đồng nhất, audit và locked restores đạt, 57 route pairs hoặc delta được review/Owner quyết định nếu thay đổi, replay Ubuntu và applicable client gates PASS, live regression chịu ảnh hưởng có evidence. Chỉ đóng issue sau nghiệm thu và merge được duyệt; main CI ghi riêng.
 
 **Không gồm:** sửa backend ngoài scope, dependency upgrade đại trà, thay CI matrix/publish mode, production deployment, native qualification mới hoặc B trial tự động.
+
+## AD-DEV-01 — LaptopNative và orchestration Backend
+
+**Phụ thuộc:** AD-10, AD-11; phần live cần provider VPS-DEV-01 của Backend tại tools SHA rõ ràng. **Mục tiêu:** thực thi [OWN-AD-04](../decisions/OWN-AD-04.md) nhất quán khi Dev A hoặc nâng pin từ Client trên laptop.
+
+**Phạm vi:** publication wrapper/guard cho runtime/spike, task router Build/Publish/OpenApi/Live, adapter Backend exact source/tools SHA, native SQL fixture/lifecycle contract và evidence sidecar. [Spec](../development/laptop-native.md) · [Plan](../superpowers/plans/2026-12-13-ad-dev-01-laptop-native.md) · [Acceptance](../testing/ad-dev-01-acceptance.md) · [Prompt](../development/prompts/ad-dev-01-laptop-implementation.vi.md).
+
+1. Bắt buộc LaptopWinX64 khi publish laptop, không ép profile lên build/test hoặc SQL-free harness. Giữ restore graph riêng của Client và Host.
+2. Không gọi Docker/Compose/WSL/Testcontainers hoặc fallback. Native live chỉ dùng configured SQL instance và owned synthetic fixture; giữ Dev/B data, TLS, roles, process/draft/pending lifecycle.
+3. Backend provider có tools SHA riêng nhưng phải dùng exact product pin cho Host/migrator/scripts. Không sửa pin/corpus hoặc tạo sibling runtime dependency để dùng tooling.
+4. Kiểm chứng negative routing/profile/source/SQL ownership và một native smoke có liên quan; ghi source/tool/effective publication/runtime/SQL evidence. CI Default giữ nguyên.
+
+**Ra khỏi increment:** code được review, acceptance áp dụng có evidence thật trên SHA đã kiểm chứng và Windows/native SQL scope được ghi rõ. Thiếu provider/SQL thì phần live BLOCKED/NOT_RUN; không ghi DONE từ static tests.
+
+**Không gồm:** đổi CI workflow/checks/matrix, nâng pin/SDK/packages, thay nghiệp vụ/recovery, chạy lại mọi historical suite, merge/deploy/release hoặc B trial. PR tài liệu chỉ chuẩn bị thực thi; roadmap giữ NOT_STARTED cho code.

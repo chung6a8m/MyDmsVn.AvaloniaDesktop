@@ -1,5 +1,9 @@
 ﻿# AD-05A — Probe HTTPS và SQL cho phiếu nhập
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+
+Các ví dụ oracle dưới dùng `sqlcmd` ODBC với `-N`, endpoint/database/login lấy từ fixture receipt đã xác minh; đọc [quy tắc SQL TLS](../../docs/development/laptop-native.md#4-sql-native-và-vòng-đời-dữ-liệu), không thêm `-C` hoặc truyền mật khẩu trên command line.
+
 Dùng Kestrel Development từ [backend pin](../../backend-contract.lock.json), HTTPS localhost với chứng thư đã được OS tin cậy, WEB5 và Desktop API bật, WEB6 tắt. Dùng database tổng hợp dành riêng cho kiểm thử, tài khoản writer từ bootstrap của pin và kết nối oracle chỉ có SELECT. Ghi môi trường, hash artifact và provenance của fixture trong hồ sơ mỗi lượt.
 
 | Biến | Giá trị |
@@ -21,7 +25,7 @@ dotnet run --project tools/ad-05a-live -c Release --no-build --no-restore -- rec
 Chạy [oracle SQL](oracle.sql) trước `dispatch`, sau `dispatch` và sau `recover`. Dùng SQLCMDPASSWORD cho principal SELECT riêng.
 
 ```powershell
-sqlcmd -S "(localdb)\<instance>" -d MyDmsVnVps_Ci -U "<oracle>" -C -b -h -1 -W -w 1000 -f 65001 -i tools/ad-05a-live/oracle.sql -v RunTag="<tag>" WarehouseId="<id>" ProductId="<id>"
+sqlcmd -S "tcp:<configured-host>,<configured-port>" -d "<owned-integration-db>" -U "<fixture-oracle-login>" -N -b -h -1 -W -w 1000 -f 65001 -i tools/ad-05a-live/oracle.sql -v RunTag="<tag>" WarehouseId="<id>" ProductId="<id>"
 ```
 
 Pha `dispatch` chặn sản phẩm trùng trước khi gửi, tạo và cập nhật nháp thật, kiểm rowversion cũ, kiểm phân trang offset và bỏ ACK sau một HTTPS POST đã thành công. Handler đối chiếu journal và nháp trên đĩa ngay trước mỗi mutation. Pha `recover` khởi động tiến trình mới với cùng dữ liệu cục bộ, kiểm exact WEB5 và đọc lại chứng từ cùng thẻ kho qua quyền hiện tại.

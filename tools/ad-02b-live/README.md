@@ -1,5 +1,7 @@
 ﻿# AD-02B — Probe HTTPS cho durable recovery
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+
 Dùng Host Development đúng commit trong [backend pin](../../backend-contract.lock.json) và cơ sở SQL tổng hợp schema13. Dùng chứng thư localhost được hệ điều hành tin cậy, principal runtime giới hạn và user SQL chỉ đọc để đối chiếu. Probe chỉ chấp nhận HTTPS localhost có cổng riêng, marker fixture và đường dẫn journal thử. Dùng thư mục journal mới cho mỗi cặp lệnh. Cả hai tiến trình cần cùng đường dẫn. Probe giữ lại journal của ca 404. Ca riêng `blocked` cần một thư mục mới khác, tạo một tệp thử hỏng bằng CreateNew và kiểm tra zero POST.
 
 | Biến | Giá trị |

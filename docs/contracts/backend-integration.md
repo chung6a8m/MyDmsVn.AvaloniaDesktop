@@ -103,3 +103,11 @@ AD-00A cần khóa route/corpus/provenance, kiểm chứng codec/canonical vecto
 Khi nâng backend pin: ghi SHA cũ/mới, diff routes/wire/permission semantics/recovery, cập nhật hashes và những vectors bị tác động, rồi review compatibility với pending đang tồn tại. Không regenerate corpus từ server live không rõ version hoặc tự cập nhật pin theo `main`. Chỉ đóng gate khi có chứng cứ thực chạy và giới hạn coverage được ghi rõ.
 
 Hợp đồng này không bổ sung tenant selection, offline posting, auto-resend, PDF route hoặc public portable SDK. Các yêu cầu mới có thể được đề xuất sau, với thay đổi backend/Owner decision rõ ràng; roadmap hiện hành bắt đầu ở [AD-00A/AD-00B](../superpowers/plans/2026-12-01-ad-00-foundation.md).
+
+## 10. Điều phối Backend trong LaptopNative
+
+[OWN-AD-04](../decisions/OWN-AD-04.md) và [spec LaptopNative](../development/laptop-native.md) cho phép tooling phát triển gọi provider Backend đã khóa tại tools SHA riêng. Đây là orchestration phục vụ A; runtime Client vẫn HTTPS-only và build/CI thông thường không phụ thuộc sibling checkout hoặc SQL provider.
+
+Khi nâng pin trên laptop, khóa backendSourceSha/candidate, build Host/migrator/scripts/product assemblies từ đúng nguồn đó; provider khác SHA không được thay product input. Release Host publication chọn LaptopWinX64 cả restore/publish; composition OpenAPI harness giữ ordinary build SQL-free. Native live cần fixture/schema/actors phù hợp, instance thật và provider đã triển khai. Không lấy CI container/bootstrap hoặc mutable main để chữa thiếu dependency.
+
+Tooling-only changes không tự buộc nâng Backend contract pin. Native sidecar mới tham chiếu receipt/capture bằng hash, không sửa frozen corpus hoặc strict historical evidence schema. Thiếu prerequisite được ghi riêng BLOCKED/NOT_RUN; không kế thừa counts hay acceptance của Backend thành Client.

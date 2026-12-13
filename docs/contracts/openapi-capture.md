@@ -10,6 +10,12 @@ Capture AD-11 được lấy trực tiếp qua Kestrel loopback HTTPS từ backe
 
 Lần capture AD-11 chạy trên Windows 11 build 26300 x64, SDK 10.0.405 và runtime 10.0.16. Raw response có SHA-256 `84598ad67a9e112258064bef34312c2f6a73e2f9762433b493dcad88b4eb4192` và trùng từng byte với AD-00A. [Hồ sơ AD-11](../evidence/ad-11/README.md) ghi lượt replay và CI. [Lượt CI lịch sử của AD-00A](https://github.com/chung6a8m/MyDmsVn.AvaloniaDesktop/actions/runs/46633947637)
 
+## LaptopNative và phạm vi harness
+
+Theo [OWN-AD-04](../decisions/OWN-AD-04.md), lượt chạy trên laptop vẫn không gọi Docker/Compose/WSL/Testcontainers. `tools/capture-pinned-openapi.py` restore/build composition harness SQL-free; không phải publication hay real Host + SQL, nên không ép `PublishProfile=LaptopWinX64` hoặc yêu cầu SQL cho lệnh này. Khóa nguồn pin/archive/tree như hiện hữu.
+
+Nếu cần thêm live HTTPS/SQL requalification, đó là task riêng theo [LaptopNative](../development/laptop-native.md): publish Host với profile/lock đúng, gọi native provider bằng exact tools SHA, dùng isolated native SQL fixture. Evidence mới nằm ở sidecar riêng; không thêm field vào strict build-provenance/capture receipt hoặc viết lại lịch sử AD-11.
+
 ## Tái lập
 
 Chạy từ repository root với .NET SDK 10.0.405, Git và Python 3.13. Script lấy đúng commit từ source lock, kiểm tree theo import receipt, trích Git archive vào thư mục tạm trong `artifacts/` và kiểm cùng SDK tại thư mục Host. Locked restore dùng NuGet feed khai báo, audit trực tiếp và bắc cầu, warnings-as-errors. Có thể thêm `--backend-git artifacts/source/backend-objects.git` để dùng Git objects đã tải.

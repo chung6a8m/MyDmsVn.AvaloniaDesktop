@@ -1,5 +1,9 @@
 ﻿# AD-08 — Probe Security qua HTTPS và SQL
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+
+Các ví dụ oracle dưới dùng `sqlcmd` ODBC với `-N`, endpoint/database/login lấy từ fixture receipt đã xác minh; đọc [quy tắc SQL TLS](../../docs/development/laptop-native.md#4-sql-native-và-vòng-đời-dữ-liệu), không thêm `-C` hoặc truyền mật khẩu trên command line.
+
 Dùng Host Kestrel Development đúng [backend pin](../../backend-contract.lock.json) với chứng thư đáng tin cậy trên HTTPS localhost và SQL schema18 hoặc schema23 tổng hợp riêng tùy ca. Theo [hướng dẫn chuẩn bị fixture schema18](../ad-03a-live/README.md#chuẩn-bị-fixture-từ-backend-pin). Bật Desktop API, WEB5, master-write-v1 bắt buộc và catalog-rowversion-v1, giữ WEB6 tắt. Host cần HMAC key riêng của fixture để công bố đủ 12 kind Security. Đặt permission cache ở chế độ disabled cho ca thu hồi quyền dưới cùng session. Chạy Host bằng SQL runtime principal hạn chế. Dùng SQL oracle principal riêng chỉ đọc.
 
 | Biến | Giá trị |
@@ -30,7 +34,7 @@ Endpoint check xem quyền của actor hiện tại. Người quản lý một l
 
 Chạy oracle ở baseline trước dispatch với ExpectedWrites=0, sau dispatch, recover, revoke và race với ExpectedWrites=12. Cấp oracle SELECT trên Users, Roles, UserRoles, UserPermissions, RolePermissions, SecurityAuditEvents, MasterWriteJournal, MasterWriteSecurityResult và MasterWriteTerminalAudit trong fixture. Chỉ lưu kết quả truy vấn tối giản gồm loại operation, ID tổng hợp, revision, trạng thái và số đếm. So tập 12 dòng OPERATION của probe với 12 dòng OUTCOME của oracle theo kind, UUID và result ID. So bytes đầu ra oracle sau dispatch, recover, revoke và race để chứng minh các pha này giữ nguyên journal nghiệp vụ.
 
-    sqlcmd -S "(localdb)\<instance>" -d "<fixture-db>" -U vps04a_ci_oracle -C -b -W -h -1 -s "|" -f 65001 -i tools/ad-08-live/oracle.sql -v RunTag="<tag>" ExpectedWrites="12" -o "<oracle-file>"
+    sqlcmd -S "tcp:<configured-host>,<configured-port>" -d "<owned-integration-db>" -U "<fixture-oracle-login>" -N -b -W -h -1 -s "|" -f 65001 -i tools/ad-08-live/oracle.sql -v RunTag="<tag>" ExpectedWrites="12" -o "<oracle-file>"
 
 Probe dispatch dùng cả bốn route đọc và đủ 12 kind. Hai preview đọc revision và danh mục của máy chủ trước khi tạo ý định apply. Ca revision cũ bị từ chối trước dispatch. Handler bỏ ACK của Role.Import và SetPassword sau HTTPS 2xx. Probe kiểm tra hàng pending và bytes SQLite để xác minh dữ liệu import và mật khẩu thử không có trong journal. Pha recover mở pending SetPassword từ tiến trình mới, thử actor khác rồi proof không khớp trước khi đọc chính xác COMMITTED. Tài khoản tổng hợp đăng nhập bằng mật khẩu mới và có hai kết quả kiểm quyền mong đợi ngay sau đối soát.
 
@@ -40,7 +44,7 @@ Pha race dùng AD08_LIVE_JOURNAL mới và giữ nguyên tag. Chờ READY rồi 
 
 ## Candidate AD-11 trên schema23
 
-Dùng SQL Server 2022 cô lập và TLS được xác minh. Từ fixture schema13 đã seed, dừng Host rồi chạy migration CLI từ candidate qua các đích schema18, 19, 20, 21, 22 và 23 theo thứ tự. Dùng migration principal SQL riêng với CONTROL trên fixture và visibility theo runbook. Trong lúc migrate để database ở RESTRICTED_USER và bỏ user fixture WITHOUT LOGIN dùng để cấp grants. Sau khi kiểm fingerprint schema23 và hai migration journal, trả MULTI_USER, phục hồi user cấp grants và áp dụng lại các script grants như hướng dẫn AD-03A. Cấu hình thêm `MYDMSVN_PERMISSION_GENERATION_SCHEMA=enabled` và `MYDMSVN_CATALOG_LOOKUP_GENERATION_SCHEMA=schema23` trên Host fixture. [CLI và case schema23](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/scripts/test-security-revision-ci.sh)
+Đoạn preparation sau mô tả CI/hồ sơ AD-11 đã chạy với SQL Server 2022; không là yêu cầu đổi instance laptop hoặc chuỗi migration native. Trên laptop, provider VPS-DEV-01 phải chuẩn bị `schema23-security` theo migration được Backend hỗ trợ và xác minh SQL Server 2017/native thực tế; thiếu adapter thì NOT_RUN. Trong chuỗi CI lịch sử, từ fixture schema13 đã seed, dừng Host rồi chạy migration CLI từ candidate qua các đích schema18, 19, 20, 21, 22 và 23 theo thứ tự. Dùng migration principal SQL riêng với CONTROL trên fixture và visibility theo runbook. Trong lúc migrate để database ở RESTRICTED_USER và bỏ user fixture WITHOUT LOGIN dùng để cấp grants. Sau khi kiểm fingerprint schema23 và hai migration journal, trả MULTI_USER, phục hồi user cấp grants và áp dụng lại các script grants như hướng dẫn AD-03A. Cấu hình thêm `MYDMSVN_PERMISSION_GENERATION_SCHEMA=enabled` và `MYDMSVN_CATALOG_LOOKUP_GENERATION_SCHEMA=schema23` trên Host fixture. [CLI và case schema23](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/scripts/test-security-revision-ci.sh)
 
 Chạy `dispatch-revocation` thay cho `dispatch` để giữ phiên HTTPS của tài khoản tổng hợp qua lần SetPassword mất ACK. Probe kiểm access và refresh cũ bị từ chối, actor khác vẫn hoạt động và pending giữ nguyên. Sau đó chạy `recover` để xác nhận exact COMMITTED và đăng nhập bằng mật khẩu mới.
 

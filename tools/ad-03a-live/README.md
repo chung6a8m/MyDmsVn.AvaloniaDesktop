@@ -1,5 +1,7 @@
 ﻿# AD-03A — Probe HTTPS/SQL cho Product Catalog
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+
 Probe chạy API, Core và SQLite pending store của client. Dùng Host Development từ [backend pin](../../backend-contract.lock.json), HTTPS localhost có chứng thư được hệ điều hành tin cậy và SQL fixture tổng hợp riêng. Host cần schema18 đã được kiểm fingerprint, WEB5, Desktop API, Master Write bắt buộc và `catalog-rowversion-v1`. Chuẩn bị dữ liệu thử bằng công cụ dành cho fixture của backend. Dùng principal SQL runtime giới hạn và một principal oracle riêng chỉ đọc. Các điều kiện này áp dụng cho tiến trình Host thử nghiệm trên localhost.
 
 | Biến | Giá trị |
@@ -29,6 +31,12 @@ dotnet run --project tools/ad-03a-live -c Release --no-build --no-restore -- per
 ```
 
 ## Chuẩn bị fixture từ backend pin
+
+Trên laptop, dùng fixture `schema18-catalog` từ native provider VPS-DEV-01 theo [spec](../../docs/development/laptop-native.md), Host publish LaptopWinX64 từ exact product pin và tools SHA ghi riêng. Preflight phải xác nhận schema/fingerprint, actors/grants và TLS thật. Provider chưa có thì gate chưa chạy; không sửa bootstrap để bỏ guard.
+
+### Tham chiếu CI hiện hữu — không chạy chuỗi này trên laptop
+
+Chuỗi dưới giữ nguồn của CI/hồ sơ lịch sử; container bootstrap và flags của nó chỉ thuộc môi trường CI được admission chấp nhận. Native provider phải xây đường preparation riêng có kiểm soát, không copy chuỗi này rồi giả CI hoặc thay endpoint.
 
 1. Trong checkout kiểm chứng riêng của backend, dùng SDK `10.0.405`. Build `MyDmsVn.Server.AspNetCoreHost.csproj` Release với `-p:Vps04Server=true -p:Vps06bMediator=true` theo workflow của pin. Ghi SHA-256 Host DLL và xác nhận endpoint Development trên TLS localhost. [Host build](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/.github/workflows/vps-04a-ci-sql.yml).
 2. Chuẩn bị SQL fixture riêng và seed tài khoản bằng `MyDmsVn.Vps04a.SqlBootstrap` với lệnh `provision-isolated-ci` trên môi trường container được workflow chấp nhận. Bước này áp dụng DbUp 001–013 và xuất cấu hình thử vào file môi trường được bảo vệ. [Bootstrap và điều kiện chạy](https://github.com/chung6a8m/MyDmsVn-Vps/blob/69a50c73468fc4536fc203503412c89548d4a14b/.github/workflows/vps-04a-ci-sql.yml).

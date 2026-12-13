@@ -1,5 +1,7 @@
 ﻿# AD-02A — Probe HTTPS với backend Development
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+
 Chạy probe từ repository root với SDK ghim. Chuẩn bị Host đúng backend pin trong `backend-contract.lock.json`, bind HTTPS loopback bằng certificate localhost đã được máy tin cậy và kết nối database SQL tổng hợp schema13 qua principal runtime giới hạn. Host bật WEB5 và Desktop API cho instance thử riêng. Dùng hai tài khoản đã seed gồm superuser thử nghiệm và tài khoản chỉ có quyền đọc Catalog Products. Seed một sản phẩm có mã riêng để bộ lọc trả đúng một dòng. Quyền và local profile được kiểm tra từ kết quả Host.
 
 Truyền các biến môi trường qua tiến trình thử riêng.

@@ -31,6 +31,14 @@ Một scenario có thể cần nhiều lớp. Log headless không thay thế ô 
 
 `LOCAL VERIFIED` có nghĩa command/scenario đã thực thi trên laptop tại tested SHA; không áp nhãn này cho Python fixture tests hoặc cross-publish. CI Default, self-contained, candidate/upgrade và OS khác có kết quả riêng. Smoke mở/đóng không chứng minh workflow nghiệp vụ hoặc qualification tương tác. Chưa chạy là `NOT_RUN`, disk chưa đo là `NOT_MEASURED`; B vẫn `NOT_REQUESTED` khi chưa có yêu cầu trial.
 
+## LaptopNative và native SQL trong A
+
+[OWN-AD-04](../decisions/OWN-AD-04.md), [spec](../development/laptop-native.md) và [AD-DEV-01 acceptance](ad-dev-01-acceptance.md) quy định runner laptop không gọi Docker/Compose/WSL/Testcontainers hoặc fallback. Chọn prerequisite theo task: unit/build/harness SQL-free không cần database; live test cần explicit native instance, fixture/schema/actors/TLS và provider đã triển khai.
+
+Evidence phải tách Client source, Backend product source và tools SHA; profile chỉ bắt buộc cho publication tương ứng. Ghi effective MSBuild/import proof và artifact hashes, engine/schema/principal roles đã lọc khi có SQL. Negative command-routing tests phải kiểm side effects thật qua adapter; grep source hoặc nhãn provenance không đủ. No-container claim giới hạn vào lệnh/runner đã quan sát.
+
+Dev bền vững, synthetic integration và B trial dùng database riêng. Native seed/reset/fault/race không được chạm Dev/B; Start/Stop/Resume giữ database/draft/pending và chỉ dừng Host sở hữu. Missing native support/certificate/SQL là BLOCKED/NOT_RUN cho gate tương ứng. CI SQL2022 hoặc static mock không thay qualification SQL2017 trên laptop; B vẫn NOT_REQUESTED. Kiểm chứng incremental theo impact, không replay lịch sử AD-11 chỉ vì đổi docs/tooling.
+
 ## Toolchain và tổ chức test tương lai
 
 .NET target là `net10.0`; SDK hiện hành là `10.0.405` theo `global.json`. Chọn xUnit v3; `Avalonia.Headless.XUnit` `12.2.0` phụ thuộc `xunit.v3.extensibility.core >= 3.2.2`. AD-00A phải pin phiên bản xUnit v3/runner tương thích và chứng minh discovery trước khi có gate .NET; không sao chép cấu hình xUnit v2 cũ. Xem [metadata package chính thức](https://www.nuget.org/packages/Avalonia.Headless.XUnit/12.2.0).

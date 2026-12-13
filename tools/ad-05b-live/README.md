@@ -1,5 +1,9 @@
 ﻿# AD-05B — Probe Inventory qua HTTPS và SQL
 
+> Laptop Dev A: theo [LaptopNative](../../docs/development/laptop-native.md), dùng native SQL fixture/provider ở exact source/tools SHA; không gọi Docker/Compose/WSL/Testcontainers hoặc CI-only bootstrap. Native provider VPS-DEV-01 còn NOT_IMPLEMENTED tại PR tài liệu; chưa có provider phù hợp thì live gate BLOCKED/NOT_RUN. Lệnh build/run probe bên dưới không phải publication.
+
+Các ví dụ oracle dưới dùng `sqlcmd` ODBC với `-N`, endpoint/database/login lấy từ fixture receipt đã xác minh; đọc [quy tắc SQL TLS](../../docs/development/laptop-native.md#4-sql-native-và-vòng-đời-dữ-liệu), không thêm `-C` hoặc truyền mật khẩu trên command line.
+
 Dùng Kestrel Development đúng [backend pin](../../backend-contract.lock.json), HTTPS localhost có chứng thư được hệ điều hành tin cậy, WEB5 và Desktop API bật, WEB6 tắt. Dùng riêng fixture SQL tổng hợp schema13 từ bootstrap của pin. Cần một sản phẩm có số dư ở ít nhất hai kho, có ít nhất hai dòng thẻ kho cho kho được chọn và tổng số dòng theo mỗi truy vấn dưới 200. Có thể tạo số dư thử qua [probe Goods Receipt AD-05A](../ad-05a-live/README.md) tại kho thứ hai trước baseline. Dùng timestamp thật từ ledger để kiểm biên đến một tick.
 
 | Biến | Giá trị |
@@ -21,7 +25,7 @@ dotnet run --project tools/ad-05b-live -c Release --no-build --no-restore -- bas
 Tạo kết quả sổ kho từ [oracle SQL](oracle.sql) với principal chỉ có SELECT, dùng mật khẩu qua biến môi trường `SQLCMDPASSWORD`. Hai lần chạy dùng cùng một kho/sản phẩm và lưu hai tệp UTF-8 riêng. Oracle tính bình quân đối chiếu với Q/V tổng hợp trong miền decimal(18,4) của fixture.
 
 ```powershell
-sqlcmd -S "(localdb)\<instance>" -d MyDmsVnVps_Ci -U vps04a_ci_oracle -C -b -h -1 -W -w 3000 -f 65001 -i tools/ad-05b-live/oracle.sql -v WarehouseId="<id>" ProductId="<id>" -o "<oracle-file>"
+sqlcmd -S "tcp:<configured-host>,<configured-port>" -d "<owned-integration-db>" -U "<fixture-oracle-login>" -N -b -h -1 -W -w 3000 -f 65001 -i tools/ad-05b-live/oracle.sql -v WarehouseId="<id>" ProductId="<id>" -o "<oracle-file>"
 ```
 
 1. Chạy `baseline` khi actor thử `vps04a_ci_denied` chưa được cấp quyền Inventory. Đối chiếu bộ lọc ID/tìm kiếm, thứ tự, số lượng, chi phí, hai trang liền nhau, trang rỗng ngoài biên và kích thước tối đa 200 cho cả hai API. Đổi actor cùng origin để xác nhận HTTP 403 từ server.
