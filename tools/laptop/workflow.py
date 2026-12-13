@@ -180,7 +180,7 @@ class Runner:
         entry = safe_path(tools / "scripts" / area / script)
         if not entry.is_file():
             raise Blocked(f"Backend provider entry missing: {script}")
-        return self.call(name, ("powershell.exe", "-NoProfile", "-NonInteractive", "-File", entry,
+        return self.call(name, ("pwsh.exe", "-NoProfile", "-NonInteractive", "-File", entry,
                                 "-ExecutionMode", MODE, *args), cwd=tools, private=True)
 
 
@@ -304,7 +304,8 @@ def check_host_publication(runner, output, source, tools, pin, tools_sha):
     manifest = read_json(manifest_path)
     expected = {
         "schemaVersion": 1, "kind": "MyDmsVn.LaptopNative.Host", "executionMode": MODE,
-        "backendSourceSha": pin, "toolsSha": tools_sha, "sdk": "10.0.405",
+        "backendSourceSha": pin, "toolsSha": tools_sha,
+        "sdk": read_json(source / HOST / "global.json")["sdk"]["version"],
         "profile": "LaptopWinX64", "configuration": "Release", "rid": "win-x64", "selfContained": False,
         "profilePath": (HOST / PROFILE).as_posix(), "lockPath": (HOST / HOST_LOCK).as_posix(),
         "profileSha256": sha256(source / HOST / PROFILE), "lockSha256": sha256(source / HOST / HOST_LOCK),
@@ -416,6 +417,11 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
     if args.task == "Live":
         if args.scenario != "SalesDraft" or not args.prepare_fixture:
             raise Blocked("Select -Scenario SalesDraft -PrepareFixture to prepare a new synthetic fixture")
+        # The bounded provider scenario prepares the fixture before Start. Fail
+        # early if the exact product lacks the Start capability it will require.
+        program = runner.git("native-audit-source", source, "show", f"{pin}:{HOST.as_posix()}/Program.cs")
+        if '"--describe-laptop-native-audit"' not in program or '"LaptopNative.WindowsProtectedAudit.v1"' not in program:
+            raise Blocked("Pinned Host lacks Windows Native audit capability required before fixture preparation")
         if args.config_path is None:
             raise Blocked("An explicit private config is required for native SQL")
         config_path = safe_path(args.config_path)
@@ -430,11 +436,6 @@ def backend_task(args, runner, pin, expected_tree, source, tools):
         if not isinstance(config, dict):
             raise Blocked("Private config must be a JSON object")
         check_fixture_config(config, pin, tool_sha)
-        # The bounded provider scenario prepares the fixture before Start. Fail
-        # early if the exact product lacks the Start capability it will require.
-        program = runner.git("native-audit-source", source, "show", f"{pin}:{HOST.as_posix()}/Program.cs")
-        if '"--describe-laptop-native-audit"' not in program or '"LaptopNative.WindowsProtectedAudit.v1"' not in program:
-            raise Blocked("Pinned Host lacks Windows Native audit capability required before fixture preparation")
         catalog = read_json(safe_path(tools / "scripts/dev/fixtures" / (FIXTURE + ".json")))
         if (catalog["schemaVersion"], catalog["profile"], catalog["purpose"], catalog["schemaTarget"]) != (
                 1, FIXTURE, "Integration", 13):

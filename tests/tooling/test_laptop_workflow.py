@@ -138,3 +138,18 @@ class LaptopWorkflowTests(unittest.TestCase):
                 with self.assertRaisesRegex(workflow.Blocked, f"backend-{bad_role} checkout SHA"):
                     workflow.backend_task(args, runner, pin, tree, source, tools)
                 self.assertTrue(all(call[0] == "git" for call in calls))
+
+    def test_provider_uses_explicit_powershell_7(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            script = folder / "scripts/dev/Test-LaptopEnvironment.ps1"
+            script.parent.mkdir(parents=True)
+            script.touch()
+            calls = []
+            def run(argv, **kwargs):
+                calls.append(argv)
+                return subprocess.CompletedProcess(argv, 0, "")
+            runner = workflow.Runner(folder, {"commands": []}, run)
+            runner.provider(folder, "host-preflight", script.name, ("-Scope", "Build"))
+            self.assertEqual(calls[0][0], "pwsh.exe")
+            self.assertEqual(calls[0][-4:], ("-ExecutionMode", "LaptopNative", "-Scope", "Build"))

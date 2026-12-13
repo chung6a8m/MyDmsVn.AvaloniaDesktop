@@ -80,7 +80,7 @@ Tất cả entry point mới có `-ExecutionMode LaptopNative` bắt buộc. Kh�
 
 Backend preflight có `-Scope Build|Integration`; config SQL chỉ bắt buộc cho Integration. Initialize là thao tác tường minh với `-Purpose Development|Integration`, `-SchemaTarget 13|18|23`, `-FixtureProfile` và `-Action Inspect|Create|Migrate|Seed|Verify` theo provider. Mutation là bước tường minh, Start không tự gọi Initialize. Config fields/secret-file handling do [Backend spec](https://github.com/chung6a8m/MyDmsVn-Vps/blob/docs/vps-dev-01-laptop-native/docs/development/laptop-native.md) sở hữu; Client chuyển path đã kiểm tra, không in/copy connection strings.
 
-Chạy từ Client repo bằng PowerShell. Mỗi lệnh yêu cầu output mới. Build dùng được với working tree đang phát triển. Khi capture hoặc publish, runner yêu cầu checkout Client sạch để bind evidence theo SHA.
+Chạy từ Client repo bằng PowerShell. Tác vụ gọi provider cần PowerShell 7 (`pwsh.exe`). Mỗi lệnh yêu cầu output mới. Build dùng được với working tree đang phát triển. Khi capture hoặc publish, runner yêu cầu checkout Client sạch để bind evidence theo SHA.
 
 ```powershell
 $entry = './tools/laptop/Invoke-LaptopVerification.ps1'
